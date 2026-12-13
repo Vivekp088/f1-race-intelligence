@@ -52,3 +52,63 @@ td {padding:12px 9px;border-bottom:1px solid #35414e;color:#e1e7ee;}
 .demo-footnote a {color:var(--accent-soft);text-decoration:underline;}
 @media (max-width:720px) {.demo-main{padding-top:36px;}.demo-nav{gap:12px;font-size:10px;}.notice{flex-direction:column;align-items:start;gap:8px;}.metric-grid{grid-template-columns:repeat(2,1fr);}.detail-grid{grid-template-columns:1fr;}.load-form{grid-template-columns:1fr;}.compare-controls{grid-template-columns:1fr;}.session-bar{align-items:start;flex-direction:column;}.panel-head{align-items:start;flex-direction:column;gap:5px;}.compare-section,.detail-panel{padding:17px;}}
 @media(max-width:440px){.brand-label{font-size:10px;}.demo-nav a:first-child{display:none;}.metric strong{font-size:25px;}.chart-legend{flex-wrap:wrap;}.demo-main h1{font-size:47px;}}
+
+
+/* v0.3 showcase: compact, progressive, keyboard-accessible panels. */
+.demo-main section[id], .demo-main h2[id] {scroll-margin-top:96px;}
+.demo-tabs {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;}
+.demo-tabs a {display:inline-flex;align-items:center;min-height:40px;padding:9px 12px;
+  border:1px solid #405367;border-radius:6px;background:#172330;color:#cfdae8;
+  font-size:12px;font-weight:700;text-decoration:none;transition:background .15s ease;}
+.demo-tabs a:hover,.demo-tabs a:focus-visible {background:#2d3a49;color:white;border-color:#94aabb;}
+.v03-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 28px;}
+.v03-grid>.detail-panel {min-width:0;min-height:210px;display:flex;flex-direction:column;}
+.v03-grid .panel-head {margin-bottom:15px;}
+.v03-grid .panel-head h2 {font-size:21px;}
+.v03-grid .chart-note {margin-top:16px;}
+.secondary-controls {display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:14px;
+  align-items:end;margin-top:18px;color:#c3cedc;font-size:12px;}
+.secondary-controls label,.v03-grid label {display:block;color:#a8bdcb;font-size:11px;
+  font-weight:750;letter-spacing:.06em;margin:0 0 8px;}
+.secondary-controls select,.v03-grid select,.v03-grid input[type=url] {
+  min-height:40px;max-width:100%;width:100%;padding:9px 11px;
+  color:#ecf3fa;background:#0d1723;border:1px solid #54667b;border-radius:6px;
+  font-size:12px;}
+.secondary-controls .toggle-inline {display:flex;align-items:center;gap:9px;
+  letter-spacing:0;font-weight:600;cursor:pointer;padding-bottom:8px;}
+.secondary-controls input[type=checkbox] {accent-color:#ef6359;width:17px;height:17px;}
+.story-list {max-height:310px;overflow:auto;margin:0;padding:0;list-style:none;}
+.story-list li {border-bottom:1px solid #334251;padding:11px 0;display:grid;gap:5px;}
+.story-list strong {font-size:12px;color:#f4f5f7;}
+.story-list span {font-size:12px;color:#ccd8e2;line-height:1.5;}
+.story-list small {font-size:10px;color:#91b6c7;}
+.utility-row {display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:11px 0;}
+.utility-row select {flex:1 1 130px;width:auto;}
+.utility-row input[type=url] {flex:1 1 190px;width:auto;}
+.mini-button {min-height:41px;padding:9px 14px;border-radius:6px;background:#233346;
+  color:#f4f8fc;border:1px solid #66778a;font:700 12px/1.2 inherit;cursor:pointer;}
+.mini-button:hover:not(:disabled) {border-color:#9bbbc8;background:#34485d;}
+.mini-button:disabled {opacity:.55;cursor:not-allowed;}
+.utility-note {color:#a9bfcb;font-size:11px;line-height:1.6;}
+.data-quality-text {font-size:13px;color:#e1e9f1;line-height:1.7;}
+.circuit-details {display:flex;flex-wrap:wrap;gap:7px;font-size:13px;line-height:1.8;color:#d7e1e9;}
+.circuit-details span {padding:3px 8px;background:#1b2938;border-radius:4px;}
+.v03-grid a {color:#90d4f4;text-decoration:underline;}
+.demo-main select:focus-visible,.demo-main input:focus-visible,
+.demo-main button:focus-visible,.demo-main a:focus-visible {
+  outline:3px solid #9bdaf6;outline-offset:3px;
+}
+@media(max-width:850px) {
+  .v03-grid {grid-template-columns:1fr;}
+  .secondary-controls {grid-template-columns:1fr;}
+}
+@media(max-width:560px) {
+  .demo-tabs {flex-wrap:nowrap;overflow-x:auto;padding:2px 0 10px;scroll-snap-type:x proximity;}
+  .demo-tabs a {white-space:nowrap;flex:0 0 auto;scroll-snap-align:start;}
+  .v03-grid>.detail-panel {padding:16px;}
+  .v03-grid .panel-head h2 {font-size:20px;}
+  .v03-grid th,.v03-grid td {font-size:11px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .demo-tabs a {transition:none;}
+}
