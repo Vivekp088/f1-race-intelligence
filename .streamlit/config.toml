@@ -7,3 +7,7 @@ textColor = "#F0F2F5"
 
 [server]
 headless = true
+address = "127.0.0.1"
+
+[client]
+showErrorDetails = "none"

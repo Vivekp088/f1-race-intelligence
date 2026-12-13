@@ -6,7 +6,7 @@ paths = subprocess.check_output(["git", "ls-files", "-z"]).decode("utf-8").split
 banned = {
     ".venv", "venv", "node_modules", "upstream", "backups",
     ".fastf1-cache", ".radio-cache", "__pycache__", ".pytest_cache",
-    "secrets.toml",
+    "secrets.toml", "f1auth_token.json",
 }
 bad = []
 for path in filter(None, paths):

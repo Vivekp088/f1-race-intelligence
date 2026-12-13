@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 from services.openf1_service import historical, polling
 from services.fastf1_service import load_fastf1
+from services.http import ProviderRequestError
 
 FEEDS = ['drivers', 'position', 'intervals', 'laps', 'stints', 'pit', 'weather', 'race_control', 'team_radio']
 DATE_FIELDS = {name:'date' for name in FEEDS if name not in ['drivers','stints','laps']}
@@ -48,9 +49,11 @@ def load_bundle(session_key, live=False, previous=None):
             else:
                 bundle[endpoint]=historical(endpoint,query)
             bundle.setdefault('feed_fetch_at',{})[endpoint]=datetime.now(timezone.utc).isoformat()
-        except Exception as exc:
-            errors[endpoint]=str(exc)
-            stop = 'rate limit' in str(exc).lower() or 'Access denied' in str(exc)
+        except ProviderRequestError as exc:
+            errors[endpoint] = str(exc)
+            stop = exc.status in (401, 403, 429)
+        except Exception:
+            errors[endpoint] = 'This feed is unavailable. Refresh the session to retry.'
     bundle['errors']=errors
     bundle['fetched_at']=now.isoformat()
     return bundle
