@@ -58,6 +58,9 @@
    format:marks.default.ext.toUpperCase(),
    source:marks.default.origin,
    archive_url:variations.default,
+   // Faithful build-time presentation raster, same origin and background-clean.
+   // Original official SVG/JPG/PNG and SHA256 are preserved above.
+   display_url:"../assets/logos-normalized/"+season+"/"+key+".png",
    archive_source:"https://github.com/sportsdataverse/sdv-assets/blob/main/manifest/marks.csv",
    license:"All rights reserved (team/F1 marks)",
    trademark:true,scope:"official Formula1.com constructor mark",
