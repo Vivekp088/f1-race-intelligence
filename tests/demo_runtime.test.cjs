@@ -76,7 +76,7 @@ function environment() {
     }
   }
   nodes.get("export-kind").value = "pace";
-  const store = new Map(), calls = [];
+  const store = new Map(), calls = [], failEndpoints = new Set();
   const records = {
     sessions:[{session_key:9987,session_name:"Race",country_name:"Bahrain",location:"Sakhir",
       circuit_short_name:"Bahrain",date_start:"2025-04-13T15:00:00Z",date_end:"2025-04-13T17:00:00Z"}],
@@ -111,6 +111,7 @@ function environment() {
       const uri=new URL(target);
       const endpoint=uri.pathname.split("/").at(-1);
       calls.push(endpoint);
+      if (failEndpoints.has(endpoint)) return {ok:false,status:503};
       if (!(endpoint in records)) return {ok:false,status:404};
       return {ok:true,status:200,json:async()=>records[endpoint]};
     }
@@ -119,7 +120,7 @@ function environment() {
   const sourceMain=fs.readFileSync(path.join(root,"site/demo/demo.js"),"utf8");
   vm.runInNewContext(sourceV03, globals, {filename:"v03.js",timeout:3000});
   vm.runInNewContext(sourceMain, globals, {filename:"demo.js",timeout:3000});
-  return {nodes, calls, records, store};
+  return {nodes, calls, records, store, failEndpoints};
 }
 
 test("real UI scripts load a historical race and populate all v0.3 panels", async () => {
@@ -173,4 +174,36 @@ test("built demo links matching assets and includes all referenced control ident
     assert.ok(identifiers.includes(id), "Missing id "+id);
   }
   assert.ok(!identifiers.includes("metric-session"),"Session Key metric removed from demo UI");
+});
+
+
+test("optional provider failure keeps the demo usable with explicit coverage warnings", async () => {
+  const env=environment(), get=id=>env.nodes.get(id);
+  env.failEndpoints.add("stints");
+  env.failEndpoints.add("race_control");
+  env.failEndpoints.add("pit");
+  await get("load-race").trigger("click");
+  assert.equal(get("load-status").dataset.state,"success");
+  assert.equal(get("pace-body").children.length,2,"Core pace data must remain accessible");
+  assert.equal(get("stint-body").children.length,0);
+  assert.match(get("quality-warning").textContent,/unavailable/i);
+  assert.equal(get("export-download").disabled,false);
+  assert.equal(get("demo-results").hidden,false);
+});
+
+test("failed refresh preserves last successfully loaded race, then recovers", async () => {
+  const env=environment(), get=id=>env.nodes.get(id);
+  await get("load-race").trigger("click");
+  assert.equal(get("session-name").textContent,"2025 Bahrain Grand Prix");
+  env.failEndpoints.add("sessions");
+  get("force-refresh").checked=true;
+  await get("load-race").trigger("click");
+  assert.equal(get("load-status").dataset.state,"error");
+  assert.equal(get("demo-results").hidden,false);
+  assert.match(get("load-status").textContent,/retained/);
+  assert.equal(get("session-name").textContent,"2025 Bahrain Grand Prix");
+  env.failEndpoints.delete("sessions");
+  await get("load-race").trigger("click");
+  assert.equal(get("load-status").dataset.state,"success");
+  assert.equal(get("demo-results").hidden,false);
 });
