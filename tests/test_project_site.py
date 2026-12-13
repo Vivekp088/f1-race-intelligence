@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from html.parser import HTMLParser
+import hashlib
 import json
 import re
 import unittest
@@ -66,6 +67,28 @@ class ProjectSiteTests(unittest.TestCase):
                 race["name"],
             )
 
+    def test_embedded_calendar_matches_published_json_and_assets_are_versioned(self) -> None:
+        """One page revision must carry its matching calendar and JS helpers."""
+        match = re.search(
+            r'<script id="calendar-data" type="application/json">([^<]+)</script>',
+            self.html,
+        )
+        self.assertIsNotNone(match, "The deployed page lacks embedded calendar data.")
+        embedded = json.loads(match.group(1))
+        published = json.loads(
+            (OUTPUT / "data/calendar_2027.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(embedded, published)
+        self.assertEqual(len(embedded["races"]), 24)
+        self.assertNotIn("<!-- @CALENDAR_DATA_JSON@ -->", self.html)
+        for asset, attribute in (
+            ("assets/season-utils.js", "src"),
+            ("assets/site.js", "src"),
+            ("assets/site.css", "href"),
+        ):
+            digest = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
+            self.assertIn(f'{attribute}="{asset}?v={digest}"', self.html)
+
     def test_ical_export_is_unmodified(self) -> None:
         self.assertEqual(
             (OUTPUT / "data/f1-2027-weekends.ics").read_bytes(),
@@ -114,7 +137,9 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("NOT LIVE DATA", self.html)
         self.assertIn("not a live race stream", self.html)
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
-        self.assertEqual(scripts, ["assets/season-utils.js", "assets/site.js"])
+        self.assertRegex(scripts[0], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[1], r"^assets/site\.js\?v=[0-9a-f]{12}$")
+        self.assertEqual(len(scripts), 2)
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)
