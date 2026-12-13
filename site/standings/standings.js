@@ -1,6 +1,6 @@
 /* Championship archive, 2016–current. No API keys in the browser.
    Static standings are sourced from F1DB (CC BY 4.0).
-   Some team identification wordmarks are sourced and linked from Commons. */
+   Original year-matched constructor graphics are archived Formula1.com images (SportsDataverse). */
 (function (root, factory) {
   const api = factory();
   if (typeof module !== "undefined" && module.exports) module.exports = api;
