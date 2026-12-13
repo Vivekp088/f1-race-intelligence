@@ -55,43 +55,57 @@
   return {changed:true,count:queue.length};
  }
  const cache=new Map();
+ function normalizeFrom(image,source){
+   const w=image.naturalWidth||0,h=image.naturalHeight||0;
+   if(!w||!h||w>8192||h>8192)return null;
+   const scale=Math.min(1,650/Math.max(w,h));
+   const width=Math.round(w*scale),height=Math.round(h*scale);
+   if(width<10||height<10)return null;
+   const canvas=document.createElement("canvas");
+   canvas.width=width;canvas.height=height;
+   const ctx=canvas.getContext("2d",{willReadFrequently:true});
+   if(!ctx)return null;
+   ctx.drawImage(image,0,0,width,height);
+   // A CORS-approved, anonymous image is required. Never bypass cross-origin
+   // access control; a SecurityError simply leaves the original artwork.
+   const pixels=ctx.getImageData(0,0,width,height);
+   const result=cleanup(pixels.data,width,height);
+   if(!result.changed)return null;
+   ctx.putImageData(pixels,0,0);
+   return canvas.toDataURL("image/png");
+ }
  function enhance(image){
-  if(typeof document==="undefined"||!image||!image.complete||
-     image.dataset.logoProcessed==="yes")return false;
-  image.dataset.logoProcessed="yes";
-  const source=image.currentSrc||image.src;
-  if(typeof source!=="string"||!/^https:\/\//.test(source))return false;
-  if(cache.has(source)){
-    const stored=cache.get(source);
-    if(stored)image.src=stored;
-    return !!stored;
-  }
-  try{
-    const w=image.naturalWidth||0,h=image.naturalHeight||0;
-    if(!w||!h||w>8192||h>8192)return false;
-    const scale=Math.min(1,650/Math.max(w,h));
-    const width=Math.round(w*scale),height=Math.round(h*scale);
-    if(width<10||height<10)return false;
-    const canvas=document.createElement("canvas");
-    canvas.width=width;canvas.height=height;
-    const ctx=canvas.getContext("2d",{willReadFrequently:true});
-    if(!ctx)return false;
-    ctx.drawImage(image,0,0,width,height);
-    const pixels=ctx.getImageData(0,0,width,height);
-    const result=cleanup(pixels.data,width,height);
-    if(!result.changed){cache.set(source,null);return false;}
-    ctx.putImageData(pixels,0,0);
-    // Derived presentation is local/in-memory only. It is not saved to the
-    // repository or represented as a new licensed Formula 1 logo file.
-    const normalized=canvas.toDataURL("image/png");
-    cache.set(source,normalized);
-    image.src=normalized;
-    return true;
-  }catch(_){
-    // Cross-origin protection is respected; do not alter or proxy the asset.
-    cache.set(source,null);
-    return false;
-  }
+   if(typeof document==="undefined"||!image||!image.complete||
+      image.dataset.logoProcessed)return false;
+   const source=image.currentSrc||image.src;
+   if(typeof source!=="string"||!/^https:\/\//.test(source))return false;
+   image.dataset.logoProcessed="pending";
+   if(cache.has(source)){
+     const stored=cache.get(source);
+     if(stored)image.src=stored;
+     image.dataset.logoProcessed="yes";
+     return !!stored;
+   }
+   // Never re-request the *visible* image with crossOrigin: failure would
+   // replace the working logo with an error. Instead test a separate CORS
+   // approved image; the original continues to render throughout.
+   if(typeof Image==="undefined")return false;
+   const probe=new Image();
+   probe.crossOrigin="anonymous";
+   probe.onload=()=>{
+     try{
+       const normalized=normalizeFrom(probe,source);
+       cache.set(source,normalized);
+       if(normalized && image.isConnected)image.src=normalized;
+     }catch(_){cache.set(source,null);}
+     image.dataset.logoProcessed="yes";
+   };
+   probe.onerror=()=>{
+     cache.set(source,null);
+     image.dataset.logoProcessed="yes";
+   };
+   probe.src=source;
+   return true;
  }
  return {cleanup,enhance};
 });
