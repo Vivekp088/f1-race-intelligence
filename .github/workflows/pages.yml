@@ -9,12 +9,10 @@ on:
       - 'data/f1-2027-weekends.ics'
       - 'docs/assets/**'
       - 'scripts/build_site.py'
-      - 'scripts/fetch_standings.py'
       - 'scripts/fetch_f1db_standings.py'
       - 'scripts/normalize_f1_logos.py'
       - 'tests/test_logo_normalization.py'
       - 'tests/test_project_site.py'
-      - 'tests/test_standings_pipeline.py'
       - 'tests/standings_ui.test.cjs'
       - 'tests/test_f1db_pipeline.py'
       - 'tests/standings_history.test.cjs'
@@ -24,7 +22,6 @@ on:
       - 'tests/track_zoom.test.cjs'
       - 'tests/track_zoom_runtime.test.cjs'
       - 'tests/hero_v041.test.cjs'
-      - 'tests/logo_clean.test.cjs'
       - 'tests/demo_v03.test.cjs'
       - 'tests/demo_runtime.test.cjs'
       - 'tests/demo_moments.test.cjs'
@@ -35,7 +32,6 @@ on:
       - 'tests/track_zoom.test.cjs'
       - 'tests/track_zoom_runtime.test.cjs'
       - 'tests/hero_v041.test.cjs'
-      - 'tests/logo_clean.test.cjs'
       - 'tests/demo_library.test.cjs'
       - '.github/workflows/pages.yml'
   pull_request:
@@ -53,7 +49,6 @@ on:
       - 'tests/track_zoom.test.cjs'
       - 'tests/track_zoom_runtime.test.cjs'
       - 'tests/hero_v041.test.cjs'
-      - 'tests/logo_clean.test.cjs'
       - 'tests/demo_library.test.cjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -112,7 +107,6 @@ jobs:
           node --check site/standings/standings.js
           node --check site/standings/history.js
           node --check site/standings/team-logos.js
-          node --check site/standings/logo-clean.js
           node --check site/assets/theme.js
           node --check site/assets/track-zoom.js
       - name: Test official start time conversions
@@ -122,7 +116,7 @@ jobs:
       - name: Test browser demo transformations
         run: node --test tests/demo_js.test.cjs tests/demo_v03.test.cjs tests/demo_moments.test.cjs tests/demo_library.test.cjs tests/demo_runtime.test.cjs
       - name: Test published championship snapshot and standings UI
-        run: node --test tests/standings_ui.test.cjs tests/standings_history.test.cjs tests/standings_logo_coverage.test.cjs tests/theme_ui.test.cjs tests/logo_clean.test.cjs
+        run: node --test tests/standings_ui.test.cjs tests/standings_history.test.cjs tests/standings_logo_coverage.test.cjs tests/theme_ui.test.cjs
       - name: Verify all 11 official 2026 team SVGs and archive SHA-256
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         run: node tests/verify_f1_logos_remote.cjs
