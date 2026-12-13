@@ -344,33 +344,52 @@
   });
 
   async function loadCalendar() {
+    let data;
     try {
-      const response = await fetch("data/calendar_2027.json", {cache:"no-cache"});
-      if (!response.ok) throw new Error("Calendar response: " + response.status);
-      const data = await response.json();
-      if (!season || data.season !== 2027 || !Array.isArray(data.races) || data.races.length !== 24 ||
+      const embedded = query("#calendar-data");
+      if (embedded && embedded.textContent.trim()) {
+        // Same-build data, script and track assets. No HTTP race or stale JSON.
+        data = JSON.parse(embedded.textContent);
+      } else {
+        // Fallback for developers serving site/ directly without build_site.py.
+        const response = await fetch("data/calendar_2027.json", {cache:"no-store"});
+        if (!response.ok) throw new Error("Calendar response: " + response.status);
+        data = await response.json();
+      }
+      if (!season || typeof season.selectionInfo !== "function" ||
+          typeof season.upcomingRace !== "function" ||
+          data.season !== 2027 || !Array.isArray(data.races) ||
+          data.races.length !== 24 ||
           data.races.filter(function (race) { return race.sprint; }).length !== 10 ||
-          !data.races.every(race => season.validRace(race) &&
-            race.qualifying_start_utc && (!race.sprint || race.sprint_start_utc))) {
-        throw new Error("Unexpected calendar format");
+          !data.races.every(season.validRace)) {
+        throw new Error("Calendar or JavaScript version mismatch.");
       }
       allRaces = data.races;
       if (data.verified_on) verified.textContent = longFormat.format(parseISO(data.verified_on));
+      // Preserve the circuit cards even if a future session-time field or
+      // selected-city formatter becomes temporarily unavailable.
       renderCalendar();
-      renderWorldTimes();
+      try {
+        renderWorldTimes();
+      } catch (timingError) {
+        query("#world-primary-date").textContent =
+          "Some session times are unavailable. The circuit calendar remains accessible.";
+        query("#world-countdown-target").textContent = "Timing information unavailable";
+        console.warn("Optional race timing could not be displayed:", timingError);
+      }
     } catch (error) {
-      // Fail visibly instead of showing invented or possibly outdated race dates.
+      // Never render unverified dates, but don't leave unexplained blank space.
       grid.replaceChildren();
       const fallback = makeNode("p","calendar-fallback");
-      fallback.append(document.createTextNode("The calendar is unavailable right now. Please "));
+      fallback.append(document.createTextNode("The calendar could not load. Please "));
       const link = makeNode("a","","check the official Formula 1 schedule");
       link.href = "https://www.formula1.com/en/racing/2027";
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       fallback.append(link, document.createTextNode("."));
       grid.append(fallback);
-      status.textContent = "Unable to load the published calendar data.";
-      console.warn("Calendar could not be loaded:", error.message);
+      status.textContent = "The calendar is temporarily unavailable.";
+      console.warn("Calendar could not be loaded:", error);
     }
   }
 
