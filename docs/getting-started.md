@@ -32,10 +32,10 @@ Never use `git reset --hard` to resolve a merge conflict without first backing u
 ## 3. Install dependencies
 
 ```bash
-bash setup_mac.sh
+bash scripts/setup/setup_mac.sh
 ```
 
-The script creates `.venv` with Python 3.11 if missing, checks the interpreter, and installs Python dependencies. For Windows use `setup_windows.ps1`; for Linux use `setup_linux.sh`. For headless Linux VMs use `docker compose up --build -d` or follow the native Linux steps. See [Platform support](platforms.md).
+The script creates `.venv` with Python 3.11 if missing, checks the interpreter, and installs Python dependencies. For Windows use `scripts/setup/setup_windows.ps1`; for Linux use `scripts/setup/setup_linux.sh`. For headless Linux VMs use `docker compose up --build -d` or follow the native Linux steps. See [Platform support](platforms.md).
 
 ## 4. Run the app
 
@@ -56,7 +56,7 @@ Open **Race Center** for OpenF1 timing and other published data. You can then ex
 - **Live OpenF1:** Requires a separate OpenF1 subscription and authorized account/token. Connect using **Live data connection**. Historical mode works without it.
 - **Experimental F1 account timing:** May work with an authorized F1 account. Service access depends on provider entitlements and may change. Use the optional **F1 Account Timing** page, not the OpenF1 login.
 - **Desktop replay:** Uses a separately launched, third-party [F1 Race Replay](https://github.com/IAmTomShaw/f1-race-replay) desktop application. See [Architecture](architecture.md).
-- **Local radio transcripts:** Run `bash setup_radio_local.sh` only if you want optional offline speech recognition. It downloads/compiles external tools and requires FFmpeg.
+- **Local radio transcripts:** Run `bash scripts/setup/setup_radio_local.sh` only if you want optional offline speech recognition. It downloads/compiles external tools and requires FFmpeg.
 
 ## Troubleshooting
 

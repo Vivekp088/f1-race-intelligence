@@ -74,4 +74,4 @@ sequenceDiagram
 | Radio transcripts | Relative to a released clip | Local speech recognition can mishear words |
 | Browser position map | Sampled reference points | Not calibrated GPS; pit lane and starts may differ |
 
-See [Security](../SECURITY.md) for credential handling and [FAQ](faq.md) for subscription questions.
+See [Security](../.github/SECURITY.md) for credential handling and [FAQ](faq.md) for subscription questions.

@@ -13,6 +13,8 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 - Dashboard navigation groups, architecture diagrams, and contributor documentation.
 
 ### Improved
+- Grouped cross-platform setup scripts under `scripts/setup/` and moved community policies to `.github/`.
+- Moved changelog and third-party notices under `docs/`, with updated links and setup instructions.
 - Clearer dashboard navigation, installation guides, and source labels.
 - Separation of application, static website, Wiki, and verified reference data.
 - Source packaging excludes local environments, caches, secrets, and unlicensed development assets.

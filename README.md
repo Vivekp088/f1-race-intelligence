@@ -15,7 +15,7 @@ Understand the race. Explore the data.
 [Documentation](docs/README.md) ·
 [Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) ·
 [Install](#get-started) ·
-[Contribute](CONTRIBUTING.md)
+[Contribute](.github/CONTRIBUTING.md)
 
 </div>
 
@@ -55,9 +55,9 @@ Then use the commands for your operating system:
 
 | Platform | Install | Launch |
 | --- | --- | --- |
-| macOS | `bash setup_mac.sh` | `.venv/bin/python -m streamlit run app.py` |
-| Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1` | `.\.venv\Scripts\python.exe -m streamlit run app.py` |
-| Linux | `bash setup_linux.sh` | `.venv/bin/python -m streamlit run app.py` |
+| macOS | `bash scripts/setup/setup_mac.sh` | `.venv/bin/python -m streamlit run app.py` |
+| Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File .\scripts\setup\setup_windows.ps1` | `.\.venv\Scripts\python.exe -m streamlit run app.py` |
+| Linux | `bash scripts/setup/setup_linux.sh` | `.venv/bin/python -m streamlit run app.py` |
 | Docker / Linux VM | `docker compose up --build -d` | Open `http://localhost:8501` |
 
 Open **http://localhost:8501** in your browser. Start with a completed race in **Race Overview**, then explore **Race Center**, **Telemetry**, and **Race Replay**.
@@ -94,9 +94,9 @@ The calendar uses reviewed published weekend dates, not inferred race start time
 | [GitHub Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) | Season references, diagrams, and project guides |
 | [Developer guide](docs/development.md) | Environment setup and automated testing |
 | [Roadmap](docs/roadmap.md) | Planned improvements and known limitations |
-| [Contributing](CONTRIBUTING.md) | Issues, forks, tests, and pull requests |
-| [Changelog](CHANGELOG.md) | Project history |
+| [Contributing](.github/CONTRIBUTING.md) | Issues, forks, tests, and pull requests |
+| [Changelog](docs/CHANGELOG.md) | Project history |
 
-Source code is available under the [MIT License](LICENSE). Third-party software, racing data, media, and trademarks retain their own terms; see [Third-party notices](THIRD_PARTY_NOTICES.md) and [Security](SECURITY.md).
+Source code is available under the [MIT License](LICENSE). Third-party software, racing data, media, and trademarks retain their own terms; see [Third-party notices](docs/legal/THIRD_PARTY_NOTICES.md) and [Security](.github/SECURITY.md).
 
 <sub>Independent community project. Not affiliated with or endorsed by Formula 1, F1 TV, or the FIA. Historical replay coordinates are approximate, and published live data may be delayed or unavailable.</sub>

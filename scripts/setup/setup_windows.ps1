@@ -2,12 +2,13 @@
 .SYNOPSIS
 Install and verify F1 Race Intelligence on Windows using uv + Python 3.11.
 .EXAMPLE
-powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1 -Dev
+powershell -ExecutionPolicy Bypass -File scripts\setup\setup_windows.ps1 -Dev
 #>
 [CmdletBinding()]
 param([switch]$Dev)
 $ErrorActionPreference = "Stop"
-Set-Location $PSScriptRoot
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+Set-Location $repoRoot
 
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     throw "Install uv from https://docs.astral.sh/uv/getting-started/installation/ and reopen PowerShell."
@@ -15,7 +16,7 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 & uv python install 3.11
 if ($LASTEXITCODE -ne 0) { throw "Unable to install Python 3.11." }
 
-$python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
+$python = Join-Path $repoRoot ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) {
     & uv venv --python 3.11 --managed-python .venv
     if ($LASTEXITCODE -ne 0) { throw "Unable to create the virtual environment." }

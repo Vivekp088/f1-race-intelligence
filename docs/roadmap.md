@@ -37,4 +37,4 @@ F1 Race Intelligence is actively developed. This roadmap lists priorities, not p
 - [ ] Improve reproducible examples using publicly distributable data
 - [ ] Publish versioned releases with clear change notes
 
-Contributions are welcome. See [open issues](https://github.com/Vivekp088/f1-race-intelligence/issues) and the [contribution guide](../CONTRIBUTING.md).
+Contributions are welcome. See [open issues](https://github.com/Vivekp088/f1-race-intelligence/issues) and the [contribution guide](../.github/CONTRIBUTING.md).

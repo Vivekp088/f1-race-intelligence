@@ -34,4 +34,4 @@ The app is designed to use temporary session state for interactive authenticatio
 
 ### Can I contribute without knowing Formula 1 data deeply?
 
-Yes. Writing a clearer guide, improving accessibility, fixing a formatting issue or adding an offline unit test are valuable contributions. See [Contributing](../CONTRIBUTING.md).
+Yes. Writing a clearer guide, improving accessibility, fixing a formatting issue or adding an offline unit test are valuable contributions. See [Contributing](../.github/CONTRIBUTING.md).

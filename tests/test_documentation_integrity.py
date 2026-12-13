@@ -13,6 +13,7 @@ WIKI_LINK = re.compile(r"\[\[([^\]]+)\]\]")
 def markdown_pages() -> list[Path]:
     return sorted([
         *ROOT.glob("*.md"),
+        *ROOT.glob(".github/*.md"),
         *ROOT.glob("assets/*.md"),
         *ROOT.glob("docs/**/*.md"),
         *ROOT.glob("wiki/*.md"),
@@ -77,3 +78,15 @@ def test_no_obsolete_publication_instructions():
         content = path.read_text(encoding="utf-8")
         for phrase in outdated:
             assert phrase not in content, f"{path.name} contains obsolete instruction: {phrase}"
+
+
+def test_setup_scripts_and_community_files_are_grouped():
+    """Keep executable entry points at the root and installers in scripts/setup."""
+    for name in ("setup_mac.sh", "setup_linux.sh", "setup_windows.ps1", "setup_radio_local.sh"):
+        assert (ROOT / "scripts" / "setup" / name).is_file(), name
+        assert not (ROOT / name).exists(), f"Unexpected root installer: {name}"
+    for name in ("CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md"):
+        assert (ROOT / ".github" / name).is_file(), name
+        assert not (ROOT / name).exists(), f"Unexpected root community file: {name}"
+    for name in ("README.md", "LICENSE", "app.py", "Dockerfile", "compose.yaml"):
+        assert (ROOT / name).is_file(), name

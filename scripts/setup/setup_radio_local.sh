@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 if ! command -v ffmpeg >/dev/null 2>&1; then
   echo 'FFmpeg is required for local audio decoding. Install an Intel-compatible prebuilt FFmpeg binary and add it to PATH.'
   exit 1

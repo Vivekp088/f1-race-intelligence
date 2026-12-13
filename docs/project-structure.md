@@ -15,25 +15,20 @@ f1-race-intelligence/
 ├── data/                       Reviewed calendar and FIA reference data
 ├── site/                       Public GitHub Pages source (HTML, CSS, JavaScript)
 ├── wiki/                       Version-controlled GitHub Wiki pages
-├── docs/                       Setup, architecture, diagrams, and development guides
+├── docs/                       Guides, changelog, notices, and architecture
 │   └── assets/                 Architecture and session-timeline SVGs
 │
-├── scripts/                    Site build, source review, Wiki publishing, smoke checks
+├── scripts/                    Build, verification, and source-review tools
+│   └── setup/                  Windows, macOS, Linux, and radio installers
 ├── tests/                      Offline unit and application checks
-├── .github/                    Issue templates, PR template, CI and publishing workflows
+├── .github/                    GitHub Actions, templates, community and security policies
 ├── .streamlit/                 Streamlit theme (no secrets)
 │
-├── setup_mac.sh                macOS development environment
-├── setup_windows.ps1           Windows development environment
-├── setup_linux.sh              Linux development environment
-├── setup_radio_local.sh        Optional local transcription tools
 ├── Dockerfile                  Headless Linux container
 ├── compose.yaml                Docker Compose setup
 ├── requirements.txt            Runtime Python dependencies
 ├── requirements-dev.txt        Development/test dependencies
 ├── README.md                   Project overview
-├── CONTRIBUTING.md             Community development process
-├── SECURITY.md                 Credentials and responsible reporting
 └── LICENSE                     MIT source-code license
 ```
 
