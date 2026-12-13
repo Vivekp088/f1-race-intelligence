@@ -146,8 +146,8 @@
       const round=launch.dataset.round||artSource?.dataset.round;
       // Resolve the circuit title from visible, text-only headings. Do not
       // duplicate provider-sourced names inside HTML data attributes.
-      const context=launch.closest(".hero-intelligence, .rc-main, .race-card, .passport-visual");
-      const heading=context?.querySelector("#hero-circuit-title, #rc-name, h3, #passport-title") ||
+      const context=launch.closest(".hero-intelligence, .race-card, .passport-visual");
+      const heading=context?.querySelector("#hero-circuit-title, h3, #passport-title") ||
         (launch.id==="passport-track-zoom" ? document.getElementById("passport-title") : null);
       const label=(heading?.textContent?.trim() || launch.dataset.trackName ||
         artSource?.getAttribute("aria-label")?.replace(/^Circuit outline for /,"") ||

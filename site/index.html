@@ -18,11 +18,11 @@
   <link rel="stylesheet" href="assets/v04.css">
   <link rel="stylesheet" href="assets/polish.css">
   <link rel="stylesheet" href="assets/hero-v041.css">
+  <link rel="stylesheet" href="assets/race-finishes.css">
   <!-- Verified calendar JSON is embedded here during the GitHub Pages build. -->
   <!-- @CALENDAR_DATA_JSON@ -->
   <script src="assets/season-utils.js" defer></script>
   <script src="assets/site.js" defer></script>
-  <script src="assets/v04.js" defer></script>
   <script src="assets/hero-v041.js" defer></script>
   <script src="assets/track-zoom.js" defer></script>
   <title>F1 Race Intelligence — The Race, Decoded</title>
@@ -40,11 +40,11 @@
         <span></span><span></span><span></span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-        <a href="#race-center">Next race</a>
+        <a href="#race-files">Race stories</a>
         <a href="#season">Calendar</a>
         <a href="circuits/">Circuits</a>
         <a href="standings/">Standings</a>
-        <a href="demo/">Analyze</a>
+        <a href="app/">Analyze</a>
         <details class="site-nav-more">
           <summary>Explore <span aria-hidden="true">⌄</span></summary>
           <div class="site-nav-popover">
@@ -68,7 +68,7 @@
         <p class="hero-intro">Explore the strategy, performance, and defining moments behind every Grand Prix. One home for race data, circuits, and championship analysis.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="app/">Launch Race Workspace <span aria-hidden="true">↗</span></a>
-          <a class="button button-outline" href="#race-center">Explore Next Race <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="#race-files">Compare finishes <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-footnote"><span class="rule-line" aria-hidden="true"></span> PYTHON · STREAMLIT · FASTF1 · OPENF1</div>
       </div>
@@ -158,36 +158,110 @@
       </div>
     </div>
 
-    <section class="race-center-section" id="race-center" aria-labelledby="rc-heading">
+    <section class="finish-section" id="race-files" aria-labelledby="finish-title">
+      <span id="race-center" aria-hidden="true"></span>
       <div class="shell">
-        <div class="section-label">01 / 2027 RACE WEEKEND CONTROL CENTER</div>
-        <div class="race-center-head">
-          <div><h2 id="rc-heading">Your next <span>race weekend.</span></h2>
-          <p>Verified session starts, circuit artwork and historical analysis in one place. This is a schedule guide, not live timing.</p></div>
-          <a href="#season" class="race-center-all">Explore all 24 weekends ↗</a>
+        <div class="finish-heading">
+          <div>
+            <h2 id="finish-title">At the <em>finish.</em></h2>
+            <p>Compare three 2025 finishes on the same time scale. Pick a race, then open its final lap in the Race Workspace.</p>
+          </div>
+          <a href="app/#historical-library" class="finish-link">Browse the race archive →</a>
         </div>
-        <div class="race-center-layout">
-          <div class="rc-main">
-            <div class="rc-top"><span id="rc-sprint" class="rc-weekend-label">2027 CALENDAR</span><span class="rc-source-title">UPCOMING RACE</span></div>
-            <div class="rc-primary">
-              <div><h3 id="rc-name">Loading the next Grand Prix…</h3>
-              <p id="rc-intro">Reading the reviewed 2027 calendar.</p>
-              <div class="rc-location">CIRCUIT · <strong id="rc-venue">—</strong></div></div>
-              <div class="race-card rc-track-card"><div class="circuit-art" id="rc-track" data-round="0" role="img" aria-label="Upcoming race circuit outline"></div></div>
+        <div class="finish-comparison">
+          <fieldset class="finish-options">
+            <legend class="finish-legend">Choose a Grand Prix</legend>
+            <input type="radio" name="finish-race" id="finish-choice-australia" checked>
+            <label for="finish-choice-australia">Melbourne</label>
+            <input type="radio" name="finish-race" id="finish-choice-japan">
+            <label for="finish-choice-japan">Suzuka</label>
+            <input type="radio" name="finish-race" id="finish-choice-bahrain">
+            <label for="finish-choice-bahrain">Sakhir</label>
+          </fieldset>
+          <article class="finish-card" id="finish-australia" aria-labelledby="finish-title-australia">
+            <div class="finish-copy">
+              <h3 id="finish-title-australia">Australian Grand Prix</h3>
+              <p class="finish-number">0.895<span> s</span></p>
+              <p class="finish-caption">Winning margin · 57 laps</p>
+              <p class="finish-summary">Norris held off Verstappen by less than a second in the season opener.</p>
+              <a href="app/?race=2025%7CAustralia&amp;drivers=NOR%2CVER&amp;lap=57&amp;open=1#moment-heading" class="button button-primary">Open lap 57 ↗</a>
             </div>
-            <div class="rc-actions">
-              <a class="button button-primary" id="rc-passport" href="circuits/">Explore circuit ↗</a>
-              <a class="button button-outline" id="rc-analysis" href="demo/#historical-library">Find past races ↗</a>
-              <button class="track-zoom-launch track-zoom-inline" type="button" id="rc-zoom" data-round="0" data-track-name="Grand Prix" aria-label="Enlarge upcoming circuit map">Zoom track <span aria-hidden="true">⊕</span></button>
+            <figure class="finish-figure">
+              <figcaption>Podium gaps <span>Seconds behind the winner</span></figcaption>
+              <div class="finish-axis" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18 s</span></div>
+              <ol class="finish-lanes">
+                <li>
+                  <div class="finish-driver"><span>Lando Norris</span><strong>Winner</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:0.0000%"></span></div>
+                </li>
+                <li>
+                  <div class="finish-driver"><span>Max Verstappen</span><strong>+0.895 s</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:4.9722%"></span></div>
+                </li>
+                <li>
+                  <div class="finish-driver"><span>George Russell</span><strong>+8.481 s</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:47.1167%"></span></div>
+                </li>
+              </ol>
+              <a class="finish-link" href="https://www.formula1.com/en/results/2025/races/1254/australia/race-result">Official classification ↗</a>
+            </figure>
+          </article>
+          <article class="finish-card" id="finish-japan" aria-labelledby="finish-title-japan">
+            <div class="finish-copy">
+              <h3 id="finish-title-japan">Japanese Grand Prix</h3>
+              <p class="finish-number">1.423<span> s</span></p>
+              <p class="finish-caption">Winning margin · 53 laps</p>
+              <p class="finish-summary">Just over two seconds covered the whole podium at Suzuka.</p>
+              <a href="app/?race=2025%7CJapan&amp;drivers=VER%2CNOR&amp;lap=53&amp;open=1#moment-heading" class="button button-primary">Open lap 53 ↗</a>
             </div>
-          </div>
-          <div class="rc-timing">
-            <div class="rc-timing-top"><span>RACE START</span><strong id="rc-countdown" role="timer" aria-live="off">—</strong></div>
-            <p class="rc-time-city" id="rc-city">Selected city</p>
-            <div class="rc-time" id="rc-time">Loading verified start time…</div>
-            <ol id="rc-sessions" class="rc-session-list" aria-label="Official published race weekend session start times"></ol>
-            <p id="rc-source" class="rc-disclaimer">Race times are subject to official changes. Change city in the 2027 calendar below.</p>
-          </div>
+            <figure class="finish-figure">
+              <figcaption>Podium gaps <span>Seconds behind the winner</span></figcaption>
+              <div class="finish-axis" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18 s</span></div>
+              <ol class="finish-lanes">
+                <li>
+                  <div class="finish-driver"><span>Max Verstappen</span><strong>Winner</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:0.0000%"></span></div>
+                </li>
+                <li>
+                  <div class="finish-driver"><span>Lando Norris</span><strong>+1.423 s</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:7.9056%"></span></div>
+                </li>
+                <li>
+                  <div class="finish-driver"><span>Oscar Piastri</span><strong>+2.129 s</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:11.8278%"></span></div>
+                </li>
+              </ol>
+              <a class="finish-link" href="https://www.formula1.com/en/results/2025/races/1256/japan/race-result">Official classification ↗</a>
+            </figure>
+          </article>
+          <article class="finish-card" id="finish-bahrain" aria-labelledby="finish-title-bahrain">
+            <div class="finish-copy">
+              <h3 id="finish-title-bahrain">Bahrain Grand Prix</h3>
+              <p class="finish-number">15.499<span> s</span></p>
+              <p class="finish-caption">Winning margin · 57 laps</p>
+              <p class="finish-summary">Piastri finished more than fifteen seconds clear. Russell and Norris were separated by less than a second.</p>
+              <a href="app/?race=2025%7CBahrain&amp;drivers=PIA%2CRUS&amp;lap=57&amp;open=1#moment-heading" class="button button-primary">Open lap 57 ↗</a>
+            </div>
+            <figure class="finish-figure">
+              <figcaption>Podium gaps <span>Seconds behind the winner</span></figcaption>
+              <div class="finish-axis" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18 s</span></div>
+              <ol class="finish-lanes">
+                <li>
+                  <div class="finish-driver"><span>Oscar Piastri</span><strong>Winner</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:0.0000%"></span></div>
+                </li>
+                <li>
+                  <div class="finish-driver"><span>George Russell</span><strong>+15.499 s</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:86.1056%"></span></div>
+                </li>
+                <li>
+                  <div class="finish-driver"><span>Lando Norris</span><strong>+16.273 s</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:90.4056%"></span></div>
+                </li>
+              </ol>
+              <a class="finish-link" href="https://www.formula1.com/en/results/2025/races/1257/bahrain/race-result">Official classification ↗</a>
+            </figure>
+          </article>
         </div>
       </div>
     </section>

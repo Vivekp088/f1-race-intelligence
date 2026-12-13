@@ -58,6 +58,7 @@ class Element {
     return this.listeners.get(event)({preventDefault(){}});
   }
   focus() {}
+  scrollIntoView() { this.scrolledIntoView = true; }
   select() {}
   click() { return this.listeners.get("click")?.({preventDefault(){}}); }
   remove() {}
@@ -319,12 +320,13 @@ test("workspace uses one built explorer and keeps optional feeds off the first l
 });
 
 test("a workspace bookmark opens the race, driver pair, and selected lap", async () => {
-  const env = environment({workspace: true, sharedQuery: "?race=2025%7CBahrain&drivers=BBB%2CAAA&lap=3&open=1"});
+  const env = environment({workspace: true, sharedQuery: "?race=2025%7CBahrain&drivers=BBB%2CAAA&lap=3&open=1#moment-heading"});
   await new Promise(setImmediate);
   const get = id => env.nodes.get(id);
   assert.equal(get("load-status").dataset.state, "success");
   assert.equal(get("driver-first").value, "BBB");
   assert.equal(get("moment-lap").value, "3");
+  assert.equal(get("moment-heading").scrolledIntoView, true);
   get("moment-lap").value = "4";
   await get("moment-lap").trigger("change");
   assert.equal(new URL(get("share-url").value).searchParams.get("lap"), "4");

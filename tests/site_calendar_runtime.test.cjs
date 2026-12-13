@@ -197,25 +197,3 @@ test("tampered calendar track identifiers cannot introduce an image URL", () => 
   assert.ok(!css.includes("untrusted-99"));
   assert.deepEqual(warnings,[]);
 });
-
-
-test("v0.4 Race Weekend Control Center reuses embedded calendar and fixed circuit round", () => {
-  const {forId,expected,warnings,browser} = createEnvironment();
-  const site = fs.readFileSync(path.join(root,"site/assets/site.js"),"utf8");
-  const control = fs.readFileSync(path.join(root,"site/assets/v04.js"),"utf8");
-  vm.runInNewContext(site,browser,{filename:"site.js",timeout:2000});
-  vm.runInNewContext(control,browser,{filename:"v04.js",timeout:2000});
-  assert.equal(forId("rc-name").textContent,expected.races[0].name+" Grand Prix");
-  assert.equal(forId("rc-track").attributes["data-round"],"1");
-  assert.equal(forId("rc-zoom").attributes["data-round"],"1");
-  assert.equal(forId("rc-zoom").disabled,false);
-  assert.equal(forId("rc-sessions").children.length,3);
-  assert.match(forId("rc-time").textContent,/Mar/);
-  assert.equal(forId("rc-passport").href,"circuits/?round=1");
-  assert.equal(forId("rc-analysis").href,"demo/#historical-library",
-    "New 2027 venues must not be misrepresented as a matching 2025 Grand Prix");
-  assert.match(forId("rc-source").textContent,/Calendar verified/);
-  assert.deepEqual(warnings,[]);
-  const source = expected.races[0];
-  assert.equal(forId("rc-sprint").textContent,source.sprint ? "SPRINT WEEKEND" : "GRAND PRIX WEEKEND");
-});

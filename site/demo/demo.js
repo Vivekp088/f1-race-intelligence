@@ -328,6 +328,11 @@
         (details.warnings.length ? details.warnings.join(" · ") : "Recorded lap timing loaded") + " · Data source: OpenF1";
       $("demo-results").hidden = false;
       setStatus("Historical race loaded successfully. Scroll down to explore.", "success");
+      const bookmark = new URLSearchParams(location.search);
+      if (bookmark.get("open") === "1" && bookmark.get("race") === chosenValue &&
+          location.hash === "#moment-heading") {
+        $("moment-heading")?.scrollIntoView();
+      }
     } catch (error) {
       state = previousState || null;
       if (state) {
