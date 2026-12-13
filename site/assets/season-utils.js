@@ -89,6 +89,7 @@
     };
   }
   function dateTimeParts(race, code, locale = "en-US") {
+    if (!validRace(race)) throw new TypeError("Race data is incomplete");
     return formatInstant(race.race_start_utc, race, code, locale);
   }
   function sessionDateTimeParts(race, session, code) {
