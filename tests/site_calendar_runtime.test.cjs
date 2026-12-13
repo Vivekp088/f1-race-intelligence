@@ -58,7 +58,7 @@ class MockElement {
   }
 }
 
-function createEnvironment() {
+function createEnvironment(calendarOverride = null) {
   const elements = new Map();
   const forId = id => {
     if (!elements.has(id)) elements.set(id,new MockElement("element"));
@@ -93,7 +93,8 @@ function createEnvironment() {
   const result = html.match(/<script id="calendar-data" type="application\/json">([^<]+)<\/script>/);
   assert.ok(result,"The built HTML must contain verified calendar JSON.");
   const expected = JSON.parse(result[1]);
-  forId("calendar-data").textContent = result[1];
+  forId("calendar-data").textContent =
+    calendarOverride ? JSON.stringify(calendarOverride) : result[1];
   const warnings = [];
   // Keep the test reliable even after the actual 2027 season finishes.
   class FixedDate extends Date {
@@ -163,4 +164,28 @@ test("deployed calendar renders every circuit, session and city without fetching
   assert.equal(forId("race-grid").children.length,1);
   assert.match(forId("calendar-status").textContent,/1 of 24/);
   assert.deepEqual(warnings,[],"Browser runtime must not emit calendar errors.");
+});
+
+
+test("tampered calendar track identifiers cannot introduce an image URL", () => {
+  const html = fs.readFileSync(path.join(root,"dist/pages/index.html"),"utf8");
+  const match = html.match(/<script id="calendar-data" type="application\/json">([^<]+)<\/script>/);
+  assert.ok(match);
+  const tampered = JSON.parse(match[1]);
+  // A forged identifier matching the lexical validation must not control an
+  // image URL or alter the fixed, reviewed circuit asset associated with round 1.
+  tampered.races[0].track_id = "untrusted-99";
+  const {forId,warnings,browser} = createEnvironment(tampered);
+  const script = fs.readFileSync(path.join(root,"site/assets/site.js"),"utf8");
+  vm.runInNewContext(script,browser,{filename:"site/assets/site.js",timeout:2000});
+  assert.equal(forId("race-grid").children.length,24);
+  const art = forId("race-grid").children[0].children.find(child =>
+    child.className === "circuit-art");
+  assert.equal(art.attributes["data-round"],"1");
+  assert.equal(art.attributes.src,undefined);
+  assert.equal(art.attributes.role,"img");
+  const css = fs.readFileSync(path.join(root,"dist/pages/assets/site.css"),"utf8");
+  assert.ok(css.includes('.circuit-art[data-round="1"] {background-image:url("tracks/bahrain-1.svg");}'));
+  assert.ok(!css.includes("untrusted-99"));
+  assert.deepEqual(warnings,[]);
 });
