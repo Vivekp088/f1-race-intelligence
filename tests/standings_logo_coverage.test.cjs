@@ -30,7 +30,9 @@ test("Every published F1DB constructor on the 2016–present standings has a gen
   assert.equal(item.mark.format,"SVG",item.id+" should be original vector for 2026");
   const url=new URL(item.mark.source);
   assert.equal(url.protocol,"https:");
-  assert.equal(url.hostname,"media.formula1.com");
+  assert.ok(["media.formula1.com","web.archive.org"].includes(url.hostname));
+  if(url.hostname==="web.archive.org")
+   assert.match(url.pathname,/^\/web\/\d{14}id_\/https:\/\/www\.formula1\.com\//);
  }
 });
 test("No generic corporation or fake team logo substitutes are used",()=>{
