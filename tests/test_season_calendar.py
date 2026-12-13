@@ -58,3 +58,9 @@ def test_no_repeated_calendar_download_mutation():
     original = calendar_ics()
     assert calendar_ics() == original
     assert season_calendar()["preseason_test"]["end_date"] == "2027-02-27"
+
+
+def test_checked_in_calendar_is_in_sync():
+    from pathlib import Path
+    exported = Path(__file__).resolve().parents[1] / "data" / "f1-2027-weekends.ics"
+    assert exported.read_bytes() == calendar_ics()
