@@ -29,12 +29,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          title="Review 2027 F1 calendar against official sources"
-          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --json title --jq '.[] | select(.title == "Review 2027 F1 calendar against official sources") | .title')"
+          title="Review 2027 F1 calendar and FIA regulations"
+          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --json title --jq '.[] | select(.title == "Review 2027 F1 calendar and FIA regulations") | .title')"
           if [[ -n "$existing" ]]; then
             echo "An existing calendar review issue is already open."
             exit 0
           fi
           gh issue create --repo "$GITHUB_REPOSITORY" \
             --title "$title" \
-            --body "The weekly source checker found one or more published race names missing from the current official Formula 1 calendar page. This may be a real schedule change or a site markup change. Compare https://www.formula1.com/en/racing/2027 and https://api.fia.com/news/2027-fia-formula-one-world-championship-calendar-announced with data/calendar_2027.json and wiki/2027-Calendar.md. Do not change dates without human verification. See this workflow run for details."
+            --body "The weekly review detected a possible change in F1 calendar dates, race names, or FIA 2027 regulation issue numbers. This may be a real change or a site markup change. Review official sources: https://www.formula1.com/en/racing/2027 and https://www.fia.com/regulations/category/110; compare against data/calendar_2027.json and data/fia_2027_reference.json. Update wiki/2027-Calendar.md and wiki/FIA-Rulebook.md only after human verification. See this workflow run for details."
