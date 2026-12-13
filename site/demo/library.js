@@ -190,7 +190,10 @@
     if (deepYear !== null || key !== null) {
       const year = deepYear !== null ? deepYear : Math.min(current,2025);
       yearSelector.value = String(year);
-      loadYear(year,{key,country});
+      loadYear(year,{key,country}).then(loaded => {
+        if (loaded && key !== null && params.get("open") === "1" &&
+            Number($("library-meeting").value) === key) selectMeeting();
+      });
     }
   }
   return {validYear,normalizeMeetings,filterMeetings,selectedOption,init};

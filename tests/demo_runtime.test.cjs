@@ -59,12 +59,16 @@ class Element {
   }
   focus() {}
   select() {}
-  click() {}
+  click() { return this.listeners.get("click")?.({preventDefault(){}}); }
   remove() {}
 }
 
-function environment() {
+function environment({workspace = false, sharedQuery = ""} = {}) {
   const nodes = new Map(identifiers.map(id => [id, new Element(id === "lap-chart" || id === "tyre-chart" ? "svg" : "div")]));
+  if (workspace) {
+    nodes.set("load-details", new Element("button"));
+    nodes.set("details-status", new Element("p"));
+  }
   const selects = ["race-select", "driver-first", "driver-second", "recent-select", "story-filter", "export-kind", "moment-lap", "library-year", "library-meeting"];
   for (const name of selects) nodes.get(name).tagName = "select";
   const race = nodes.get("race-select");
@@ -101,7 +105,9 @@ function environment() {
     createElementNS(_,tag) { return new Element(tag); },
     body:new Element("body")
   };
-  const url = new URL("https://example.test/f1-race-intelligence/demo/?race=2025%7CBahrain&drivers=AAA%2CBBB");
+  const route = workspace ? "app" : "demo";
+  const url = new URL("https://example.test/f1-race-intelligence/" + route + "/" +
+    (sharedQuery || "?race=2025%7CBahrain&drivers=AAA%2CBBB"));
   const window = {location:url};
   const globals = {document,window,location:url,navigator:{clipboard:{writeText:async()=>{}}},
     localStorage:{getItem(k){return store.get(k) || null;},setItem(k,v){store.set(k,String(v));}},
@@ -260,7 +266,7 @@ test("historical library uses unique meeting keys when a country hosts multiple 
   get("library-meeting").value="1001";
   await get("library-use").trigger("click");
   assert.match(get("race-select").value,/2025\|United States\|1001/);
-  await get("load-race").trigger("click");
+  await new Promise(setImmediate);
   assert.equal(get("load-status").dataset.state,"success");
   assert.match(get("session-name").textContent,/United States Grand Prix/);
   assert.ok(env.requestUrls.some(u=>u.includes("sessions?meeting_key=1001")),
@@ -291,4 +297,49 @@ test("changing the library season discards an older in-flight response", async (
   assert.equal(get("library-meeting").children.length,1);
   assert.equal(get("library-status").dataset.state,"idle");
   assert.equal(get("library-find").disabled,false);
+});
+
+test("workspace uses one built explorer and keeps optional feeds off the first load", async () => {
+  const workspace = fs.readFileSync(path.join(root, "dist/pages/app/index.html"), "utf8");
+  assert.match(workspace, /<title>Race Workspace/);
+  assert.match(workspace, /src="..\/demo\/demo.js\?v=[a-f0-9]{12}"/);
+  assert.match(workspace, /id="load-details"/);
+  const env = environment({workspace: true}), get = id => env.nodes.get(id);
+  await get("load-race").trigger("click");
+  assert.deepEqual(env.calls, ["sessions", "drivers", "laps"]);
+  assert.equal(get("demo-results").hidden, false);
+  assert.match(get("quality-warning").textContent, /unloaded/);
+  await get("load-details").trigger("click");
+  assert.deepEqual(env.calls.slice(3), ["stints", "race_control", "pit"]);
+  assert.equal(get("load-details").disabled, true);
+  const event = get("story-list").children.find(item => item.children.some(child => child.tagName === "a"));
+  const link = event.children.find(child => child.tagName === "a");
+  await link.trigger("click");
+  assert.equal(new URL(get("share-url").value).searchParams.get("lap"), get("moment-lap").value);
+});
+
+test("a workspace bookmark opens the race, driver pair, and selected lap", async () => {
+  const env = environment({workspace: true, sharedQuery: "?race=2025%7CBahrain&drivers=BBB%2CAAA&lap=3&open=1"});
+  await new Promise(setImmediate);
+  const get = id => env.nodes.get(id);
+  assert.equal(get("load-status").dataset.state, "success");
+  assert.equal(get("driver-first").value, "BBB");
+  assert.equal(get("moment-lap").value, "3");
+  get("moment-lap").value = "4";
+  await get("moment-lap").trigger("change");
+  assert.equal(new URL(get("share-url").value).searchParams.get("lap"), "4");
+  assert.deepEqual(env.calls, ["sessions", "drivers", "laps"]);
+});
+
+test("a workspace bookmark resolves a unique meeting before loading its lap", async () => {
+  const env = environment({
+    workspace: true,
+    sharedQuery: "?race=2025%7CUnited+States%7C1001&drivers=AAA%2CBBB&lap=3&open=1"
+  });
+  await new Promise(setImmediate);
+  const get = id => env.nodes.get(id);
+  assert.equal(get("load-status").dataset.state, "success");
+  assert.match(get("session-name").textContent, /United States Grand Prix/);
+  assert.equal(get("moment-lap").value, "3");
+  assert.deepEqual(env.calls, ["meetings", "sessions", "drivers", "laps"]);
 });

@@ -144,7 +144,9 @@
     context = {state, first, second};
     const picker = $("moment-lap");
     const valid = raceLapNumbers(state.laps, [first, second]);
-    const previous = loadedRace === identity ? n(picker.value) : null;
+    const shared = new URLSearchParams(location.search);
+    const requested = state.raceValue === shared.get("race") ? n(shared.get("lap")) : null;
+    const previous = loadedRace === identity ? n(picker.value) : requested;
     picker.replaceChildren();
     for (const lap of valid) {
       const option = dom("option", "Lap " + lap);
@@ -169,7 +171,20 @@
       : "Insufficient clean laps to produce selected-driver insights. No results were estimated.";
   }
 
-  function init() { $("moment-lap").addEventListener("change", renderMoment); }
-  Object.assign(api, {render, init});
+  function selectLap(lap) {
+    const picker = $("moment-lap");
+    if (![...picker.options].some(option => option.value === String(lap))) return false;
+    picker.value = String(lap);
+    renderMoment();
+    return true;
+  }
+
+  function init() {
+    $("moment-lap").addEventListener("change", () => {
+      renderMoment();
+      root.F1DemoV03?.shareUrl();
+    });
+  }
+  Object.assign(api, {render, init, selectLap});
   root.F1DemoMoments = api;
 }(typeof window !== "undefined" ? window : {}));
