@@ -118,9 +118,6 @@
       hours:Math.floor(seconds%86400/3600), minutes:Math.floor(seconds%3600/60),
       seconds:seconds%60};
   }
-  function calendarAsset(race) {
-    return validRace(race) ? "assets/tracks/" + race.track_id + ".svg" : null;
-  }
   function icsEscape(s) {
     return String(s).replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
   }
@@ -162,5 +159,5 @@
   }
   return {ZONES,CITIES,DEFAULT_CITY,validRace,selectionInfo,zoneFor,formatInstant,
     dateTimeParts,sessionDateTimeParts,shortTime,dateAndTime,upcomingRace,countdown,
-    calendarAsset,calendarEvent};
+    calendarEvent};
 });

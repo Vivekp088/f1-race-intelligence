@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {ZONES, validRace, dateTimeParts, calendarAsset, dateAndTime} = require("../site/assets/season-utils.js");
+const {ZONES, validRace, dateTimeParts, dateAndTime} = require("../site/assets/season-utils.js");
 
 const bahrain = {
   round:1, name:"Bahrain", venue:"Sakhir", track_id:"bahrain-1",
@@ -16,11 +16,9 @@ const vegas = {
   venue_timezone:"America/Los_Angeles",race_start_utc:"2027-11-21T04:00:00Z",
 };
 
-test("race start is valid and track filenames are allowlisted", () => {
+test("race starts reject arbitrary track filenames", () => {
   assert.equal(validRace(bahrain), true);
-  assert.equal(calendarAsset(bahrain), "assets/tracks/bahrain-1.svg");
   assert.equal(validRace({...bahrain,track_id:"../evil"}), false);
-  assert.equal(calendarAsset({...bahrain,track_id:"../evil"}), null);
 });
 
 test("Bahrain starts at 11am US Eastern and 8:30pm IST", () => {

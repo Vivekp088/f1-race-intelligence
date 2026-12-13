@@ -314,7 +314,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible { 
 .race-card {min-height:295px;overflow:hidden;padding-bottom:15px;transition:border-color .18s,background-color .18s;}
 .race-card.is-sprint {padding-left:15px;}
 .race-card.is-selected {border-color:#f47d6e;background:#212936;}
-.race-card .circuit-art {width:100%;height:123px;object-fit:contain;display:block;margin:3px auto -8px;filter:drop-shadow(0 0 8px rgba(244,125,110,.15));}
+.race-card .circuit-art {width:100%;height:123px;background-position:center;background-repeat:no-repeat;background-size:contain;display:block;margin:3px auto -8px;filter:drop-shadow(0 0 8px rgba(244,125,110,.15));}
 .race-card h3 {font-size:19px;margin:2px 0 1px;}
 .circuit-city {font-size:11px;color:#9aafc1;margin-bottom:12px;}
 .race-start {border-top:1px solid #3f4b5a;margin-top:15px;padding-top:11px;display:flex;flex-direction:column;gap:3px;}
@@ -391,3 +391,29 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible { 
   .world-session-row {grid-template-columns:1fr;}
   .world-calendar-button {grid-column:1;grid-row:3;justify-self:start;}
 }
+
+/* Fixed, reviewable track artwork URLs; never sourced from calendar DOM text. */
+.race-card .circuit-art[data-round="1"] {background-image:url("tracks/bahrain-1.svg");}
+.race-card .circuit-art[data-round="2"] {background-image:url("tracks/jeddah-1.svg");}
+.race-card .circuit-art[data-round="3"] {background-image:url("tracks/melbourne-2.svg");}
+.race-card .circuit-art[data-round="4"] {background-image:url("tracks/suzuka-2.svg");}
+.race-card .circuit-art[data-round="5"] {background-image:url("tracks/shanghai-1.svg");}
+.race-card .circuit-art[data-round="6"] {background-image:url("tracks/miami-1.svg");}
+.race-card .circuit-art[data-round="7"] {background-image:url("tracks/montreal-6.svg");}
+.race-card .circuit-art[data-round="8"] {background-image:url("tracks/monaco-6.svg");}
+.race-card .circuit-art[data-round="9"] {background-image:url("tracks/portimao-1.svg");}
+.race-card .circuit-art[data-round="10"] {background-image:url("tracks/silverstone-8.svg");}
+.race-card .circuit-art[data-round="11"] {background-image:url("tracks/spielberg-3.svg");}
+.race-card .circuit-art[data-round="12"] {background-image:url("tracks/spa-francorchamps-4.svg");}
+.race-card .circuit-art[data-round="13"] {background-image:url("tracks/hungaroring-3.svg");}
+.race-card .circuit-art[data-round="14"] {background-image:url("tracks/monza-7.svg");}
+.race-card .circuit-art[data-round="15"] {background-image:url("tracks/madring-1.svg");}
+.race-card .circuit-art[data-round="16"] {background-image:url("tracks/baku-1.svg");}
+.race-card .circuit-art[data-round="17"] {background-image:url("tracks/istanbul-1.svg");}
+.race-card .circuit-art[data-round="18"] {background-image:url("tracks/marina-bay-4.svg");}
+.race-card .circuit-art[data-round="19"] {background-image:url("tracks/austin-1.svg");}
+.race-card .circuit-art[data-round="20"] {background-image:url("tracks/mexico-city-3.svg");}
+.race-card .circuit-art[data-round="21"] {background-image:url("tracks/interlagos-2.svg");}
+.race-card .circuit-art[data-round="22"] {background-image:url("tracks/las-vegas-1.svg");}
+.race-card .circuit-art[data-round="23"] {background-image:url("tracks/lusail-1.svg");}
+.race-card .circuit-art[data-round="24"] {background-image:url("tracks/yas-marina-2.svg");}
