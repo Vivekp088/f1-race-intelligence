@@ -33,6 +33,6 @@ The script updates only the Markdown files present in `wiki/`; it leaves indepen
 
 ## Update policy
 
-When a source changes, update **data/calendar_2027.json** and the corresponding `wiki/2027-Calendar.md` together, run tests, and review the official source. Re-run the Wiki publisher after merging the changes. Do not silently modify race dates based on unverified automated parsing.
+When a calendar source changes, update **data/calendar_2027.json** and the corresponding `wiki/2027-Calendar.md` together, regenerate the .ics export, run tests, and review the official source. If the FIA releases a new regulation issue, review **data/fia_2027_reference.json** and **wiki/FIA-Rulebook.md** before editing. Re-run the Wiki publisher after merging the changes. Do not silently modify race dates based on unverified automated parsing.
 
 The Wiki itself is not automatically published until the initial page has been created and the maintainer performs the publishing step.
