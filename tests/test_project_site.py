@@ -44,6 +44,7 @@ class ProjectSiteTests(unittest.TestCase):
             "data/f1-2027-weekends.ics", ".nojekyll",
             "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
             "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
+            "standings/index.html", "standings/standings.css", "standings/standings.js",
             "assets/season-utils.js",
         ]
         for path in expected:
@@ -194,6 +195,31 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn('data-round="0"', page)
         self.assertNotIn("<!-- @CALENDAR_DATA_JSON@ -->", page)
         self.assertIn("not animated telemetry", page.lower())
+
+    def test_standings_archive_is_versioned_and_linked(self) -> None:
+        self.assertIn('href="standings/"', self.html)
+        page = (OUTPUT / "standings/index.html").read_text(encoding="utf-8")
+        for attribute, asset in (
+            ("href", "../assets/site.css"),
+            ("href", "./standings.css"),
+            ("src", "./standings.js"),
+        ):
+            data = (OUTPUT / "standings" / asset).read_bytes()
+            digest = hashlib.sha256(data).hexdigest()[:12]
+            self.assertIn(f'{attribute}="{asset}?v={digest}"', page)
+        for name in ("standings-year", "standings-drivers", "standings-constructors",
+                     "standings-lead-gap", "standings-body", "standings-years",
+                     "standings-freshness"):
+            self.assertIn(f'id="{name}"', page)
+        self.assertIn("CC BY-NC-SA 4.0", page)
+        self.assertIn("not official team logos", page.lower())
+
+    def test_circuit_passport_copy_is_accessible_and_not_technical(self) -> None:
+        page = (OUTPUT / "circuits/index.html").read_text(encoding="utf-8")
+        self.assertIn('<div class="passport-track-caption">2027 SEASON</div>', page)
+        self.assertNotIn("REVIEWED STATIC CIRCUIT ARTWORK", page)
+        self.assertNotIn("`?round=`", page)
+        self.assertIn("copy the page address", page)
 
     def test_no_secrets_or_personal_paths_in_public_files(self) -> None:
         readable = [OUTPUT / "index.html", OUTPUT / "assets/site.js", OUTPUT / "assets/site.css"]
