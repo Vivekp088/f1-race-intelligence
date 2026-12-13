@@ -290,3 +290,53 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible { 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* 2027 Circuit Explorer: stationary CC BY outlines and source-verified world times. */
+.zone-control {display:flex;flex-direction:column;gap:4px;color:#aebdcc;font-size:10px;font-weight:750;white-space:nowrap;letter-spacing:.03em;}
+.zone-control select {min-width:159px;max-width:196px;}
+.world-times {margin:23px 0 24px;padding:25px;border:1px solid #465466;border-radius:10px;background:linear-gradient(135deg,#202632 0%,#151f2b 100%);}
+.world-times-head {display:flex;gap:20px;align-items:start;justify-content:space-between;}
+.world-times-head .section-label {margin:0 0 5px;font-size:10px;}
+.world-times-head h3 {font-size:clamp(22px,3vw,32px);font-weight:780;letter-spacing:-.045em;line-height:1.25;margin:0;}
+.world-times-head h3 span {font-size:15px;color:#9aabb9;white-space:nowrap;letter-spacing:0;}
+.world-times-head p {margin:8px 0 0;color:#aebdca;font-size:12px;}
+.world-times-head a {font-size:11px;color:#f2ae9b;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;}
+.world-times-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:21px;}
+.world-time-card {padding:16px 15px;background:#131c27;border:1px solid #3a4a59;border-radius:7px;min-height:142px;display:flex;flex-direction:column;}
+.world-time-card.is-highlighted {border-color:#f47d6e;box-shadow:inset 0 2px #f47d6e;}
+.world-time-label {font-size:10px;font-weight:850;color:#f6b5a2;letter-spacing:.13em;text-transform:uppercase;}
+.world-time-value {font-size:clamp(21px,2.6vw,30px);font-weight:840;letter-spacing:-.045em;line-height:1.2;margin-top:14px;font-variant-numeric:tabular-nums;}
+.world-time-date {font-size:11px;color:#e1e6eb;margin-top:5px;font-variant-numeric:tabular-nums;}
+.world-time-location {font-size:10px;color:#95a6b6;margin-top:auto;padding-top:10px;}
+.time-accuracy-note,.track-attribution {font-size:11px;color:#a3b3c0;line-height:1.7;margin:16px 0 0;}
+.track-attribution a {color:#f4baa7;text-decoration:underline;text-underline-offset:3px;}
+.race-card {min-height:295px;overflow:hidden;padding-bottom:15px;transition:border-color .18s,background-color .18s;}
+.race-card.is-sprint {padding-left:15px;}
+.race-card.is-selected {border-color:#f47d6e;background:#212936;}
+.race-card .circuit-art {width:100%;height:123px;object-fit:contain;display:block;margin:3px auto -8px;filter:drop-shadow(0 0 8px rgba(244,125,110,.15));}
+.race-card h3 {font-size:19px;margin:2px 0 1px;}
+.circuit-city {font-size:11px;color:#9aafc1;margin-bottom:12px;}
+.race-start {border-top:1px solid #3f4b5a;margin-top:15px;padding-top:11px;display:flex;flex-direction:column;gap:3px;}
+.race-start-label {font-size:9px;color:#f2ab98;letter-spacing:.1em;font-weight:800;text-transform:uppercase;}
+.race-start-time {font-size:12px;font-weight:730;color:#eaf0f3;font-variant-numeric:tabular-nums;line-height:1.5;}
+.race-expand {border:0;background:transparent;color:#f6baa9;font-size:11px;font-weight:750;text-align:left;margin-top:9px;padding:5px 0;align-self:start;}
+.race-expand:hover,.race-expand:focus-visible {color:#fff;text-decoration:underline;}
+@media (max-width:1110px) {
+  .world-times-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .calendar-controls {flex-wrap:wrap;}
+}
+@media (max-width:520px) {
+  .world-times {padding:17px;}
+  .world-times-head {flex-direction:column;gap:11px;}
+  .world-times-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .world-time-card {padding:13px 11px;min-height:134px;}
+  .world-time-value {font-size:22px;}
+  .calendar-controls {display:grid;grid-template-columns:1fr 1fr;}
+  .zone-control {grid-column:1/-1;}
+  .zone-control select {max-width:none;width:100%;}
+  .race-card .circuit-art {height:160px;}
+}
+@media (max-width:355px) {
+  .world-times-grid {grid-template-columns:1fr;}
+}
