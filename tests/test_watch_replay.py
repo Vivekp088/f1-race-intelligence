@@ -21,6 +21,7 @@ class ArchiveTests(unittest.TestCase):
         session=SimpleNamespace(session_start_time=pd.Timedelta(seconds=300),results=pd.DataFrame({'Position':[1],'Abbreviation':['NOR'],'TeamName':['McLaren'],'Points':[25],'Status':['Finished']}))
         with patch('views.watch_replay.race_catalogue',return_value=[race]),patch('views.watch_replay.load_fastf1',return_value=session),patch('views.watch_replay.race_replay.render') as replay:
             app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20).run()
+            app.sidebar.selectbox[0].set_value('Watch & follow').run()
             app.sidebar.radio[0].set_value('Watch & Replay').run()
             next(b for b in app.button if b.label=='Find previous races').click().run()
             next(b for b in app.button if b.label=='Load this race’s data').click().run()

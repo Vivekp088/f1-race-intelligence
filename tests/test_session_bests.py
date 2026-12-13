@@ -15,7 +15,7 @@ class SessionBestsTests(unittest.TestCase):
         board=pd.DataFrame([{'name_acronym':'VER','duration_sector_1':20.0}])
         self.assertTrue(all(value=='—' for _,value,_ in bests(board)))
     def test_logo_fallback(self):
-        self.assertTrue(logo_uri('Red Bull Racing').startswith('data:image/webp;base64,'))
+        self.assertEqual(logo_uri('Red Bull Racing'),'')  # Licensed team artwork is not distributed
         self.assertEqual(logo_uri('Unknown team'),'')
     def test_observed_path_resets_with_session(self):
         stream=F1TVStream(SimpleNamespace(value='fixture',is_valid=lambda:True))

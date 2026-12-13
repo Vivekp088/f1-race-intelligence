@@ -22,6 +22,7 @@ class OpenF1Views(unittest.TestCase):
         def fake(endpoint, params): return [SESSION] if endpoint == 'sessions' else DATA.get(endpoint, [])
         with patch('views.openf1_pages.historical', side_effect=fake):
             app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py')).run()
+            app.sidebar.selectbox[0].set_value('Watch & follow').run()
             app.sidebar.radio[0].set_value('Live Timing').run()
             next(b for b in app.button if b.label == 'Find OpenF1 sessions').click().run()
             for page in ['Live Timing','Race Control & Weather','Team Radio']:
