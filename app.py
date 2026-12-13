@@ -186,8 +186,14 @@ with st.sidebar:
             "Grand Prix", events,
             format_func=lambda x: f"Round {x[0]} · {x[1]}"
         )
-        chosen_code = st.selectbox("Session", ["R", "Q"],
-                                   format_func=lambda x: "Race" if x == "R" else "Qualifying")
+        chosen_code = st.selectbox(
+            "Session", ["R", "Q", "FP1", "FP2", "FP3", "S", "SQ"],
+            format_func=lambda x: {
+                "R": "Race", "Q": "Qualifying", "FP1": "Practice 1",
+                "FP2": "Practice 2", "FP3": "Practice 3",
+                "S": "Sprint", "SQ": "Sprint Qualifying",
+            }[x],
+        )
         if st.button("Load FastF1 session", type="primary", width="stretch"):
             st.session_state["loaded_selection"] = (year, chosen[0], chosen_code)
     st.divider()
@@ -242,7 +248,12 @@ def historical_openf1(endpoint: str, key: int) -> list[dict]:
 
 def choose_openf1_race(label: str, key: str) -> dict | None:
     year = st.selectbox(f"{label} season", [2025, 2026, 2024, 2023], key=f"{key}_year")
-    races = openf1_session_list(year)
+    session_type = st.selectbox(
+        f"{label} session type",
+        ["Race", "Qualifying", "Sprint", "Sprint Qualifying", "Practice 1", "Practice 2", "Practice 3"],
+        key=f"{key}_type",
+    )
+    races = openf1_session_list(year, session_type)
     if not races:
         st.info("No sessions available for that season.")
         return None
@@ -307,9 +318,15 @@ with tab_replay:
 
                 @st.fragment(run_every="1s")
                 def replay_controls():
-                    # Each tick advances one sampled (~15s) frame when playing.
+                    # Each tick advances sampled (~15s) frames, not interpolated GPS.
+                    playback_step = st.select_slider(
+                        "Replay speed (approximate session seconds per wall-clock second)",
+                        options=[15, 30, 60, 120],
+                        value=30,
+                        key=f"speed_{replay_key}",
+                    )
                     if st.session_state[play_key]:
-                        new_index = min(st.session_state[frame_key] + 1, len(frames) - 1)
+                        new_index = min(st.session_state[frame_key] + playback_step // 15, len(frames) - 1)
                         st.session_state[frame_key] = new_index
                         if new_index == len(frames) - 1:
                             st.session_state[play_key] = False
