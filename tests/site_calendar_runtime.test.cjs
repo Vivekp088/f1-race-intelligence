@@ -94,11 +94,18 @@ function createEnvironment() {
   const expected = JSON.parse(result[1]);
   forId("calendar-data").textContent = result[1];
   const warnings = [];
+  // Keep the test reliable even after the actual 2027 season finishes.
+  class FixedDate extends Date {
+    constructor(...args) {
+      super(...(args.length ? args : ["2026-12-13T12:00:00Z"]));
+    }
+    static now() { return Date.parse("2026-12-13T12:00:00Z"); }
+  }
   const browser = {
     document:doc,
     window:{F1Season:season},
     console:{log(){},warn(...args){warnings.push(args.join(" "));},error(...args){warnings.push(args.join(" "));}},
-    Intl,Date,Map,Set,Array,Object,Number,String,JSON,
+    Intl,Date:FixedDate,Map,Set,Array,Object,Number,String,JSON,
     navigator:{},
     fetch(){ throw Error("Embedded calendar should not make an HTTP request."); },
     setInterval(){ return 1; },
