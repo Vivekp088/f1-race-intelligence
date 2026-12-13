@@ -20,4 +20,4 @@ flowchart LR
     F --> G["Merge"]
 ```
 
-Read [CONTRIBUTING.md](https://github.com/Vivekp088/f1-race-intelligence/blob/main/CONTRIBUTING.md) and [SECURITY.md](https://github.com/Vivekp088/f1-race-intelligence/blob/main/SECURITY.md). Never submit passwords, session cookies, private caches, proprietary media, or copied official regulation PDFs.
+Read [CONTRIBUTING.md](https://github.com/Vivekp088/f1-race-intelligence/blob/main/.github/CONTRIBUTING.md) and [SECURITY.md](https://github.com/Vivekp088/f1-race-intelligence/blob/main/.github/SECURITY.md). Never submit passwords, session cookies, private caches, proprietary media, or copied official regulation PDFs.

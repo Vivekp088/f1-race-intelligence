@@ -31,19 +31,19 @@
     mac: [
       "git clone https://github.com/Vivekp088/f1-race-intelligence.git",
       "cd f1-race-intelligence",
-      "bash setup_mac.sh",
+      "bash scripts/setup/setup_mac.sh",
       ".venv/bin/python -m streamlit run app.py"
     ].join("\n"),
     win: [
       "git clone https://github.com/Vivekp088/f1-race-intelligence.git",
       "cd f1-race-intelligence",
-      "powershell -ExecutionPolicy Bypass -File .\\setup_windows.ps1",
+      "powershell -ExecutionPolicy Bypass -File .\\scripts/setup/setup_windows.ps1",
       ".\\.venv\\Scripts\\python.exe -m streamlit run app.py"
     ].join("\n"),
     linux: [
       "git clone https://github.com/Vivekp088/f1-race-intelligence.git",
       "cd f1-race-intelligence",
-      "bash setup_linux.sh",
+      "bash scripts/setup/setup_linux.sh",
       ".venv/bin/python -m streamlit run app.py"
     ].join("\n"),
     docker: [

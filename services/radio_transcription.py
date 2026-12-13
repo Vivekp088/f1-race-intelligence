@@ -86,7 +86,7 @@ def transcribe(url):
             return existing
         ffmpeg=shutil.which('ffmpeg')
         if not ENGINE.is_file() or not MODEL.is_file() or not ffmpeg:
-            raise ValueError('Local transcription is not installed. Run bash setup_radio_local.sh in the project terminal.')
+            raise ValueError('Local transcription is not installed. Run bash scripts/setup/setup_radio_local.sh in the project terminal.')
         with tempfile.TemporaryDirectory(prefix='f1-radio-') as directory:
             folder=Path(directory)
             audio,wav,prefix=folder/'clip.mp3',folder/'clip.wav',folder/'transcript'
