@@ -86,27 +86,46 @@
     $("standings-status").dataset.status=status || "info";
   }
   function teamMark(id,name) {
-    const mark=node("span","standings-identity-mark",badgeLetters(name));
+    const mark=node("span","standings-identity-mark");
     mark.style.setProperty("--identity-color",teamColor(id));
     mark.setAttribute("aria-hidden","true");
     const record=window.F1TeamLogos?.get?.(id,selectedYear);
-    if(record){
-      mark.classList.add("logo-slot");
-      mark.classList.add(record.shape==="portrait"?"logo-portrait":"logo-wide");
-      const image=node("img","standings-team-logo");
+    if(!record){
+      // Never pretend an initials badge is the real team's historic identity.
+      mark.classList.add("logo-unavailable");
+      mark.textContent="Logo unavailable";
+      return mark;
+    }
+    mark.classList.add("logo-slot","logo-wide");
+    function imageFor(variant,mode){
+      const image=node("img","standings-team-logo"+(mode?" standings-logo-"+mode:""));
       image.alt="";
       image.loading="lazy";
       image.decoding="async";
       image.referrerPolicy="no-referrer";
-      image.title=record.label+" · "+record.format+" · "+record.scope+" · Source: Wikimedia Commons";
-      image.src=window.F1TeamLogos.url(record);
+      image.title=record.label+" · "+record.year+" official team mark · "+record.format;
+      image.src=variant;
       image.addEventListener("load",()=>mark.classList.add("has-logo"));
       image.addEventListener("error",()=>{
+        // The archived mark is immutable; the original F1 URL is a genuine
+        // secondary source, not a generated approximation.
+        if(!image.dataset.triedOriginal && record.source!==variant){
+          image.dataset.triedOriginal="true";
+          image.src=record.source;
+          return;
+        }
         image.remove();
-        mark.classList.remove("logo-slot","logo-portrait","logo-wide","has-logo");
+        if(!mark.querySelector?.("img")){
+          mark.classList.add("logo-unavailable");
+          mark.textContent="Logo unavailable";
+        }
       });
       mark.append(image);
     }
+    if(record.variants.light!==record.variants.dark){
+      imageFor(record.variants.light,"light");
+      imageFor(record.variants.dark,"dark");
+    }else imageFor(record.variants.default,null);
     return mark;
   }
   function renderLogoCredits() {
@@ -115,13 +134,17 @@
     list.replaceChildren();
     for(const record of window.F1TeamLogos.sources(selectedYear)){
       const li=node("li");
-      const caption=record.label+" · "+record.format+
-        (record.scope==="team"?"":" · brand mark");
-      const a=node("a","",caption);
-      a.href=record.source;
+      const a=node("a","",record.label+" · "+record.year+" · "+record.format);
+      a.href=record.archive_url;
       a.target="_blank";
       a.rel="noopener noreferrer";
+      a.title="Review archived original team image";
       li.append(a);
+      const origin=node("a","standings-logo-origin"," F1 source");
+      origin.href=record.source;
+      origin.target="_blank";
+      origin.rel="noopener noreferrer";
+      li.append(origin);
       list.append(li);
     }
     if(!list.children.length){
