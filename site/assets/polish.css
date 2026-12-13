@@ -391,3 +391,23 @@ a:not(.button){text-underline-offset:3px;}
 @media(prefers-reduced-motion:reduce){
   .track-zoom-stage .circuit-art{transition:none;}
 }
+
+/* Final contrast/accessibility refinements, including headings and hyperlinks. */
+:root[data-theme=light] .brand-label>span{color:var(--ui-primary)!important;}
+:root[data-theme=light] .nav-github:hover{color:#fff!important;background:#305b72!important;}
+:root[data-theme=light] .hero .eyebrow,
+:root[data-theme=light] .section-label{color:#aa4a40!important;}
+:root[data-theme=light] .rc-time-city,
+:root[data-theme=light] .rc-source-title,
+:root[data-theme=light] .passport-track-caption{color:#48677c!important;}
+:root[data-theme=light] .rc-countdown,
+:root[data-theme=light] #rc-countdown{color:#a5453b!important;}
+:root[data-theme=light] .track-zoom-value{color:#18394e!important;}
+:root[data-theme=light] .track-zoom-help{color:#3c5b70!important;}
+:root[data-theme=light] .track-zoom-stage .circuit-art{filter:drop-shadow(0 2px 3px rgba(48,69,82,.18));}
+:root[data-theme=light] .standings-table .standings-gap-cell{color:#40596a!important;}
+:root[data-theme=light] .standings-logo-links a,
+:root[data-theme=light] .standings-credits-bar>a{color:#126881!important;}
+:root[data-theme=light] .history-legend legend{color:#23475c!important;}
+:root[data-theme=light] .history-chart-panel #history-svg text{fill:var(--graph-text,#36556b)!important;}
+:root[data-theme=light] .history-chart-panel #history-svg line{stroke:var(--graph-grid,#bacbdb)!important;}
