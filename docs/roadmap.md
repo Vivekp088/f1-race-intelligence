@@ -42,3 +42,12 @@ This roadmap describes directions, **not promises or delivery dates**. Open an i
 - Add tests for missing session data and unusual tyre compounds.
 - Improve alternative text for charts and diagrams.
 - Document a completed race with public, non-sensitive sample data.
+
+## 2027 references and community Wiki
+
+- [x] Official 2027 weekend calendar with 24 Grands Prix and 10 Sprint hosts
+- [x] Calendar download, visual timeline and FIA regulation links in the dashboard
+- [x] Version-controlled Wiki pages and safe Git publishing helper
+- [x] Weekly advisory check for changes to public Formula 1/FIA source pages
+- [ ] Activate the GitHub Wiki's first Home page and publish prepared Wiki content
+- [ ] Add verified start times as a separate data layer only when sourced and maintained
