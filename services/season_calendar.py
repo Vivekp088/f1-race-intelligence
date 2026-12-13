@@ -84,6 +84,7 @@ def calendar_ics() -> bytes:
         end_exclusive = date.fromisoformat(race["end_date"]) + timedelta(days=1)
         lines.extend([
             "BEGIN:VEVENT",
+            "DTSTAMP:20261212T000000Z",
             f'UID:2027-f1-round-{race["round"]}@f1-race-intelligence',
             f'DTSTART;VALUE=DATE:{start:%Y%m%d}',
             f'DTEND;VALUE=DATE:{end_exclusive:%Y%m%d}',
@@ -93,7 +94,15 @@ def calendar_ics() -> bytes:
             "END:VEVENT",
         ])
     lines.append("END:VCALENDAR")
-    # RFC 5545 mandates CRLF and folding; lines here are short enough to fit
-    # an iCalendar physical line except URLs/descriptions on exceptionally
-    # long event names. UTF-8 compatible parsers support these values.
-    return ("\r\n".join(lines) + "\r\n").encode("utf-8")
+    # RFC 5545 line folding: limit UTF-8 lines to 75 octets. The next
+    # physical line starts with a single space to indicate continuation.
+    physical = []
+    for line in lines:
+        current = ""
+        for char in line:
+            if len((current + char).encode("utf-8")) > 75:
+                physical.append(current)
+                current = " "
+            current += char
+        physical.append(current)
+    return ("\r\n".join(physical) + "\r\n").encode("utf-8")
