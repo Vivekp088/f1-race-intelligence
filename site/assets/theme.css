@@ -1,0 +1,122 @@
+/* Color modes across homepage, Circuit Passport, Demo and Standings.
+   Base CSS remains the original dark design; this file overrides backgrounds
+   and typography only when data-theme=light. Contrast preserves readability. */
+.f1-theme-control{display:flex;align-items:center;gap:7px;flex:0 0 auto;}
+.f1-theme-label{font-size:10px!important;letter-spacing:.08em;font-weight:800;color:#adc1d0;}
+.f1-theme-select{min-width:86px;min-height:34px;border-radius:6px;border:1px solid #53677b;
+ color:#f3f5f8;background:#1d2c3a;padding:5px 8px;font-size:11px!important;font-weight:750;}
+.f1-theme-select:focus-visible{outline:3px solid #9fcdf0;outline-offset:2px;}
+:root[data-theme=light]{
+  color-scheme:light;--bg:#f2f5f9;--surface:#fff;--surface-2:#edf2f7;
+  --line:#c5d1dc;--line-light:#aabaca;--ink:#152537;--muted:#526a7a;
+  --low:#617b8b;--accent:#ce493a;--accent-soft:#ad3b30;--cyan:#166e75;
+}
+:root[data-theme=light] body{background:#f2f5f9;color:#142436;}
+:root[data-theme=light] .site-header,
+:root[data-theme=light] .site-nav,
+:root[data-theme=light] .footer{background:#f9fbfd!important;color:#183047!important;border-color:#cad4dd!important;}
+:root[data-theme=light] .brand-label,
+:root[data-theme=light] .brand-label span,
+:root[data-theme=light] .site-nav a,
+:root[data-theme=light] .demo-nav a,
+:root[data-theme=light] .passport-nav a,
+:root[data-theme=light] .standings-nav a{color:#20354a!important;}
+:root[data-theme=light] .f1-theme-label{color:#435a6b;}
+:root[data-theme=light] .f1-theme-select{background:white;color:#142436;border-color:#99afc0;}
+:root[data-theme=light] .hero,
+:root[data-theme=light] .race-center-section{background:#eef3f8!important;color:#182b3d!important;}
+:root[data-theme=light] .race-center-head h2,
+:root[data-theme=light] .rc-primary h3,
+:root[data-theme=light] .rc-time,
+:root[data-theme=light] .passport-info h2,
+:root[data-theme=light] .standings-main h1,
+:root[data-theme=light] .demo-main h1,
+:root[data-theme=light] .standings-highlight h2{color:#152b42!important;}
+:root[data-theme=light] .hero-intro,
+:root[data-theme=light] .demo-intro,
+:root[data-theme=light] .passport-intro,
+:root[data-theme=light] .race-center-head p,
+:root[data-theme=light] .standings-hero p{color:#405a70!important;}
+:root[data-theme=light] .race-card,
+:root[data-theme=light] .rc-main,
+:root[data-theme=light] .rc-timing,
+:root[data-theme=light] .passport-visual,
+:root[data-theme=light] .passport-info,
+:root[data-theme=light] .passport-facts div,
+:root[data-theme=light] .passport-index-item,
+:root[data-theme=light] .standings-promo-inner,
+:root[data-theme=light] .standings-highlight,
+:root[data-theme=light] .standings-hero-panel,
+:root[data-theme=light] .standings-table-wrap,
+:root[data-theme=light] .standings-year-card,
+:root[data-theme=light] .standings-sources,
+:root[data-theme=light] .data-panel,
+:root[data-theme=light] .historical-library,
+:root[data-theme=light] .showcase-grid>div,
+:root[data-theme=light] .detail-panel,
+:root[data-theme=light] .compare-section,
+:root[data-theme=light] .notice,
+:root[data-theme=light] .passport-disclaimer,
+:root[data-theme=light] .standings-licence-note{background:#ffffff!important;color:#22384b!important;border-color:#c2d0dd!important;}
+:root[data-theme=light] .rc-primary p,
+:root[data-theme=light] .rc-location,
+:root[data-theme=light] .rc-location strong,
+:root[data-theme=light] .rc-disclaimer,
+:root[data-theme=light] .rc-session-time,
+:root[data-theme=light] .rc-session-name,
+:root[data-theme=light] .passport-venue,
+:root[data-theme=light] .passport-sessions,
+:root[data-theme=light] .passport-facts dd,
+:root[data-theme=light] .passport-facts dt,
+:root[data-theme=light] .passport-track-caption,
+:root[data-theme=light] .passport-credit,
+:root[data-theme=light] .passport-source,
+:root[data-theme=light] .standings-hero-panel strong,
+:root[data-theme=light] .standings-hero-panel span,
+:root[data-theme=light] .standings-licence-note,
+:root[data-theme=light] .standings-note,
+:root[data-theme=light] .standings-team-name,
+:root[data-theme=light] .standings-name,
+:root[data-theme=light] .standings-context,
+:root[data-theme=light] .standings-table-meta,
+:root[data-theme=light] .standings-promo p,
+:root[data-theme=light] .standings-sources p,
+:root[data-theme=light] .chart-note,
+:root[data-theme=light] .showcase-grid strong,
+:root[data-theme=light] .showcase-grid span,
+:root[data-theme=light] .demo-main .kicker{color:#345066!important;}
+:root[data-theme=light] .standings-table th{background:#e5ecf3!important;color:#344e60;}
+:root[data-theme=light] .standings-table td{border-color:#d8e1ea;color:#234055;}
+:root[data-theme=light] .standings-table tr:nth-child(even){background:#f1f5f9!important;}
+:root[data-theme=light] .standings-table tr:hover{background:#e3eef8!important;}
+:root[data-theme=light] .standings-points-cell strong,
+:root[data-theme=light] .standings-leader-grid>div>strong,
+:root[data-theme=light] .standings-year-card strong,
+:root[data-theme=light] .standings-year-card span{color:#152537!important;}
+:root[data-theme=light] .standings-identity-mark{background:color-mix(in srgb,var(--identity-color) 25%,white);color:#12314d;}
+:root[data-theme=light] .passport-controls select,
+:root[data-theme=light] .standings-controls select,
+:root[data-theme=light] .standings-controls input,
+:root[data-theme=light] .library-controls input,
+:root[data-theme=light] .library-controls select,
+:root[data-theme=light] .library-results select,
+:root[data-theme=light] .demo-main select,
+:root[data-theme=light] .demo-main input:not([type=checkbox]){background:#f8fbfd!important;color:#182e41!important;border-color:#9ab0c2!important;}
+:root[data-theme=light] .standings-refresh,
+:root[data-theme=light] .passport-reminder,
+:root[data-theme=light] .standings-tabs,
+:root[data-theme=light] .standings-tabs button,
+:root[data-theme=light] .mini-button,
+:root[data-theme=light] .demo-tabs a{background:#e5ecf3!important;color:#243b4f!important;border-color:#b0c1d0!important;}
+:root[data-theme=light] .standings-tabs button.selected,
+:root[data-theme=light] .demo-tabs a:focus-visible{background:#c9d9e7!important;}
+:root[data-theme=light] .passport-index-item.active,
+:root[data-theme=light] .standings-year-card.active{border-color:#bf4d41!important;background:#fbecea!important;}
+:root[data-theme=light] .story-list strong,
+:root[data-theme=light] .story-list span,
+:root[data-theme=light] .insights-list strong,
+:root[data-theme=light] .insights-list span{color:#1c3448!important;}
+:root[data-theme=light] .insights-list li{background:#f0f4f9;}
+:root[data-theme=light] .button.button-outline{border-color:#648198;color:#224c5a;}
+@media(max-width:1030px){.f1-theme-control{gap:5px;}.f1-theme-label{font-size:9px!important;}}
+@media(max-width:720px){.f1-theme-control{padding:8px 0;}}
