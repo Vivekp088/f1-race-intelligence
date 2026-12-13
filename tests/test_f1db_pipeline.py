@@ -17,7 +17,7 @@ def csv_text(rows):
 def fixtures(last=2021):
     data={
         "drivers":[
-            {"id":"driver_one","name":"Driver One","fullName":"Driver One","firstName":"Driver","lastName":"One"},
+            {"id":"driver_one","name":"Kimi Antonelli","fullName":"Andrea Kimi Antonelli","firstName":"Kimi","lastName":"Antonelli"},
             {"id":"driver_two","name":"Driver Two","fullName":"Driver Two","firstName":"Driver","lastName":"Two"},
         ],
         "constructors":[{"id":"ferrari","name":"Ferrari"},{"id":"mercedes","name":"Mercedes"}],
@@ -64,6 +64,8 @@ class F1DBTests(unittest.TestCase):
         driver=snapshot["seasons"]["2021"]["drivers"]
         self.assertEqual(driver["round"],2)
         self.assertEqual(driver["rows"][0]["points"],60)
+        self.assertEqual(driver["rows"][0]["name"], "Kimi Antonelli")
+        self.assertNotIn("Andrea ", driver["rows"][0]["name"])
         self.assertEqual(driver["rows"][0]["wins"],2)
         self.assertEqual(driver["rows"][0]["teams"][0]["name"],"Ferrari")
         self.assertEqual([r["round"] for r in driver["history"]],[1,2])
