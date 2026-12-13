@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
 import json
 import shutil
 
@@ -77,6 +78,34 @@ def build() -> Path:
             raise FileNotFoundError(file)
         shutil.copy2(file, OUTPUT / "assets" / file.name)
     (OUTPUT / ".nojekyll").touch()
+
+    # Bundle the calendar into the deployed document. A user must never see a
+    # broken season because the HTML, JS and JSON were cached from different
+    # deployments. Keep the standalone JSON too, for scripts and direct links.
+    page = OUTPUT / "index.html"
+    html = page.read_text(encoding="utf-8")
+    placeholder = "<!-- @CALENDAR_DATA_JSON@ -->"
+    if html.count(placeholder) != 1:
+        raise ValueError("Homepage is missing its unique calendar-data slot.")
+    # Escape '<' to ensure calendar fields cannot terminate the script element.
+    payload = json.dumps(data, separators=(",", ":"), ensure_ascii=True).replace("<", "\\u003c")
+    html = html.replace(
+        placeholder,
+        '<script id="calendar-data" type="application/json">' + payload + "</script>",
+    )
+    # Content-addressed assets prevent browsers/CDNs from pairing new HTML
+    # with old cached helpers, which previously hid the calendar and tracks.
+    for asset, attribute in (
+        ("assets/season-utils.js", "src"),
+        ("assets/site.js", "src"),
+        ("assets/site.css", "href"),
+    ):
+        digest = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
+        literal = f'{attribute}="{asset}"'
+        if html.count(literal) != 1:
+            raise ValueError(f"Homepage does not reference {asset} exactly once.")
+        html = html.replace(literal, f'{attribute}="{asset}?v={digest}"')
+    page.write_text(html, encoding="utf-8")
 
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",

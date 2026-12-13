@@ -1,0 +1,158 @@
+"use strict";
+/* Offline browser-runtime smoke test, no npm dependencies or external HTTP.
+ * Proves that the actual deployed HTML payload and browser JavaScript load
+ * 24 circuit cards, a countdown and race sessions in a minimal DOM.
+ */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const root = path.resolve(__dirname, "..");
+const season = require("../site/assets/season-utils.js");
+
+class MockElement {
+  constructor(tagName = "div") {
+    this.tagName = tagName;
+    this.children = [];
+    this.listeners = new Map();
+    this.attributes = {};
+    this.className = "";
+    this.dataset = {};
+    this.value = "";
+    this.checked = false;
+    this.hidden = false;
+    this._text = "";
+    this.classList = {
+      add() {},
+      remove() {},
+      toggle() { return true; }
+    };
+  }
+  set textContent(value) {
+    this._text = String(value);
+    this.children = [];
+  }
+  get textContent() {
+    return this._text + this.children.map(item => item.textContent || "").join("");
+  }
+  append(...items) {
+    for (const item of items) {
+      if (item.tagName === "#fragment") this.children.push(...item.children);
+      else this.children.push(item);
+    }
+  }
+  replaceChildren(...items) {
+    this.children = [];
+    this._text = "";
+    this.append(...items);
+  }
+  setAttribute(name,value) { this.attributes[name] = String(value); }
+  addEventListener(name,callback) { this.listeners.set(name,callback); }
+  querySelectorAll() { return []; }
+  scrollIntoView() {}
+  trigger(name) {
+    const handler = this.listeners.get(name);
+    assert.ok(handler, "Missing " + name + " handler for " + this.tagName);
+    handler({preventDefault(){}});
+  }
+}
+
+function createEnvironment() {
+  const elements = new Map();
+  const forId = id => {
+    if (!elements.has(id)) elements.set(id,new MockElement("element"));
+    return elements.get(id);
+  };
+  const tabs = ["mac","win","linux","docker"].map(name => {
+    const el = new MockElement("button");
+    el.dataset.platform = name;
+    el.id = "tab-" + name;
+    return el;
+  });
+  const doc = {
+    querySelector(selector) {
+      if (!selector.startsWith("#")) return null;
+      return forId(selector.slice(1));
+    },
+    querySelectorAll(selector) {
+      return selector === ".platform-tab" ? tabs : [];
+    },
+    createElement(tag) { return new MockElement(tag); },
+    createTextNode(value) {
+      const node = new MockElement("#text");
+      node.textContent = value;
+      return node;
+    },
+    createDocumentFragment() { return new MockElement("#fragment"); },
+    addEventListener() {},
+    body:new MockElement("body"),
+    hidden:false
+  };
+  const html = fs.readFileSync(path.join(root,"dist/pages/index.html"),"utf8");
+  const result = html.match(/<script id="calendar-data" type="application\/json">([^<]+)<\/script>/);
+  assert.ok(result,"The built HTML must contain verified calendar JSON.");
+  const expected = JSON.parse(result[1]);
+  forId("calendar-data").textContent = result[1];
+  const warnings = [];
+  // Keep the test reliable even after the actual 2027 season finishes.
+  class FixedDate extends Date {
+    constructor(...args) {
+      super(...(args.length ? args : ["2026-12-13T12:00:00Z"]));
+    }
+    static now() { return Date.parse("2026-12-13T12:00:00Z"); }
+  }
+  const browser = {
+    document:doc,
+    window:{F1Season:season},
+    console:{log(){},warn(...args){warnings.push(args.join(" "));},error(...args){warnings.push(args.join(" "));}},
+    Intl,Date:FixedDate,Map,Set,Array,Object,Number,String,JSON,
+    navigator:{},
+    fetch(){ throw Error("Embedded calendar should not make an HTTP request."); },
+    setInterval(){ return 1; },
+    setTimeout(){ return 1; },
+    URL,Blob
+  };
+  return {forId,expected,warnings,browser};
+}
+
+test("deployed calendar renders every circuit, session and city without fetching", () => {
+  const {forId,expected,warnings,browser} = createEnvironment();
+  const script = fs.readFileSync(path.join(root,"site/assets/site.js"),"utf8");
+  vm.runInNewContext(script,browser,{filename:"site/assets/site.js",timeout:2000});
+  const grid = forId("race-grid");
+  assert.equal(grid.children.length,24,"All 24 Grand Prix cards must render.");
+  const cards = grid.children;
+  for (let i=0;i<cards.length;i++) {
+    assert.equal(cards[i].tagName,"article");
+    const img = cards[i].children.find(child => child.tagName === "img");
+    assert.ok(img,"Track artwork missing from card " + (i+1));
+    assert.equal(img.src,"assets/tracks/"+expected.races[i].track_id+".svg");
+    assert.ok(fs.existsSync(path.join(root,"dist/pages",img.src)));
+  }
+  assert.match(forId("calendar-status").textContent,/24 of 24/);
+  assert.equal(forId("world-primary-time").textContent,"11:00 AM");
+  assert.equal(forId("world-session-list").children.length,3);
+  assert.match(forId("world-countdown-target").textContent,/Bahrain Grand Prix/);
+
+  const cities = forId("race-zone");
+  cities.value = "ahmedabad";
+  cities.trigger("change");
+  assert.equal(forId("world-primary-time").textContent,"8:30 PM");
+  assert.equal(forId("race-grid").children.length,24);
+
+  const secondCard = forId("race-grid").children[1];
+  const selectButton = secondCard.children.find(child =>
+    child.tagName === "button" && child.className === "race-expand");
+  assert.ok(selectButton);
+  selectButton.trigger("click");
+  assert.match(forId("world-times-title").textContent,/Saudi Arabia/);
+  assert.equal(forId("world-session-list").children.length,2);
+
+  const search = forId("race-search");
+  search.value = "Japan";
+  search.trigger("input");
+  assert.equal(forId("race-grid").children.length,1);
+  assert.match(forId("calendar-status").textContent,/1 of 24/);
+  assert.deepEqual(warnings,[],"Browser runtime must not emit calendar errors.");
+});

@@ -1,5 +1,12 @@
 """Offline tests for weekly official-source review; no HTTP requests are made."""
 from pathlib import Path
+from urllib.parse import urlsplit
+
+
+def is_official_calendar_url(value: str) -> bool:
+    parsed = urlsplit(value)
+    return (parsed.scheme == 'https' and parsed.hostname == 'www.formula1.com'
+            and parsed.username is None and parsed.password is None)
 
 from scripts.check_official_sources import find_missing_races, check_sources, expected_weekend, fia_issue_numbers
 
@@ -27,7 +34,7 @@ def test_weekly_checker_does_not_report_ordinary_markup(monkeypatch):
     weekends = " ".join(expected_weekend(r) for r in races)
 
     def get(url, **kwargs):
-        if "formula1.com" in url:
+        if is_official_calendar_url(url):
             return FakeResponse(f"<main>{names} {weekends}</main>")
         issues = " ".join(
             f"FIA 2027 F1 Regulations - Section {code} [Rules] - Iss {issue:02d}"
@@ -100,10 +107,21 @@ def test_new_regulation_issue_flags_review(monkeypatch):
     )
 
     def fake_get(url, **kwargs):
-        return FakeResponse(f"<main>{official if 'formula1.com' in url else changed}</main>")
+        return FakeResponse(f"<main>{official if is_official_calendar_url(url) else changed}</main>")
 
     monkeypatch.setattr("scripts.check_official_sources.requests.get", fake_get)
     result = check_sources()
     assert result["needs_review"] is True
     assert result["results"][1]["state"] == "REVIEW"
     assert "Section B" in result["results"][1]["detail"]
+
+
+def test_calendar_host_check_rejects_malicious_lookalikes():
+    assert is_official_calendar_url("https://www.formula1.com/en/racing/2027")
+    for attack in (
+        "https://www.formula1.com.evil.example/en/racing/2027",
+        "https://evil.example/path/www.formula1.com",
+        "https://www.formula1.com@evil.example/en/racing/2027",
+        "http://www.formula1.com/en/racing/2027",
+    ):
+        assert not is_official_calendar_url(attack)
