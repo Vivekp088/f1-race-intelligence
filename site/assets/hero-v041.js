@@ -186,7 +186,7 @@
    $("hero-circuit-time").textContent=when.hour+":"+when.minute+" "+when.period+" "+when.abbreviation;
    $("hero-circuit-day").textContent=when.weekday+", "+when.month+" "+when.day+", 2027";
    $("hero-circuit-date").textContent=race.start_date.slice(5)+" – "+race.end_date.slice(5);
-   $("hero-circuit-link").href="circuits/?round="+race.round;
+   $("hero-circuit-link").href="circuits/?round="+String(Number(race.round));
    $("hero-circuit-zoom").disabled=false;
    $("hero-circuit-zoom").dataset.round=String(race.round);
    const days=Math.max(0,Math.ceil((Date.parse(race.race_start_utc)-Date.now())/86400000));
