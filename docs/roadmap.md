@@ -24,6 +24,18 @@ F1 Race Intelligence is actively developed. This roadmap lists priorities, not p
 - [ ] Deploy standalone Streamlit app to Community Cloud; publish its verified URL
 - [ ] Add permitted race fixtures for full end-to-end provider regression testing
 
+## v0.3 — Race insights preview (draft pull request)
+
+- [x] Explainable historical clean-lap pace and median sector summaries
+- [x] Published stint trends and source-labelled race-control timeline
+- [x] FastF1 chart/CSV exports, selection bookmarks and circuit information cards
+- [ ] Full session identity synchronization between FastF1 and OpenF1 pages
+- [ ] Persistent browser-local favorites beyond URL bookmarks
+- [ ] Full mobile and screen-reader manual audit
+- [ ] Review final cross-platform CI and approve before release
+
+See [v0.3 implementation and limitations](v0.3-race-insights.md).
+
 ## Next priorities
 
 - [ ] Broader end-to-end UI tests against reproducible historical race fixtures
