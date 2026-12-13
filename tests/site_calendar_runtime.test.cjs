@@ -113,7 +113,7 @@ function createEnvironment(calendarOverride = null) {
     fetch(){ throw Error("Embedded calendar should not make an HTTP request."); },
     setInterval(){ return 1; },
     setTimeout(){ return 1; },
-    URL,Blob
+    URL,URLSearchParams,Blob
   };
   return {forId,expected,warnings,browser};
 }
