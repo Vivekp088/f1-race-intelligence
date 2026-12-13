@@ -14,6 +14,16 @@ F1 Race Intelligence is actively developed. This roadmap lists priorities, not p
 - [x] Reviewed 2027 calendar, Sprint dates, FIA references, and iCalendar export
 - [x] Automated CI and weekly review of official calendar and regulation references
 
+## v0.2 — Historical Race Explorer
+
+- [x] Standalone read-only Streamlit app for completed OpenF1 races
+- [x] Consistent session, driver, lap, stint, and race-control model
+- [x] Head-to-head comparison with defined per-lap pace deltas
+- [x] GitHub Pages historical demo using OpenF1's free historical API
+- [x] Offline tests for normalization, error handling, and comparisons
+- [ ] Deploy standalone Streamlit app to Community Cloud; publish its verified URL
+- [ ] Add permitted race fixtures for full end-to-end provider regression testing
+
 ## Next priorities
 
 - [ ] Broader end-to-end UI tests against reproducible historical race fixtures
