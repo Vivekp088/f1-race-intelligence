@@ -189,7 +189,6 @@
    $("hero-circuit-link").href="circuits/?round="+race.round;
    $("hero-circuit-zoom").disabled=false;
    $("hero-circuit-zoom").dataset.round=String(race.round);
-   $("hero-circuit-zoom").dataset.trackName=race.name+" Grand Prix";
    const days=Math.max(0,Math.ceil((Date.parse(race.race_start_utc)-Date.now())/86400000));
    $("hero-circuit-countdown").textContent=days+" days until race start";
   }catch(_){
