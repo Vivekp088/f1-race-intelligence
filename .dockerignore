@@ -30,3 +30,12 @@ docs
 *.mp4
 *.mov
 .DS_Store
+
+# Keep local secrets outside the image, including nested config folders.
+**/.env
+**/.env.*
+!**/.env.example
+**/secrets.toml
+**/f1auth_token.json
+**/*.pem
+**/*.key

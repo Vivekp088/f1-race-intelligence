@@ -116,6 +116,12 @@ class F1TVPage(unittest.TestCase):
             app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20).run()
             app.sidebar.selectbox[0].set_value('Advanced tools').run()
             app.sidebar.radio[0].set_value('My F1 TV Pit Wall').run()
+            fields = {w.label: w.proto.type for w in app.text_input}
+            self.assertEqual(fields['F1 account email'], 1)
+            self.assertEqual(fields['F1 account password'], 1)
+            links = {link.proto.label: link.proto.url for link in app.get('link_button')}
+            self.assertTrue(links['Create an F1 account'].startswith('https://account.formula1.com/'))
+            self.assertEqual(links['Open official F1 TV'], 'https://f1tv.formula1.com/')
             next(w for w in app.text_input if w.label=='F1 account email').set_value('u@example.com')
             next(w for w in app.text_input if w.label=='F1 account password').set_value('password')
             next(b for b in app.button if b.label=='Sign in to F1 timing').click().run()
@@ -132,6 +138,11 @@ class F1TVPage(unittest.TestCase):
             next(w for w in app.toggle if w.label=='Focus mode').set_value(False).run()
             next(b for b in app.button if b.label=='Sign out of F1 TV connection').click().run()
             self.assertIsNone(stream._token)
+            self.assertNotIn('_f1tv_token', app.session_state)
+            self.assertNotIn('_f1tv_stream', app.session_state)
+            for field in app.text_input:
+                if field.label in ('F1 account email', 'F1 account password'):
+                    self.assertFalse(field.value)
             self.assertEqual(len(app.exception),0)
 
 if __name__=='__main__':unittest.main()

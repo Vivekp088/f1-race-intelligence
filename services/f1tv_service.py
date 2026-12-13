@@ -108,10 +108,13 @@ class F1TVStream:
 
     def _opened(self):
         with self._lock:
+            connection = self._connection
+            if self._stop.is_set() or not connection:
+                return
             self._connected=True
             self._stage='Subscribing to timing topics'
             self._status='Connected; waiting for timing data'
-        self._connection.send('Subscribe',[TOPICS],on_invocation=self.ingest)
+        connection.send('Subscribe',[TOPICS],on_invocation=self.ingest)
 
     def _closed(self):
         with self._lock:
@@ -134,25 +137,28 @@ class F1TVStream:
             self._set_stage('Load-balancer preflight')
             headers={'Authorization':'Bearer '+self._access_token()}
             with requests.Session() as http:
-                response=http.options('https://livetiming.formula1.com/signalrcore/negotiate',headers=headers,timeout=(5,20))
+                response=http.options('https://livetiming.formula1.com/signalrcore/negotiate',headers=headers,timeout=(5,20),allow_redirects=False)
                 # OPTIONS is only an affinity-cookie hint. Some deployments
                 # return 405; the real authenticated POST must still run.
                 # Authentication failures and other server errors still stop.
-                if response.status_code>=400 and response.status_code!=405:
+                if response.status_code != 405 and not 200 <= response.status_code < 300:
                     raise TimingConnectionError('http_rejected',response.status_code)
                 cookie=response.cookies.get('AWSALBCORS') if response.status_code<400 else None
                 if cookie:
                     headers['Cookie']='AWSALBCORS='+cookie
             logger=logging.getLogger('SignalRCoreClient')
-            logger.setLevel(logging.CRITICAL)
-            logger.addHandler(logging.NullHandler())
+            logger.disabled = True
             self._set_stage('Building timing client')
-            self._connection=F1TimingConnection(self._access_token,headers=headers,on_stage=self._set_stage)
-            self._connection.on_open(self._opened)
-            self._connection.on_close(self._closed)
-            self._connection.on_error(self._error)
-            self._connection.on('feed',self.ingest)
-            self._connection.start()
+            with self._lock:
+                if self._stop.is_set() or self._token is None:
+                    return
+                connection = F1TimingConnection(self._access_token, headers=headers, on_stage=self._set_stage)
+                self._connection = connection
+            connection.on_open(self._opened)
+            connection.on_close(self._closed)
+            connection.on_error(self._error)
+            connection.on('feed', self.ingest)
+            connection.start()
             started=time.monotonic()
             while not self._stop.wait(1):
                 if not self._token or not self._token.is_valid():
@@ -167,11 +173,14 @@ class F1TVStream:
         except Exception as exc:
             self._record_failure(exc)
         finally:
-            if self._connection:
-                try:self._connection.stop()
-                except Exception:pass
             with self._lock:
-                self._connected=False
+                connection, self._connection = self._connection, None
+                self._connected = False
+            if connection:
+                try:
+                    connection.stop()
+                except Exception:
+                    pass
 
     def _record_failure(self,exc):
         code='client_error'
@@ -258,13 +267,16 @@ class F1TVStream:
 
     def stop(self):
         self._stop.set()
-        if self._connection:
-            try:self._connection.stop()
-            except Exception:pass
         with self._lock:
-            self._connected=False
-            self._token=None
-            self._status='Disconnected'
+            self._connected = False
+            self._token = None
+            self._status = 'Disconnected'
+            connection, self._connection = self._connection, None
+        if connection:
+            try:
+                connection.stop()
+            except Exception:
+                pass
 
 
 def seconds(value):

@@ -6,6 +6,8 @@ import pandas as pd
 from streamlit.testing.v1 import AppTest
 from utils.command_center import visible_laps, timing_board, sector_styles
 from services.command_center_service import load_bundle, map_window
+from services.http import ProviderRequestError
+from services.openf1_auth import SessionAccess
 
 START='2025-03-16T04:00:00Z'
 SESSION={'session_key':9693,'location':'Melbourne','session_name':'Race','date_start':START,'date_end':'2025-03-16T06:00:00Z'}
@@ -73,7 +75,7 @@ class TimingModelTests(unittest.TestCase):
         self.assertEqual(len(result['laps']),1)
         self.assertEqual(result['laps'][0]['duration_sector_2'],29.)
 
-    @patch('services.command_center_service.historical',side_effect=ValueError('API rate limit reached'))
+    @patch('services.command_center_service.historical',side_effect=ProviderRequestError(429))
     def test_rate_limit_stops_remaining_requests(self,request):
         result=load_bundle(9693)
         self.assertEqual(request.call_count,1)
@@ -116,8 +118,9 @@ class CommandCenterViews(unittest.TestCase):
     def test_configured_live_session_uses_live_loader(self):
         now=pd.Timestamp.now(tz='UTC')
         session={**SESSION,'date_start':(now-pd.Timedelta(minutes=30)).isoformat(),'date_end':(now+pd.Timedelta(minutes=30)).isoformat()}
-        with patch.dict(os.environ,{'OPENF1_ACCESS_TOKEN':'test-only-token'}),patch('views.command_center.load_bundle',return_value=BUNDLE) as loader,patch('views.command_center.map_window',return_value=[]):
+        with patch('views.command_center.load_bundle',return_value=BUNDLE) as loader,patch('views.command_center.map_window',return_value=[]):
             app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20)
+            app.session_state['_openf1_access'] = SessionAccess('test-only-token')
             app.session_state['open_sessions']=(2025,[session])
             app.run()
             next(r for r in app.radio if r.label=='Data mode').set_value('Live OpenF1').run()

@@ -1,36 +1,31 @@
 from datetime import datetime,timezone
 import streamlit as st
-from services.openf1_auth import exchange_credentials,get_access_token,save_session,disconnect,AuthenticationError
+from services.openf1_auth import exchange_credentials,get_session_access,save_session,disconnect,AuthenticationError
 
 
 def submit_login():
     try:
-        token,expiry=exchange_credentials(st.session_state.get('openf1_username_input',''),st.session_state.get('openf1_password_input',''))
+        token,expiry=exchange_credentials(st.session_state.pop('openf1_username_input',''),st.session_state.pop('openf1_password_input',''))
         save_session(token,expiry)
         st.session_state.pop('_openf1_login_error',None)
     except AuthenticationError as exc:
         st.session_state['_openf1_login_error']=str(exc)
-    finally:
-        st.session_state['openf1_password_input']=''
-        st.session_state['openf1_username_input']=''
 
 
 def submit_token():
     try:
-        save_session(st.session_state.get('openf1_token_input',''))
+        save_session(st.session_state.pop('openf1_token_input',''))
         st.session_state.pop('_openf1_login_error',None)
     except AuthenticationError as exc:
         st.session_state['_openf1_login_error']=str(exc)
-    finally:
-        st.session_state['openf1_token_input']=''
 
 
 def render():
-    token=get_access_token()
-    with st.expander('Live data connection',expanded=not bool(token)):
-        if token:
+    access=get_session_access()
+    with st.expander('Live data connection',expanded=not bool(access)):
+        if access:
             st.success('OpenF1 token configured')
-            expiry=st.session_state.get('_openf1_expires_at')
+            expiry=access.expires_at
             if expiry:
                 st.caption('Sign in again after '+datetime.fromtimestamp(expiry,timezone.utc).strftime('%H:%M UTC')+'. Passwords are not retained.')
             else:
@@ -46,7 +41,7 @@ def render():
         method=st.selectbox('Connection method',['OpenF1 username & password','Paste access token'])
         if method=='OpenF1 username & password':
             with st.form('openf1_login_form',clear_on_submit=True):
-                st.text_input('OpenF1 API username',key='openf1_username_input',help='Use the API username from the OpenF1 signup email; it may differ from your email address.')
+                st.text_input('OpenF1 API username',type='password',key='openf1_username_input',help='Use the API username from the OpenF1 signup email; it may differ from your email address.')
                 st.text_input('OpenF1 API password',type='password',key='openf1_password_input')
                 st.form_submit_button('Connect live data',on_click=submit_login)
         else:

@@ -57,3 +57,22 @@ For offline dashboard integration checks, use the
 [synthetic race fixture](../tests/fixtures/README.md). The tests use it to
 exercise timing gaps, weather, radio controls, and replay without contacting
 a race data provider.
+
+## Local account connections
+
+Use the **F1 TV account** panel under **Advanced tools → My F1 TV Pit Wall** to
+sign in for timing. Official registration, account management and viewing open
+on Formula 1 websites separately. Local sign-out clears the timing session and
+stops the stream. Sign out on the official F1 TV website to end its session.
+
+The **Live data connection** panel accepts a separate OpenF1 username and
+password or a pasted access token. Both panels mask typed identifiers and
+secrets. They clear sign-in fields after each attempt. The dashboard keeps
+provider tokens in the current Streamlit session only and clears them on
+disconnect or expiry. It does not import a shared OpenF1 token from the process
+environment. Use a password manager for anything you want to keep between
+sessions.
+
+Streamlit binds to loopback by default. The Compose configuration also publishes
+the container port only on loopback. If you explicitly host the local dashboard
+remotely, secure it with HTTPS and access controls before entering credentials.

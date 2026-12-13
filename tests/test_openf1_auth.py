@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch,Mock
 import requests
 from streamlit.testing.v1 import AppTest
-from services.openf1_auth import exchange_credentials,AuthenticationError
+from services.openf1_auth import exchange_credentials,AuthenticationError,SessionAccess
 from services import openf1_service
 
 
@@ -18,6 +18,7 @@ class AuthServiceTests(unittest.TestCase):
         self.assertEqual(post.call_args.args[0],'https://api.openf1.org/token')
         self.assertEqual(post.call_args.kwargs['data'],{'username':'api-user','password':'test-password'})
         self.assertEqual(post.call_args.kwargs['timeout'],(5,20))
+        self.assertFalse(post.call_args.kwargs['allow_redirects'])
 
     @patch('services.openf1_auth.requests.post')
     def test_auth_error_never_displays_response_secrets(self,post):
@@ -56,27 +57,36 @@ class AuthUI(unittest.TestCase):
         next(w for w in app.text_input if w.label=='OpenF1 API password').set_value('test-password')
         next(b for b in app.button if b.label=='Connect live data').click().run()
         exchange.assert_called_once_with('api-user','test-password')
-        self.assertEqual(app.session_state['_openf1_token'],'session-only-token')
+        access = app.session_state['_openf1_access']
+        self.assertEqual(access.token,'session-only-token')
+        self.assertNotIn(access.token, repr(access))
         self.assertEqual(len(app.exception),0)
         self.assertFalse(any('session-only-token' in m.value for m in app.markdown))
         next(b for b in app.button if b.label=='Disconnect OpenF1').click().run()
-        self.assertTrue(app.session_state['_openf1_disable_env'])
+        self.assertNotIn('_openf1_access', app.session_state)
         self.assertEqual(len(app.exception),0)
         self.assertTrue(any(w.label=='OpenF1 API password' for w in app.text_input))
+
+    @patch.dict('os.environ', {'OPENF1_ACCESS_TOKEN': 'shared-test-token'})
+    def test_dashboard_does_not_inherit_a_server_token(self):
+        app = self.app()
+        self.assertNotIn('_openf1_access', app.session_state)
+        fields = {w.label: w.proto.type for w in app.text_input}
+        self.assertEqual(fields['OpenF1 API username'], 1)
+        self.assertEqual(fields['OpenF1 API password'], 1)
+        self.assertFalse(app.success)
 
     def test_token_can_be_pasted_without_restart(self):
         app=self.app()
         next(w for w in app.selectbox if w.label=='Connection method').set_value('Paste access token').run()
         next(w for w in app.text_input if w.label=='OpenF1 access token').set_value('Bearer manual-token')
         next(b for b in app.button if b.label=='Use token for this session').click().run()
-        self.assertEqual(app.session_state['_openf1_token'],'manual-token')
+        self.assertEqual(app.session_state['_openf1_access'].token,'manual-token')
         self.assertEqual(len(app.exception),0)
 
     def test_expired_token_returns_to_signin(self):
         app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20)
-        app.session_state['_openf1_token']='old-token'
-        app.session_state['_openf1_expires_at']=time.time()-1
-        app.session_state['_openf1_disable_env']=True
+        app.session_state['_openf1_access'] = SessionAccess('old-token', time.time()-1)
         app.run()
         self.assertTrue(app.session_state['_openf1_expired'])
         self.assertTrue(any('expired' in i.value for i in app.info))

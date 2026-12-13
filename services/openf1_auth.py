@@ -1,5 +1,5 @@
 """OpenF1's documented password grant. Secrets stay in the active session."""
-import os
+from dataclasses import dataclass, field
 import time
 import requests
 import streamlit as st
@@ -8,6 +8,12 @@ from streamlit.runtime.scriptrunner import get_script_run_ctx
 
 class AuthenticationError(ValueError):
     pass
+
+
+@dataclass(frozen=True)
+class SessionAccess:
+    token: str = field(repr=False)
+    expires_at: float | None = None
 
 
 def normalize_token(value):
@@ -23,7 +29,7 @@ def exchange_credentials(username,password):
     if not username.strip() or not password:
         raise AuthenticationError('Enter the OpenF1 API username and password from your signup email.')
     try:
-        response=requests.post('https://api.openf1.org/token',data={'username':username.strip(),'password':password},timeout=(5,20))
+        response=requests.post('https://api.openf1.org/token',data={'username':username.strip(),'password':password},timeout=(5,20),allow_redirects=False)
         if response.status_code in (400,401,403):
             raise AuthenticationError('OpenF1 rejected the credentials. Use the API username from your OpenF1 signup email and check that your subscription is active.')
         if response.status_code==429:
@@ -46,39 +52,40 @@ def exchange_credentials(username,password):
         raise AuthenticationError('OpenF1 returned an invalid sign-in response. Try again later.') from None
 
 
+def get_session_access():
+    if get_script_run_ctx(suppress_warning=True) is None:
+        return None
+    access = st.session_state.get('_openf1_access')
+    if access and access.expires_at is not None and time.time() >= access.expires_at:
+        disconnect()
+        st.session_state['_openf1_expired'] = True
+        return None
+    return access
+
+
 def get_access_token():
-    if get_script_run_ctx(suppress_warning=True) is not None:
-        state=st.session_state
-        token=state.get('_openf1_token','')
-        expiry=state.get('_openf1_expires_at')
-        if token and expiry is not None and time.time()>=expiry:
-            state.pop('_openf1_token',None)
-            state['_openf1_expired']=True
-            token=''
-        if token:
-            return token
-        if state.get('_openf1_disable_env'):
-            return ''
-    return os.getenv('OPENF1_ACCESS_TOKEN','').strip()
+    access = get_session_access()
+    return access.token if access else ''
 
 
-def save_session(token,expires_at=None):
-    st.session_state['_openf1_token']=normalize_token(token)
-    st.session_state['_openf1_expires_at']=expires_at
-    st.session_state['_openf1_disable_env']=True
-    st.session_state['_openf1_expired']=False
-    # Drop per-session data loaded under a different connection.
+def _clear_connection_data():
     for key in list(st.session_state):
-        if key.startswith(('command_bundle_','timing_')):
+        if key == 'open_sessions' or (isinstance(key, str) and key.startswith(('command_bundle_', 'timing_'))):
             del st.session_state[key]
+
+
+def save_session(token, expires_at=None):
+    access = SessionAccess(normalize_token(token), expires_at)
+    _clear_connection_data()
+    st.session_state['_openf1_access'] = access
+    st.session_state['_openf1_expired'] = False
 
 
 def disconnect():
-    for key in ['_openf1_token','_openf1_expires_at']:
-        st.session_state.pop(key,None)
-    st.session_state['_openf1_disable_env']=True
-    st.session_state['_openf1_expired']=False
-    st.session_state.pop('_openf1_login_error',None)
-    for key in list(st.session_state):
-        if key.startswith(('command_bundle_','timing_')):
-            del st.session_state[key]
+    for key in (
+        '_openf1_access', '_openf1_login_error',
+        'openf1_username_input', 'openf1_password_input', 'openf1_token_input',
+    ):
+        st.session_state.pop(key, None)
+    st.session_state['_openf1_expired'] = False
+    _clear_connection_data()
