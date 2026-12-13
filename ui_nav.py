@@ -6,7 +6,7 @@ from collections import OrderedDict
 
 PAGE_GROUPS = OrderedDict([
     ("Start here", (
-        "Race Command Center", "F1 Dashboard", "Guide & Data Flow",
+        "Race Command Center", "2027 Season Calendar", "F1 Dashboard", "Guide & Data Flow",
     )),
     ("Watch & follow", (
         "Watch & Replay", "Live Timing", "Team Radio", "Race Control & Weather",
@@ -22,6 +22,7 @@ PAGE_GROUPS = OrderedDict([
 
 PAGE_DETAILS = {
     "Race Command Center": ("Race Center", "Timing, positions, tyres, and radio in one place."),
+    "2027 Season Calendar": ("2027 Calendar & FIA Rules", "Official race dates, Sprint weekends, FIA links and calendar download."),
     "F1 Dashboard": ("Race Overview", "A quick summary of a selected race session."),
     "Guide & Data Flow": ("How It Works", "Find your way around and see where the data comes from."),
     "Watch & Replay": ("Watch & Replay", "Launch the official video player and browse past races."),
