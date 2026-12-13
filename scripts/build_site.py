@@ -99,6 +99,8 @@ def build() -> Path:
         ("assets/season-utils.js", "src"),
         ("assets/site.js", "src"),
         ("assets/v04.js", "src"),
+        ("assets/hero-v041.js", "src"),
+        ("assets/hero-v041.css", "href"),
         ("assets/v04.css", "href"),
         ("assets/polish.css", "href"),
         ("assets/track-zoom.js", "src"),
@@ -191,6 +193,7 @@ def build() -> Path:
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",
         "assets/v04.js", "assets/v04.css", "assets/theme.js", "assets/theme.css",
+        "assets/hero-v041.js", "assets/hero-v041.css",
         "assets/polish.css", "assets/track-zoom.js",
         "assets/mark.svg", "assets/data-universe.svg",
         "assets/session-timeline.svg", "data/calendar_2027.json",
