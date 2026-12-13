@@ -89,7 +89,35 @@
     const mark=node("span","standings-identity-mark",badgeLetters(name));
     mark.style.setProperty("--identity-color",teamColor(id));
     mark.setAttribute("aria-hidden","true");
+    const record=window.F1TeamLogos?.get?.(id,selectedYear);
+    if(record){
+      const image=node("img","standings-team-logo");
+      image.alt="";
+      image.loading="lazy";
+      image.decoding="async";
+      image.referrerPolicy="no-referrer";
+      image.title=record.label+" · Wikimedia Commons source-listed logo";
+      image.src=window.F1TeamLogos.url(record);
+      image.addEventListener("load",()=>mark.classList.add("has-logo"));
+      image.addEventListener("error",()=>image.remove());
+      mark.append(image);
+    }
     return mark;
+  }
+  function renderLogoCredits() {
+    const list=$("logo-source-list");
+    if(!list || !window.F1TeamLogos) return;
+    list.replaceChildren();
+    for(const record of window.F1TeamLogos.sources()){
+      const li=node("li");
+      const a=node("a","",record.team+" · "+record.years+" · "+record.license);
+      a.href=record.source;
+      a.target="_blank";
+      a.rel="noopener noreferrer";
+      li.append(a);
+      li.append(node("span",""," · trademark may still apply"));
+      list.append(li);
+    }
   }
   function standingsRow(item,max) {
     const row=node("tr","standings-rank-row");
@@ -177,6 +205,7 @@
       td.colSpan=6;tr.append(td);tbody.append(tr);
     }
     renderArchive();
+    if(window.F1StandingHistory)window.F1StandingHistory.render(snapshot,selectedYear,view);
     updateURL();
     setStatus(data.length?"Published "+selectedYear+" "+view+" classification displayed.":
       "No completed standings are currently published for this season.","success");
@@ -212,6 +241,7 @@
     }finally{$("standings-refresh").disabled=false;}
   }
   function init() {
+    renderLogoCredits();
     $("standings-year").addEventListener("change",()=>{
       const year=Number($("standings-year").value);
       if(snapshot && snapshot.seasons[String(year)]){selectedYear=year;render();}
