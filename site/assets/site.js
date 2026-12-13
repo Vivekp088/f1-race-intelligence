@@ -118,7 +118,6 @@
   let selectedRound = 1;
   const dateFormat = new Intl.DateTimeFormat("en-US", {month:"short", day:"numeric", timeZone:"UTC"});
   const longFormat = new Intl.DateTimeFormat("en-US", {day:"numeric",month:"long",year:"numeric", timeZone:"UTC"});
-  const now = new Date();
   let allRaces = [];
 
   function parseISO(value) {
@@ -133,10 +132,7 @@
   }
 
   function nextRound() {
-    const nowMidday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 12);
-    const upcoming = allRaces.find(function (race) {
-      return parseISO(race.end_date).getTime() >= nowMidday;
-    });
+    const upcoming = season.upcomingRace(allRaces,Date.now());
     return upcoming ? upcoming.round : null;
   }
 
@@ -147,27 +143,122 @@
     return element;
   }
 
+  function setUpCityPicker() {
+    // Use native <optgroup> labels: keyboard-friendly, small-screen-friendly.
+    if (!season || !Array.isArray(season.CITIES)) return;
+    zoneSelect.replaceChildren();
+    const venue = makeNode("option", "", "At the circuit · local time");
+    venue.value = "venue";
+    zoneSelect.append(venue);
+    const groups = new Map();
+    for (const city of season.CITIES) {
+      if (!groups.has(city.region)) {
+        const group = makeNode("optgroup");
+        group.label = city.region;
+        groups.set(city.region,group);
+        zoneSelect.append(group);
+      }
+      const item = makeNode("option", "", city.city);
+      item.value = city.id;
+      groups.get(city.region).append(item);
+    }
+    zoneSelect.value = season.DEFAULT_CITY;
+  }
+
+  function downloadCalendar(race, sessionKind) {
+    try {
+      const content = season.calendarEvent(race,sessionKind);
+      const blob = new Blob([content],{type:"text/calendar;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "f1-2027-round-" + race.round + "-" + sessionKind + ".ics";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      // Revoke on a subsequent task so browsers have read the Blob.
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (_) {
+      status.textContent = "A calendar reminder could not be generated for that session.";
+    }
+  }
+
+  function renderCountdown() {
+    if (!allRaces.length || !season) return;
+    const race = season.upcomingRace(allRaces,Date.now());
+    const output = query("#world-countdown");
+    const label = query("#world-countdown-target");
+    if (!race) {
+      output.textContent = "Season complete";
+      label.textContent = "No further 2027 Grands Prix are scheduled.";
+      return;
+    }
+    const clock = season.countdown(race,Date.now());
+    const num = n => String(n).padStart(2,"0");
+    output.textContent = clock.days + "d " + num(clock.hours) + "h " +
+      num(clock.minutes) + "m " + num(clock.seconds) + "s";
+    label.textContent = "Round " + String(race.round).padStart(2,"0") +
+      " · " + race.name + " Grand Prix";
+  }
+
   function renderWorldTimes() {
     if (!allRaces.length || !season) return;
     const race = allRaces.find(row => row.round === selectedRound) || allRaces[0];
-    worldTitle.textContent = race.name + " Grand Prix · Round " + String(race.round).padStart(2, "0");
-    worldSubtitle.textContent = race.venue + " · Official Grand Prix start · " +
-      weekendLabel(race) + " race weekend";
-    worldGrid.replaceChildren();
-    const fragment = document.createDocumentFragment();
-    for (const code of ["venue", "us", "india", "aus"]) {
-      const detail = season.dateTimeParts(race, code);
-      const config = season.ZONES[code];
-      const card = makeNode("div", "world-time-card" + (zoneSelect.value === code ? " is-highlighted" : ""));
-      card.append(makeNode("span", "world-time-label", config.label));
-      card.append(makeNode("strong", "world-time-value", detail.hour + ":" + detail.minute + " " + detail.period));
-      card.append(makeNode("span", "world-time-date",
-        detail.weekday + ", " + detail.month + " " + detail.day + " · " + detail.abbreviation));
-      card.append(makeNode("span", "world-time-location",
-        code === "venue" ? race.venue : config.description));
-      fragment.append(card);
+    const code = zoneSelect.value;
+    const city = season.selectionInfo(code,race);
+    const detail = season.dateTimeParts(race,code);
+    worldTitle.textContent = race.name + " Grand Prix · Round " +
+      String(race.round).padStart(2,"0");
+    worldSubtitle.textContent = race.venue + " · " + weekendLabel(race) +
+      " · Official published session starts";
+    query("#world-city-label").textContent = city.label + " · RACE START";
+    query("#world-primary-time").textContent = detail.hour + ":" + detail.minute +
+      " " + detail.period;
+    query("#world-primary-date").textContent = detail.weekday + ", " + detail.month +
+      " " + detail.day + ", " + detail.year + " · " + detail.abbreviation;
+    query("#world-primary-location").textContent = code === "venue" ?
+      "Circuit local time" : city.tz.replaceAll("_"," ");
+
+    const list = query("#world-session-list");
+    list.replaceChildren();
+    const sessions = [
+      {key:"sprint",label:"Sprint"},
+      {key:"qualifying",label:"Qualifying"},
+      {key:"race",label:"Grand Prix"}
+    ].filter(row => race[row.key + "_start_utc"])
+     .sort((a,b) => Date.parse(race[a.key + "_start_utc"]) -
+       Date.parse(race[b.key + "_start_utc"]));
+    for (const session of sessions) {
+      const parts = season.sessionDateTimeParts(race,session.key,code);
+      const row = makeNode("div","world-session-row");
+      const title = makeNode("span","world-session-name",session.label);
+      const when = makeNode("strong","world-session-date",
+        parts.weekday + ", " + parts.month + " " + parts.day +
+        " · " + parts.hour + ":" + parts.minute + " " + parts.period +
+        " " + parts.abbreviation);
+      const button = makeNode("button","world-calendar-button","Add to calendar ↧");
+      button.type = "button";
+      button.setAttribute("aria-label","Download " + race.name + " " +
+        session.label + " start reminder");
+      button.addEventListener("click",function(){ downloadCalendar(race,session.key); });
+      row.append(title,when,button);
+      list.append(row);
     }
-    worldGrid.append(fragment);
+    worldGrid.replaceChildren();
+    const featured = Array.from(new Set([code,"new-york","ahmedabad","sydney","venue"]));
+    for (const location of featured) {
+      const config = season.selectionInfo(location,race);
+      const time = season.dateTimeParts(race,location);
+      const card = makeNode("div","world-time-card" +
+        (location === code ? " is-highlighted" : ""));
+      card.append(makeNode("span","world-time-label",config.label));
+      card.append(makeNode("strong","world-time-value",time.hour +
+        ":" + time.minute + " " + time.period));
+      card.append(makeNode("span","world-time-date",time.weekday +
+        ", " + time.month + " " + time.day + " · " + time.abbreviation));
+      worldGrid.append(card);
+    }
+    renderCountdown();
   }
 
   function makeCard(race, next) {
@@ -198,15 +289,15 @@
     const detail = season.dateTimeParts(race, zoneSelect.value);
     const start = makeNode("div", "race-start");
     start.append(makeNode("span", "race-start-label",
-      (season.ZONES[zoneSelect.value].label || "Race") + " · RACE START"));
+      season.selectionInfo(zoneSelect.value,race).label + " · RACE START"));
     start.append(makeNode("strong", "race-start-time",
       detail.weekday + ", " + detail.month + " " + detail.day +
       " · " + detail.hour + ":" + detail.minute + " " + detail.period + " " + detail.abbreviation));
     card.append(start);
 
-    const expand = makeNode("button", "race-expand", "Compare world times ↗");
+    const expand = makeNode("button", "race-expand", "View weekend sessions ↗");
     expand.type = "button";
-    expand.setAttribute("aria-label", "See official start time for " + race.name + " in four time zones");
+    expand.setAttribute("aria-label", "See official race, Sprint and qualifying times for " + race.name);
     expand.addEventListener("click", function () {
       selectedRound = race.round;
       renderWorldTimes();
@@ -259,7 +350,8 @@
       const data = await response.json();
       if (!season || data.season !== 2027 || !Array.isArray(data.races) || data.races.length !== 24 ||
           data.races.filter(function (race) { return race.sprint; }).length !== 10 ||
-          !data.races.every(season.validRace)) {
+          !data.races.every(race => season.validRace(race) &&
+            race.qualifying_start_utc && (!race.sprint || race.sprint_start_utc))) {
         throw new Error("Unexpected calendar format");
       }
       allRaces = data.races;
@@ -281,6 +373,13 @@
       console.warn("Calendar could not be loaded:", error.message);
     }
   }
+
+  setUpCityPicker();
+  // Compact countdown changes automatically without rebuilding the race cards.
+  setInterval(renderCountdown,1000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) renderCountdown();
+  });
 
   const year = query("#year");
   year.textContent = String(new Date().getFullYear());
