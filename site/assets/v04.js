@@ -104,8 +104,10 @@
       " · " + raceTime.hour + ":" + raceTime.minute + " " + raceTime.period +
       " " + raceTime.abbreviation;
     $("rc-passport").href = "circuits/?round=" + race.round;
-    const params = new URLSearchParams({country:race.name,year:"2025"});
-    $("rc-analysis").href = "demo/?" + params.toString();
+    // A future Grand Prix may have no 2025 counterpart (e.g. new venues).
+    // Always open the actual historical race directory, not an invented
+    // country/year pairing that silently yields no races.
+    $("rc-analysis").href = "demo/#historical-library";
     for (const session of sessionList(race)) {
       const row = el("li","rc-session");
       row.append(el("span","rc-session-name",session.label));
