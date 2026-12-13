@@ -102,7 +102,8 @@ def clear_solid_backdrop(image: Image.Image) -> tuple[Image.Image, bool, float]:
             push(x, y + 1)
     fraction = len(background_points) / (width * height)
     # Do not delete a narrow outline or a partly colored team crest.
-    if fraction < 0.40:
+    # Never turn a near-solid original logo into an invisible image.
+    if fraction < 0.40 or fraction > 0.985:
         return output, False, fraction
     for x, y in background_points:
         r, g, b, _ = pixels[x, y]
