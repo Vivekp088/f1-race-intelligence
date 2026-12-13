@@ -3,6 +3,12 @@ import pandas as pd
 from utils.analysis import lap_table
 
 
+def _lap_clock(value):
+    if pd.isna(value):
+        return 'Unavailable'
+    return f'{int(value // 60)}:{value % 60:06.3f}'
+
+
 def render(session, selection):
     st.subheader('Session overview')
     laps = lap_table(session.laps)
@@ -10,10 +16,14 @@ def render(session, selection):
     a.metric('Drivers', len(session.results))
     b.metric('Recorded laps', len(laps))
     fastest = laps.LapTimeSeconds.min() if not laps.empty else float('nan')
-    c.metric('Fastest recorded lap', f'{fastest:.3f}s' if pd.notna(fastest) else 'Unavailable')
+    c.metric('Fastest recorded lap', _lap_clock(fastest))
     st.subheader('Session classification')
     cols = [c for c in ['Position', 'Abbreviation', 'FullName', 'TeamName', 'GridPosition', 'Points', 'Status'] if c in session.results]
-    st.dataframe(pd.DataFrame(session.results)[cols], hide_index=True, width='stretch')
+    classification = pd.DataFrame(session.results)[cols]
+    st.dataframe(classification, hide_index=True, width='stretch')
+    st.download_button('Export session classification CSV', classification.to_csv(index=False),
+                       file_name='f1-classification.csv', mime='text/csv')
+    st.caption('Data quality: source FastF1 · Results and lap data are historical provider records, not live timing.')
     if not session.weather_data.empty:
         st.subheader('Latest recorded weather')
         st.dataframe(session.weather_data.tail(1), hide_index=True)
