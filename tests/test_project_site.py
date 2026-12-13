@@ -38,10 +38,12 @@ class ProjectSiteTests(unittest.TestCase):
     def test_build_produces_expected_assets(self) -> None:
         expected = [
             "index.html", "404.html", "assets/site.css", "assets/site.js",
+            "assets/v04.css", "assets/v04.js",
             "assets/mark.svg", "assets/data-universe.svg",
             "assets/session-timeline.svg", "data/calendar_2027.json",
             "data/f1-2027-weekends.ics", ".nojekyll",
-            "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js",
+            "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
+            "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
             "assets/season-utils.js",
         ]
         for path in expected:
@@ -84,6 +86,8 @@ class ProjectSiteTests(unittest.TestCase):
         for asset, attribute in (
             ("assets/season-utils.js", "src"),
             ("assets/site.js", "src"),
+            ("assets/v04.js", "src"),
+            ("assets/v04.css", "href"),
             ("assets/site.css", "href"),
         ):
             digest = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
@@ -128,6 +132,7 @@ class ProjectSiteTests(unittest.TestCase):
             'id="race-zone"', 'id="world-times-grid"',
             'id="world-primary-time"', 'id="world-countdown"',
             'id="world-session-list"', "Compare popular cities",
+            'id="race-center"', 'id="rc-track"', 'id="rc-passport"',
             "CC BY 4.0",
         ]:
             with self.subTest(expected=expected):
@@ -139,7 +144,8 @@ class ProjectSiteTests(unittest.TestCase):
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
         self.assertRegex(scripts[0], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[1], r"^assets/site\.js\?v=[0-9a-f]{12}$")
-        self.assertEqual(len(scripts), 2)
+        self.assertRegex(scripts[2], r"^assets/v04\\.js\\?v=[0-9a-f]{12}$")
+        self.assertEqual(len(scripts), 3)
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)
@@ -150,17 +156,44 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("https://api.openf1.org/v1", script)
         self.assertIn('credentials: "omit"', script)
         self.assertNotIn("Authorization", script)
-        for name in ("demo.css", "demo.js", "v03.js", "moments.js"):
+        for name in ("demo.css", "demo.js", "v03.js", "moments.js", "library.js"):
             asset = (OUTPUT / "demo" / name).read_bytes()
             digest = hashlib.sha256(asset).hexdigest()[:12]
             attr = "href" if name.endswith(".css") else "src"
             self.assertIn(f'{attr}="./{name}?v={digest}"', landing)
         for section in ("pace-heading", "sector-heading", "tyre-heading", "story-heading",
+                        "historical-library", "library-year", "library-meeting", "library-find", "library-use",
                         "circuit-heading", "quality-heading", "favorite-driver",
                         "share-url", "export-download", "story-filter", "recent-select", "moment-lap", "moment-body", "insights-list"):
             self.assertIn(f'id="{section}"', landing)
         self.assertIn("aria-label=", landing)
         self.assertNotIn("<script src=\"https://", landing)
+
+    def test_circuit_passport_has_same_verified_calendar_and_cache_safe_assets(self) -> None:
+        page = (OUTPUT / "circuits/index.html").read_text(encoding="utf-8")
+        match = re.search(
+            r'<script id="calendar-data" type="application/json">([^<]+)</script>', page
+        )
+        self.assertIsNotNone(match)
+        self.assertEqual(
+            json.loads(match.group(1)),
+            json.loads((OUTPUT / "data/calendar_2027.json").read_text(encoding="utf-8"))
+        )
+        for attribute, asset in (
+            ("href", "../assets/site.css"),
+            ("src", "../assets/season-utils.js"),
+            ("href", "./circuits.css"),
+            ("src", "./circuits.js"),
+        ):
+            binary = (OUTPUT / "circuits" / asset).read_bytes()
+            digest = hashlib.sha256(binary).hexdigest()[:12]
+            self.assertIn(f'{attribute}="{asset}?v={digest}"', page)
+        for identifier in ("passport-race", "passport-city", "passport-detail",
+                           "passport-track", "passport-sessions", "passport-index"):
+            self.assertIn(f'id="{identifier}"', page)
+        self.assertIn('data-round="0"', page)
+        self.assertNotIn("<!-- @CALENDAR_DATA_JSON@ -->", page)
+        self.assertIn("not animated telemetry", page.lower())
 
     def test_no_secrets_or_personal_paths_in_public_files(self) -> None:
         readable = [OUTPUT / "index.html", OUTPUT / "assets/site.js", OUTPUT / "assets/site.css"]
