@@ -1,26 +1,33 @@
 # Documentation
 
-Start here if you're exploring the project for the first time. Each guide answers one question, with links to the next useful topic.
+Find setup instructions, feature explanations, architecture diagrams, and developer resources for F1 Race Intelligence.
 
-| Guide | What you'll learn | For |
-| --- | --- | --- |
-| [Project website](website.md) | Static GitHub Pages homepage, local preview, deployment, security | Everyone |
-| [Install and run](getting-started.md) | Set up Python, open VS Code, run the app, fix common problems | Everyone |
-| [2027 Season and FIA rulebook](../wiki/2027-Calendar.md) | Race weekends, Sprints and official regulation links | Everyone |
-| [Wiki home](../wiki/Home.md) | Visual diagrams and linked reference pages | Everyone |
-| [Features](features.md) | Understand each page and which data it uses | Everyone |
-| [System architecture](architecture.md) | How the app is structured and how services connect | Developers |
-| [Data journey](data-flow.md) | Where data comes from, how it is cached, and what is displayed | Developers |
-| [Race weekend timeline](session-timeline.md) | How practice, qualifying, race and replay relate | Everyone |
-| [Project structure](project-structure.md) | Where to find code, tests, assets and documentation | Contributors |
-| [Development](development.md) | Run tests, make safe changes and open PRs | Contributors |
-| [Roadmap](roadmap.md) | Known limitations and planned enhancements | Everyone |
-| [FAQ](faq.md) | Live access, radio, accounts, subscriptions and troubleshooting | Everyone |
+## Start here
 
-**New to the project?** Follow [Install and run](getting-started.md), then open the **How It Works** page inside the dashboard.
+| Guide | What it covers |
+| --- | --- |
+| [Project website](website.md) | Public homepage, local preview, and publishing |
+| [Install and run](getting-started.md) | First launch and a completed-race walkthrough |
+| [Platform support](platforms.md) | Windows, macOS, Linux, Docker, and virtual machines |
+| [Feature guide](features.md) | Dashboard pages and the data behind them |
+| [Frequently asked questions](faq.md) | Accounts, timing, radio, and troubleshooting |
 
-**Want to contribute?** Read [CONTRIBUTING.md](../CONTRIBUTING.md) and choose a focused issue. All changes should preserve source attribution and avoid committing secrets.
+## Learn how it works
 
-- [Platform support](platforms.md) — Windows, Intel/Apple Silicon macOS, Linux, Docker, and VM setup
+| Guide | What it covers |
+| --- | --- |
+| [System architecture](architecture.md) | Services, providers, and application components |
+| [Data flow](data-flow.md) | Sources, caching, timestamps, and availability |
+| [Race weekend timeline](session-timeline.md) | From practice to post-race analysis |
+| [Repository map](project-structure.md) | Where the code, website, tests, and Wiki live |
 
-**GitHub Wiki:** The Markdown pages live in [`wiki/`](../wiki/). The Wiki tab is a separate Git repository; [publishing guide](../wiki/README.md).
+## Build and contribute
+
+| Guide | What it covers |
+| --- | --- |
+| [Developer guide](development.md) | Local checks and development conventions |
+| [Roadmap](roadmap.md) | Priorities and planned enhancements |
+| [Contribution guide](../CONTRIBUTING.md) | Forks, pull requests, and review process |
+| [Security policy](../SECURITY.md) | Credential handling and private reports |
+
+**Community Wiki:** [Browse the published Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) for the [2027 calendar](https://github.com/Vivekp088/f1-race-intelligence/wiki/2027-Calendar), [FIA rulebook](https://github.com/Vivekp088/f1-race-intelligence/wiki/FIA-Rulebook), and visual system guides. Maintained Wiki source is in [`wiki/`](../wiki/).

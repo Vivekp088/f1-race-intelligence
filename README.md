@@ -2,139 +2,101 @@
 
 # F1 Race Intelligence
 
-**A race-weekend workspace for timing, telemetry, strategy, and replay.**
+**Explore race timing, telemetry, strategy, and replay in one open-source dashboard.**
 
 Understand the race. Explore the data.
 
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![MIT License](https://img.shields.io/badge/License-MIT-2EA44F)](LICENSE)
-[![Tests](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml)
+[![Python checks](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml)
 
-[Project website](https://vivekp088.github.io/f1-race-intelligence/) · [Quick start](#quick-start) · [2027 season calendar](wiki/2027-Calendar.md) · [FIA rulebook](wiki/FIA-Rulebook.md) · [How it works](docs/architecture.md) · [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md)
+**[Project Website](https://vivekp088.github.io/f1-race-intelligence/)** ·
+[Documentation](docs/README.md) ·
+[Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) ·
+[Install](#get-started) ·
+[Contribute](CONTRIBUTING.md)
 
 </div>
 
-![System overview: historical, live, and desktop sources connect to one race intelligence workspace](docs/assets/data-universe.svg)
+![F1 Race Intelligence architecture: data providers connect through Python services to the dashboard](docs/assets/data-universe.svg)
 
-> **Independent open-source project.** Not affiliated with, endorsed by, or officially connected to Formula 1, F1 TV, or the FIA. Data and trademarks belong to their respective owners.
+F1 Race Intelligence brings historical Formula 1 data and available timing information together in a browser-based Python application. Explore a completed Grand Prix, compare drivers, study tyre decisions, and review published race-control and radio data.
 
-## Project homepage
+The **[project website](https://vivekp088.github.io/f1-race-intelligence/)** introduces the platform and provides an interactive 2027 calendar. The **Streamlit dashboard** is the application you run locally or on your own server.
 
-The public project homepage presents the features, verified 2027 calendar, architecture diagrams, and a beginner-friendly installation path. It is a **static website**, separate from the Python/Streamlit dashboard.
+## Features
 
-**[Explore the project website](https://vivekp088.github.io/f1-race-intelligence/)** · [GitHub Pages setup and local preview](docs/website.md)
+| Feature | Explore |
+| --- | --- |
+| **Race Center** | A combined view of positions, timing, tyres, and available radio |
+| **Race Replay** | Approximate historical car positions on an interactive circuit |
+| **Telemetry** | Lap-by-lap speed, throttle, brake, and driver comparisons |
+| **Tyre Strategy** | Stints, compounds, and lap-time trends |
+| **Live Timing** | Available timing data with refresh and source information |
+| **Team Radio** | Published clips and optional local transcription |
+| **Flags & Weather** | Race-control messages, incidents, and conditions |
+| **2027 Season Guide** | Grand Prix weekends, Sprint events, FIA references, and calendar export |
 
-> GitHub Pages must be enabled under **Settings → Pages → GitHub Actions** before the website becomes accessible. The existing source code and Wiki remain available regardless of Pages status.
+See the [full feature guide](docs/features.md) for page names, data sources, and advanced tools.
 
-## At a glance
+## Get started
 
-F1 Race Intelligence brings commonly used racing tools into one browser interface. Choose a completed weekend for historical analysis, compare drivers' telemetry, explore published radio clips, or view available timing information during a current session. Each screen labels its data source and limitations.
+**Requirements:** [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/getting-started/installation/), and Python 3.11 (installed automatically by the setup scripts).
 
-| You want to… | Open | What you'll see |
-| --- | --- | --- |
-| Understand a race quickly | **Race Center** | Positions, tyre choices, sector times, gaps and selected radio |
-| See an event summary | **Race Overview** | Session results, timing and weather |
-| Follow timing information | **Live Timing** | Available gaps and positions, with timestamps |
-| Watch or revisit a race | **Watch & Replay** | Links to the official player and past sessions |
-| Reconstruct on-track action | **Race Replay** | Approximate historical position animation |
-| Compare drivers | **Telemetry** | Speed, throttle, brake and lap-time charts |
-| Study pit stops | **Tyre Strategy** | Stints, compounds and lap trends |
-| Hear the pit wall | **Team Radio** | Released radio recordings and optional local transcripts |
-| Track incidents | **Flags & Weather** | Race control, flags and track conditions |
-| Explore performance | **Driver & Team Trends** | Pace and comparative statistics |
-
-More specialized pages include **F1 Account Timing (Experimental)**, **Desktop Connection**, and an in-app **How It Works** guide.
-
-## Quick start
-
-The dashboard runs on **macOS, Windows, Linux, and Linux-based virtual machines**. It uses Python 3.11, Streamlit and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-
-| macOS (Intel / Apple Silicon) | Windows 10/11 (PowerShell) | Linux / VM |
-|---|---|---|
-| `bash setup_mac.sh` | `powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1` | `bash setup_linux.sh` |
-| `.venv/bin/python -m streamlit run app.py` | `.\.venv\Scripts\python.exe -m streamlit run app.py` | `.venv/bin/python -m streamlit run app.py` |
-
-Clone the project first:
+Clone the repository:
 
 ```bash
 git clone https://github.com/Vivekp088/f1-race-intelligence.git
 cd f1-race-intelligence
 ```
 
-For a headless Linux VM or Docker Desktop:
+Then use the commands for your operating system:
 
-```bash
-docker compose up --build -d
-```
-
-Open **http://localhost:8501** on the machine running the dashboard. Remote VMs should use an SSH tunnel instead of exposing a public port. For full instructions, see [Platform support](docs/platforms.md).
-
-**Your first session:** Open **Race Overview**, choose **2025**, select **Find Grand Prix sessions**, pick a completed event, and select **Load FastF1 session**. For a one-screen experience, open **Race Center** and load a completed race from its own selector.
-
-CI verifies Python tests and Streamlit HTTP startup on Windows, Intel macOS and Linux, plus a Docker container health check. These automated tests do not establish paid live-access availability or full real-browser compatibility.
-
-See [Installation & setup](docs/getting-started.md) for detailed instructions and troubleshooting.
-
-## Explore the platform
-
-The application works with three independent sources. You can use historical functionality without signing in.
-
-| Source | Used for | Access |
+| Platform | Install | Launch |
 | --- | --- | --- |
-| [FastF1](https://github.com/theOehrly/Fast-F1) | Sessions, car telemetry, results, replays and strategy | Historical availability varies |
-| [OpenF1](https://openf1.org/) | Race timing, positions, weather, race control and released radio | Historical data free; live API access typically requires a separate OpenF1 subscription |
-| [F1 Race Replay](https://github.com/IAmTomShaw/f1-race-replay) | Optional desktop replay telemetry | Separate local application |
+| macOS | `bash setup_mac.sh` | `.venv/bin/python -m streamlit run app.py` |
+| Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1` | `.\.venv\Scripts\python.exe -m streamlit run app.py` |
+| Linux | `bash setup_linux.sh` | `.venv/bin/python -m streamlit run app.py` |
+| Docker / Linux VM | `docker compose up --build -d` | Open `http://localhost:8501` |
 
-An **experimental F1 account timing connector** is also available. It uses an independently authenticated timing client; it is not the OpenF1 API, is not guaranteed to work with every subscription, and never embeds or retransmits paid video.
+Open **http://localhost:8501** in your browser. Start with a completed race in **Race Overview**, then explore **Race Center**, **Telemetry**, and **Race Replay**.
 
-![How session data travels through the platform](docs/assets/session-timeline.svg)
+Detailed steps: [Installation guide](docs/getting-started.md) · [Windows, macOS, Linux & VM support](docs/platforms.md)
 
-## How it's built
+## How it works
 
-```mermaid
-flowchart LR
-    A[FastF1<br/>Historical sessions] --> D[Python services]
-    B[OpenF1<br/>Timing and radio] --> D
-    C[Optional F1 timing<br/>Authorized session] --> D
-    E[Local desktop replay] --> F[Telemetry bridge]
-    D --> G[Streamlit app]
-    F --> G
-    G --> H[Race Center · Replay · Analysis]
-```
+| Data provider | Used for |
+| --- | --- |
+| [FastF1](https://github.com/theOehrly/Fast-F1) | Historical sessions, lap telemetry, results, and replay data |
+| [OpenF1](https://github.com/br-g/openf1) | Published timing, weather, race control, and selected team radio |
+| [F1 Race Replay](https://github.com/IAmTomShaw/f1-race-replay) | Optional connection to a separately installed desktop replay |
 
-Read [System Architecture](docs/architecture.md), the [Data Journey](docs/data-flow.md), and the [Race Weekend Timeline](docs/session-timeline.md) for a detailed, illustrated guide.
+Optional F1 account timing is experimental and depends on provider authorization. OpenF1 live API access has its own subscription requirements, separate from F1 TV.
 
-## Data accuracy and account access
+**Explore the system:** [Architecture](docs/architecture.md) · [Data flow](docs/data-flow.md) · [Project structure](docs/project-structure.md)
 
-- **Historical data:** FastF1 provides historical timing and telemetry; availability varies by session and year.
-- **Live data:** OpenF1 real-time access requires its own authorization. An F1 TV subscription does **not** grant OpenF1 access.
-- **Team radio:** Only selected released recordings are available. Automatic transcripts are generated locally and may contain errors.
-- **Race replay:** Browser position samples are approximations, **not official GPS**.
-- **F1 account timing:** The optional integration is experimental and subject to provider authentication and service changes.
-- **Video:** Playback remains in the official player. No DRM bypass, video extraction, or rebroadcasting is included.
+## 2027 calendar and FIA resources
 
-## 2027 season and official FIA resources
+The [2027 season guide](https://vivekp088.github.io/f1-race-intelligence/#season) displays **24 Grands Prix and 10 Sprint weekends**, with searchable dates and an [iCalendar download](data/f1-2027-weekends.ics).
 
-Browse the **2027 Calendar & FIA Rules** page in the Streamlit app for all 24 race weekends, 10 confirmed Sprint hosts, a season timeline and an `.ics` calendar download. Official dates were verified on 12 December 2026.
+- [Official Formula 1 calendar](https://www.formula1.com/en/racing/2027)
+- [FIA regulations library](https://www.fia.com/regulations/category/110)
+- [Calendar and regulations Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki)
 
-- [Formula 1's official 2027 season calendar](https://www.formula1.com/en/racing/2027)
-- [FIA 2027 regulations library](https://www.fia.com/regulations/category/110)
-- [Version-controlled Wiki source](wiki/Home.md) — calendar, FIA rulebook, architecture diagrams and project guides
-- [Read the published GitHub Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) — season calendar, FIA references, platform setup and diagrams
-- [Wiki synchronization](wiki/README.md) — reviewed pages automatically publish after changes reach `main`
+The calendar uses reviewed published weekend dates, not inferred race start times. Changes to official sources are checked for maintainer review.
 
-The weekly source-review workflow checks the official calendar and FIA library, and flags possible calendar or regulation-revision changes for **manual verification**. It does not silently edit official race dates or reproduce copyrighted regulations.
+## Documentation and development
 
-## Open-source development
+| Resource | Purpose |
+| --- | --- |
+| [Documentation hub](docs/README.md) | Installation, features, architecture, and troubleshooting |
+| [GitHub Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) | Season references, diagrams, and project guides |
+| [Developer guide](docs/development.md) | Environment setup and automated testing |
+| [Roadmap](docs/roadmap.md) | Planned improvements and known limitations |
+| [Contributing](CONTRIBUTING.md) | Issues, forks, tests, and pull requests |
+| [Changelog](CHANGELOG.md) | Project history |
 
-This project welcomes improvements to data accuracy, visualizations, usability, performance, accessibility, and documentation. Check the [Contribution Guide](CONTRIBUTING.md) and [Good First Issues](https://github.com/Vivekp088/f1-race-intelligence/labels/good%20first%20issue) before opening a pull request.
+Source code is available under the [MIT License](LICENSE). Third-party software, racing data, media, and trademarks retain their own terms; see [Third-party notices](THIRD_PARTY_NOTICES.md) and [Security](SECURITY.md).
 
-- [Documentation hub](docs/README.md) — all guides and diagrams
-- [Feature map](docs/features.md) — what each page does
-- [Developer guide](docs/development.md) — setup, tests and code structure
-- [Roadmap](docs/roadmap.md) — current work and ideas
-- [Security policy](SECURITY.md) — credentials and responsible reporting
-- [Changelog](CHANGELOG.md) — project changes
-
-The **source code** is provided under the [MIT License](LICENSE). Upstream code, data, recordings, team logos, and trademarks are **not** relicensed by this project. See [Third-party notices](THIRD_PARTY_NOTICES.md).
+<sub>Independent community project. Not affiliated with or endorsed by Formula 1, F1 TV, or the FIA. Historical replay coordinates are approximate, and published live data may be delayed or unavailable.</sub>

@@ -1,51 +1,46 @@
-# Feature guide
+# Dashboard features
 
-Short descriptions of every page, organized by task.
+The Streamlit dashboard groups pages by task. Data and session availability vary by provider.
 
 ## Start here
 
-| Page | Best for | Data |
+| Page | What it does | Main source |
 | --- | --- | --- |
-| **Race Center** | Seeing the race story on one screen | OpenF1 |
-| **Race Overview** | Checking who finished where and what conditions were like | FastF1 |
-| **How It Works** | Learning the app and source differences | Local guide |
+| **Race Center** | Combines timing, tyres, and available radio for a selected session | OpenF1 |
+| **2027 Calendar & FIA Rules** | Shows race weekends, Sprint events, and official reference links | Reviewed calendar data |
+| **Race Overview** | Summarizes session results and conditions | FastF1 |
+| **How It Works** | Explains pages, providers, and data limitations | Built-in guide |
 
 ## Watch & follow
 
-| Page | Best for | Data |
+| Page | What it does | Main source |
 | --- | --- | --- |
-| **Watch & Replay** | Launching the official player and browsing previous races | Official external links / catalogue |
-| **Live Timing** | Viewing available timing, gaps and positions | OpenF1; live access may require paid API |
-| **Team Radio** | Listening to published clips and creating optional local transcripts | OpenF1 and local speech recognition |
-| **Flags & Weather** | Reviewing track flags, incidents and conditions | OpenF1 |
+| **Watch & Replay** | Opens the official video player and browses previous races | External viewing links |
+| **Live Timing** | Displays available timing, positions, and gaps | OpenF1 |
+| **Team Radio** | Plays selected released clips; supports optional local transcripts | OpenF1 |
+| **Flags & Weather** | Displays race-control messages and conditions | OpenF1 |
 
 ## Analyze a race
 
-| Page | Best for | Data |
+| Page | What it does | Main source |
 | --- | --- | --- |
-| **Race Replay** | Following historical track positions | FastF1 sampled positions |
-| **Telemetry** | Comparing speed, throttle, braking and fastest laps | FastF1 |
-| **Tyre Strategy** | Comparing stint length and lap pace | FastF1 |
-| **Driver & Team Trends** | Comparing results and performance distributions | FastF1 |
+| **Race Replay** | Visualizes sampled historical driver positions | FastF1 |
+| **Telemetry** | Compares speed, throttle, braking, and lap data | FastF1 |
+| **Tyre Strategy** | Reviews compounds, stints, and lap-time trends | FastF1 |
+| **Driver & Team Trends** | Compares performance across a selected session | FastF1 |
 
 ## Advanced tools
 
-| Page | Best for | Data |
-| --- | --- | --- |
-| **F1 Account Timing · Experimental** | Trying an authorized live F1 timing connection | Account-dependent F1 timing |
-| **Desktop Connection** | Viewing data from the original desktop replay | Local TCP bridge |
+| Page | What it does |
+| --- | --- |
+| **F1 Account Timing · Experimental** | Uses an optional, authorized F1 timing connection with provider-dependent access |
+| **Desktop Connection** | Reads telemetry from a separately running local replay application |
 
-## What the colors mean
+## Reading the charts
 
-- **Tyre colors:** Red = soft, yellow = medium, white = hard, green = intermediate, blue = wet.
-- **Sector colors:** Purple, green, and other tones depend on the data available in that session and the selected comparison. See panel legends; an unrecorded sector is not treated as slow.
-- **Team colors:** Used for readability, not to indicate team standings or predictive performance.
+- **Tyres:** Soft (red), medium (yellow), hard (white), intermediate (green), wet (blue).
+- **Sectors:** Check each chart legend; colors may represent comparisons rather than the official fastest-sector status.
+- **Driver and team colors:** Visual labels, not a performance ranking.
+- **Historical / Live / Experimental:** Indicates when and how the data is available. Missing records remain unavailable rather than estimated without a label.
 
-## Data availability labels
-
-- **Historical** — completed session records and past events.
-- **Live** — currently published or recent-session data, with refresh times shown.
-- **Experimental** — optional functionality without a supported public guarantee.
-- **Unavailable** — no valid data or access for the selected action.
-
-If a display looks wrong, check the session, provider, and timestamp before comparing drivers. High-level user steps are in [Getting started](getting-started.md).
+For installation, visit [Get started](getting-started.md). For details on source accuracy and authorization, visit [Data flow](data-flow.md) and [FAQ](faq.md).

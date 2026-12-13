@@ -1,53 +1,40 @@
 # Roadmap
 
-This roadmap describes directions, **not promises or delivery dates**. Open an issue before a large feature to discuss scope and provider limitations.
+F1 Race Intelligence is actively developed. This roadmap lists priorities, not promised release dates.
 
 ## Foundation
 
-- [x] Modular Python services and Streamlit views
-- [x] FastF1 historical session analysis
-- [x] OpenF1 historical timing, flags, weather and released radio access
-- [x] Browser replay controls and optional desktop bridge
-- [x] Optional offline radio transcripts
-- [x] Navigation map, architecture diagrams and contribution guide
-- [ ] Consistent accessibility audit for screen readers, colors and keyboard use
-- [ ] Full end-to-end tests against versioned public historical fixtures
+- [x] Modular Streamlit dashboard, services, and reusable components
+- [x] FastF1 historical telemetry and race replay
+- [x] OpenF1 timing, flags, weather, and released radio access
+- [x] Optional local desktop replay and radio transcription
+- [x] Cross-platform setup for Windows, macOS, Linux, and Docker/VMs
+- [x] Open-source documentation, GitHub Wiki, and contribution workflow
+- [x] Public GitHub Pages website and architecture diagrams
+- [x] Reviewed 2027 calendar, Sprint dates, FIA references, and iCalendar export
+- [x] Automated CI and weekly review of official calendar and regulation references
 
-## Better racing analysis
+## Next priorities
 
-- [ ] More stable track interpolation across missing samples
-- [ ] Corner-by-corner speed analysis with lap-distance synchronization
-- [ ] Fuel/traffic-aware race pace estimates with uncertainty ranges
-- [ ] Tyre-stint comparisons with pit loss and track-position impacts
-- [ ] Public session history examples with reproducible input datasets
+- [ ] Broader end-to-end UI tests against reproducible historical race fixtures
+- [ ] Accessibility audit, including screen readers and keyboard controls
+- [ ] More consistent replay interpolation and timestamp handling
+- [ ] Improved stale-data indicators and connection recovery
+- [ ] Better mobile layout for replay and timing views
 
-## Better product experience
+## Deeper race analysis
 
-- [ ] Compare two Grand Prix weekends side by side
-- [ ] Save shareable chart configurations without personal accounts
-- [ ] Mobile timing tower and replay ergonomics
-- [ ] Accessible keyboard replay controls
-- [ ] Streamlit performance measurements and documentation
+- [ ] Corner-by-corner speed comparisons aligned by lap distance
+- [ ] Tyre strategies with pit-loss estimates and uncertainty ranges
+- [ ] Fuel- and traffic-aware race pace estimates
+- [ ] Side-by-side comparisons of two race weekends
+- [ ] Shareable chart settings without requiring user accounts
 
-## Optional connected features
+## Data and maintenance
 
-- [ ] Improved live provider reconnection and stale-data indicators
-- [ ] Release notes for provider API changes
-- [ ] Improve local desktop bridge compatibility across upstream releases
-- [ ] Confirm additional live feed capabilities only through permitted, authorized access
+- [ ] Add verified session start times only when reliable sources are available
+- [ ] Expand documented provider API compatibility checks
+- [ ] Improve reproducible examples using publicly distributable data
+- [ ] Publish versioned releases with clear change notes
 
-## Suggested first contributions
-
-- Make loading/error text shorter and more helpful.
-- Add tests for missing session data and unusual tyre compounds.
-- Improve alternative text for charts and diagrams.
-- Document a completed race with public, non-sensitive sample data.
-
-## 2027 references and community Wiki
-
-- [x] Official 2027 weekend calendar with 24 Grands Prix and 10 Sprint hosts
-- [x] Calendar download, visual timeline and FIA regulation links in the dashboard
-- [x] Version-controlled Wiki pages and safe Git publishing helper
-- [x] Weekly advisory check for changes to public Formula 1/FIA source pages
-- [ ] Activate the GitHub Wiki's first Home page and publish prepared Wiki content
-- [ ] Add verified start times as a separate data layer only when sourced and maintained
+Contributions are welcome. See [open issues](https://github.com/Vivekp088/f1-race-intelligence/issues) and the [contribution guide](../CONTRIBUTING.md).
