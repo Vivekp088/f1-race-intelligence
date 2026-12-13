@@ -124,8 +124,8 @@ class ProjectSiteTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
         self.assertNotIn("fetch_standings.py", workflow)
         self.assertNotIn("logo_clean.test.cjs", workflow)
-        self.assertEqual(workflow.count("tests/track_zoom.test.cjs"), 2)
-        self.assertEqual(workflow.count("tests/track_zoom_runtime.test.cjs"), 2)
+        self.assertEqual(workflow.count("tests/track_zoom.test.cjs"), 3)
+        self.assertEqual(workflow.count("tests/track_zoom_runtime.test.cjs"), 3)
 
     def test_shared_track_zoom_and_compact_navigation(self) -> None:
         self.assertIn('id="rc-zoom"', self.html)
