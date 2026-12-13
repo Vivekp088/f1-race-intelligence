@@ -17,7 +17,7 @@
     aston_martin:"#269F80",cadillac:"#B5B8C0",manor:"#CC5353"
   });
   const points = value => Number(value);
-  const format = value => Number.isFinite(Number(value)) ?
+  const format = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) ?
     new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Number(value)) : "—";
   const gap = (leader, contestant) =>
     Number.isFinite(Number(leader)) && Number.isFinite(Number(contestant)) ?
@@ -42,7 +42,7 @@
       for (const kind of ["drivers","constructors"]) {
         const standings=season[kind];
         if (!Array.isArray(standings.rows) ||
-            standings.rows.some(r => !Number.isInteger(r.position) ||
+            standings.rows.some(r => (r.position !== null && !Number.isInteger(r.position)) ||
               !Number.isFinite(Number(r.points)) || r.points < 0 ||
               !r.id || typeof r.name !== "string")) return false;
       }
@@ -93,7 +93,7 @@
   }
   function standingsRow(item,max) {
     const row=node("tr","standings-rank-row");
-    const pos=node("td","standings-position",String(item.position).padStart(2,"0"));
+    const pos=node("td","standings-position",item.position===null ? label(item.position_label || "—") : String(item.position).padStart(2,"0"));
     const identity=node("td","standings-identity");
     const labelbox=node("div","standings-identity-flex");
     const main=item.teams && item.teams.length ? item.teams[0] : {id:item.id,name:item.name};
@@ -115,7 +115,7 @@
     bar.append(fill);
     metric.append(bar);
     const behind=node("td","standings-gap-cell",item.position===1?"LEADER":"−"+format(item.behind));
-    const ahead=node("td","standings-gap-cell",item.ahead===null?"—":"+"+format(item.ahead));
+    const ahead=node("td","standings-gap-cell",item.position===null || item.ahead===null?"—":"+"+format(item.ahead));
     const wins=node("td","standings-wins-cell",format(item.wins));
     for(const cell of [metric,behind,ahead,wins]) cell.classList.add("standings-numeric");
     row.append(pos,identity,metric,behind,ahead,wins);
