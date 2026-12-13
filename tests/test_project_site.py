@@ -253,10 +253,12 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertEqual(page.count('id="logo-source-list"'), 1)
         self.assertIn('class="standings-credits"', page)
         logo_js = (OUTPUT / "standings/team-logos.js").read_text(encoding="utf-8")
-        self.assertIn("McLaren_wordmark_(2026).svg", logo_js)
-        self.assertIn("Logo_of_Stake_F1_Team_Kick_Sauber.png", logo_js)
-        self.assertIn("MoneyGram_Haas_F1_Team_Logo.svg", logo_js)
-        self.assertIn("TGR_Haas_F1_Team_Logo_(2026).svg", logo_js)
+        self.assertIn("SportsDataverse", logo_js)
+        self.assertIn("2026redbullracinglogo", logo_js)
+        self.assertIn("2026racingbullslogo", logo_js)
+        self.assertIn("2026audilogo", logo_js)
+        self.assertIn("2018", logo_js)
+        self.assertIn("https://sdv.nyc3.cdn.digitaloceanspaces.com/", logo_js)
 
 
 
