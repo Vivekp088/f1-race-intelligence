@@ -39,4 +39,4 @@ flowchart LR
 
 ## Open source
 
-The source code is published at [Vivekp088/f1-race-intelligence](https://github.com/Vivekp088/f1-race-intelligence). See the repository's [README](https://github.com/Vivekp088/f1-race-intelligence#readme) and [Contributing Guide](https://github.com/Vivekp088/f1-race-intelligence/blob/main/CONTRIBUTING.md).
+The source code is published at [Vivekp088/f1-race-intelligence](https://github.com/Vivekp088/f1-race-intelligence). See the repository's [README](https://github.com/Vivekp088/f1-race-intelligence#readme) and [Contributing Guide](https://github.com/Vivekp088/f1-race-intelligence/blob/main/.github/CONTRIBUTING.md).

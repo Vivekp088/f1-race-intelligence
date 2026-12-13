@@ -27,7 +27,7 @@ Find setup instructions, feature explanations, architecture diagrams, and develo
 | --- | --- |
 | [Developer guide](development.md) | Local checks and development conventions |
 | [Roadmap](roadmap.md) | Priorities and planned enhancements |
-| [Contribution guide](../CONTRIBUTING.md) | Forks, pull requests, and review process |
-| [Security policy](../SECURITY.md) | Credential handling and private reports |
+| [Contribution guide](../.github/CONTRIBUTING.md) | Forks, pull requests, and review process |
+| [Security policy](../.github/SECURITY.md) | Credential handling and private reports |
 
 **Community Wiki:** [Browse the published Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) for the [2027 calendar](https://github.com/Vivekp088/f1-race-intelligence/wiki/2027-Calendar), [FIA rulebook](https://github.com/Vivekp088/f1-race-intelligence/wiki/FIA-Rulebook), and visual system guides. Maintained Wiki source is in [`wiki/`](../wiki/).

@@ -8,9 +8,9 @@ Clone the repository and run the appropriate installer:
 
 | Platform | Install with development tools |
 | --- | --- |
-| macOS | `bash setup_mac.sh --dev` |
-| Linux | `bash setup_linux.sh --dev` |
-| Windows | `powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1 -Dev` |
+| macOS | `bash scripts/setup/setup_mac.sh --dev` |
+| Linux | `bash scripts/setup/setup_linux.sh --dev` |
+| Windows | `powershell -ExecutionPolicy Bypass -File .\scripts/setup/setup_windows.ps1 -Dev` |
 
 Use the interpreter from your project's `.venv`. To launch the app and run the primary tests on macOS/Linux:
 
@@ -51,4 +51,4 @@ PR checks run on Windows, Intel macOS, Linux, and Docker. Merged changes to `mai
 
 Never commit tokens, environment files, local caches, paid recordings, or unlicensed imagery. Keep new external requests bounded and explain experimental behavior.
 
-Before opening a pull request, review the [Contribution Guide](../CONTRIBUTING.md) and [Security Policy](../SECURITY.md).
+Before opening a pull request, review the [Contribution Guide](../.github/CONTRIBUTING.md) and [Security Policy](../.github/SECURITY.md).
