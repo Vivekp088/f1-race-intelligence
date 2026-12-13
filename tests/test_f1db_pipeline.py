@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import unittest
+from unittest.mock import patch
 import zipfile
 
-from scripts.fetch_f1db_standings import CSV_NAMES, read_csv_archive, normalize, source_release, generate
+from scripts.fetch_f1db_standings import (API, CSV_NAMES, fetch_bytes, read_csv_archive,
+                                           normalize, source_release, generate)
 
 def csv_text(rows):
     stream=io.StringIO()
@@ -80,6 +83,35 @@ class F1DBTests(unittest.TestCase):
         tables["driver"]=[x for x in tables["driver"] if x["year"]!=2018]
         with self.assertRaisesRegex(ValueError,"2018"):
             normalize(tables,current=2021,release="test",fetched_at="2021-12-01T00:00:00Z")
+
+    def test_scoped_github_auth_is_not_forwarded_to_download_hosts(self):
+        requests = []
+
+        class FakeResponse:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return None
+
+            def read(self, _size):
+                return b"test"
+
+        def fake_open(request, timeout):
+            requests.append(request)
+            self.assertEqual(timeout, 60)
+            return FakeResponse()
+
+        with patch.dict(os.environ, {"GITHUB_TOKEN": "safe-unit-test-token"}):
+            with patch("scripts.fetch_f1db_standings.urlopen", side_effect=fake_open):
+                self.assertEqual(fetch_bytes(API), b"test")
+                self.assertEqual(fetch_bytes("https://github.com/f1db/f1db/releases/download/test/file.zip"), b"test")
+
+        self.assertEqual(requests[0].get_header("Authorization"),
+                         "Bearer safe-unit-test-token")
+        self.assertIsNone(requests[1].get_header("Authorization"))
 
     def test_release_asset_selects_verified_csv_archive(self):
         def fetch(url):
