@@ -71,6 +71,7 @@ function createEnvironment(calendarOverride = null) {
     return el;
   });
   const doc = {
+    getElementById(id) { return forId(id); },
     querySelector(selector) {
       if (!selector.startsWith("#")) return null;
       return forId(selector.slice(1));
@@ -188,4 +189,22 @@ test("tampered calendar track identifiers cannot introduce an image URL", () => 
   assert.ok(css.includes('.circuit-art[data-round="1"] {background-image:url("tracks/bahrain-1.svg");}'));
   assert.ok(!css.includes("untrusted-99"));
   assert.deepEqual(warnings,[]);
+});
+
+
+test("v0.4 Race Weekend Control Center reuses embedded calendar and fixed circuit round", () => {
+  const {forId,expected,warnings,browser} = createEnvironment();
+  const site = fs.readFileSync(path.join(root,"site/assets/site.js"),"utf8");
+  const control = fs.readFileSync(path.join(root,"site/assets/v04.js"),"utf8");
+  vm.runInNewContext(site,browser,{filename:"site.js",timeout:2000});
+  vm.runInNewContext(control,browser,{filename:"v04.js",timeout:2000});
+  assert.equal(forId("rc-name").textContent,expected.races[0].name+" Grand Prix");
+  assert.equal(forId("rc-track").attributes["data-round"],"1");
+  assert.equal(forId("rc-sessions").children.length,3);
+  assert.match(forId("rc-time").textContent,/Mar/);
+  assert.equal(forId("rc-passport").href,"circuits/?round=1");
+  assert.match(forId("rc-source").textContent,/Calendar verified/);
+  assert.deepEqual(warnings,[]);
+  const source = expected.races[0];
+  assert.equal(forId("rc-sprint").textContent,source.sprint ? "SPRINT WEEKEND" : "GRAND PRIX WEEKEND");
 });
