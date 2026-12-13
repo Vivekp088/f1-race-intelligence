@@ -67,8 +67,8 @@ def fia_issue_numbers(html: str) -> dict[str, int]:
     parser.feed(html)
     rendered = " ".join(" ".join(parser.parts).split())
     pattern = re.compile(
-        r"FIA\\s+2027\\s+F1\\s+Regulations\\s*-\\s*Section\\s+([A-F])"
-        r"\\s*\\[[^]]+\\]\\s*-\\s*Iss\\s*0*(\\d+)",
+        r"FIA\s+2027\s+F1\s+Regulations\s*-\s*Section\s+([A-F])"
+        r"\s*\[[^]]+\]\s*-\s*Iss\s*0*(\d+)",
         re.IGNORECASE,
     )
     output: dict[str, int] = {}
