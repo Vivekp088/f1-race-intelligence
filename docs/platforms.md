@@ -27,7 +27,7 @@ Restart PowerShell after installing uv. Then:
 ```powershell
 git clone https://github.com/Vivekp088/f1-race-intelligence.git
 cd f1-race-intelligence
-powershell -ExecutionPolicy Bypass -File .\scripts/setup/setup_windows.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\setup\setup_windows.ps1
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 

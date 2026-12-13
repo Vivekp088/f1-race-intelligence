@@ -56,7 +56,7 @@ Then use the commands for your operating system:
 | Platform | Install | Launch |
 | --- | --- | --- |
 | macOS | `bash scripts/setup/setup_mac.sh` | `.venv/bin/python -m streamlit run app.py` |
-| Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File .\scripts/setup/setup_windows.ps1` | `.\.venv\Scripts\python.exe -m streamlit run app.py` |
+| Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File .\scripts\setup\setup_windows.ps1` | `.\.venv\Scripts\python.exe -m streamlit run app.py` |
 | Linux | `bash scripts/setup/setup_linux.sh` | `.venv/bin/python -m streamlit run app.py` |
 | Docker / Linux VM | `docker compose up --build -d` | Open `http://localhost:8501` |
 

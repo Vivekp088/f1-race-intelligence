@@ -5,7 +5,7 @@ F1 Race Intelligence is a Python 3.11 **Streamlit web app**, so the browser can 
 | Platform | Recommended install | Start app |
 | --- | --- | --- |
 | macOS | `bash scripts/setup/setup_mac.sh` | `.venv/bin/python -m streamlit run app.py` |
-| Windows PowerShell | `powershell -ExecutionPolicy Bypass -File .\scripts/setup/setup_windows.ps1` | `.\.venv\Scripts\python.exe -m streamlit run app.py` |
+| Windows PowerShell | `powershell -ExecutionPolicy Bypass -File .\scripts\setup\setup_windows.ps1` | `.\.venv\Scripts\python.exe -m streamlit run app.py` |
 | Linux | `bash scripts/setup/setup_linux.sh` | `.venv/bin/python -m streamlit run app.py` |
 | Docker / Linux VM | `docker compose up --build -d` | Open http://localhost:8501 |
 

@@ -10,7 +10,7 @@ Clone the repository and run the appropriate installer:
 | --- | --- |
 | macOS | `bash scripts/setup/setup_mac.sh --dev` |
 | Linux | `bash scripts/setup/setup_linux.sh --dev` |
-| Windows | `powershell -ExecutionPolicy Bypass -File .\scripts/setup/setup_windows.ps1 -Dev` |
+| Windows | `powershell -ExecutionPolicy Bypass -File .\scripts\setup\setup_windows.ps1 -Dev` |
 
 Use the interpreter from your project's `.venv`. To launch the app and run the primary tests on macOS/Linux:
 

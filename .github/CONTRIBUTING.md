@@ -25,7 +25,7 @@ bash scripts/setup/setup_mac.sh --dev          # Use scripts/setup/setup_linux.s
 On Windows (PowerShell):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts/setup/setup_windows.ps1 -Dev
+powershell -ExecutionPolicy Bypass -File .\scripts\setup\setup_windows.ps1 -Dev
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe scripts\smoke_check.py
 ```
