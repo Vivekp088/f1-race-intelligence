@@ -45,7 +45,11 @@ jobs:
       - name: Verify website and calendar data
         run: python -m unittest discover -s tests -p 'test_project_site.py' -v
       - name: Check JavaScript syntax
-        run: node --check site/assets/site.js
+        run: |
+          node --check site/assets/site.js
+          node --check site/demo/demo.js
+      - name: Test browser demo transformations
+        run: node --test tests/demo_js.test.cjs
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
