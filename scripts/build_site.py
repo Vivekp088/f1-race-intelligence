@@ -101,6 +101,8 @@ def build() -> Path:
         ("assets/v04.js", "src"),
         ("assets/v04.css", "href"),
         ("assets/site.css", "href"),
+        ("assets/theme.css", "href"),
+        ("assets/theme.js", "src"),
     ):
         digest = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
         literal = f'{attribute}="{asset}"'
@@ -118,6 +120,12 @@ def build() -> Path:
         if demo_html.count(literal) != 1:
             raise ValueError(f"Demo must reference {asset} exactly once.")
         demo_html = demo_html.replace(literal, f'{attribute}="./{asset}?v={digest}"')
+    for asset, attribute in (("../assets/theme.css","href"),("../assets/theme.js","src")):
+        digest = hashlib.sha256((demo_page.parent / asset).read_bytes()).hexdigest()[:12]
+        literal = f'{attribute}="{asset}"'
+        if demo_html.count(literal) != 1:
+            raise ValueError(f"Demo must reference {asset} exactly once.")
+        demo_html = demo_html.replace(literal,f'{attribute}="{asset}?v={digest}"')
     demo_page.write_text(demo_html, encoding="utf-8")
 
     # Circuit Passport reuses exactly the same reviewed 2027 calendar and fixed
@@ -132,6 +140,8 @@ def build() -> Path:
     )
     for asset, attribute in (
         ("../assets/site.css", "href"),
+        ("../assets/theme.css", "href"),
+        ("../assets/theme.js", "src"),
         ("../assets/season-utils.js", "src"),
         ("./circuits.css", "href"),
         ("./circuits.js", "src"),
@@ -152,6 +162,10 @@ def build() -> Path:
     standings_html = standings_page.read_text(encoding="utf-8")
     for asset, attribute in (
         ("../assets/site.css", "href"),
+        ("../assets/theme.css", "href"),
+        ("../assets/theme.js", "src"),
+        ("./team-logos.js","src"),
+        ("./history.js","src"),
         ("./standings.css", "href"),
         ("./standings.js", "src"),
     ):
@@ -171,13 +185,14 @@ def build() -> Path:
 
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",
-        "assets/v04.js", "assets/v04.css",
+        "assets/v04.js", "assets/v04.css", "assets/theme.js", "assets/theme.css",
         "assets/mark.svg", "assets/data-universe.svg",
         "assets/session-timeline.svg", "data/calendar_2027.json",
         "data/f1-2027-weekends.ics",
         "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
         "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
         "standings/index.html", "standings/standings.js", "standings/standings.css",
+        "standings/history.js", "standings/team-logos.js",
         "assets/season-utils.js",
     ]
     for relative in required:
