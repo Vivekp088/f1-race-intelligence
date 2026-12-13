@@ -9,6 +9,7 @@ This page explains what the code can do and which parts still require validation
 - Available OpenF1 lap, timing, race-control and weather endpoints
 - Released radio clips when supplied by a provider
 - Public 2027 calendar, Sprint hosts, FIA rulebook links and all-day .ics export
+- [GitHub Pages project website](https://vivekp088.github.io/f1-race-intelligence/) and synchronized Wiki documentation
 - macOS, Windows, Linux and headless Docker/VM setup
 
 ## Requires credentials or additional setup
