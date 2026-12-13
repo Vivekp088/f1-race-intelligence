@@ -2,6 +2,8 @@
 
 The FIA publishes official Formula 1 regulations. This Wiki is a **navigation guide**, not an authorized copy of the rulebook.
 
+The versioned reference behind this table is [data/fia_2027_reference.json](https://github.com/Vivekp088/f1-race-intelligence/blob/main/data/fia_2027_reference.json). A weekly source-review workflow flags possible newer issues for a human to check.
+
 The following 2027 documents were listed in the [FIA regulations library](https://www.fia.com/regulations/category/110) on **12 December 2026**. Issue numbers and publication dates can change as new rules are approved.
 
 | Section | Plain-language description | FIA issue listed on 10 Dec 2026 |
