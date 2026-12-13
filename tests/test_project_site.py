@@ -39,6 +39,7 @@ class ProjectSiteTests(unittest.TestCase):
         expected = [
             "index.html", "404.html", "assets/site.css", "assets/site.js",
             "assets/v04.css", "assets/v04.js", "assets/theme.css", "assets/theme.js",
+            "assets/hero-v041.js", "assets/hero-v041.css",
             "assets/polish.css", "assets/track-zoom.js",
             "assets/mark.svg", "assets/data-universe.svg",
             "assets/session-timeline.svg", "data/calendar_2027.json",
@@ -46,7 +47,7 @@ class ProjectSiteTests(unittest.TestCase):
             "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
             "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
             "standings/index.html", "standings/standings.css", "standings/standings.js",
-            "standings/history.js", "standings/team-logos.js",
+            "standings/history.js", "standings/team-logos.js", "standings/logo-clean.js",
             "assets/season-utils.js",
         ]
         for path in expected:
@@ -90,6 +91,8 @@ class ProjectSiteTests(unittest.TestCase):
             ("assets/season-utils.js", "src"),
             ("assets/site.js", "src"),
             ("assets/v04.js", "src"),
+            ("assets/hero-v041.js", "src"),
+            ("assets/hero-v041.css", "href"),
             ("assets/v04.css", "href"),
             ("assets/polish.css", "href"),
             ("assets/track-zoom.js", "src"),
@@ -99,6 +102,17 @@ class ProjectSiteTests(unittest.TestCase):
         ):
             digest = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
             self.assertIn(f'{attribute}="{asset}?v={digest}"', self.html)
+
+    def test_v041_homepage_real_circuit_and_tabs(self) -> None:
+        self.assertIn('role="tablist"', self.html)
+        for key in ("hero-intelligence", "hero-circuit-art", "hero-circuit-zoom",
+                    "hero-tab-circuit", "hero-tab-pace", "hero-tab-standings",
+                    "hero-panel-circuit", "hero-panel-pace", "hero-panel-standings"):
+            self.assertIn(f'id="{key}"', self.html)
+        self.assertNotIn("Stylized, fictional track", self.html)
+        self.assertIn("Explore Next Race", self.html)
+        css = (OUTPUT / "assets/hero-v041.css").read_text(encoding="utf-8")
+        self.assertIn(".hero-intel-panel[hidden]",css)
 
     def test_shared_track_zoom_and_compact_navigation(self) -> None:
         self.assertIn('id="rc-zoom"', self.html)
@@ -161,15 +175,16 @@ class ProjectSiteTests(unittest.TestCase):
                 self.assertIn(expected, self.html)
 
     def test_deployed_site_does_not_claim_live_stream(self) -> None:
-        self.assertIn("NOT LIVE DATA", self.html)
+        self.assertIn("VERIFIED PUBLIC DATA", self.html)
         self.assertIn("not a live race stream", self.html)
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
         self.assertRegex(scripts[0], r"^assets/theme\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[1], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[2], r"^assets/site\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[3], r"^assets/v04\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[4], r"^assets/track-zoom\.js\?v=[0-9a-f]{12}$")
-        self.assertEqual(len(scripts), 5)
+        self.assertRegex(scripts[4], r"^assets/hero-v041\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[5], r"^assets/track-zoom\.js\?v=[0-9a-f]{12}$")
+        self.assertEqual(len(scripts), 6)
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)
@@ -231,6 +246,7 @@ class ProjectSiteTests(unittest.TestCase):
             ("href", "../assets/theme.css"),
             ("src", "../assets/theme.js"),
             ("src", "./team-logos.js"),
+            ("src", "./logo-clean.js"),
             ("src", "./history.js"),
             ("href", "./standings.css"),
             ("src", "./standings.js"),
