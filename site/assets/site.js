@@ -270,13 +270,12 @@
     if (race.sprint) top.append(makeNode("span", "race-badge", "SPRINT"));
     card.append(top);
 
-    const art = makeNode("img", "circuit-art");
-    art.src = season.calendarAsset(race);
-    art.alt = "Static reference circuit outline for " + race.venue;
-    art.loading = "lazy";
-    art.decoding = "async";
-    art.width = 500;
-    art.height = 500;
+    // The artwork is selected by fixed CSS rules, not a URL from the
+    // embedded JSON document. No DOM-derived text enters an image URL sink.
+    const art = makeNode("div", "circuit-art");
+    art.setAttribute("role", "img");
+    art.setAttribute("aria-label", "Circuit outline for " + race.name);
+    art.setAttribute("data-round", String(race.round));
     card.append(art);
 
     card.append(makeNode("h3", "", race.name));
