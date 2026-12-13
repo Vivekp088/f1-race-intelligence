@@ -111,6 +111,7 @@ class ProjectSiteTests(unittest.TestCase):
             ":root[data-theme=light]", ".race-center-section",
             ".passport-visual", ".standings-highlight", ".demo-main",
             ".track-zoom-dialog", ".track-zoom-stage",
+            "@media(min-width:821px) and (max-width:1120px)",
         ):
             self.assertIn(token, css)
 
