@@ -303,7 +303,13 @@
       renderCalendar();
       query("#world-times").scrollIntoView({behavior:"smooth",block:"start"});
     });
-    card.append(expand);
+    const zoom = makeNode("button", "track-zoom-launch race-zoom-button", "Enlarge circuit ↗");
+    zoom.type = "button";
+    zoom.setAttribute("data-round",String(race.round));
+    zoom.setAttribute("aria-label","Open zoomable circuit map for " + race.name + " Grand Prix");
+    const actions = makeNode("div","race-card-actions");
+    actions.append(expand,zoom);
+    card.append(actions);
     return card;
   }
 

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0e14">
+  <meta name="description" content="Formula 1 driver and constructor championship standings from 2016 to the current season, with calculated points gaps and transparent sources.">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="./standings.css">
+  <link rel="stylesheet" href="../assets/polish.css">
+  <script src="./team-logos.js" defer></script>
+  <script src="./history.js" defer></script>
+  <script src="./standings.js" defer></script>
+  <title>Driver &amp; Constructor Standings · F1 Race Intelligence</title>
+</head>
+<body>
+  <a class="skip-link" href="#standings-main">Skip to standings</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="../" aria-label="F1 Race Intelligence homepage">
+        <img src="../assets/mark.svg" alt="" width="37" height="37">
+        <span class="brand-label">RACE <span>INTELLIGENCE</span><small>CHAMPIONSHIP ARCHIVE</small></span>
+      </a>
+      <nav class="standings-nav" aria-label="Standings navigation">
+        <a href="../#race-center">Next Race</a>
+        <a href="../circuits/">Circuits</a>
+        <a href="../demo/">Race Analysis</a>
+        <a href="../">Homepage</a>
+      </nav>
+    </div>
+  </header>
+  <main id="standings-main" class="shell standings-main">
+    <div class="eyebrow">CHAMPIONSHIP DATA / 2016 TO PRESENT</div>
+    <div class="standings-hero">
+      <div>
+        <h1>Every point <em>matters.</em></h1>
+        <p>Explore the Drivers’ and Constructors’ Championship standings from 2016 onward. Compare the leaders, see each points gap, and revisit past seasons.</p>
+      </div>
+      <div class="standings-hero-panel" aria-label="Standings source status">
+        <span class="standings-status-heading">DATA STATUS</span>
+        <strong id="standings-freshness">Reading latest published classification…</strong>
+        <span id="standings-round-status">These are championship totals after completed rounds, not live race timing.</span>
+      </div>
+    </div>
+    <p class="standings-inline-source"><span>UNOFFICIAL CHAMPIONSHIP ANALYSIS</span> Historical results from F1DB. <a href="#standings-source-details">Sources &amp; attribution</a></p>
+    <section class="standings-controls" aria-label="Select standings">
+      <div class="standings-year-box">
+        <label for="standings-year">SEASON</label>
+        <select id="standings-year" aria-describedby="standings-caption"><option value="">Loading seasons…</option></select>
+      </div>
+      <div class="standings-tab-box">
+        <span class="standings-control-label">CHAMPIONSHIP</span>
+        <div class="standings-tabs" role="group" aria-label="Championship type">
+          <button id="standings-drivers" class="selected" type="button" aria-pressed="true">Drivers</button>
+          <button id="standings-constructors" type="button" aria-pressed="false">Constructors</button>
+        </div>
+      </div>
+      <div class="standings-search-box">
+        <label for="standings-search">FIND DRIVER OR TEAM</label>
+        <input id="standings-search" type="search" placeholder="Search the classification…" autocomplete="off">
+      </div>
+      <button id="standings-refresh" type="button" class="standings-refresh">Refresh data</button>
+    </section>
+    <p id="standings-status" role="status" aria-live="polite">Loading the non-commercial championship snapshot…</p>
+    <section class="standings-highlight" aria-labelledby="standings-highlight-heading">
+      <div class="standings-highlight-head"><span>CHAMPIONSHIP LEADER</span><span id="standings-asof">Last published round</span></div>
+      <div class="standings-leader-grid">
+        <div class="standings-leader-main"><span id="standings-highlight-heading">P1 · LEADING ENTRANT</span>
+          <h2 id="standings-leader">—</h2><span id="standings-leader-team">—</span></div>
+        <div><span class="standings-stat-title">POINTS</span><strong id="standings-leader-points">—</strong></div>
+        <div><span class="standings-stat-title">LEAD OVER P2</span><strong id="standings-lead-gap">—</strong></div>
+        <div><span class="standings-stat-title">WINS</span><strong id="standings-leader-wins">—</strong></div>
+      </div>
+      <p class="standings-context" id="standings-caption">The lead is calculated by subtracting second place from first place in the selected published championship table.</p>
+    </section>
+    <section class="standings-list-section" aria-labelledby="standings-list-heading">
+      <div class="standings-list-head">
+        <div><span class="standings-kicker">COMPLETE CLASSIFICATION</span><h2 id="standings-list-heading">Drivers’ standings</h2></div>
+        <div class="standings-table-meta" id="standings-count">—</div>
+      </div>
+      <div class="standings-table-wrap">
+        <table class="standings-table">
+          <caption class="sr-only">The selected season's published championship position, points and points differences. Note that points gaps are calculated from a single snapshot.</caption>
+          <thead><tr>
+            <th scope="col">POS</th>
+            <th scope="col">DRIVER / CONSTRUCTOR</th>
+            <th scope="col" class="standings-numeric">POINTS</th>
+            <th scope="col" class="standings-numeric">GAP TO P1</th>
+            <th scope="col" class="standings-numeric">GAP AHEAD</th>
+            <th scope="col" class="standings-numeric">WINS</th>
+          </tr></thead>
+          <tbody id="standings-body"></tbody>
+        </table>
+      </div>
+      <p class="standings-note">“Gap to P1” is the number of points behind the leader. “Gap ahead” is the difference from the entrant directly above. Equal scores show a zero-point gap. Historical totals follow the provider’s standings records.</p>
+    </section>
+
+    <section id="history-section" class="standings-history" aria-labelledby="history-heading">
+      <div class="standings-list-head">
+        <div><span class="standings-kicker">RACE-BY-RACE CHAMPIONSHIP / 2021 TO PRESENT</span>
+          <h2 id="history-heading">How the title battle evolved</h2></div>
+        <p class="history-intro">Recorded championship totals after each Grand Prix, including Sprint points where applicable.</p>
+      </div>
+      <div class="history-tools">
+        <div class="history-mode" role="group" aria-label="History graph vertical axis">
+          <button id="history-points" class="selected" type="button" aria-pressed="true">Championship points</button>
+          <button id="history-position" type="button" aria-pressed="false">Championship position</button>
+        </div>
+        <button id="history-download" class="history-export" type="button" disabled>Export chart data CSV ↓</button>
+      </div>
+      <p id="history-status" class="history-status" role="status">Select a season from 2021 onward to view the championship progression.</p>
+      <div id="history-content" hidden>
+        <div class="history-chart-panel">
+          <svg id="history-svg" viewBox="0 0 940 340" preserveAspectRatio="xMidYMid meet"
+               role="img" aria-label="Championship points accumulated through completed Grand Prix rounds"></svg>
+          <p class="history-axis-help">Use the graph legend to compare entrants. Each plotted dot identifies the published round and points total.</p>
+        </div>
+        <fieldset id="history-legend" class="history-legend"><legend>Show drivers or teams in chart</legend></fieldset>
+        <div class="history-focus">
+          <label for="history-round">INSPECT CHAMPIONSHIP AFTER ROUND <strong id="history-round-label">—</strong></label>
+          <input type="range" id="history-round" min="1" max="24" step="1" value="1">
+          <p id="history-round-summary" role="status" aria-live="polite"></p>
+        </div>
+        <div class="history-comparison">
+          <div class="history-mini-header"><strong>Published standings at selected round</strong><span id="history-comparison-context">All published results</span></div>
+          <div class="standings-table-wrap">
+            <table class="standings-table history-table">
+              <thead><tr><th scope="col">P</th><th scope="col">Driver / Team</th><th class="standings-numeric" scope="col">POINTS</th><th class="standings-numeric" scope="col">GAP TO LEADER</th></tr></thead>
+              <tbody id="history-round-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="standings-seasons" aria-labelledby="standings-season-title">
+      <div class="standings-list-head"><div><span class="standings-kicker">SEASON ARCHIVE</span><h2 id="standings-season-title">Explore past championships</h2></div></div>
+      <div id="standings-years" class="standings-year-grid" aria-label="Available championship seasons"></div>
+    </section>
+    <section class="standings-credits" aria-label="Data sources and usage">
+      <div class="standings-credits-bar">
+        <div class="standings-credits-label"><strong>Data by F1DB contributors</strong><span>CC BY 4.0 · Championship classifications after each race</span></div>
+        <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener noreferrer">View data source ↗</a>
+      </div>
+      <details id="standings-source-details">
+        <summary>Data and logo sources <span aria-hidden="true">+</span></summary>
+        <div class="standings-credits-content">
+          <div class="standings-credits-columns">
+            <div>
+              <h3>Standings data &amp; updates</h3>
+              <p>Driver and constructor standings and race-by-race charts are adapted from <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener noreferrer">F1DB</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. The source is checked about every six hours. Results reflect the last released classification and can change after penalties; they are not live timing.</p>
+            </div>
+            <div>
+              <h3>Team logo sources</h3>
+              <p>Every logo is the actual constructor artwork published by <a href="https://www.formula1.com/en/teams" target="_blank" rel="noopener noreferrer">Formula1.com</a> for the selected season, preserved in the <a href="https://github.com/sportsdataverse/sdv-assets" target="_blank" rel="noopener noreferrer">SportsDataverse official-logo archive</a>. Season 2024 onward uses original vector SVG files (including 2026 Red Bull Racing, Racing Bulls and Audi); older seasons use original Formula 1 image files, which were published as PNG/JPG. We do not fabricate team marks, relabel manufacturer brands as F1 teams, or convert historical bitmaps into fake vectors. All imagery remains the owners’ copyrighted and trademarked property; this attribution is not a reuse license.</p>
+              <ul id="logo-source-list" class="standings-logo-links" aria-label="Individual team logo source files"></ul>
+            </div>
+          </div>
+          <p class="standings-disclaimer">Independent, unofficial fan project. Not endorsed by Formula 1, the FIA, any driver or constructor. F1 and related marks belong to Formula One Licensing B.V.; source-file copyright status does not grant trademark permission. Logo files are used only to identify teams in editorial standings.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

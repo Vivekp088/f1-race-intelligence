@@ -98,7 +98,15 @@ def build() -> Path:
     for asset, attribute in (
         ("assets/season-utils.js", "src"),
         ("assets/site.js", "src"),
+        ("assets/v04.js", "src"),
+        ("assets/hero-v041.js", "src"),
+        ("assets/hero-v041.css", "href"),
+        ("assets/v04.css", "href"),
+        ("assets/polish.css", "href"),
+        ("assets/track-zoom.js", "src"),
         ("assets/site.css", "href"),
+        ("assets/theme.css", "href"),
+        ("assets/theme.js", "src"),
     ):
         digest = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
         literal = f'{attribute}="{asset}"'
@@ -110,20 +118,90 @@ def build() -> Path:
     # Fingerprint the browser demo assets as a unit, avoiding mixed cached v0.2/v0.3 scripts.
     demo_page = OUTPUT / "demo" / "index.html"
     demo_html = demo_page.read_text(encoding="utf-8")
-    for asset, attribute in (("demo.css", "href"), ("moments.js", "src"), ("v03.js", "src"), ("demo.js", "src")):
+    for asset, attribute in (("demo.css", "href"), ("library.js", "src"), ("moments.js", "src"), ("v03.js", "src"), ("demo.js", "src")):
         digest = hashlib.sha256((OUTPUT / "demo" / asset).read_bytes()).hexdigest()[:12]
         literal = f'{attribute}="./{asset}"'
         if demo_html.count(literal) != 1:
             raise ValueError(f"Demo must reference {asset} exactly once.")
         demo_html = demo_html.replace(literal, f'{attribute}="./{asset}?v={digest}"')
+    for asset, attribute in (("../assets/theme.css","href"),("../assets/theme.js","src"),("../assets/polish.css","href")):
+        digest = hashlib.sha256((demo_page.parent / asset).read_bytes()).hexdigest()[:12]
+        literal = f'{attribute}="{asset}"'
+        if demo_html.count(literal) != 1:
+            raise ValueError(f"Demo must reference {asset} exactly once.")
+        demo_html = demo_html.replace(literal,f'{attribute}="{asset}?v={digest}"')
     demo_page.write_text(demo_html, encoding="utf-8")
+
+    # Circuit Passport reuses exactly the same reviewed 2027 calendar and fixed
+    # asset mappings. Do not fetch or interpolate unreviewed circuit art URLs.
+    passport_page = OUTPUT / "circuits" / "index.html"
+    passport_html = passport_page.read_text(encoding="utf-8")
+    if passport_html.count(placeholder) != 1:
+        raise ValueError("Circuit Passport is missing its verified calendar-data slot.")
+    passport_html = passport_html.replace(
+        placeholder,
+        '<script id="calendar-data" type="application/json">' + payload + "</script>",
+    )
+    for asset, attribute in (
+        ("../assets/site.css", "href"),
+        ("../assets/theme.css", "href"),
+        ("../assets/theme.js", "src"),
+        ("../assets/season-utils.js", "src"),
+        ("./circuits.css", "href"),
+        ("../assets/polish.css", "href"),
+        ("../assets/track-zoom.js", "src"),
+        ("./circuits.js", "src"),
+    ):
+        asset_path = (passport_page.parent / asset).resolve()
+        if not asset_path.is_relative_to(OUTPUT.resolve()):
+            raise ValueError("Circuit Passport references an asset outside the website.")
+        digest = hashlib.sha256(asset_path.read_bytes()).hexdigest()[:12]
+        literal = f'{attribute}="{asset}"'
+        if passport_html.count(literal) != 1:
+            raise ValueError(f"Circuit Passport must reference {asset} exactly once.")
+        passport_html = passport_html.replace(literal,f'{attribute}="{asset}?v={digest}"')
+    passport_page.write_text(passport_html, encoding="utf-8")
+
+    # Version the standings UI assets. Its API-derived data is written later by
+    # the workflow as a separate attributed, non-commercial snapshot.
+    standings_page = OUTPUT / "standings" / "index.html"
+    standings_html = standings_page.read_text(encoding="utf-8")
+    for asset, attribute in (
+        ("../assets/site.css", "href"),
+        ("../assets/theme.css", "href"),
+        ("../assets/theme.js", "src"),
+        ("./team-logos.js","src"),
+        ("./history.js","src"),
+        ("./standings.css", "href"),
+        ("../assets/polish.css", "href"),
+        ("./standings.js", "src"),
+    ):
+        asset_path = (standings_page.parent / asset).resolve()
+        if not asset_path.is_relative_to(OUTPUT.resolve()):
+            raise ValueError("Standings page references an asset outside the site.")
+        digest = hashlib.sha256(asset_path.read_bytes()).hexdigest()[:12]
+        literal = f'{attribute}="{asset}"'
+        if standings_html.count(literal) != 1:
+            raise ValueError(f"Standings page must reference {asset} exactly once.")
+        standings_html = standings_html.replace(
+            literal, f'{attribute}="{asset}?v={digest}"'
+        )
+    standings_page.write_text(standings_html, encoding="utf-8")
+
+
 
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",
+        "assets/v04.js", "assets/v04.css", "assets/theme.js", "assets/theme.css",
+        "assets/hero-v041.js", "assets/hero-v041.css",
+        "assets/polish.css", "assets/track-zoom.js",
         "assets/mark.svg", "assets/data-universe.svg",
         "assets/session-timeline.svg", "data/calendar_2027.json",
         "data/f1-2027-weekends.ics",
-        "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js",
+        "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
+        "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
+        "standings/index.html", "standings/standings.js", "standings/standings.css",
+        "standings/history.js", "standings/team-logos.js",
         "assets/season-utils.js",
     ]
     for relative in required:

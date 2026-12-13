@@ -71,6 +71,7 @@ function createEnvironment(calendarOverride = null) {
     return el;
   });
   const doc = {
+    getElementById(id) { return forId(id); },
     querySelector(selector) {
       if (!selector.startsWith("#")) return null;
       return forId(selector.slice(1));
@@ -112,7 +113,7 @@ function createEnvironment(calendarOverride = null) {
     fetch(){ throw Error("Embedded calendar should not make an HTTP request."); },
     setInterval(){ return 1; },
     setTimeout(){ return 1; },
-    URL,Blob
+    URL,URLSearchParams,Blob
   };
   return {forId,expected,warnings,browser};
 }
@@ -151,9 +152,16 @@ test("deployed calendar renders every circuit, session and city without fetching
   assert.equal(forId("race-grid").children.length,24);
 
   const secondCard = forId("race-grid").children[1];
-  const selectButton = secondCard.children.find(child =>
+  const actions = secondCard.children.find(child => child.className === "race-card-actions");
+  assert.ok(actions,"Race card must expose grouped accessible actions");
+  const selectButton = actions.children.find(child =>
     child.tagName === "button" && child.className === "race-expand");
+  const zoomButton = actions.children.find(child => 
+    child.tagName === "button" && child.className.includes("track-zoom-launch"));
   assert.ok(selectButton);
+  assert.ok(zoomButton);
+  assert.equal(zoomButton.attributes["data-round"],"2");
+  assert.match(zoomButton.attributes["aria-label"],/Saudi Arabia/);
   selectButton.trigger("click");
   assert.match(forId("world-times-title").textContent,/Saudi Arabia/);
   assert.equal(forId("world-session-list").children.length,2);
@@ -188,4 +196,26 @@ test("tampered calendar track identifiers cannot introduce an image URL", () => 
   assert.ok(css.includes('.circuit-art[data-round="1"] {background-image:url("tracks/bahrain-1.svg");}'));
   assert.ok(!css.includes("untrusted-99"));
   assert.deepEqual(warnings,[]);
+});
+
+
+test("v0.4 Race Weekend Control Center reuses embedded calendar and fixed circuit round", () => {
+  const {forId,expected,warnings,browser} = createEnvironment();
+  const site = fs.readFileSync(path.join(root,"site/assets/site.js"),"utf8");
+  const control = fs.readFileSync(path.join(root,"site/assets/v04.js"),"utf8");
+  vm.runInNewContext(site,browser,{filename:"site.js",timeout:2000});
+  vm.runInNewContext(control,browser,{filename:"v04.js",timeout:2000});
+  assert.equal(forId("rc-name").textContent,expected.races[0].name+" Grand Prix");
+  assert.equal(forId("rc-track").attributes["data-round"],"1");
+  assert.equal(forId("rc-zoom").attributes["data-round"],"1");
+  assert.equal(forId("rc-zoom").disabled,false);
+  assert.equal(forId("rc-sessions").children.length,3);
+  assert.match(forId("rc-time").textContent,/Mar/);
+  assert.equal(forId("rc-passport").href,"circuits/?round=1");
+  assert.equal(forId("rc-analysis").href,"demo/#historical-library",
+    "New 2027 venues must not be misrepresented as a matching 2025 Grand Prix");
+  assert.match(forId("rc-source").textContent,/Calendar verified/);
+  assert.deepEqual(warnings,[]);
+  const source = expected.races[0];
+  assert.equal(forId("rc-sprint").textContent,source.sprint ? "SPRINT WEEKEND" : "GRAND PRIX WEEKEND");
 });

@@ -65,7 +65,7 @@ class Element {
 
 function environment() {
   const nodes = new Map(identifiers.map(id => [id, new Element(id === "lap-chart" || id === "tyre-chart" ? "svg" : "div")]));
-  const selects = ["race-select", "driver-first", "driver-second", "recent-select", "story-filter", "export-kind", "moment-lap"];
+  const selects = ["race-select", "driver-first", "driver-second", "recent-select", "story-filter", "export-kind", "moment-lap", "library-year", "library-meeting"];
   for (const name of selects) nodes.get(name).tagName = "select";
   const race = nodes.get("race-select");
   for (const value of raceValues) { const option = new Element("option"); option.value = value; option.textContent = value; race.append(option); }
@@ -76,9 +76,9 @@ function environment() {
     }
   }
   nodes.get("export-kind").value = "pace";
-  const store = new Map(), calls = [], failEndpoints = new Set();
+  const store = new Map(), calls = [], requestUrls = [], failEndpoints = new Set();
   const records = {
-    sessions:[{session_key:9987,session_name:"Race",country_name:"Bahrain",location:"Sakhir",
+    sessions:[{session_key:9987,meeting_key:1001,session_name:"Race",country_name:"Bahrain",location:"Sakhir",
       circuit_short_name:"Bahrain",date_start:"2025-04-13T15:00:00Z",date_end:"2025-04-13T17:00:00Z"}],
     drivers:[{driver_number:1,name_acronym:"AAA",full_name:"First Driver"},
       {driver_number:2,name_acronym:"BBB",full_name:"Second Driver"}],
@@ -86,7 +86,9 @@ function environment() {
     stints:[{driver_number:1,lap_start:1,lap_end:8,compound:"MEDIUM"},
       {driver_number:2,lap_start:1,lap_end:8,compound:"HARD"}],
     race_control:[{date:"2025-04-13T15:30:00Z",category:"Flag",lap_number:3,message:"YELLOW FLAG"}],
-    pit:[{date:"2025-04-13T15:38:00Z",driver_number:1,lap_number:5,pit_duration:22.3}]
+    pit:[{date:"2025-04-13T15:38:00Z",driver_number:1,lap_number:5,pit_duration:22.3}],
+    meetings:[{meeting_key:1001,meeting_name:"United States Grand Prix",country_name:"United States",date_start:"2025-10-17T14:00:00Z"},
+      {meeting_key:1002,meeting_name:"Miami Grand Prix",country_name:"United States",date_start:"2025-05-03T14:00:00Z"}]
   };
   for (let lap=1; lap<=8;lap++) for (const driver_number of [1,2]) {
     records.laps.push({driver_number,lap_number:lap,lap_duration:92+driver_number+lap*.12,
@@ -100,7 +102,7 @@ function environment() {
     body:new Element("body")
   };
   const url = new URL("https://example.test/f1-race-intelligence/demo/?race=2025%7CBahrain&drivers=AAA%2CBBB");
-  const window = {};
+  const window = {location:url};
   const globals = {document,window,location:url,navigator:{clipboard:{writeText:async()=>{}}},
     localStorage:{getItem(k){return store.get(k) || null;},setItem(k,v){store.set(k,String(v));}},
     URL,URLSearchParams,Date,Math,Number,Map,Set,Array,Object,JSON,String,Blob,
@@ -111,18 +113,21 @@ function environment() {
       const uri=new URL(target);
       const endpoint=uri.pathname.split("/").at(-1);
       calls.push(endpoint);
+      requestUrls.push(uri.toString());
       if (failEndpoints.has(endpoint)) return {ok:false,status:503};
       if (!(endpoint in records)) return {ok:false,status:404};
       return {ok:true,status:200,json:async()=>records[endpoint]};
     }
   };
+  const sourceLibrary=fs.readFileSync(path.join(root,"site/demo/library.js"),"utf8");
   const sourceMoments=fs.readFileSync(path.join(root,"site/demo/moments.js"),"utf8");
   const sourceV03=fs.readFileSync(path.join(root,"site/demo/v03.js"),"utf8");
   const sourceMain=fs.readFileSync(path.join(root,"site/demo/demo.js"),"utf8");
+  vm.runInNewContext(sourceLibrary, globals, {filename:"library.js",timeout:3000});
   vm.runInNewContext(sourceMoments, globals, {filename:"moments.js",timeout:3000});
   vm.runInNewContext(sourceV03, globals, {filename:"v03.js",timeout:3000});
   vm.runInNewContext(sourceMain, globals, {filename:"demo.js",timeout:3000});
-  return {nodes, calls, records, store, failEndpoints};
+  return {nodes, calls, requestUrls, records, store, failEndpoints};
 }
 
 test("real UI scripts load a historical race and populate all v0.3 panels", async () => {
@@ -169,12 +174,15 @@ test("built demo links matching assets and includes all referenced control ident
   const deployed=fs.readFileSync(path.join(root,"dist/pages/demo/index.html"),"utf8");
   assert.match(deployed,/v03\.js\?v=[a-f0-9]{12}/);
   assert.match(deployed,/moments\.js\?v=[a-f0-9]{12}/);
+  assert.match(deployed,/library\.js\?v=[a-f0-9]{12}/);
   assert.match(deployed,/demo\.js\?v=[a-f0-9]{12}/);
   const scripts=[...deployed.matchAll(/<script src="([^"]+)"/g)].map(match=>match[1]);
-  assert.equal(scripts.length,3);
-  assert.ok(scripts[0].startsWith("./moments.js"));
-  assert.ok(scripts[1].startsWith("./v03.js"));
-  for(const id of ["metric-events","tyre-chart","pace-body","sector-body","story-list","quality-summary","favorite-driver","moment-lap","moment-body","insights-list"]) {
+  assert.equal(scripts.length,5);
+  assert.ok(scripts[0].startsWith("../assets/theme.js"));
+  assert.ok(scripts[1].startsWith("./library.js"));
+  assert.ok(scripts[2].startsWith("./moments.js"));
+  assert.ok(scripts[3].startsWith("./v03.js"));
+  for(const id of ["metric-events","tyre-chart","pace-body","sector-body","story-list","quality-summary","favorite-driver","moment-lap","moment-body","insights-list","historical-library","library-year","library-meeting","library-find","library-use"]) {
     assert.ok(identifiers.includes(id), "Missing id "+id);
   }
   assert.ok(!identifiers.includes("metric-session"),"Session Key metric removed from demo UI");
@@ -240,4 +248,32 @@ test("Race Moment Explorer still works when optional feed is unavailable", async
   assert.equal(get("load-status").dataset.state,"success");
   assert.ok(get("moment-body").children.length>0);
   assert.match(get("moment-events-note").textContent,/No published/);
+});
+
+
+test("historical library uses unique meeting keys when a country hosts multiple Grands Prix", async () => {
+  const env=environment(), get=id=>env.nodes.get(id);
+  get("library-year").value="2025";
+  await get("library-find").trigger("click");
+  assert.match(get("library-count").textContent,/2 past Grand Prix/);
+  assert.equal(get("library-meeting").children.length,3);
+  get("library-meeting").value="1001";
+  await get("library-use").trigger("click");
+  assert.match(get("race-select").value,/2025\|United States\|1001/);
+  await get("load-race").trigger("click");
+  assert.equal(get("load-status").dataset.state,"success");
+  assert.match(get("session-name").textContent,/United States Grand Prix/);
+  assert.ok(env.requestUrls.some(u=>u.includes("sessions?meeting_key=1001")),
+    "Race lookup must use the unique meeting key, not only country_name");
+  assert.match(get("share-url").value,/1001/);
+});
+
+test("library provider failure does not remove working example races", async () => {
+  const env=environment(), get=id=>env.nodes.get(id);
+  env.failEndpoints.add("meetings");
+  await get("library-find").trigger("click");
+  assert.equal(get("library-status").dataset.state,"error");
+  assert.ok(get("race-select").options.length>=4);
+  await get("load-race").trigger("click");
+  assert.equal(get("load-status").dataset.state,"success");
 });

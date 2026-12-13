@@ -13,10 +13,18 @@
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="canonical" href="https://vivekp088.github.io/f1-race-intelligence/">
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/theme.css">
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/v04.css">
+  <link rel="stylesheet" href="assets/polish.css">
+  <link rel="stylesheet" href="assets/hero-v041.css">
   <!-- Verified calendar JSON is embedded here during the GitHub Pages build. -->
   <!-- @CALENDAR_DATA_JSON@ -->
   <script src="assets/season-utils.js" defer></script>
   <script src="assets/site.js" defer></script>
+  <script src="assets/v04.js" defer></script>
+  <script src="assets/hero-v041.js" defer></script>
+  <script src="assets/track-zoom.js" defer></script>
   <title>F1 Race Intelligence — The Race, Decoded</title>
 </head>
 <body>
@@ -32,11 +40,19 @@
         <span></span><span></span><span></span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-        <a href="demo/">Try the Demo</a>
-        <a href="#features">Features</a>
-        <a href="#season">2027 Season</a>
-        <a href="#architecture">How it works</a>
-        <a href="#getting-started">Get started</a>
+        <a href="#race-center">Next race</a>
+        <a href="#season">Calendar</a>
+        <a href="circuits/">Circuits</a>
+        <a href="standings/">Standings</a>
+        <a href="demo/">Analyze</a>
+        <details class="site-nav-more">
+          <summary>Explore <span aria-hidden="true">⌄</span></summary>
+          <div class="site-nav-popover">
+            <a href="#features">Features</a>
+            <a href="#architecture">How it works</a>
+            <a href="#getting-started">Get started</a>
+          </div>
+        </details>
         <a class="nav-github" href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">
           View on GitHub <span aria-hidden="true">↗</span>
         </a>
@@ -45,35 +61,93 @@
   </header>
 
   <main id="main">
-    <section class="hero shell" aria-labelledby="hero-title">
+    <section class="hero shell hero-v041" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> INDEPENDENT MOTORSPORT ANALYTICS <span class="issue-number">/ PROJECT 001</span></div>
+        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> FORMULA 1 · RACE DATA &amp; INTELLIGENCE <span class="issue-number">/ INDEPENDENT PROJECT</span></div>
         <h1 id="hero-title">THE RACE,<br><em>DECODED.</em></h1>
-        <p class="hero-intro">Beyond the chequered flag is a world of data. Explore the laps, decisions, and moments that shape a Formula 1 weekend.</p>
+        <p class="hero-intro">Explore the strategy, performance, and defining moments behind every Grand Prix. One home for race data, circuits, and championship analysis.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="demo/">Launch Race Demo <span aria-hidden="true">↗</span></a>
-          <a class="button button-outline" href="#season">Explore 2027 <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="#race-center">Explore Next Race <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-footnote"><span class="rule-line" aria-hidden="true"></span> PYTHON · STREAMLIT · FASTF1 · OPENF1</div>
       </div>
-      <div class="hero-visual" aria-label="Illustrative race data visualization, not live telemetry">
+      <div class="hero-visual hero-intelligence" id="hero-intelligence" aria-label="Interactive 2027 circuit and historical analytics preview">
         <div class="visual-grid" aria-hidden="true"></div>
-        <div class="visual-topline"><span>RACE ANALYSIS / VISUAL PREVIEW</span><span class="signal"><i aria-hidden="true"></i> SYSTEM OVERVIEW</span></div>
-        <svg class="track-outline" viewBox="0 0 620 480" role="img" aria-label="Stylized, fictional track with an animated racing line">
-          <defs>
-            <linearGradient id="track-stroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ef655a"/><stop offset="100%" stop-color="#f8bd8b"/></linearGradient>
-            <filter id="softglow"><feGaussianBlur stdDeviation="9"/></filter>
-          </defs>
-          <path class="circuit-back" d="M159 348C110 335 95 310 119 268L164 212C182 189 151 151 184 128L240 119C274 112 284 169 313 153L394 96C421 78 453 94 461 119L444 179C433 215 511 203 516 255C523 292 457 302 436 286L363 249C341 237 327 276 304 295L254 355C232 379 199 366 159 348Z"/>
-          <path class="circuit-hot" d="M159 348C110 335 95 310 119 268L164 212C182 189 151 151 184 128L240 119C274 112 284 169 313 153L394 96C421 78 453 94 461 119L444 179C433 215 511 203 516 255C523 292 457 302 436 286L363 249C341 237 327 276 304 295L254 355C232 379 199 366 159 348Z"/>
-          <path class="circuit-glow" d="M159 348C110 335 95 310 119 268L164 212C182 189 151 151 184 128L240 119C274 112 284 169 313 153L394 96C421 78 453 94 461 119L444 179C433 215 511 203 516 255C523 292 457 302 436 286L363 249C341 237 327 276 304 295L254 355C232 379 199 366 159 348Z"/>
-          <circle cx="159" cy="348" r="7" fill="#fff" stroke="#fb776a" stroke-width="4"/>
-          <circle cx="313" cy="153" r="4" fill="#f7e9de"/>
-          <circle cx="436" cy="286" r="4" fill="#f7e9de"/>
-        </svg>
-        <div class="visual-stat visual-stat-one"><span class="v-label">DATA LAYERS</span><strong>03<span class="v-small">SOURCES</span></strong><span class="v-note">FastF1 / OpenF1 / Replay</span></div>
-        <div class="visual-stat visual-stat-two"><span class="v-label">2027 SEASON</span><strong>24<span class="v-small">ROUNDS</span></strong><span class="v-note">Official published calendar</span></div>
-        <div class="visual-bottomline"><span>FIG 01 — CONCEPTUAL CIRCUIT</span><span>NOT LIVE DATA</span></div>
+        <div class="hero-intel-head">
+          <span class="hero-intel-kicker"><span class="pulse-dot" aria-hidden="true"></span> RACE INTELLIGENCE / EXPLORE</span>
+          <span class="hero-intel-source">VERIFIED PUBLIC DATA</span>
+        </div>
+        <div class="hero-tabs" role="tablist" aria-label="Race Intelligence preview modes">
+          <button type="button" class="hero-tab is-active" id="hero-tab-circuit" role="tab" aria-controls="hero-panel-circuit" aria-selected="true" tabindex="0" data-mode="circuit">Circuit</button>
+          <button type="button" class="hero-tab" id="hero-tab-pace" role="tab" aria-controls="hero-panel-pace" aria-selected="false" tabindex="-1" data-mode="pace">Race pace</button>
+          <button type="button" class="hero-tab" id="hero-tab-standings" role="tab" aria-controls="hero-panel-standings" aria-selected="false" tabindex="-1" data-mode="standings">Standings</button>
+        </div>
+        <section class="hero-intel-panel" id="hero-panel-circuit" role="tabpanel" aria-labelledby="hero-tab-circuit" tabindex="0">
+          <div class="hero-intel-titleline">
+            <div>
+              <span class="hero-intel-overline" id="hero-circuit-round">NEXT RACE · 2027</span>
+              <h2 id="hero-circuit-title">Loading next Grand Prix…</h2>
+              <p id="hero-circuit-venue">Official 2027 season calendar</p>
+            </div>
+            <span class="hero-intel-year">2027</span>
+          </div>
+          <div class="hero-track-canvas race-card">
+            <div class="circuit-art" id="hero-circuit-art" data-round="0" role="img" aria-label="Circuit loading"></div>
+          </div>
+          <div class="hero-intel-metrics">
+            <div class="hero-intel-metric">
+              <span id="hero-circuit-city">RACE START · NEW YORK</span>
+              <strong id="hero-circuit-time">—</strong>
+              <small id="hero-circuit-day">Published schedule</small>
+            </div>
+            <div class="hero-intel-metric">
+              <span>RACE WEEKEND</span>
+              <strong id="hero-circuit-date">—</strong>
+              <small id="hero-circuit-countdown">Start time subject to revision</small>
+            </div>
+          </div>
+          <div class="hero-intel-links">
+            <a id="hero-circuit-link" href="circuits/">Explore circuit <span aria-hidden="true">↗</span></a>
+            <button type="button" class="track-zoom-launch hero-zoom-link" id="hero-circuit-zoom" data-round="0" disabled>Enlarge map <span aria-hidden="true">⊕</span></button>
+          </div>
+        </section>
+        <section class="hero-intel-panel" id="hero-panel-pace" role="tabpanel" aria-labelledby="hero-tab-pace" tabindex="0" hidden>
+          <div class="hero-intel-titleline">
+            <div>
+              <span class="hero-intel-overline">HISTORICAL · OPENF1</span>
+              <h2>Race pace snapshot</h2>
+              <p>2025 Bahrain Grand Prix · recorded laps</p>
+            </div>
+          </div>
+          <p id="hero-pace-status" class="hero-preview-status" role="status" aria-live="polite">Choose this tab to load published historical lap data.</p>
+          <ol id="hero-pace-bars" class="hero-preview-bars" aria-label="Driver median usable lap pace" hidden></ol>
+          <p class="hero-data-note">Median of usable race laps; excludes pit-out and outlier laps. Not fuel, weather or traffic corrected. Lower time is faster.</p>
+          <div class="hero-intel-links">
+            <a href="demo/">Open full pace analysis <span aria-hidden="true">↗</span></a>
+            <span>SOURCE · OPENF1</span>
+          </div>
+        </section>
+        <section class="hero-intel-panel" id="hero-panel-standings" role="tabpanel" aria-labelledby="hero-tab-standings" tabindex="0" hidden>
+          <div class="hero-intel-titleline">
+            <div>
+              <span class="hero-intel-overline">HISTORICAL CHAMPIONSHIP · F1DB</span>
+              <h2 id="hero-standings-heading">Championship snapshot</h2>
+              <p id="hero-standings-subtitle">Most recently published final classification</p>
+            </div>
+          </div>
+          <p id="hero-standings-status" class="hero-preview-status" role="status" aria-live="polite">Choose this tab to load the published championship standings.</p>
+          <ol id="hero-standings-list" class="hero-preview-bars" aria-label="Top five drivers by championship points" hidden></ol>
+          <p class="hero-data-note">Published championship classification, not live scoring. Revised results may change historical standings.</p>
+          <div class="hero-intel-links">
+            <a id="hero-standings-link" href="standings/">View all standings <span aria-hidden="true">↗</span></a>
+            <span>DATA · F1DB, CC BY 4.0</span>
+          </div>
+        </section>
+        <div class="hero-intel-footer">
+          <span>01 / CIRCUIT · 02 / PACE · 03 / STANDINGS</span>
+          <span id="hero-current-mode">2027 CALENDAR</span>
+        </div>
       </div>
     </section>
 
@@ -84,8 +158,42 @@
       </div>
     </div>
 
+    <section class="race-center-section" id="race-center" aria-labelledby="rc-heading">
+      <div class="shell">
+        <div class="section-label">01 / 2027 RACE WEEKEND CONTROL CENTER</div>
+        <div class="race-center-head">
+          <div><h2 id="rc-heading">Your next <span>race weekend.</span></h2>
+          <p>Verified session starts, circuit artwork and historical analysis in one place. This is a schedule guide, not live timing.</p></div>
+          <a href="#season" class="race-center-all">Explore all 24 weekends ↗</a>
+        </div>
+        <div class="race-center-layout">
+          <div class="rc-main">
+            <div class="rc-top"><span id="rc-sprint" class="rc-weekend-label">2027 CALENDAR</span><span class="rc-source-title">UPCOMING RACE</span></div>
+            <div class="rc-primary">
+              <div><h3 id="rc-name">Loading the next Grand Prix…</h3>
+              <p id="rc-intro">Reading the reviewed 2027 calendar.</p>
+              <div class="rc-location">CIRCUIT · <strong id="rc-venue">—</strong></div></div>
+              <div class="race-card rc-track-card"><div class="circuit-art" id="rc-track" data-round="0" role="img" aria-label="Upcoming race circuit outline"></div></div>
+            </div>
+            <div class="rc-actions">
+              <a class="button button-primary" id="rc-passport" href="circuits/">Explore circuit ↗</a>
+              <a class="button button-outline" id="rc-analysis" href="demo/#historical-library">Find past races ↗</a>
+              <button class="track-zoom-launch track-zoom-inline" type="button" id="rc-zoom" data-round="0" data-track-name="Grand Prix" aria-label="Enlarge upcoming circuit map">Zoom track <span aria-hidden="true">⊕</span></button>
+            </div>
+          </div>
+          <div class="rc-timing">
+            <div class="rc-timing-top"><span>RACE START</span><strong id="rc-countdown" role="timer" aria-live="off">—</strong></div>
+            <p class="rc-time-city" id="rc-city">Selected city</p>
+            <div class="rc-time" id="rc-time">Loading verified start time…</div>
+            <ol id="rc-sessions" class="rc-session-list" aria-label="Official published race weekend session start times"></ol>
+            <p id="rc-source" class="rc-disclaimer">Race times are subject to official changes. Change city in the 2027 calendar below.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section shell" id="features" aria-labelledby="features-title">
-      <div class="section-label">01 / THE PLATFORM</div>
+      <div class="section-label">02 / THE PLATFORM</div>
       <div class="section-heading">
         <h2 id="features-title">Every angle.<br><span class="muted-head">One clear picture.</span></h2>
         <p>The project brings race data into a browser-based workspace. Choose a session, explore available records, and compare what happened on track.</p>
@@ -133,7 +241,7 @@
 
     <section class="section section-season" id="season" aria-labelledby="season-title">
       <div class="shell">
-        <div class="section-label">02 / FOLLOW THE SEASON</div>
+        <div class="section-label">03 / FOLLOW THE SEASON</div>
         <div class="section-heading season-head">
           <div><h2 id="season-title">The 2027<br><span class="muted-head">race calendar.</span></h2><p>Explore all 24 circuit outlines and officially published Grand Prix start times, converted for the US, India, Australia, or the host country.</p></div>
           <div class="season-metrics"><div><strong>24</strong><span>GRANDS PRIX</span></div><div><strong>10</strong><span>SPRINT WEEKENDS</span></div></div>
@@ -193,7 +301,7 @@
         </div>
         <div class="calendar-footer">
           <div><strong>Pre-season testing:</strong> Bahrain · 24–27 February 2027<br><span>Weekend dates are local to each circuit; Grand Prix start times are officially published. Last reviewed <span id="calendar-verified">12 December 2026</span>.</span></div>
-          <div class="calendar-links"><a href="data/f1-2027-weekends.ics" download>Download weekend dates <span aria-hidden="true">↓</span></a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official schedule <span aria-hidden="true">↗</span></a></div>
+          <div class="calendar-links"><a href="standings/">Driver &amp; team standings <span aria-hidden="true">↗</span></a><a href="circuits/">Open Circuit Passport <span aria-hidden="true">↗</span></a><a href="data/f1-2027-weekends.ics" download>Download weekend dates <span aria-hidden="true">↓</span></a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official schedule <span aria-hidden="true">↗</span></a></div>
         </div>
         <p class="track-attribution">Circuit outline references adapted from <a href="https://github.com/f1db/f1-circuits-svg" target="_blank" rel="noopener noreferrer">ROY Jules / f1-circuits-svg</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Static reference layouts; venue configurations may change before 2027.</p>
       </div>
@@ -269,6 +377,14 @@ bash scripts/setup/setup_mac.sh
         <a href="https://www.fia.com/regulations/category/110" target="_blank" rel="noopener noreferrer"><strong>FIA Rulebook</strong><span>Official documents ↗</span></a>
       </div>
     </section>
+    <section class="section shell standings-promo" aria-labelledby="standing-promo-title">
+      <div class="section-label">CHAMPIONSHIP / 2016 TO TODAY</div>
+      <div class="standings-promo-inner">
+        <div><h2 id="standing-promo-title">The championship, <span>in numbers.</span></h2>
+          <p>Drivers and constructors, points gaps, wins and historical season classifications. Updated from F1DB's published standings snapshots, not live race timing.</p></div>
+        <a class="button button-primary" href="standings/">Explore standings ↗</a>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -277,6 +393,10 @@ bash scripts/setup/setup_mac.sh
       <div class="footer-links"><div><strong>PROJECT</strong><a href="#features">Features</a><a href="#season">2027 Calendar</a><a href="#architecture">Architecture</a><a href="#getting-started">Install</a></div><div><strong>RESOURCES</strong><a href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">GitHub Repository</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki" target="_blank" rel="noopener noreferrer">Documentation Wiki</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official F1 Calendar</a></div></div>
     </div>
     <div class="shell footer-bottom"><span>© <span id="year">2026</span> F1 Race Intelligence · Independent community project.</span><span>Not affiliated with Formula 1, Formula One Management or the FIA. All trademarks belong to their respective owners.</span><a href="#top">Back to top ↑</a></div>
+    <p class="shell" style="font-size:10px;line-height:1.7;color:#99aebc;padding-bottom:22px">
+      This website is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.
+      Championship data used on the standings page is attributed to F1DB contributors under CC BY 4.0 and is separate from the project's MIT-licensed code.
+    </p>
   </footer>
 </body>
 </html>

@@ -24,7 +24,7 @@ F1 Race Intelligence is actively developed. This roadmap lists priorities, not p
 - [ ] Deploy standalone Streamlit app to Community Cloud; publish its verified URL
 - [ ] Add permitted race fixtures for full end-to-end provider regression testing
 
-## v0.3 — Race insights preview (draft pull request)
+## v0.3 — Race insights (released)
 
 - [x] Explainable historical clean-lap pace and median sector summaries
 - [x] Published stint trends and source-labelled race-control timeline
@@ -32,9 +32,20 @@ F1 Race Intelligence is actively developed. This roadmap lists priorities, not p
 - [ ] Full session identity synchronization between FastF1 and OpenF1 pages
 - [ ] Persistent browser-local favorites beyond URL bookmarks
 - [ ] Full mobile and screen-reader manual audit
-- [ ] Review final cross-platform CI and approve before release
+- [x] Reviewed, tested and released on main
 
 See [v0.3 implementation and limitations](v0.3-race-insights.md).
+
+## v0.4 — Connected race website (development PR)
+
+- [x] Race Weekend Control Center using the existing reviewed 2027 calendar and 30-city time conversion
+- [x] Circuit Passport with shareable links to all 24 existing circuit SVG layouts and published session starts
+- [x] Searchable historical Grand Prix directory (2023 onward), with unique OpenF1 meeting-key selections
+- [x] Offline build, race-selection and browser interaction tests
+- [ ] Review latest CI and manually verify live OpenF1/CORS, mobile layouts and screen-reader navigation
+- [ ] Approve and merge v0.4 PR to main
+
+See [v0.4 website details and validation](v0.4-website.md).
 
 ## Next priorities
 

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0e14">
+  <meta name="description" content="Explore all 24 verified 2027 F1 circuit layouts, venue-local and international session times, and individual race reminders.">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="./circuits.css">
+  <link rel="stylesheet" href="../assets/polish.css">
+  <!-- @CALENDAR_DATA_JSON@ -->
+  <script src="../assets/season-utils.js" defer></script>
+  <script src="./circuits.js" defer></script>
+  <script src="../assets/track-zoom.js" defer></script>
+  <title>Circuit Passport · F1 Race Intelligence</title>
+</head>
+<body>
+  <a class="skip-link" href="#passport-main">Skip to circuit guide</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="../" aria-label="F1 Race Intelligence homepage">
+        <img src="../assets/mark.svg" width="37" height="37" alt="">
+        <span class="brand-label">RACE <span>INTELLIGENCE</span><small>2027 CIRCUIT PASSPORT</small></span>
+      </a>
+      <nav class="passport-nav" aria-label="Circuit guide navigation">
+        <a href="../#race-center">Race Weekend</a>
+        <a href="../#season">Full Calendar</a>
+        <a href="../demo/">Historical Demo</a>
+        <a href="../standings/">Standings</a>
+        <a href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">Source code ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main id="passport-main" class="shell passport-main">
+    <div class="eyebrow">CIRCUIT PASSPORT / 2027 SEASON</div>
+    <h1>24 circuits. <em>One season.</em></h1>
+    <p class="passport-intro">Explore each circuit using the existing track artwork, published weekend dates, and official session start times in your chosen city. Each circuit has its own shareable link.</p>
+    <div class="passport-disclaimer" role="note">
+      <strong>SCHEDULE GUIDE</strong> Circuits are static illustrations, not animated telemetry. Layouts and start times can change. Unverified track lengths, turns or DRS details are deliberately omitted.
+    </div>
+    <section class="passport-controls" aria-label="Choose a circuit and city">
+      <div><label for="passport-race">GRAND PRIX</label>
+        <select id="passport-race" aria-describedby="passport-status"><option value="">Loading verified 2027 circuits…</option></select>
+      </div>
+      <div><label for="passport-city">SHOW SESSION TIMES IN</label>
+        <select id="passport-city"><option value="new-york">New York / New Jersey</option></select>
+      </div>
+    </section>
+    <p id="passport-status" class="passport-status" role="status" aria-live="polite">Loading calendar information…</p>
+    <section class="passport-detail" id="passport-detail" aria-labelledby="passport-title" hidden>
+      <div class="passport-visual">
+        <div class="passport-top"><span id="passport-round">ROUND —</span><span id="passport-sprint">GRAND PRIX</span></div>
+        <div class="race-card passport-track-frame">
+          <div id="passport-track" class="circuit-art" data-round="0" role="img" aria-label="Selected circuit outline"></div>
+        </div>
+        <div class="passport-map-actions">
+          <span class="passport-track-caption">2027 SEASON</span>
+          <button class="track-zoom-launch track-zoom-inline" type="button" id="passport-track-zoom" data-round="0" data-track-name="Grand Prix" aria-label="Enlarge selected circuit map">Enlarge map <span aria-hidden="true">⊕</span></button>
+        </div>
+      </div>
+      <div class="passport-info">
+        <span class="passport-subtitle">RACE WEEKEND PROFILE</span>
+        <h2 id="passport-title">Selected circuit</h2>
+        <div class="passport-venue" id="passport-venue">—</div>
+        <dl class="passport-facts">
+          <div><dt>Weekend dates</dt><dd id="passport-weekend">—</dd></div>
+          <div><dt>Host time zone</dt><dd id="passport-zone">—</dd></div>
+          <div><dt>Race start in selected city</dt><dd id="passport-race-time">—</dd></div>
+          <div><dt>Sprint weekend</dt><dd id="passport-sprint-fact">—</dd></div>
+        </dl>
+        <h3>Published session starts</h3>
+        <ul id="passport-sessions" class="passport-sessions" aria-label="Published session start times"></ul>
+        <p class="passport-footnote">Calendar downloads contain the published start but estimated event end times and a 30-minute reminder.</p>
+        <div class="passport-links">
+          <a class="button button-primary" id="passport-history" href="../demo/#historical-library">Find past races ↗</a>
+          <a class="button button-outline" href="../#season">2027 calendar ↗</a>
+        </div>
+        <p class="passport-source" id="passport-source">Official sources listed below.</p>
+      </div>
+    </section>
+    <section class="passport-all" aria-labelledby="passport-all-title">
+      <div class="passport-all-heading">
+        <h2 id="passport-all-title">All 24 race weekends</h2>
+        <p>Choose a Grand Prix below to open its circuit profile. You can also copy the page address to share that circuit.</p>
+      </div>
+      <div id="passport-index" class="passport-index" aria-label="Choose a 2027 Grand Prix"></div>
+    </section>
+    <p class="passport-credit">Source: <a id="passport-official" href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Formula 1 official 2027 calendar</a>. Independent open-source project, not affiliated with Formula 1, F1 TV or the FIA.</p>
+  </main>
+</body>
+</html>

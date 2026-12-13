@@ -38,10 +38,16 @@ class ProjectSiteTests(unittest.TestCase):
     def test_build_produces_expected_assets(self) -> None:
         expected = [
             "index.html", "404.html", "assets/site.css", "assets/site.js",
+            "assets/v04.css", "assets/v04.js", "assets/theme.css", "assets/theme.js",
+            "assets/hero-v041.js", "assets/hero-v041.css",
+            "assets/polish.css", "assets/track-zoom.js",
             "assets/mark.svg", "assets/data-universe.svg",
             "assets/session-timeline.svg", "data/calendar_2027.json",
             "data/f1-2027-weekends.ics", ".nojekyll",
-            "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js",
+            "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
+            "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
+            "standings/index.html", "standings/standings.css", "standings/standings.js",
+            "standings/history.js", "standings/team-logos.js",
             "assets/season-utils.js",
         ]
         for path in expected:
@@ -84,10 +90,57 @@ class ProjectSiteTests(unittest.TestCase):
         for asset, attribute in (
             ("assets/season-utils.js", "src"),
             ("assets/site.js", "src"),
+            ("assets/v04.js", "src"),
+            ("assets/hero-v041.js", "src"),
+            ("assets/hero-v041.css", "href"),
+            ("assets/v04.css", "href"),
+            ("assets/polish.css", "href"),
+            ("assets/track-zoom.js", "src"),
             ("assets/site.css", "href"),
+            ("assets/theme.css", "href"),
+            ("assets/theme.js", "src"),
         ):
             digest = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
             self.assertIn(f'{attribute}="{asset}?v={digest}"', self.html)
+
+    def test_v041_homepage_real_circuit_and_tabs(self) -> None:
+        self.assertIn('role="tablist"', self.html)
+        for key in ("hero-intelligence", "hero-circuit-art", "hero-circuit-zoom",
+                    "hero-tab-circuit", "hero-tab-pace", "hero-tab-standings",
+                    "hero-panel-circuit", "hero-panel-pace", "hero-panel-standings"):
+            self.assertIn(f'id="{key}"', self.html)
+        self.assertNotIn("Stylized, fictional track", self.html)
+        self.assertIn("Explore Next Race", self.html)
+        css = (OUTPUT / "assets/hero-v041.css").read_text(encoding="utf-8")
+        self.assertIn(".hero-intel-panel[hidden]",css)
+
+    def test_release_removes_superseded_duplicate_pipelines(self) -> None:
+        self.assertFalse((ROOT / "scripts/fetch_standings.py").exists())
+        self.assertFalse((ROOT / "tests/test_standings_pipeline.py").exists())
+        self.assertFalse((OUTPUT / "standings/logo-clean.js").exists())
+        self.assertFalse((ROOT / "tests/logo_clean.test.cjs").exists())
+        self.assertTrue((ROOT / "scripts/fetch_f1db_standings.py").is_file())
+        self.assertTrue((ROOT / "scripts/normalize_f1_logos.py").is_file())
+        workflow = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
+        self.assertNotIn("fetch_standings.py", workflow)
+        self.assertNotIn("logo_clean.test.cjs", workflow)
+        self.assertEqual(workflow.count("tests/track_zoom.test.cjs"), 3)
+        self.assertEqual(workflow.count("tests/track_zoom_runtime.test.cjs"), 3)
+
+    def test_shared_track_zoom_and_compact_navigation(self) -> None:
+        self.assertIn('id="rc-zoom"', self.html)
+        self.assertIn('class="site-nav-more"', self.html)
+        self.assertIn('class="site-nav-popover"', self.html)
+        self.assertIn('href="#race-center"', self.html)
+        self.assertIn('href="standings/"', self.html)
+        css = (OUTPUT / "assets/polish.css").read_text(encoding="utf-8")
+        for token in (
+            ":root[data-theme=light]", ".race-center-section",
+            ".passport-visual", ".standings-highlight", ".demo-main",
+            ".track-zoom-dialog", ".track-zoom-stage",
+            "@media(min-width:821px) and (max-width:1120px)",
+        ):
+            self.assertIn(token, css)
 
     def test_ical_export_is_unmodified(self) -> None:
         self.assertEqual(
@@ -128,18 +181,23 @@ class ProjectSiteTests(unittest.TestCase):
             'id="race-zone"', 'id="world-times-grid"',
             'id="world-primary-time"', 'id="world-countdown"',
             'id="world-session-list"', "Compare popular cities",
+            'id="race-center"', 'id="rc-track"', 'id="rc-passport"',
             "CC BY 4.0",
         ]:
             with self.subTest(expected=expected):
                 self.assertIn(expected, self.html)
 
     def test_deployed_site_does_not_claim_live_stream(self) -> None:
-        self.assertIn("NOT LIVE DATA", self.html)
+        self.assertIn("VERIFIED PUBLIC DATA", self.html)
         self.assertIn("not a live race stream", self.html)
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
-        self.assertRegex(scripts[0], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[1], r"^assets/site\.js\?v=[0-9a-f]{12}$")
-        self.assertEqual(len(scripts), 2)
+        self.assertRegex(scripts[0], r"^assets/theme\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[1], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[2], r"^assets/site\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[3], r"^assets/v04\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[4], r"^assets/hero-v041\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[5], r"^assets/track-zoom\.js\?v=[0-9a-f]{12}$")
+        self.assertEqual(len(scripts), 6)
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)
@@ -150,17 +208,118 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("https://api.openf1.org/v1", script)
         self.assertIn('credentials: "omit"', script)
         self.assertNotIn("Authorization", script)
-        for name in ("demo.css", "demo.js", "v03.js", "moments.js"):
+        for name in ("demo.css", "demo.js", "v03.js", "moments.js", "library.js"):
             asset = (OUTPUT / "demo" / name).read_bytes()
             digest = hashlib.sha256(asset).hexdigest()[:12]
             attr = "href" if name.endswith(".css") else "src"
             self.assertIn(f'{attr}="./{name}?v={digest}"', landing)
         for section in ("pace-heading", "sector-heading", "tyre-heading", "story-heading",
+                        "historical-library", "library-year", "library-meeting", "library-find", "library-use",
                         "circuit-heading", "quality-heading", "favorite-driver",
                         "share-url", "export-download", "story-filter", "recent-select", "moment-lap", "moment-body", "insights-list"):
             self.assertIn(f'id="{section}"', landing)
         self.assertIn("aria-label=", landing)
         self.assertNotIn("<script src=\"https://", landing)
+
+    def test_circuit_passport_has_same_verified_calendar_and_cache_safe_assets(self) -> None:
+        page = (OUTPUT / "circuits/index.html").read_text(encoding="utf-8")
+        match = re.search(
+            r'<script id="calendar-data" type="application/json">([^<]+)</script>', page
+        )
+        self.assertIsNotNone(match)
+        self.assertEqual(
+            json.loads(match.group(1)),
+            json.loads((OUTPUT / "data/calendar_2027.json").read_text(encoding="utf-8"))
+        )
+        for attribute, asset in (
+            ("href", "../assets/site.css"),
+            ("href", "../assets/theme.css"),
+            ("src", "../assets/theme.js"),
+            ("src", "../assets/season-utils.js"),
+            ("href", "./circuits.css"),
+            ("src", "./circuits.js"),
+            ("href", "../assets/polish.css"),
+            ("src", "../assets/track-zoom.js"),
+        ):
+            binary = (OUTPUT / "circuits" / asset).read_bytes()
+            digest = hashlib.sha256(binary).hexdigest()[:12]
+            self.assertIn(f'{attribute}="{asset}?v={digest}"', page)
+        for identifier in ("passport-track-zoom", "passport-race", "passport-city", "passport-detail",
+                           "passport-track", "passport-sessions", "passport-index"):
+            self.assertIn(f'id="{identifier}"', page)
+        self.assertIn('data-round="0"', page)
+        self.assertNotIn("<!-- @CALENDAR_DATA_JSON@ -->", page)
+        self.assertIn("not animated telemetry", page.lower())
+
+    def test_standings_archive_is_versioned_and_linked(self) -> None:
+        self.assertIn('href="standings/"', self.html)
+        page = (OUTPUT / "standings/index.html").read_text(encoding="utf-8")
+        for attribute, asset in (
+            ("href", "../assets/site.css"),
+            ("href", "../assets/theme.css"),
+            ("src", "../assets/theme.js"),
+            ("src", "./team-logos.js"),
+            ("src", "./history.js"),
+            ("href", "./standings.css"),
+            ("src", "./standings.js"),
+            ("href", "../assets/polish.css"),
+        ):
+            data = (OUTPUT / "standings" / asset).read_bytes()
+            digest = hashlib.sha256(data).hexdigest()[:12]
+            self.assertIn(f'{attribute}="{asset}?v={digest}"', page)
+        for name in ("standings-year", "standings-drivers", "standings-constructors",
+                     "standings-lead-gap", "standings-body", "standings-years",
+                     "standings-freshness", "history-svg", "history-round",
+                     "history-legend", "logo-source-list"):
+            self.assertIn(f'id="{name}"', page)
+        self.assertIn("CC BY 4.0", page)
+        self.assertIn("trademark", page.lower())
+        self.assertIn('id="standings-source-details"', page)
+        self.assertIn("<summary>Data and logo sources", page)
+        self.assertNotIn('class="standings-sources"', page)
+        self.assertNotIn('class="shell logo-sources"', page)
+        self.assertEqual(page.count('id="logo-source-list"'), 1)
+        self.assertIn('class="standings-credits"', page)
+        logo_js = (OUTPUT / "standings/team-logos.js").read_text(encoding="utf-8")
+        self.assertIn("SportsDataverse", logo_js)
+        self.assertIn("2026redbullracinglogo", logo_js)
+        self.assertIn("2026racingbullslogo", logo_js)
+        self.assertIn("2026audilogo", logo_js)
+        self.assertIn("2018", logo_js)
+        self.assertIn("https://sdv.nyc3.cdn.digitaloceanspaces.com/", logo_js)
+
+
+
+    def test_binary_theme_and_shared_readable_palette(self) -> None:
+        toggle=(OUTPUT / "assets/theme.js").read_text(encoding="utf-8")
+        self.assertIn('setAttribute("role", "switch")', toggle)
+        self.assertIn('input.type = "checkbox"', toggle)
+        self.assertNotIn('createElement("select")', toggle)
+        theme=(OUTPUT / "assets/theme.css").read_text(encoding="utf-8")
+        for token in ("--ui-ink", "--ui-body", "--ui-muted",
+                      "--ui-link", "--ui-code-bg"):
+            self.assertIn(token, theme)
+        polish=(OUTPUT / "assets/polish.css").read_text(encoding="utf-8")
+        for section in (".world-session-row", ".feature-card",
+                        ".terminal", ".code-container pre",
+                        ".passport-visual", ".standings-table-wrap"):
+            self.assertIn(section, polish)
+
+    def test_light_dark_mode_assets_on_each_page(self) -> None:
+        for name in ("index.html", "circuits/index.html",
+                     "standings/index.html", "demo/index.html"):
+            with self.subTest(name=name):
+                page=(OUTPUT / name).read_text(encoding="utf-8")
+                self.assertIn("theme.css?v=",page)
+                self.assertIn("theme.js?v=",page)
+                self.assertIn("polish.css?v=",page)
+
+    def test_circuit_passport_copy_is_accessible_and_not_technical(self) -> None:
+        page = (OUTPUT / "circuits/index.html").read_text(encoding="utf-8")
+        self.assertIn('<span class="passport-track-caption">2027 SEASON</span>', page)
+        self.assertNotIn("REVIEWED STATIC CIRCUIT ARTWORK", page)
+        self.assertNotIn("`?round=`", page)
+        self.assertIn("copy the page address", page)
 
     def test_no_secrets_or_personal_paths_in_public_files(self) -> None:
         readable = [OUTPUT / "index.html", OUTPUT / "assets/site.js", OUTPUT / "assets/site.css"]

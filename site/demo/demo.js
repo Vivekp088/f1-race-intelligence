@@ -227,7 +227,11 @@
   }
 
   async function loadRace() {
-    const [year, country] = $("race-select").value.split("|");
+    const chosenValue = $("race-select").value;
+    const [year, country] = chosenValue.split("|");
+    const selectedOption = [...$("race-select").options].find(option => option.value === chosenValue);
+    const rawKey = selectedOption && selectedOption.dataset ? selectedOption.dataset.meetingKey : null;
+    const meetingKey = rawKey && /^\d+$/.test(rawKey) ? Number(rawKey) : null;
     const button = $("load-race");
     button.disabled = true;
     button.textContent = "Loading published data…";
@@ -237,8 +241,14 @@
     const previousState = state;
     const previousRace = $("session-name").textContent;
     try {
-      const sessions = await request("sessions", {year, country_name:country, session_name:"Race"});
-      const session = sessions.filter(row => row.session_name === "Race" && Number.isInteger(Number(row.session_key)) &&
+      // Meeting keys identify unique weekends, including multiple Grands Prix in one country.
+      const params = meetingKey && Number.isSafeInteger(meetingKey)
+        ? {meeting_key:meetingKey,session_name:"Race"}
+        : {year,country_name:country,session_name:"Race"};
+      const sessions = await request("sessions", params);
+      const session = sessions.filter(row => row.session_name === "Race" &&
+        (!meetingKey || Number(row.meeting_key) === meetingKey) &&
+        Number.isInteger(Number(row.session_key)) &&
         row.date_end && Date.parse(row.date_end) < Date.now())
         .sort((a,b) => String(a.date_start).localeCompare(String(b.date_start))).at(-1);
       if (!session) throw new Error("No completed race is available for this selection.");
@@ -256,7 +266,9 @@
       setStatus("Loading optional pit records…", "loading");
       try { pits = await request("pit", {session_key:key}); } catch (_) { warnings.push("Pit records unavailable"); }
       state = {session, drivers, laps, stints, events, pits, warnings};
-      $("session-name").textContent = year + " " + country + " Grand Prix";
+      const meetingName = selectedOption && selectedOption.dataset &&
+        selectedOption.dataset.meetingName ? selectedOption.dataset.meetingName : country + " Grand Prix";
+      $("session-name").textContent = year + " " + meetingName;
       $("session-date").textContent = "Race session started " + (session.date_start || "Unknown") + " · Published historical timing";
       $("metric-drivers").textContent = String(drivers.length);
       $("metric-laps").textContent = String(laps.length);
