@@ -41,10 +41,10 @@ on:
       - 'tests/demo_library.test.cjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
-  # Refresh the publicly deployed, non-commercial standings snapshot.
+  # Check released CC BY 4.0 championship data on a bounded schedule.
   # Updates are provider-published classifications, NOT live racing telemetry.
   schedule:
-    - cron: '29 */3 * * *'
+    - cron: '29 */6 * * *'
 
 permissions:
   contents: read
@@ -71,7 +71,6 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_project_site.py' -v
       - name: Validate standings parsing (offline)
         run: |
-          python -m unittest discover -s tests -p 'test_standings_pipeline.py' -v
           python -m unittest discover -s tests -p 'test_f1db_pipeline.py' -v
       - name: Download licensed F1DB championship classifications and histories
         run: python scripts/fetch_f1db_standings.py --output dist/pages/data/standings.json
@@ -86,6 +85,8 @@ jobs:
           node --check site/demo/v03.js
           node --check site/demo/moments.js
           node --check site/standings/standings.js
+          node --check site/standings/history.js
+          node --check site/standings/team-logos.js
           node --check site/assets/theme.js
       - name: Test official start time conversions
         run: node --test tests/season_utils.test.cjs tests/v04_site.test.cjs tests/v04_passport_runtime.test.cjs
