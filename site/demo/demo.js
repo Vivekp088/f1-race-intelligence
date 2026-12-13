@@ -4,6 +4,8 @@
   "use strict";
   const API = "https://api.openf1.org/v1";
   const MAX_LAPS = 200;
+  const responseCache = new Map();
+  const CACHE_MS = 10 * 60 * 1000; // only in-memory; no account/cookie storage
 
   function validNumber(value, min = 0, max = 1e6) {
     if (value === null || value === undefined || value === "" || typeof value === "boolean") return null;
@@ -31,7 +33,13 @@
       const seconds = validNumber(row.lap_duration, 30, 1000);
       if (!lookup.has(id) || !Number.isInteger(lap) || seconds === null) continue;
       const code = lookup.get(id);
-      laps.set(code + ":" + lap, {driver: code, lap, seconds, pitOut: row.is_pit_out_lap === true});
+      laps.set(code + ":" + lap, {
+        driver: code, lap, seconds, pitOut: row.is_pit_out_lap === true,
+        s1: validNumber(row.duration_sector_1, 0, 300),
+        s2: validNumber(row.duration_sector_2, 0, 300),
+        s3: validNumber(row.duration_sector_3, 0, 300),
+        trap: validNumber(row.st_speed, 0, 500)
+      });
     }
     return [...laps.values()].sort((a, b) => a.lap - b.lap || a.driver.localeCompare(b.driver));
   }
@@ -76,6 +84,8 @@
   async function request(endpoint, params) {
     const url = new URL(API + "/" + endpoint);
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+    const cached = responseCache.get(url.toString());
+    if (!$("force-refresh")?.checked && cached && Date.now() - cached.savedAt < CACHE_MS) return cached.data;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
@@ -84,6 +94,7 @@
       if (!response.ok) throw new Error("OpenF1 returned HTTP " + response.status + ". Choose another race or try again.");
       const payload = await response.json();
       if (!Array.isArray(payload)) throw new Error("OpenF1 returned an unexpected response format.");
+      responseCache.set(url.toString(), {data: payload, savedAt: Date.now()});
       return payload;
     } catch (error) {
       if (error.name === "AbortError") throw new Error("The provider request timed out. Try again.");
@@ -111,6 +122,7 @@
       }
     }
     if (drivers.length > 1) $("driver-second").selectedIndex = 1;
+    if (window.F1DemoV03) window.F1DemoV03.applyPreferredDrivers(drivers);
   }
 
   function renderGraph(pairs, first, second) {
@@ -137,7 +149,7 @@
       const t = lower + (upper - lower) * i / 4;
       const y = projectY(t);
       svg.append(svgEl("line", {x1:x0,y1:y,x2:x1,y2:y,stroke:"#334453","stroke-width":1}));
-      svg.append(svgEl("text", {x:56,y:y+4,fill:"#a9b8c5","font-size":12,"text-anchor":"end"}, t.toFixed(1)));
+      svg.append(svgEl("text", {x:56,y:y+4,fill:"#a9b8c5","font-size":12,"text-anchor":"end"}, timeValue(t)));
     }
     const steps = Math.min(7, Math.max(1, maxLap - minLap));
     for (let i = 0; i <= steps; i++) {
@@ -169,10 +181,15 @@
       const slower = pairs.filter(x => x.delta > 0).length;
       $("comparison-status").textContent = pairs.length + " comparable laps · " + second + " slower than " +
         first + " on " + slower + " laps · median difference " +
-        (pairs.map(x => x.delta).sort((a,b) => a-b)[Math.floor(pairs.length / 2)]).toFixed(3) + " s";
+        (() => {
+          const values = pairs.map(x => x.delta).sort((a,b) => a-b);
+          const m = Math.floor(values.length / 2);
+          return (values.length % 2 ? values[m] : (values[m - 1] + values[m]) / 2).toFixed(3);
+        })() + " s";
     }
     renderGraph(pairs, first, second);
     renderStints(first, second);
+    if (window.F1DemoV03) window.F1DemoV03.render(state, first, second);
   }
 
   function renderStints(first, second) {
@@ -217,6 +234,8 @@
     $("demo-results").hidden = true;
     $("demo-results").setAttribute("aria-busy", "true");
     setStatus("Finding the completed Grand Prix session…", "loading");
+    const previousState = state;
+    const previousRace = $("session-name").textContent;
     try {
       const sessions = await request("sessions", {year, country_name:country, session_name:"Race"});
       const session = sessions.filter(row => row.session_name === "Race" && Number.isInteger(Number(row.session_key)) &&
@@ -230,27 +249,35 @@
       setStatus("Loading recorded lap timing…", "loading");
       const laps = lapsFrom(await request("laps", {session_key:key}), drivers);
       if (!laps.length) throw new Error("The provider did not return usable lap timing.");
-      let stints = [], events = [], warnings = [];
+      let stints = [], events = [], pits = [], warnings = [];
       setStatus("Loading optional stints and race-control events…", "loading");
       try { stints = await request("stints", {session_key:key}); } catch (_) { warnings.push("Stints unavailable"); }
       try { events = await request("race_control", {session_key:key}); } catch (_) { warnings.push("Race control unavailable"); }
-      state = {session, drivers, laps, stints, events};
+      setStatus("Loading optional pit records…", "loading");
+      try { pits = await request("pit", {session_key:key}); } catch (_) { warnings.push("Pit records unavailable"); }
+      state = {session, drivers, laps, stints, events, pits, warnings};
       $("session-name").textContent = year + " " + country + " Grand Prix";
       $("session-date").textContent = "Race session started " + (session.date_start || "Unknown") + " · Published historical timing";
       $("metric-drivers").textContent = String(drivers.length);
       $("metric-laps").textContent = String(laps.length);
       $("metric-fastest").textContent = timeValue(Math.min(...laps.map(x=>x.seconds)));
-      $("metric-session").textContent = String(key);
+      $("metric-events").textContent = String(events.length + pits.length);
       resetSelectors(drivers);
       renderComparison();
       renderEvents();
+      if (window.F1DemoV03) window.F1DemoV03.recordRace($("race-select").value);
       $("last-loaded").textContent = "Retrieved " + new Date().toLocaleString() + " · " +
         (warnings.length ? warnings.join(" · ") : "All requested historical resources loaded") + " · Data source: OpenF1";
       $("demo-results").hidden = false;
       setStatus("Historical race loaded successfully. Scroll down to explore.", "success");
     } catch (error) {
-      state = null;
-      setStatus(error.message || "Data unavailable. Please retry later.", "error");
+      state = previousState || null;
+      if (state) {
+        $("demo-results").hidden = false;
+        setStatus((error.message || "Data unavailable.") + " Previously loaded " + previousRace + " retained; try again.", "error");
+      } else {
+        setStatus(error.message || "Data unavailable. Please retry later.", "error");
+      }
     } finally {
       button.disabled = false;
       button.textContent = "Load historical race ↗";
@@ -261,4 +288,6 @@
   $("load-race").addEventListener("click", loadRace);
   $("driver-first").addEventListener("change", renderComparison);
   $("driver-second").addEventListener("change", renderComparison);
+  if (window.F1DemoV03) window.F1DemoV03.init();
+  if (window.F1DemoMoments) window.F1DemoMoments.init();
 }());

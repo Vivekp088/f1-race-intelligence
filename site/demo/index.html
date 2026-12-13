@@ -8,6 +8,8 @@
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="./demo.css">
+  <script src="./moments.js" defer></script>
+  <script src="./v03.js" defer></script>
   <script src="./demo.js" defer></script>
   <title>Historical Race Demo · F1 Race Intelligence</title>
 </head>
@@ -26,10 +28,21 @@
     </div>
   </header>
   <main id="race-main" class="shell demo-main">
-    <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> OPEN HISTORICAL TIMING / V0.2</div>
+    <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> OPEN HISTORICAL TIMING / V0.3 SHOWCASE</div>
     <h1>Explore a <em>real race.</em></h1>
-    <p class="demo-intro">Pick a completed Grand Prix. Compare driver lap times, review published tyre stints, and browse race-control messages. Everything comes from the public OpenF1 historical API, with no account required.</p>
+    <p class="demo-intro">Explore a completed Grand Prix through driver battles, clean-lap pace, sector comparisons, tyre stints and the race story. All insights use published OpenF1 historical records, with no account required.</p>
     <div class="notice" role="note"><strong>HISTORICAL ONLY</strong><span>This is actual provider-published race data, not live timing or official classification. Coverage may vary; no missing values are invented.</span></div>
+    <section class="showcase-highlights" aria-labelledby="showcase-heading">
+      <h2 id="showcase-heading">Explore what decided the race</h2>
+      <div class="showcase-grid">
+        <div><strong>Driver battles</strong><span>Recorded laps, sector medians and published speed traps.</span></div>
+        <div><strong>Race pace</strong><span>Clean-lap consistency, median pace and exclusions.</span></div>
+        <div><strong>Tyre performance</strong><span>Stint compounds and estimated lap-time trends.</span></div>
+        <div><strong>Race story</strong><span>Flag messages, investigations and pit records.</span></div>
+        <div><strong>Track guide</strong><span>Venue details and the separate 2027 Circuit Explorer.</span></div>
+        <div><strong>My analysis</strong><span>Local favorites, shared links, exports and data quality.</span></div>
+      </div>
+    </section>
     <section class="data-panel" aria-label="Choose historical Grand Prix">
       <div class="load-form">
         <div>
@@ -43,6 +56,7 @@
         </div>
         <button class="button button-primary" type="button" id="load-race">Load historical race ↗</button>
       </div>
+      <div class="secondary-controls"><div><label for="recent-select">RECENT RACES ON THIS DEVICE</label><select id="recent-select"><option value="">Recent races</option></select></div><label class="toggle-inline"><input id="force-refresh" type="checkbox"> Refresh provider data instead of 10-minute cache</label></div>
       <div class="load-status" id="load-status" role="status" aria-live="polite">Select a race, then load its published data.</div>
     </section>
     <div class="demo-results" id="demo-results" hidden aria-busy="false">
@@ -51,8 +65,11 @@
         <div class="metric"><span>DRIVERS</span><strong id="metric-drivers">—</strong></div>
         <div class="metric"><span>VALID LAP TIMES</span><strong id="metric-laps">—</strong></div>
         <div class="metric"><span>FASTEST RECORDED LAP</span><strong id="metric-fastest">—</strong></div>
-        <div class="metric"><span>SESSION KEY</span><strong id="metric-session">—</strong></div>
+        <div class="metric"><span>RACE EVENTS</span><strong id="metric-events">—</strong></div>
       </div>
+      <nav class="demo-tabs" aria-label="Race analysis sections">
+        <a href="#compare-heading">Driver battle</a><a href="#pace-heading">Race pace</a><a href="#sector-heading">Sectors</a><a href="#tyre-heading">Tyres</a><a href="#story-heading">Race story</a><a href="#moment-heading">Race moments</a><a href="#insights-heading">Automatic insights</a><a href="#quality-heading">Data quality &amp; exports</a>
+      </nav>
       <section class="compare-section" aria-labelledby="compare-heading">
         <div class="panel-head"><div><span class="kicker">01 / PACE ANALYSIS</span><h2 id="compare-heading">Compare two drivers</h2></div><span class="panel-detail">SAME NUMBERED LAP · NOT TRACK GAP</span></div>
         <div class="compare-controls">
@@ -66,6 +83,65 @@
         </div>
         <div class="chart-note">Values include traffic, pit stops, cautions and incomplete coverage. Positive difference means the comparison driver's recorded lap was slower. Do not interpret this as an on-track time gap.</div>
       </section>
+      <div class="v03-grid">
+        <section class="detail-panel" aria-labelledby="pace-heading">
+          <div class="panel-head"><div><span class="kicker">02 / CLEAN-LAP PACE</span><h2 id="pace-heading">Race Pace Analyzer</h2></div></div>
+          <div class="table-scroll"><table aria-label="Clean-lap driver comparison"><thead><tr><th scope="col">Driver</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Fastest</th><th scope="col">Consistency SD</th></tr></thead><tbody id="pace-body"></tbody></table></div>
+          <p class="chart-note" id="pace-note"></p>
+        </section>
+        <section class="detail-panel" aria-labelledby="sector-heading">
+          <div class="panel-head"><div><span class="kicker">03 / DRIVER COMPARISON 2.0</span><h2 id="sector-heading">Sector &amp; speed trap comparison</h2></div></div>
+          <div class="table-scroll"><table aria-label="Published median sector times and speed-trap values"><thead><tr><th scope="col">Driver</th><th scope="col">Sector 1</th><th scope="col">Sector 2</th><th scope="col">Sector 3</th><th scope="col">Speed trap</th></tr></thead><tbody id="sector-body"></tbody></table></div>
+          <p class="chart-note">Medians of recorded clean laps. Speed trap is published lap data, not a full telemetry speed trace. Missing values stay unavailable.</p>
+        </section>
+        <section class="detail-panel" aria-labelledby="tyre-heading">
+          <div class="panel-head"><div><span class="kicker">04 / STINT PERFORMANCE</span><h2 id="tyre-heading">Tyre Degradation Explorer</h2></div></div>
+          <div class="table-scroll"><table aria-label="Recorded stint pace and estimated trends"><thead><tr><th scope="col">Driver</th><th scope="col">Tyre</th><th scope="col">Stint laps</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Trend</th></tr></thead><tbody id="tyre-body"></tbody></table></div>
+          <svg id="tyre-chart" viewBox="0 0 580 175" role="img" aria-label="Recorded clean lap times by lap within stint" preserveAspectRatio="xMidYMid meet"></svg>
+          <p class="chart-note" id="tyre-note"></p>
+        </section>
+        <section class="detail-panel" aria-labelledby="story-heading">
+          <div class="panel-head"><div><span class="kicker">05 / RACE MOMENTS</span><h2 id="story-heading">Race Story Timeline</h2></div></div>
+          <label for="story-filter">FILTER EVENT TYPE</label><select id="story-filter"><option value="all">All events</option></select>
+          <ol id="story-list" class="story-list" aria-label="Published race events in lap order"></ol>
+          <p class="chart-note" id="story-note"></p>
+        </section>
+        <section class="detail-panel" aria-labelledby="moment-heading">
+          <div class="panel-head"><div><span class="kicker">06 / LAP-BY-LAP EXPLORER</span><h2 id="moment-heading">Race Moment Explorer</h2></div></div>
+          <label for="moment-lap">SELECT A RECORDED RACE LAP</label>
+          <select id="moment-lap" aria-describedby="moment-status" disabled><option>Load a race first</option></select>
+          <div class="table-scroll"><table aria-label="Published lap timing and sector durations for the selected moment">
+            <thead><tr><th scope="col">Driver</th><th scope="col">Lap time</th><th scope="col">Compound</th><th scope="col">Type</th><th scope="col">S1</th><th scope="col">S2</th><th scope="col">S3</th></tr></thead>
+            <tbody id="moment-body"></tbody>
+          </table></div>
+          <p class="chart-note" id="moment-status" role="status">Choose a completed race to inspect a lap.</p>
+          <h3 class="moment-subheading">Recorded activity at this lap</h3>
+          <ol id="moment-activity" class="story-list" aria-label="Recorded race-control and pit events at the selected lap"></ol>
+          <p class="chart-note" id="moment-events-note"></p>
+        </section>
+        <section class="detail-panel" aria-labelledby="insights-heading">
+          <div class="panel-head"><div><span class="kicker">07 / EXPLAINABLE AUTOMATION</span><h2 id="insights-heading">Automatic Race Insights</h2></div></div>
+          <ol id="insights-list" class="insights-list" aria-label="Calculated driver pace highlights"></ol>
+          <p id="insights-note" class="chart-note"></p>
+          <p class="chart-note">No AI-generated race facts: these figures come from the published lap records selected above. Results are not fuel, tyre or weather corrected.</p>
+        </section>
+        <section class="detail-panel" aria-labelledby="circuit-heading">
+          <div class="panel-head"><div><span class="kicker">08 / VENUE GUIDE</span><h2 id="circuit-heading">Circuit information</h2></div></div>
+          <p id="circuit-body" class="circuit-details"></p>
+          <p class="chart-note">Venue names come from the selected historical session. The separate <a href="../#season">2027 Circuit Explorer</a> has static track illustrations for that later season; historic layouts may differ.</p>
+        </section>
+        <section class="detail-panel" aria-labelledby="quality-heading">
+          <div class="panel-head"><div><span class="kicker">09 / SOURCES &amp; REUSE</span><h2 id="quality-heading">Data quality &amp; exports</h2></div></div>
+          <p id="quality-summary" class="data-quality-text" role="status">Load a race to review coverage.</p>
+          <p id="quality-warning" class="chart-note"></p>
+          <div class="utility-row"><button type="button" id="favorite-driver" class="mini-button">☆ Save favorite driver</button><span id="favorite-status" class="utility-note"></span></div>
+          <div class="utility-row"><label for="export-kind">EXPORT DATA</label><select id="export-kind"><option value="laps">Clean-lap audit CSV</option><option value="pace">Driver pace CSV</option><option value="tyres">Tyre stint CSV</option><option value="story">Race story CSV</option><option value="chart">Lap chart SVG</option></select><button type="button" id="export-download" class="mini-button" disabled>Download</button></div>
+          <label for="share-url">SHARE THIS RACE &amp; DRIVER SELECTION</label>
+          <div class="utility-row"><input id="share-url" type="url" readonly aria-label="Shareable demo link"><button id="share-copy" type="button" class="mini-button">Copy link</button></div>
+          <p id="share-note" class="utility-note" role="status" aria-live="polite"></p>
+          <p class="chart-note">Favorite drivers and recent races are saved only in this browser's local storage. The link shares selected race and driver codes, not personal data. Analysis values may be missing or estimated as labeled.</p>
+        </section>
+      </div>
       <div class="detail-grid">
         <section class="detail-panel" aria-labelledby="stint-heading">
           <div class="panel-head"><div><span class="kicker">02 / TYRE HISTORY</span><h2 id="stint-heading">Published stints</h2></div></div>
@@ -82,7 +158,7 @@
     </div>
     <section class="next-steps">
       <h2>Want the complete Python dashboard?</h2>
-      <p>This browser demo is hosted on GitHub Pages. The equivalent Streamlit explorer lives in <code>historical_demo.py</code> and can be deployed independently on Streamlit Community Cloud.</p>
+      <p>This browser showcase runs on GitHub Pages and uses the historical OpenF1 API directly. The more advanced Streamlit explorer lives in <code>historical_demo.py</code> and can be deployed independently on Streamlit Community Cloud.</p>
       <div class="next-actions">
         <a class="button button-outline" href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/historical_demo.py" target="_blank" rel="noopener noreferrer">View Streamlit implementation ↗</a>
         <a class="button button-outline" href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/historical-demo.md" target="_blank" rel="noopener noreferrer">Deployment guide ↗</a>

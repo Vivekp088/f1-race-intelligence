@@ -92,6 +92,21 @@ def render() -> None:
                 margin={"l": 30, "r": 15, "t": 30, "b": 30},
             )
             st.plotly_chart(fig, width="stretch")
+        st.markdown("#### Circuit information")
+        st.caption("Published event and venue information; technical corner counts and lap lengths are not supplied by this calendar.")
+        selected_round = st.selectbox("Select a Grand Prix", [r["round"] for r in races],
+                                      format_func=lambda n: next(f"Round {n} · {r['name']}" for r in races if r["round"] == n),
+                                      key="v03_circuit_round")
+        selected_race = next(r for r in races if r["round"] == selected_round)
+        info = st.columns(3)
+        info[0].metric("Venue", selected_race.get("venue", "Not published"))
+        info[1].metric("Sprint weekend", "Yes" if selected_race["sprint"] else "No")
+        info[2].metric("Race start · venue local", selected_race.get("race_start_local", "Unconfirmed")[-5:])
+        st.caption(f"Local time zone: {selected_race.get('venue_timezone', 'Not published')} · "
+                   f"Weekend: {selected_race['start_date']} to {selected_race['end_date']}")
+        st.markdown("[View circuit outline and international start times](https://vivekp088.github.io/f1-race-intelligence/#season)")
+        st.markdown(f"[Official Grand Prix calendar and event details]({data['source']})")
+
         st.markdown(f"[Official Formula 1 calendar]({data['source']}) · "
                     f"[FIA calendar announcement]({data['fia_confirmation']})")
         st.caption("Chart markers indicate weekend starts, not Grand Prix start times. "

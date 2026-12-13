@@ -21,7 +21,9 @@ def render(session, selection):
         fig.add_trace(go.Bar(y=[row.Driver], x=[row.End-row.Start+1], base=[row.Start-.5], orientation='h', name=str(row.Compound), marker_color=COLORS.get(str(row.Compound), '#777777'), hovertemplate=f'{row.Driver} / {row.Compound}<br>Laps {row.Start}–{row.End}<extra></extra>'))
     fig.update_layout(template='plotly_dark', barmode='overlay', xaxis_title='Lap', height=350)
     st.plotly_chart(fig, width='stretch')
-    st.dataframe(summary, hide_index=True)
+    st.dataframe(summary, hide_index=True, width='stretch')
+    st.download_button('Download tyre stint summary CSV', summary.to_csv(index=False),
+                       file_name='f1-stint-summary.csv', mime='text/csv')
     st.subheader('Pit entry and exit records')
     st.dataframe(pd.DataFrame(laps.loc[laps.PitInTime.notna() | laps.PitOutTime.notna(), ['Driver', 'LapNumber', 'PitInTime', 'PitOutTime', 'Compound']]), hide_index=True)
     pace = clean_pace(laps)
@@ -29,6 +31,8 @@ def render(session, selection):
         st.info('No clean green-flag laps available for pace estimation.')
         return
     st.plotly_chart(px.line(pace, x='LapNumber', y='LapTimeSeconds', color='Driver', markers=True, template='plotly_dark', title='Clean lap pace'), width='stretch')
+    st.download_button('Download clean-lap pace CSV', pace.to_csv(index=False),
+                       file_name='f1-clean-lap-pace.csv', mime='text/csv')
     estimates = []
     for (driver, stint), group in pace.groupby(['Driver', 'Stint']):
         group = group.dropna(subset=['TyreLife', 'LapTimeSeconds'])

@@ -30,17 +30,23 @@ def render(session, selection):
             continue
         color_rows = session.results.loc[session.results.Abbreviation == driver, 'TeamColor']
         color = '#' + str(color_rows.iloc[0]) if len(color_rows) and len(str(color_rows.iloc[0])) == 6 else None
-        st.caption(f'{driver} · {seconds:.3f}s')
+        minutes = int(seconds // 60)
+        st.caption(f'{driver} · fastest recorded lap {minutes}:{seconds % 60:06.3f}')
         for row, channel in enumerate(channels, 1):
-            fig.add_trace(go.Scatter(x=data.Distance, y=data[channel], name=driver, legendgroup=driver, showlegend=row == 1, line={'color': color}), row=row, col=1)
+            fig.add_trace(go.Scatter(x=data.Distance, y=data[channel], name=driver, legendgroup=driver, showlegend=row == 1, line={'color': color, 'dash': 'solid' if driver == chosen[0] else 'dash'}), row=row, col=1)
         if driver == chosen[0]:
             reference = data
         elif reference is not None:
             delta = delta_trace(reference, data)
             fig.add_trace(go.Scatter(x=delta.Distance, y=delta.Delta, name=driver, showlegend=False, line={'color': color}), row=7, col=1)
-    fig.update_layout(height=1250, template='plotly_dark', hovermode='x unified')
+    fig.update_layout(height=1100, template='plotly_dark', hovermode='x unified',
+                      legend_title_text='Driver · solid reference / dashed comparison')
     fig.update_xaxes(title_text='Distance (m)', row=7, col=1)
     st.plotly_chart(fig, width='stretch')
+    st.download_button('Download interactive telemetry chart (HTML)',
+                       data=fig.to_html(full_html=True, include_plotlyjs=True),
+                       file_name='f1-telemetry-comparison.html', mime='text/html')
+    st.caption('Interactive chart export works offline and includes the Plotly viewer. It contains only the selected loaded telemetry.')
     if st.checkbox('Show circuit corner reference'):
         try:
             full = load_fastf1(*selection, telemetry=True)
@@ -51,4 +57,7 @@ def render(session, selection):
             st.info('Corner reference unavailable for this circuit.')
     sectors = session.laps.pick_drivers(chosen).pick_quicklaps()
     st.subheader('Quick-lap sector comparison')
-    st.dataframe(sectors[['Driver', 'LapNumber', 'LapTime', 'Sector1Time', 'Sector2Time', 'Sector3Time']], hide_index=True)
+    sector_data = sectors[['Driver', 'LapNumber', 'LapTime', 'Sector1Time', 'Sector2Time', 'Sector3Time']]
+    st.dataframe(sector_data, hide_index=True, width='stretch')
+    st.download_button('Download quick-lap sectors CSV', sector_data.to_csv(index=False),
+                       file_name='f1-sector-comparison.csv', mime='text/csv')
