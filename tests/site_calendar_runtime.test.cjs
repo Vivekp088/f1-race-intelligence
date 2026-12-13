@@ -49,6 +49,7 @@ class MockElement {
   }
   setAttribute(name,value) { this.attributes[name] = String(value); }
   addEventListener(name,callback) { this.listeners.set(name,callback); }
+  querySelectorAll() { return []; }
   scrollIntoView() {}
   trigger(name) {
     const handler = this.listeners.get(name);
