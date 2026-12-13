@@ -152,9 +152,16 @@ test("deployed calendar renders every circuit, session and city without fetching
   assert.equal(forId("race-grid").children.length,24);
 
   const secondCard = forId("race-grid").children[1];
-  const selectButton = secondCard.children.find(child =>
+  const actions = secondCard.children.find(child => child.className === "race-card-actions");
+  assert.ok(actions,"Race card must expose grouped accessible actions");
+  const selectButton = actions.children.find(child =>
     child.tagName === "button" && child.className === "race-expand");
+  const zoomButton = actions.children.find(child => 
+    child.tagName === "button" && child.className.includes("track-zoom-launch"));
   assert.ok(selectButton);
+  assert.ok(zoomButton);
+  assert.equal(zoomButton.attributes["data-round"],"2");
+  assert.match(zoomButton.attributes["aria-label"],/Saudi Arabia/);
   selectButton.trigger("click");
   assert.match(forId("world-times-title").textContent,/Saudi Arabia/);
   assert.equal(forId("world-session-list").children.length,2);
@@ -200,6 +207,8 @@ test("v0.4 Race Weekend Control Center reuses embedded calendar and fixed circui
   vm.runInNewContext(control,browser,{filename:"v04.js",timeout:2000});
   assert.equal(forId("rc-name").textContent,expected.races[0].name+" Grand Prix");
   assert.equal(forId("rc-track").attributes["data-round"],"1");
+  assert.equal(forId("rc-zoom").attributes["data-round"],"1");
+  assert.equal(forId("rc-zoom").disabled,false);
   assert.equal(forId("rc-sessions").children.length,3);
   assert.match(forId("rc-time").textContent,/Mar/);
   assert.equal(forId("rc-passport").href,"circuits/?round=1");
