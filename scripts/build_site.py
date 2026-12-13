@@ -100,6 +100,8 @@ def build() -> Path:
         ("assets/site.js", "src"),
         ("assets/v04.js", "src"),
         ("assets/v04.css", "href"),
+        ("assets/polish.css", "href"),
+        ("assets/track-zoom.js", "src"),
         ("assets/site.css", "href"),
         ("assets/theme.css", "href"),
         ("assets/theme.js", "src"),
@@ -120,7 +122,7 @@ def build() -> Path:
         if demo_html.count(literal) != 1:
             raise ValueError(f"Demo must reference {asset} exactly once.")
         demo_html = demo_html.replace(literal, f'{attribute}="./{asset}?v={digest}"')
-    for asset, attribute in (("../assets/theme.css","href"),("../assets/theme.js","src")):
+    for asset, attribute in (("../assets/theme.css","href"),("../assets/theme.js","src"),("../assets/polish.css","href")):
         digest = hashlib.sha256((demo_page.parent / asset).read_bytes()).hexdigest()[:12]
         literal = f'{attribute}="{asset}"'
         if demo_html.count(literal) != 1:
@@ -144,6 +146,8 @@ def build() -> Path:
         ("../assets/theme.js", "src"),
         ("../assets/season-utils.js", "src"),
         ("./circuits.css", "href"),
+        ("../assets/polish.css", "href"),
+        ("../assets/track-zoom.js", "src"),
         ("./circuits.js", "src"),
     ):
         asset_path = (passport_page.parent / asset).resolve()
@@ -167,6 +171,7 @@ def build() -> Path:
         ("./team-logos.js","src"),
         ("./history.js","src"),
         ("./standings.css", "href"),
+        ("../assets/polish.css", "href"),
         ("./standings.js", "src"),
     ):
         asset_path = (standings_page.parent / asset).resolve()
@@ -186,6 +191,7 @@ def build() -> Path:
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",
         "assets/v04.js", "assets/v04.css", "assets/theme.js", "assets/theme.css",
+        "assets/polish.css", "assets/track-zoom.js",
         "assets/mark.svg", "assets/data-universe.svg",
         "assets/session-timeline.svg", "data/calendar_2027.json",
         "data/f1-2027-weekends.ics",
