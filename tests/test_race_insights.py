@@ -52,6 +52,17 @@ class RaceInsightsTests(unittest.TestCase):
             lambda df: (df.driver == "AAA") & (df.lap == 2), "analysis_clean"
         ].iloc[0])
 
+    def test_green_flag_is_not_mistaken_for_neutralization(self):
+        snapshot = sample()
+        snapshot.events.loc[len(snapshot.events)] = [
+            __import__("pandas").Timestamp("2025-04-13T15:06:00Z"),
+            "Flag", "GREEN FLAG", 4,
+        ]
+        filtered = clean_lap_table(snapshot)
+        self.assertTrue(filtered.loc[
+            (filtered.driver == "AAA") & (filtered.lap == 4), "analysis_clean"
+        ].iloc[0])
+
     def test_pace_and_sector_summary(self):
         snapshot = sample()
         pace = pace_summary(snapshot)
