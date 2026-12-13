@@ -10,6 +10,8 @@ on:
       - 'docs/assets/**'
       - 'scripts/build_site.py'
       - 'tests/test_project_site.py'
+      - 'tests/demo_v03.test.cjs'
+      - 'tests/demo_runtime.test.cjs'
       - 'tests/site_calendar_runtime.test.cjs'
       - 'tests/season_utils.test.cjs'
       - '.github/workflows/pages.yml'
@@ -59,7 +61,7 @@ jobs:
       - name: Render all 24 circuits in browser DOM smoke test
         run: node --test tests/site_calendar_runtime.test.cjs
       - name: Test browser demo transformations
-        run: node --test tests/demo_js.test.cjs tests/demo_v03.test.cjs
+        run: node --test tests/demo_js.test.cjs tests/demo_v03.test.cjs tests/demo_runtime.test.cjs
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
