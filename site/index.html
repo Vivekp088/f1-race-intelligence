@@ -36,13 +36,19 @@
         <span></span><span></span><span></span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-        <a href="demo/">Try the Demo</a>
-        <a href="#features">Features</a>
-        <a href="#season">2027 Season</a>
-        <a href="circuits/">Circuit Guide</a>
+        <a href="#race-center">Next race</a>
+        <a href="#season">Calendar</a>
+        <a href="circuits/">Circuits</a>
         <a href="standings/">Standings</a>
-        <a href="#architecture">How it works</a>
-        <a href="#getting-started">Get started</a>
+        <a href="demo/">Analyze</a>
+        <details class="site-nav-more">
+          <summary>Explore <span aria-hidden="true">⌄</span></summary>
+          <div class="site-nav-popover">
+            <a href="#features">Features</a>
+            <a href="#architecture">How it works</a>
+            <a href="#getting-started">Get started</a>
+          </div>
+        </details>
         <a class="nav-github" href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">
           View on GitHub <span aria-hidden="true">↗</span>
         </a>
@@ -110,6 +116,7 @@
             <div class="rc-actions">
               <a class="button button-primary" id="rc-passport" href="circuits/">Explore circuit ↗</a>
               <a class="button button-outline" id="rc-analysis" href="demo/#historical-library">Find past races ↗</a>
+              <button class="track-zoom-launch track-zoom-inline" type="button" id="rc-zoom" data-round="0" data-track-name="Grand Prix" aria-label="Enlarge upcoming circuit map">Zoom track <span aria-hidden="true">⊕</span></button>
             </div>
           </div>
           <div class="rc-timing">
