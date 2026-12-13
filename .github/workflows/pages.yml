@@ -10,9 +10,13 @@ on:
       - 'docs/assets/**'
       - 'scripts/build_site.py'
       - 'scripts/fetch_standings.py'
+      - 'scripts/fetch_f1db_standings.py'
       - 'tests/test_project_site.py'
       - 'tests/test_standings_pipeline.py'
       - 'tests/standings_ui.test.cjs'
+      - 'tests/test_f1db_pipeline.py'
+      - 'tests/standings_history.test.cjs'
+      - 'tests/theme_ui.test.cjs'
       - 'tests/demo_v03.test.cjs'
       - 'tests/demo_runtime.test.cjs'
       - 'tests/demo_moments.test.cjs'
@@ -66,10 +70,11 @@ jobs:
       - name: Verify website and calendar data
         run: python -m unittest discover -s tests -p 'test_project_site.py' -v
       - name: Validate standings parsing (offline)
-        run: python -m unittest discover -s tests -p 'test_standings_pipeline.py' -v
-      - name: Fetch attributed championship standings 2016–present
-        # Identifying User-Agent and bounded retries are implemented in the Python script.
-        run: python scripts/fetch_standings.py --output dist/pages/data/standings.json
+        run: |
+          python -m unittest discover -s tests -p 'test_standings_pipeline.py' -v
+          python -m unittest discover -s tests -p 'test_f1db_pipeline.py' -v
+      - name: Download licensed F1DB championship classifications and histories
+        run: python scripts/fetch_f1db_standings.py --output dist/pages/data/standings.json
       - name: Check JavaScript syntax
         run: |
           node --check site/assets/season-utils.js
@@ -81,6 +86,7 @@ jobs:
           node --check site/demo/v03.js
           node --check site/demo/moments.js
           node --check site/standings/standings.js
+          node --check site/assets/theme.js
       - name: Test official start time conversions
         run: node --test tests/season_utils.test.cjs tests/v04_site.test.cjs tests/v04_passport_runtime.test.cjs
       - name: Render all 24 circuits in browser DOM smoke test
@@ -88,7 +94,7 @@ jobs:
       - name: Test browser demo transformations
         run: node --test tests/demo_js.test.cjs tests/demo_v03.test.cjs tests/demo_moments.test.cjs tests/demo_library.test.cjs tests/demo_runtime.test.cjs
       - name: Test published championship snapshot and standings UI
-        run: node --test tests/standings_ui.test.cjs
+        run: node --test tests/standings_ui.test.cjs tests/standings_history.test.cjs tests/theme_ui.test.cjs
       - name: Upload reviewable development preview
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
