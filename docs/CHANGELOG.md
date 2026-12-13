@@ -5,6 +5,8 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 ## Unreleased
 
 ### Added
+- Grouped city-based time-zone dropdown with 30 major world cities, including US, Indian and Australian cities.
+- Official 2027 qualifying and Sprint start times, a next-race countdown, and individual timed `.ics` calendar reminders.
 - Public GitHub Pages homepage with interactive 2027 calendar and responsive layout.
 - Published, automatically synchronized GitHub Wiki.
 - Official 2027 race-weekend and Sprint reference data, FIA reference links, and calendar export.
