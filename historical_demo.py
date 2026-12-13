@@ -266,8 +266,12 @@ if load:
         st.session_state.pop("historical_snapshot", None)
         st.error("The race could not be loaded. Please retry or select another completed Grand Prix.")
 
-st.caption("Share this race selection: " + "https://vivekp088.github.io/f1-race-intelligence/demo/"
-           " · Streamlit URL parameters: ?" + urlencode({"year": preset[0], "country": preset[1]}))
+if st.button("Add selected race to bookmarkable URL"):
+    st.query_params["year"] = str(preset[0])
+    st.query_params["country"] = preset[1]
+st.caption("This Streamlit app supports the race query parameters ?" +
+           urlencode({"year": preset[0], "country": preset[1]}) +
+           ". Use the button above to update the browser address bar, then bookmark or share that URL.")
 with st.expander("Recent races in this browser session"):
     recent = st.session_state.get("v03_recent_races", [])
     if recent:
@@ -283,6 +287,15 @@ else:
     st.success(f"{snapshot.year} {snapshot.grand_prix} Grand Prix · Race session · Source: OpenF1 (historical)")
     st.caption(f"Session key {snapshot.session_key} · Session started {snapshot.date_start} · "
                f"Last retrieved {snapshot.fetched_at}. Data is not live.")
+    favorite_options = snapshot.driver_codes
+    favorite_query = [x for x in str(st.query_params.get("favorite_drivers", "")).split(",") if x in favorite_options]
+    favorites = st.multiselect("Favorite drivers for this bookmarked view", favorite_options,
+                               default=favorite_query[:4], max_selections=4, key="v03_favorite_drivers")
+    if st.button("Save favorite drivers to URL"):
+        st.query_params["year"] = str(snapshot.year)
+        st.query_params["country"] = snapshot.grand_prix
+        st.query_params["favorite_drivers"] = ",".join(favorites)
+    st.caption("Favorites are saved in your bookmarkable URL, not in an account or browser storage.")
     metrics = st.columns(3)
     metrics[0].metric("Drivers", len(snapshot.drivers))
     metrics[1].metric("Recorded valid laps", len(snapshot.laps))
