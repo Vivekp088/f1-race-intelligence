@@ -123,13 +123,21 @@ test("deployed calendar renders every circuit, session and city without fetching
   const grid = forId("race-grid");
   assert.equal(grid.children.length,24,"All 24 Grand Prix cards must render.");
   const cards = grid.children;
+  const stylesheet = fs.readFileSync(path.join(root,"dist/pages/assets/site.css"),"utf8");
   for (let i=0;i<cards.length;i++) {
     assert.equal(cards[i].tagName,"article");
-    const img = cards[i].children.find(child => child.tagName === "img");
-    assert.ok(img,"Track artwork missing from card " + (i+1));
-    assert.equal(img.src,"assets/tracks/"+expected.races[i].track_id+".svg");
-    assert.ok(fs.existsSync(path.join(root,"dist/pages",img.src)));
+    const circuit = cards[i].children.find(child =>
+      child.tagName === "div" && child.className === "circuit-art");
+    assert.ok(circuit,"Track artwork missing from card " + (i+1));
+    assert.equal(circuit.attributes.role,"img");
+    assert.equal(circuit.attributes["data-round"],String(i+1));
+    const track = expected.races[i].track_id;
+    const fixedRule = '.race-card .circuit-art[data-round="' + (i+1) +
+      '"] {background-image:url("tracks/' + track + '.svg");}';
+    assert.ok(stylesheet.includes(fixedRule),"Missing trusted CSS track URL for round " + (i+1));
+    assert.ok(fs.existsSync(path.join(root,"dist/pages/assets/tracks",track+".svg")));
   }
+  assert.equal(script.includes("art.src ="),false,"Artwork must not take URLs from embedded calendar text.");
   assert.match(forId("calendar-status").textContent,/24 of 24/);
   assert.equal(forId("world-primary-time").textContent,"11:00 AM");
   assert.equal(forId("world-session-list").children.length,3);
