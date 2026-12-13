@@ -8,6 +8,7 @@
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="./demo.css">
+  <script src="./library.js" defer></script>
   <script src="./moments.js" defer></script>
   <script src="./v03.js" defer></script>
   <script src="./demo.js" defer></script>
@@ -43,10 +44,34 @@
         <div><strong>My analysis</strong><span>Local favorites, shared links, exports and data quality.</span></div>
       </div>
     </section>
+    <section class="historical-library" id="historical-library" aria-labelledby="library-title">
+      <div class="library-heading">
+        <div><span class="kicker">V0.4 / SEARCH THE ARCHIVE</span><h2 id="library-title">Historical Race Library</h2></div>
+        <p>Find additional completed Grand Prix weekends from 2023 onward using OpenF1's public meeting directory. Then analyze the actual recorded Race session.</p>
+      </div>
+      <div class="library-controls">
+        <div><label for="library-year">SEASON</label>
+          <select id="library-year"><option value="2025">2025</option></select>
+        </div>
+        <div><label for="library-search">SEARCH GRAND PRIX OR COUNTRY</label>
+          <input id="library-search" type="search" placeholder="Search circuit, country or Grand Prix…" autocomplete="off">
+        </div>
+        <button id="library-find" class="button button-outline" type="button">Find races ↗</button>
+      </div>
+      <div class="library-results">
+        <div><label for="library-meeting">PAST GRAND PRIX MEETINGS</label>
+          <select id="library-meeting"><option value="">Select a completed Grand Prix weekend</option></select>
+        </div>
+        <button id="library-use" class="button button-primary" type="button" disabled>Open race in analyzer ↗</button>
+      </div>
+      <p id="library-count" class="library-count">Select a season to browse past Grands Prix.</p>
+      <p id="library-status" class="load-status" role="status" aria-live="polite">The library loads only when requested. Four example races remain available below.</p>
+      <p class="library-caveat">Meetings are a directory, not proof of lap-data availability. The analyzer verifies that a completed Race session exists before loading timing. No accounts or paid live access required.</p>
+    </section>
     <section class="data-panel" aria-label="Choose historical Grand Prix">
       <div class="load-form">
         <div>
-          <label for="race-select">GRAND PRIX</label>
+          <label for="race-select">EXAMPLE / SELECTED GRAND PRIX</label>
           <select id="race-select">
             <option value="2025|Bahrain">2025 · Bahrain Grand Prix</option>
             <option value="2025|Australia">2025 · Australian Grand Prix</option>
