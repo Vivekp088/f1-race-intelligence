@@ -46,8 +46,11 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_project_site.py' -v
       - name: Check JavaScript syntax
         run: |
+          node --check site/assets/season-utils.js
           node --check site/assets/site.js
           node --check site/demo/demo.js
+      - name: Test official start time conversions
+        run: node --test tests/season_utils.test.cjs
       - name: Test browser demo transformations
         run: node --test tests/demo_js.test.cjs
       - name: Upload GitHub Pages artifact
