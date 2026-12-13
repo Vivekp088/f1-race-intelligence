@@ -27,6 +27,7 @@ def render() -> None:
     st.caption("Official Grand Prix weekend dates, Sprint hosts, and links to FIA documents.")
     st.caption(f"Calendar checked: {data['verified_on']} · Dates can change; always confirm with Formula 1 or the FIA.")
     races = data["races"]
+    st.caption("Pre-season testing: Bahrain · 24–27 February 2027.")
     first, second, third = st.columns(3)
     first.metric("Grands Prix", len(races))
     second.metric("Sprint weekends", sum(bool(race["sprint"]) for race in races))
