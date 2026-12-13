@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 import json
 
@@ -16,7 +17,11 @@ def test_every_race_has_unique_verified_utc_start():
     assert [r["round"] for r in races] == list(range(1, 25))
     assert len({r["race_start_utc"] for r in races}) == 24
     assert SCHEDULE["start_times_announced"] == "2026-12-09"
-    assert "formula1.com" in SCHEDULE["start_time_source"]
+    source = urlsplit(SCHEDULE["start_time_source"])
+    assert source.scheme == "https"
+    assert source.hostname == "www.formula1.com"
+    assert source.username is None and source.password is None
+    assert source.path.startswith("/en/latest/article/")
     for race in races:
         local = datetime.fromisoformat(race["race_start_local"]).replace(
             tzinfo=ZoneInfo(race["venue_timezone"])
@@ -64,7 +69,10 @@ def test_qualifying_and_sprint_session_times_match_official_local_starts():
     from datetime import timedelta
     races = SCHEDULE["races"]
     assert SCHEDULE["session_times_announced"] == "2026-12-09"
-    assert "formula1.com" in SCHEDULE["session_times_source"]
+    source = urlsplit(SCHEDULE["session_times_source"])
+    assert source.scheme == "https"
+    assert source.hostname == "www.formula1.com"
+    assert source.username is None and source.password is None
     assert sum(bool(race.get("sprint_start_utc")) for race in races) == 10
     for race in races:
         local_qual = datetime.fromisoformat(race["qualifying_start_local"]).replace(
