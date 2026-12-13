@@ -30,7 +30,7 @@
   function init(){
     apply(read());
     function controls(){
-      const nav=document.querySelector(".site-nav, .passport-nav, .standings-nav, .demo-header-links");
+      const nav=document.querySelector(".site-nav, .passport-nav, .standings-nav, .demo-nav");
       if(!nav || document.getElementById("f1-theme-choice"))return;
       const label=document.createElement("label");
       label.className="f1-theme-label";
