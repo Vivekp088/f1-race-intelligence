@@ -16,7 +16,9 @@
     return Number.isInteger(n)&&n>=1&&n<=24 ? n:null;
   }
   function scaleTo(value){
-    return Math.max(MIN,Math.min(MAX,Math.round(Number(value)*10)/10));
+    const numeric=Number(value);
+    if(!Number.isFinite(numeric))return MIN;
+    return Math.max(MIN,Math.min(MAX,Math.round(numeric*10)/10));
   }
   function create(tag,klass,text){
     const node=document.createElement(tag);
