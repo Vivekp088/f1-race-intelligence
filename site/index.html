@@ -17,6 +17,7 @@
   <!-- @CALENDAR_DATA_JSON@ -->
   <script src="assets/season-utils.js" defer></script>
   <script src="assets/site.js" defer></script>
+  <script src="assets/v04.js" defer></script>
   <title>F1 Race Intelligence — The Race, Decoded</title>
 </head>
 <body>
@@ -35,6 +36,7 @@
         <a href="demo/">Try the Demo</a>
         <a href="#features">Features</a>
         <a href="#season">2027 Season</a>
+        <a href="circuits/">Circuit Guide</a>
         <a href="#architecture">How it works</a>
         <a href="#getting-started">Get started</a>
         <a class="nav-github" href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">
@@ -52,7 +54,7 @@
         <p class="hero-intro">Beyond the chequered flag is a world of data. Explore the laps, decisions, and moments that shape a Formula 1 weekend.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="demo/">Launch Race Demo <span aria-hidden="true">↗</span></a>
-          <a class="button button-outline" href="#season">Explore 2027 <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="#race-center">Next Race <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-footnote"><span class="rule-line" aria-hidden="true"></span> PYTHON · STREAMLIT · FASTF1 · OPENF1</div>
       </div>
@@ -84,8 +86,41 @@
       </div>
     </div>
 
+    <section class="race-center-section" id="race-center" aria-labelledby="rc-heading">
+      <div class="shell">
+        <div class="section-label">01 / 2027 RACE WEEKEND CONTROL CENTER</div>
+        <div class="race-center-head">
+          <div><h2 id="rc-heading">Your next <span>race weekend.</span></h2>
+          <p>Verified session starts, circuit artwork and historical analysis in one place. This is a schedule guide, not live timing.</p></div>
+          <a href="#season" class="race-center-all">Explore all 24 weekends ↗</a>
+        </div>
+        <div class="race-center-layout">
+          <div class="rc-main">
+            <div class="rc-top"><span id="rc-sprint" class="rc-weekend-label">2027 CALENDAR</span><span class="rc-source-title">UPCOMING RACE</span></div>
+            <div class="rc-primary">
+              <div><h3 id="rc-name">Loading the next Grand Prix…</h3>
+              <p id="rc-intro">Reading the reviewed 2027 calendar.</p>
+              <div class="rc-location">CIRCUIT · <strong id="rc-venue">—</strong></div></div>
+              <div class="race-card rc-track-card"><div class="circuit-art" id="rc-track" data-round="0" role="img" aria-label="Upcoming race circuit outline"></div></div>
+            </div>
+            <div class="rc-actions">
+              <a class="button button-primary" id="rc-passport" href="circuits/">Explore circuit ↗</a>
+              <a class="button button-outline" id="rc-analysis" href="demo/#historical-library">Find past races ↗</a>
+            </div>
+          </div>
+          <div class="rc-timing">
+            <div class="rc-timing-top"><span>RACE START</span><strong id="rc-countdown" role="timer" aria-live="off">—</strong></div>
+            <p class="rc-time-city" id="rc-city">Selected city</p>
+            <div class="rc-time" id="rc-time">Loading verified start time…</div>
+            <ol id="rc-sessions" class="rc-session-list" aria-label="Official published race weekend session start times"></ol>
+            <p id="rc-source" class="rc-disclaimer">Race times are subject to official changes. Change city in the 2027 calendar below.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section shell" id="features" aria-labelledby="features-title">
-      <div class="section-label">01 / THE PLATFORM</div>
+      <div class="section-label">02 / THE PLATFORM</div>
       <div class="section-heading">
         <h2 id="features-title">Every angle.<br><span class="muted-head">One clear picture.</span></h2>
         <p>The project brings race data into a browser-based workspace. Choose a session, explore available records, and compare what happened on track.</p>
@@ -133,7 +168,7 @@
 
     <section class="section section-season" id="season" aria-labelledby="season-title">
       <div class="shell">
-        <div class="section-label">02 / FOLLOW THE SEASON</div>
+        <div class="section-label">03 / FOLLOW THE SEASON</div>
         <div class="section-heading season-head">
           <div><h2 id="season-title">The 2027<br><span class="muted-head">race calendar.</span></h2><p>Explore all 24 circuit outlines and officially published Grand Prix start times, converted for the US, India, Australia, or the host country.</p></div>
           <div class="season-metrics"><div><strong>24</strong><span>GRANDS PRIX</span></div><div><strong>10</strong><span>SPRINT WEEKENDS</span></div></div>
@@ -193,7 +228,7 @@
         </div>
         <div class="calendar-footer">
           <div><strong>Pre-season testing:</strong> Bahrain · 24–27 February 2027<br><span>Weekend dates are local to each circuit; Grand Prix start times are officially published. Last reviewed <span id="calendar-verified">12 December 2026</span>.</span></div>
-          <div class="calendar-links"><a href="data/f1-2027-weekends.ics" download>Download weekend dates <span aria-hidden="true">↓</span></a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official schedule <span aria-hidden="true">↗</span></a></div>
+          <div class="calendar-links"><a href="circuits/">Open Circuit Passport <span aria-hidden="true">↗</span></a><a href="data/f1-2027-weekends.ics" download>Download weekend dates <span aria-hidden="true">↓</span></a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official schedule <span aria-hidden="true">↗</span></a></div>
         </div>
         <p class="track-attribution">Circuit outline references adapted from <a href="https://github.com/f1db/f1-circuits-svg" target="_blank" rel="noopener noreferrer">ROY Jules / f1-circuits-svg</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Static reference layouts; venue configurations may change before 2027.</p>
       </div>
