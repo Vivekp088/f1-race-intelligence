@@ -101,10 +101,7 @@
    record(2018,2018,"Racing Point",
      "Racing_Point.svg")
   ],
-  "force-india":[
-   record(2016,2018,"Force India",
-     "Force_India_F1_Team_logo.svg")
-  ]
+
  });
  const aliases=Object.freeze({
   red_bull:"red-bull",redbull:"red-bull","red-bull-racing":"red-bull",
@@ -128,9 +125,9 @@
    encodeURIComponent(entry.file):null;
  }
  function sources(year){
-  const selected=Number(year);
+  const selected=year===undefined||year===null?null:Number(year);
   return Object.entries(records).flatMap(([team,entries])=>entries
-   .filter(x=>!Number.isInteger(selected)||selected<x.from||selected>x.to?false:true)
+   .filter(x=>selected===null||(Number.isInteger(selected)&&selected>=x.from&&selected<=x.to))
    .map(x=>({...x,team})))
    .sort((a,b)=>a.label.localeCompare(b.label));
  }
