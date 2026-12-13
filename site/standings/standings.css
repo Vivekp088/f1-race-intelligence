@@ -82,3 +82,77 @@
 @media(max-width:1050px){.standings-controls{grid-template-columns:1fr 1.2fr;}.standings-year-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.standings-hero{grid-template-columns:1fr;}.standings-hero-panel{max-width:none;}}
 @media(max-width:740px){.standings-main{padding-top:42px;}.standings-nav{gap:13px;font-size:10px;}.standings-controls{grid-template-columns:1fr 1fr;}.standings-leader-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.standings-leader-main{grid-column:1/-1;}.standings-highlight{padding:18px;}.standings-year-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:510px){.standings-controls{grid-template-columns:1fr;}.standings-year-grid{grid-template-columns:1fr 1fr;}.standings-hero-panel{padding:15px;}.standings-highlight-head{display:grid;gap:8px;}.standings-leader-grid>div>strong{font-size:22px;}.standings-main h1{font-size:55px;}.standings-year-card{padding:11px;}}
+
+
+/* v0.4 championship history and evidence-sourced team wordmarks */
+.standings-identity-mark{position:relative;overflow:hidden;}
+.standings-identity-mark.has-logo{font-size:0;background:#f5f8fa;border-color:#ced7de;}
+.standings-team-logo{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);
+  object-fit:contain;opacity:0;transition:opacity .16s ease;}
+.standings-identity-mark.has-logo .standings-team-logo{opacity:1;}
+.standings-history{margin-top:58px;}
+.standings-history .standings-list-head{align-items:end;}
+.history-intro{font-size:12px;line-height:1.65;color:#b4c9d4;max-width:420px;margin:0;}
+.history-tools{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:20px 0 12px;}
+.history-mode{display:flex;gap:5px;padding:4px;background:#101a25;border:1px solid #415365;border-radius:8px;}
+.history-mode button,.history-export{min-height:42px;padding:9px 16px;border-radius:6px;font-size:12px;
+  font-weight:750;color:#d1e2ec;background:#20303f;border:1px solid #465e71;}
+.history-mode button{border:0;background:transparent;}
+.history-mode button.selected{background:#344e63;color:#fff;}
+.history-mode button:hover,.history-export:hover:not(:disabled){background:#39536b;}
+.history-export:disabled{opacity:.5;cursor:not-allowed;}
+.history-status{font-size:12px;color:#b8cbd5;line-height:1.7;margin:12px 0;}
+.history-chart-panel{padding:24px 17px 14px;background:#14202c;
+  border:1px solid #42586b;border-radius:10px;overflow:hidden;}
+#history-svg{display:block;width:100%;height:auto;max-height:430px;overflow:visible;}
+.history-axis-help{font-size:11px;color:#a9c0cd;margin:8px 12px 2px;line-height:1.65;}
+.history-legend{display:flex;flex-wrap:wrap;gap:7px;border:0;padding:14px 0;margin:10px 0;}
+.history-legend legend{font-size:11px;font-weight:800;color:#b3c8d5;margin-bottom:5px;}
+.history-legend-item{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;
+  border:1px solid #476074;border-radius:6px;background:#1b2a38;font-size:12px;
+  color:#ecf2f6;cursor:pointer;min-height:38px;}
+.history-legend-item:has(input:checked){border-color:#8ca5b7;}
+.history-legend-item input{width:15px;height:15px;accent-color:#f07e6a;}
+.history-color-dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;}
+.history-focus{padding:19px 23px;background:#192735;border:1px solid #38536c;border-radius:9px;}
+.history-focus label{font-size:12px;color:#b9ccd7;font-weight:750;}
+.history-focus label strong{font-size:16px;color:#f0a69b;}
+.history-focus input{width:100%;accent-color:#ea766b;margin:17px 0 8px;cursor:pointer;}
+.history-focus p{font-size:13px;color:#ecf4f7;line-height:1.6;margin:3px 0;}
+.history-comparison{margin-top:22px;}
+.history-mini-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
+.history-mini-header strong{font-size:14px;}
+.history-mini-header span{font-size:12px;color:#a9c3d2;}
+.history-table{min-width:560px;}
+.history-table td{font-size:12px;}
+.logo-sources{margin-bottom:76px;border:1px solid #46586b;background:#15212c;border-radius:10px;padding:22px 27px;}
+.logo-sources h2{font-size:19px;line-height:1.4;margin:0 0 12px;}
+.logo-sources p{font-size:12px;color:#a8bdcb;line-height:1.8;}
+.logo-sources ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0;padding:0;list-style:none;}
+.logo-sources li{font-size:12px;color:#aec1ce;}
+.logo-sources a{color:#86cdee;text-decoration:underline;}
+:root{--graph-grid:#3f5063;--graph-text:#b6c8d5;--graph-marker:#ec9480;--graph-dot-outline:#17222f;}
+:root[data-theme=light]{--graph-grid:#bacbdb;--graph-text:#36556b;--graph-marker:#bf4e40;--graph-dot-outline:#fff;}
+:root[data-theme=light] .history-chart-panel,
+:root[data-theme=light] .history-focus,
+:root[data-theme=light] .history-legend-item,
+:root[data-theme=light] .logo-sources{background:#fff;color:#1b3449;border-color:#c4d3df;}
+:root[data-theme=light] .history-mode,
+:root[data-theme=light] .history-mode button,
+:root[data-theme=light] .history-export{background:#eaf1f7;color:#1a3c55;border-color:#b3c6d5;}
+:root[data-theme=light] .history-mode button.selected{background:#c8dce8;color:#17364d;}
+:root[data-theme=light] .history-status,
+:root[data-theme=light] .history-axis-help,
+:root[data-theme=light] .history-intro,
+:root[data-theme=light] .history-legend legend,
+:root[data-theme=light] .history-focus label,
+:root[data-theme=light] .history-focus p,
+:root[data-theme=light] .logo-sources p,
+:root[data-theme=light] .history-legend-item{color:#36566d;}
+@media(max-width:850px){.standings-history .standings-list-head{flex-direction:column;align-items:flex-start;}
+  .history-chart-panel{padding:12px 5px 5px;}.logo-sources ul{grid-template-columns:1fr;}}
+@media(max-width:520px){.history-tools{align-items:stretch;flex-direction:column;}.history-mode{width:100%;}
+  .history-mode button{flex:1 1 50%;font-size:11px;padding:7px;}
+  .history-export{width:100%;}.history-focus{padding:15px;}.history-legend-item{padding:7px 9px;}
+  .logo-sources{padding:15px;}.history-table{min-width:480px;}}
+@media(prefers-reduced-motion:reduce){.standings-team-logo{transition:none;}}
