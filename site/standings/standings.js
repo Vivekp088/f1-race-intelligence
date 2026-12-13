@@ -109,17 +109,21 @@
       mark.classList.add("has-logo");
       window.F1LogoClean?.enhance?.(image);
     });
+    const sources=[record.display_url,record.archive_url,record.source]
+      .filter((value,index,values)=>value&&values.indexOf(value)===index);
+    let attempt=0;
     image.addEventListener("error",()=>{
-      if(!image.dataset.triedOriginal && record.source!==record.variants.default){
-        image.dataset.triedOriginal="yes";
-        image.src=record.source;
+      attempt++;
+      if(attempt<sources.length){
+        image.dataset.logoProcessed="";
+        image.src=sources[attempt];
         return;
       }
       image.remove();
       mark.classList.add("logo-unavailable");
       mark.textContent="Logo unavailable";
     });
-    image.src=record.variants.default;
+    image.src=sources[0];
     mark.append(image);
     return mark;
   }
