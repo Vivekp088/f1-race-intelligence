@@ -1,7 +1,7 @@
 """Offline tests for weekly official-source review; no HTTP requests are made."""
 from pathlib import Path
 
-from scripts.check_official_sources import find_missing_races, check_sources, expected_weekend
+from scripts.check_official_sources import find_missing_races, check_sources, expected_weekend, fia_issue_numbers
 
 
 class FakeResponse:
@@ -29,7 +29,11 @@ def test_weekly_checker_does_not_report_ordinary_markup(monkeypatch):
     def get(url, **kwargs):
         if "formula1.com" in url:
             return FakeResponse(f"<main>{names} {weekends}</main>")
-        return FakeResponse("<div>FIA 2027 regulations</div>")
+        issues = " ".join(
+            f"FIA 2027 F1 Regulations - Section {code} [Rules] - Iss {issue:02d}"
+            for code, issue in [("A", 1), ("B", 2), ("C", 5), ("D", 1), ("E", 1), ("F", 2)]
+        )
+        return FakeResponse(f"<div>{issues}</div>")
 
     monkeypatch.setattr("scripts.check_official_sources.requests.get", get)
     result = check_sources()
@@ -75,3 +79,31 @@ def test_weekend_date_change_suggests_review(monkeypatch):
     result = check_sources()
     assert result["needs_review"] is True
     assert "Bahrain" in result["results"][0]["detail"]
+
+
+def test_fia_parser_extracts_highest_issue_number():
+    page = (
+        "<p>FIA 2027 F1 Regulations - Section C [Technical] - Iss 04</p>"
+        "<p>FIA 2027 F1 Regulations - Section C [Technical] - Iss 05</p>"
+        "<p>FIA 2027 F1 Regulations - Section B [Sporting] - ISS 02</p>"
+    )
+    assert fia_issue_numbers(page) == {"C": 5, "B": 2}
+
+
+def test_new_regulation_issue_flags_review(monkeypatch):
+    from services.season_calendar import season_calendar
+    races = season_calendar()["races"]
+    official = " ".join(r["name"] + " " + expected_weekend(r) for r in races)
+    changed = " ".join(
+        f"FIA 2027 F1 Regulations - Section {code} [Rules] - Iss {version:02d}"
+        for code, version in [("A", 1), ("B", 3), ("C", 5), ("D", 1), ("E", 1), ("F", 2)]
+    )
+
+    def fake_get(url, **kwargs):
+        return FakeResponse(f"<main>{official if 'formula1.com' in url else changed}</main>")
+
+    monkeypatch.setattr("scripts.check_official_sources.requests.get", fake_get)
+    result = check_sources()
+    assert result["needs_review"] is True
+    assert result["results"][1]["state"] == "REVIEW"
+    assert "Section B" in result["results"][1]["detail"]
