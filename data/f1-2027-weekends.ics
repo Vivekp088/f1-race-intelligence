@@ -1,0 +1,248 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//F1 Race Intelligence//Season Calendar 2027//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Formula 1 2027 Weekends
+X-WR-CALDESC:Weekend dates only; session times may change.
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-1@f1-race-intelligence
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270315
+SUMMARY:F1 Bahrain Grand Prix (Sprint weekend)
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-2@f1-race-intelligence
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270322
+SUMMARY:F1 Saudi Arabia Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-3@f1-race-intelligence
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270405
+SUMMARY:F1 Australia Grand Prix (Sprint weekend)
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-4@f1-race-intelligence
+DTSTART;VALUE=DATE:20270409
+DTEND;VALUE=DATE:20270412
+SUMMARY:F1 Japan Grand Prix (Sprint weekend)
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-5@f1-race-intelligence
+DTSTART;VALUE=DATE:20270416
+DTEND;VALUE=DATE:20270419
+SUMMARY:F1 China Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-6@f1-race-intelligence
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270503
+SUMMARY:F1 Miami Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-7@f1-race-intelligence
+DTSTART;VALUE=DATE:20270521
+DTEND;VALUE=DATE:20270524
+SUMMARY:F1 Canada Grand Prix (Sprint weekend)
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-8@f1-race-intelligence
+DTSTART;VALUE=DATE:20270604
+DTEND;VALUE=DATE:20270607
+SUMMARY:F1 Monaco Grand Prix (Sprint weekend)
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-9@f1-race-intelligence
+DTSTART;VALUE=DATE:20270618
+DTEND;VALUE=DATE:20270621
+SUMMARY:F1 Portugal Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-10@f1-race-intelligence
+DTSTART;VALUE=DATE:20270702
+DTEND;VALUE=DATE:20270705
+SUMMARY:F1 Great Britain Grand Prix (Sprint weekend)
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-11@f1-race-intelligence
+DTSTART;VALUE=DATE:20270709
+DTEND;VALUE=DATE:20270712
+SUMMARY:F1 Austria Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-12@f1-race-intelligence
+DTSTART;VALUE=DATE:20270723
+DTEND;VALUE=DATE:20270726
+SUMMARY:F1 Belgium Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-13@f1-race-intelligence
+DTSTART;VALUE=DATE:20270730
+DTEND;VALUE=DATE:20270802
+SUMMARY:F1 Hungary Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-14@f1-race-intelligence
+DTSTART;VALUE=DATE:20270903
+DTEND;VALUE=DATE:20270906
+SUMMARY:F1 Italy Grand Prix (Sprint weekend)
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-15@f1-race-intelligence
+DTSTART;VALUE=DATE:20270910
+DTEND;VALUE=DATE:20270913
+SUMMARY:F1 Spain Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-16@f1-race-intelligence
+DTSTART;VALUE=DATE:20270924
+DTEND;VALUE=DATE:20270927
+SUMMARY:F1 Azerbaijan Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-17@f1-race-intelligence
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271004
+SUMMARY:F1 Türkiye Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-18@f1-race-intelligence
+DTSTART;VALUE=DATE:20271008
+DTEND;VALUE=DATE:20271011
+SUMMARY:F1 Singapore Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-19@f1-race-intelligence
+DTSTART;VALUE=DATE:20271022
+DTEND;VALUE=DATE:20271025
+SUMMARY:F1 United States Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-20@f1-race-intelligence
+DTSTART;VALUE=DATE:20271029
+DTEND;VALUE=DATE:20271101
+SUMMARY:F1 Mexico Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-21@f1-race-intelligence
+DTSTART;VALUE=DATE:20271105
+DTEND;VALUE=DATE:20271108
+SUMMARY:F1 Brazil Grand Prix (Sprint weekend)
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-22@f1-race-intelligence
+DTSTART;VALUE=DATE:20271118
+DTEND;VALUE=DATE:20271121
+SUMMARY:F1 Las Vegas Grand Prix
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-23@f1-race-intelligence
+DTSTART;VALUE=DATE:20271203
+DTEND;VALUE=DATE:20271206
+SUMMARY:F1 Qatar Grand Prix (Sprint weekend)
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261212T000000Z
+UID:2027-f1-round-24@f1-race-intelligence
+DTSTART;VALUE=DATE:20271210
+DTEND;VALUE=DATE:20271213
+SUMMARY:F1 Abu Dhabi Grand Prix (Sprint weekend)
+DESCRIPTION:Official weekend dates only\; session start times not included.
+  Check https://www.formula1.com/en/racing/2027
+URL:https://www.formula1.com/en/racing/2027
+END:VEVENT
+END:VCALENDAR

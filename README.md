@@ -11,7 +11,7 @@ Understand the race. Explore the data.
 [![MIT License](https://img.shields.io/badge/License-MIT-2EA44F)](LICENSE)
 [![Tests](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml)
 
-[Quick start](#quick-start) · [Explore features](#explore-the-platform) · [How it works](docs/architecture.md) · [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md)
+[Quick start](#quick-start) · [2027 season calendar](wiki/2027-Calendar.md) · [FIA rulebook](wiki/FIA-Rulebook.md) · [How it works](docs/architecture.md) · [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md)
 
 </div>
 
@@ -105,6 +105,17 @@ Read [System Architecture](docs/architecture.md), the [Data Journey](docs/data-f
 - **Race replay:** Browser position samples are approximations, **not official GPS**.
 - **F1 account timing:** The optional integration is experimental and subject to provider authentication and service changes.
 - **Video:** Playback remains in the official player. No DRM bypass, video extraction, or rebroadcasting is included.
+
+## 2027 season and official FIA resources
+
+Browse the **2027 Calendar & FIA Rules** page in the Streamlit app for all 24 race weekends, 10 confirmed Sprint hosts, a season timeline and an `.ics` calendar download. Official dates were verified on 12 December 2026.
+
+- [Formula 1's official 2027 season calendar](https://www.formula1.com/en/racing/2027)
+- [FIA 2027 regulations library](https://www.fia.com/regulations/category/110)
+- [Version-controlled Wiki source](wiki/Home.md) — including [[2027 Calendar]], [[FIA Rulebook]] and architecture diagrams
+- [Wiki publishing instructions](wiki/README.md) — GitHub's separate Wiki must be initialized once before publishing these pages
+
+The weekly source-review workflow checks the official calendar and FIA library, and flags possible calendar or regulation-revision changes for **manual verification**. It does not silently edit official race dates or reproduce copyrighted regulations.
 
 ## Open-source development
 
