@@ -47,7 +47,7 @@ class ProjectSiteTests(unittest.TestCase):
             "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
             "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
             "standings/index.html", "standings/standings.css", "standings/standings.js",
-            "standings/history.js", "standings/team-logos.js", "standings/logo-clean.js",
+            "standings/history.js", "standings/team-logos.js",
             "assets/season-utils.js",
         ]
         for path in expected:
@@ -246,7 +246,6 @@ class ProjectSiteTests(unittest.TestCase):
             ("href", "../assets/theme.css"),
             ("src", "../assets/theme.js"),
             ("src", "./team-logos.js"),
-            ("src", "./logo-clean.js"),
             ("src", "./history.js"),
             ("href", "./standings.css"),
             ("src", "./standings.js"),
