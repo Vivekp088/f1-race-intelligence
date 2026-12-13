@@ -112,3 +112,31 @@ td {padding:12px 9px;border-bottom:1px solid #35414e;color:#e1e7ee;}
 @media(prefers-reduced-motion:reduce) {
   .demo-tabs a {transition:none;}
 }
+
+/* v0.3.1: accessible lap explorer + automatic insights */
+.moment-subheading {font-size:14px;letter-spacing:.02em;margin:20px 0 8px;color:#dbe6f0;}
+#moment-lap {margin-bottom:14px;}
+#moment-activity {max-height:200px;overflow:auto;}
+#moment-activity li small {display:block;color:#91b6c7;font-size:10px;margin-top:5px;}
+.insights-list {list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+.insights-list li {display:grid;gap:5px;background:#1b2836;border-left:3px solid #d95b50;
+  border-radius:5px;padding:14px;line-height:1.4;}
+.insights-list strong {color:#9dbbcc;font-size:11px;letter-spacing:.06em;text-transform:uppercase;}
+.insights-list span {color:#f0f5fa;font-size:16px;font-weight:750;}
+.insights-list small {color:#b3bfca;font-size:11px;line-height:1.5;}
+@media (max-width:540px) {
+  .insights-list li {padding:12px;}
+  .insights-list span {font-size:14px;}
+}
+
+
+/* Showcase features: compact overview instead of a stack of unstyled cards. */
+.showcase-highlights {margin:0 0 26px;}
+.showcase-highlights h2 {font-size:23px;line-height:1.2;letter-spacing:-.03em;margin:0 0 14px;}
+.showcase-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.showcase-grid>div {min-height:100px;padding:14px 16px;background:#151e29;
+  border:1px solid #394859;border-radius:8px;display:grid;align-content:start;gap:9px;}
+.showcase-grid strong {color:#f0f5fa;font-size:13px;}
+.showcase-grid span {color:#b6c6d2;font-size:11px;line-height:1.6;}
+@media (max-width:800px) {.showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:480px) {.showcase-grid{grid-template-columns:1fr;}}

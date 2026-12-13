@@ -8,6 +8,7 @@
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="./demo.css">
+  <script src="./moments.js" defer></script>
   <script src="./v03.js" defer></script>
   <script src="./demo.js" defer></script>
   <title>Historical Race Demo · F1 Race Intelligence</title>
@@ -67,7 +68,7 @@
         <div class="metric"><span>RACE EVENTS</span><strong id="metric-events">—</strong></div>
       </div>
       <nav class="demo-tabs" aria-label="Race analysis sections">
-        <a href="#compare-heading">Driver battle</a><a href="#pace-heading">Race pace</a><a href="#sector-heading">Sectors</a><a href="#tyre-heading">Tyres</a><a href="#story-heading">Race story</a><a href="#quality-heading">Data quality &amp; exports</a>
+        <a href="#compare-heading">Driver battle</a><a href="#pace-heading">Race pace</a><a href="#sector-heading">Sectors</a><a href="#tyre-heading">Tyres</a><a href="#story-heading">Race story</a><a href="#moment-heading">Race moments</a><a href="#insights-heading">Automatic insights</a><a href="#quality-heading">Data quality &amp; exports</a>
       </nav>
       <section class="compare-section" aria-labelledby="compare-heading">
         <div class="panel-head"><div><span class="kicker">01 / PACE ANALYSIS</span><h2 id="compare-heading">Compare two drivers</h2></div><span class="panel-detail">SAME NUMBERED LAP · NOT TRACK GAP</span></div>
@@ -105,13 +106,32 @@
           <ol id="story-list" class="story-list" aria-label="Published race events in lap order"></ol>
           <p class="chart-note" id="story-note"></p>
         </section>
+        <section class="detail-panel" aria-labelledby="moment-heading">
+          <div class="panel-head"><div><span class="kicker">06 / LAP-BY-LAP EXPLORER</span><h2 id="moment-heading">Race Moment Explorer</h2></div></div>
+          <label for="moment-lap">SELECT A RECORDED RACE LAP</label>
+          <select id="moment-lap" aria-describedby="moment-status" disabled><option>Load a race first</option></select>
+          <div class="table-scroll"><table aria-label="Published lap timing and sector durations for the selected moment">
+            <thead><tr><th scope="col">Driver</th><th scope="col">Lap time</th><th scope="col">Compound</th><th scope="col">Type</th><th scope="col">S1</th><th scope="col">S2</th><th scope="col">S3</th></tr></thead>
+            <tbody id="moment-body"></tbody>
+          </table></div>
+          <p class="chart-note" id="moment-status" role="status">Choose a completed race to inspect a lap.</p>
+          <h3 class="moment-subheading">Recorded activity at this lap</h3>
+          <ol id="moment-activity" class="story-list" aria-label="Recorded race-control and pit events at the selected lap"></ol>
+          <p class="chart-note" id="moment-events-note"></p>
+        </section>
+        <section class="detail-panel" aria-labelledby="insights-heading">
+          <div class="panel-head"><div><span class="kicker">07 / EXPLAINABLE AUTOMATION</span><h2 id="insights-heading">Automatic Race Insights</h2></div></div>
+          <ol id="insights-list" class="insights-list" aria-label="Calculated driver pace highlights"></ol>
+          <p id="insights-note" class="chart-note"></p>
+          <p class="chart-note">No AI-generated race facts: these figures come from the published lap records selected above. Results are not fuel, tyre or weather corrected.</p>
+        </section>
         <section class="detail-panel" aria-labelledby="circuit-heading">
-          <div class="panel-head"><div><span class="kicker">06 / VENUE GUIDE</span><h2 id="circuit-heading">Circuit information</h2></div></div>
+          <div class="panel-head"><div><span class="kicker">08 / VENUE GUIDE</span><h2 id="circuit-heading">Circuit information</h2></div></div>
           <p id="circuit-body" class="circuit-details"></p>
           <p class="chart-note">Venue names come from the selected historical session. The separate <a href="../#season">2027 Circuit Explorer</a> has static track illustrations for that later season; historic layouts may differ.</p>
         </section>
         <section class="detail-panel" aria-labelledby="quality-heading">
-          <div class="panel-head"><div><span class="kicker">07 / SOURCES &amp; REUSE</span><h2 id="quality-heading">Data quality &amp; exports</h2></div></div>
+          <div class="panel-head"><div><span class="kicker">09 / SOURCES &amp; REUSE</span><h2 id="quality-heading">Data quality &amp; exports</h2></div></div>
           <p id="quality-summary" class="data-quality-text" role="status">Load a race to review coverage.</p>
           <p id="quality-warning" class="chart-note"></p>
           <div class="utility-row"><button type="button" id="favorite-driver" class="mini-button">☆ Save favorite driver</button><span id="favorite-status" class="utility-note"></span></div>

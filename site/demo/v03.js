@@ -259,6 +259,9 @@
       x => x.count, x => fmt(x.median),
       x => x.slope === null ? "Insufficient data" : (x.slope > 0 ? "+" : "") + x.slope.toFixed(3) + " s/lap"]);
     tyreChart(stint);
+    if (root.F1DemoMoments) {
+      root.F1DemoMoments.render(state, first, second, cleanLaps(state.laps, state.events));
+    }
     $("pace-note").textContent = "Clean laps: excludes published pit-out laps, laps >115% of that driver's median, " +
       "and explicitly lap-numbered flagged events. Still affected by traffic, fuel and other missing conditions.";
     $("tyre-note").textContent = "Estimated stint trend is a simple line fit to recorded clean laps (minimum five). " +

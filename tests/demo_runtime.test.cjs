@@ -65,7 +65,7 @@ class Element {
 
 function environment() {
   const nodes = new Map(identifiers.map(id => [id, new Element(id === "lap-chart" || id === "tyre-chart" ? "svg" : "div")]));
-  const selects = ["race-select", "driver-first", "driver-second", "recent-select", "story-filter", "export-kind"];
+  const selects = ["race-select", "driver-first", "driver-second", "recent-select", "story-filter", "export-kind", "moment-lap"];
   for (const name of selects) nodes.get(name).tagName = "select";
   const race = nodes.get("race-select");
   for (const value of raceValues) { const option = new Element("option"); option.value = value; option.textContent = value; race.append(option); }
@@ -116,8 +116,10 @@ function environment() {
       return {ok:true,status:200,json:async()=>records[endpoint]};
     }
   };
+  const sourceMoments=fs.readFileSync(path.join(root,"site/demo/moments.js"),"utf8");
   const sourceV03=fs.readFileSync(path.join(root,"site/demo/v03.js"),"utf8");
   const sourceMain=fs.readFileSync(path.join(root,"site/demo/demo.js"),"utf8");
+  vm.runInNewContext(sourceMoments, globals, {filename:"moments.js",timeout:3000});
   vm.runInNewContext(sourceV03, globals, {filename:"v03.js",timeout:3000});
   vm.runInNewContext(sourceMain, globals, {filename:"demo.js",timeout:3000});
   return {nodes, calls, records, store, failEndpoints};
@@ -166,11 +168,13 @@ test("changing drivers updates v0.3 analyses without provider requests", async (
 test("built demo links matching assets and includes all referenced control identifiers", () => {
   const deployed=fs.readFileSync(path.join(root,"dist/pages/demo/index.html"),"utf8");
   assert.match(deployed,/v03\.js\?v=[a-f0-9]{12}/);
+  assert.match(deployed,/moments\.js\?v=[a-f0-9]{12}/);
   assert.match(deployed,/demo\.js\?v=[a-f0-9]{12}/);
   const scripts=[...deployed.matchAll(/<script src="([^"]+)"/g)].map(match=>match[1]);
-  assert.equal(scripts.length,2);
-  assert.ok(scripts[0].startsWith("./v03.js"));
-  for(const id of ["metric-events","tyre-chart","pace-body","sector-body","story-list","quality-summary","favorite-driver"]) {
+  assert.equal(scripts.length,3);
+  assert.ok(scripts[0].startsWith("./moments.js"));
+  assert.ok(scripts[1].startsWith("./v03.js"));
+  for(const id of ["metric-events","tyre-chart","pace-body","sector-body","story-list","quality-summary","favorite-driver","moment-lap","moment-body","insights-list"]) {
     assert.ok(identifiers.includes(id), "Missing id "+id);
   }
   assert.ok(!identifiers.includes("metric-session"),"Session Key metric removed from demo UI");
@@ -206,4 +210,34 @@ test("failed refresh preserves last successfully loaded race, then recovers", as
   await get("load-race").trigger("click");
   assert.equal(get("load-status").dataset.state,"success");
   assert.equal(get("demo-results").hidden,false);
+});
+
+
+test("Race Moment Explorer synchronizes driver selection and real lap records", async () => {
+  const env=environment(), get=id=>env.nodes.get(id);
+  await get("load-race").trigger("click");
+  assert.equal(get("moment-lap").disabled,false);
+  assert.equal(get("moment-lap").children.length,8);
+  assert.equal(get("moment-body").children.length,2);
+  assert.ok(get("insights-list").children.length>0);
+  get("moment-lap").value="3";
+  await get("moment-lap").trigger("change");
+  assert.match(get("moment-events-note").textContent,/event records/);
+  assert.equal(get("moment-activity").children.length,1);
+  get("driver-first").value="BBB";
+  get("driver-second").value="AAA";
+  await get("driver-first").trigger("change");
+  assert.equal(get("moment-lap").value,"3","Selected lap stays selected when driver pair changes");
+  assert.equal(get("moment-body").children.length,2);
+});
+
+test("Race Moment Explorer still works when optional feed is unavailable", async () => {
+  const env=environment(), get=id=>env.nodes.get(id);
+  env.failEndpoints.add("pit");
+  env.failEndpoints.add("race_control");
+  env.failEndpoints.add("stints");
+  await get("load-race").trigger("click");
+  assert.equal(get("load-status").dataset.state,"success");
+  assert.ok(get("moment-body").children.length>0);
+  assert.match(get("moment-events-note").textContent,/No published/);
 });

@@ -110,7 +110,7 @@ def build() -> Path:
     # Fingerprint the browser demo assets as a unit, avoiding mixed cached v0.2/v0.3 scripts.
     demo_page = OUTPUT / "demo" / "index.html"
     demo_html = demo_page.read_text(encoding="utf-8")
-    for asset, attribute in (("demo.css", "href"), ("v03.js", "src"), ("demo.js", "src")):
+    for asset, attribute in (("demo.css", "href"), ("moments.js", "src"), ("v03.js", "src"), ("demo.js", "src")):
         digest = hashlib.sha256((OUTPUT / "demo" / asset).read_bytes()).hexdigest()[:12]
         literal = f'{attribute}="./{asset}"'
         if demo_html.count(literal) != 1:
@@ -123,7 +123,7 @@ def build() -> Path:
         "assets/mark.svg", "assets/data-universe.svg",
         "assets/session-timeline.svg", "data/calendar_2027.json",
         "data/f1-2027-weekends.ics",
-        "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js",
+        "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js",
         "assets/season-utils.js",
     ]
     for relative in required:
