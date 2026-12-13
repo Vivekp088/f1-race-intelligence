@@ -144,7 +144,7 @@ class ProjectSiteTests(unittest.TestCase):
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
         self.assertRegex(scripts[0], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[1], r"^assets/site\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[2], r"^assets/v04\\.js\\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[2], r"^assets/v04\.js\?v=[0-9a-f]{12}$")
         self.assertEqual(len(scripts), 3)
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
