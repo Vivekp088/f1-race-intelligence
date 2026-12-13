@@ -40,49 +40,67 @@ test("constructors use their own recorded points, CSV export contains every sele
  assert.ok(!csv.includes('"ferrari"'));
  assert.deepEqual(graph.historyData(season,2017,"drivers").rounds,[]);
 });
-test("2026 logos select current year SVGs, not 2025 constructor branding",()=>{
- for(const id of ["mercedes","mclaren","ferrari","haas","williams","alpine","audi","red-bull"]){
-  const record=logos.get(id,2026);
-  assert.ok(record,"Missing 2026 brand/constructor source "+id);
-  assert.equal(record.format,"SVG",id+" must use actual SVG");
-  assert.match(record.source,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+test("Every 2026 team gets Formula1.com official SVG, including Racing Bulls and Red Bull Racing",()=>{
+ const all=["mercedes","mclaren","red-bull","ferrari","williams",
+  "racing-bulls","aston-martin","haas","audi","alpine","cadillac"];
+ for(const id of all){
+  const entry=logos.get(id,2026);
+  assert.ok(entry,"Missing 2026 mark "+id);
+  assert.equal(entry.format,"SVG",id+" must have the authentic F1 vector");
+  assert.equal(entry.scope,"official Formula1.com constructor mark");
+  assert.ok(entry.archive_url.endsWith(".svg"));
+  assert.ok(entry.source.startsWith("https://media.formula1.com/image/upload/common/f1/2026/"));
+  assert.ok(entry.variants.dark.endsWith(".svg"));
+  assert.ok(entry.variants.light.endsWith(".svg"));
+  assert.match(entry.archive_source,/sportsdataverse\/sdv-assets/);
  }
- assert.equal(logos.get("kick-sauber",2026),null,"Kick Sauber became Audi in 2026");
- assert.equal(logos.get("audi",2025),null,"Audi must not appear in 2025");
+ assert.equal(logos.get("kick-sauber",2026),null);
+ assert.equal(logos.get("audi",2025),null);
  assert.equal(logos.get("cadillac",2025),null);
- assert.equal(logos.get("racing-bulls",2026),null,
-  "Do not invent an unsupported official team SVG");
- assert.equal(logos.get("red-bull",2026).scope.includes("not Oracle"),true);
 });
-test("season-specific logos handle Haas sponsors and Kick Sauber last used identity",()=>{
- assert.match(logos.get("haas",2021).file,/Uralkali/);
- assert.match(logos.get("haas",2022).file,/Haas_F1_Team_Logo/);
- assert.match(logos.get("haas",2024).file,/MoneyGram/);
- assert.match(logos.get("haas",2026).file,/TGR/);
- assert.match(logos.get("mclaren",2021).file,/2021/);
- assert.match(logos.get("mclaren",2026).file,/2026/);
- assert.match(logos.get("williams",2026).file,/2026/);
- assert.equal(logos.get("kick_sauber",2024).format,"PNG");
- assert.match(logos.get("kick-sauber",2025).file,/Stake_F1_Team_Kick_Sauber/);
- assert.equal(logos.get("kick-sauber",2025).license,"CC0");
- assert.equal(logos.get("racing-point",2020).format,"SVG");
- assert.equal(logos.get("audi",2023),null);
-});
-test("logo provenance is reviewable, correctly labeled and filtered by selected season",()=>{
- assert.equal(logos.normalize("red_bull"),"red-bull");
- assert.ok(logos.url(logos.get("haas",2023)).startsWith(
-  "https://commons.wikimedia.org/wiki/Special:FilePath/"));
- const actual=logos.sources(2026);
- assert.ok(actual.length>=8);
- assert.ok(!actual.some(x=>x.team==="kick-sauber"));
- assert.ok(actual.some(x=>x.team==="audi"));
- const prior=logos.sources(2025);
- assert.ok(prior.some(x=>x.team==="kick-sauber"));
- assert.ok(!prior.some(x=>x.team==="audi"));
- for(const item of logos.sources()){
-  assert.match(item.source,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
-  assert.ok(["SVG","PNG","JPG"].includes(item.format));
-  assert.ok(["PD-textlogo","CC0"].includes(item.license));
-  assert.equal(item.trademark,true);
+test("Archived official images cover every real constructor on grids 2016–2026",()=>{
+ assert.deepEqual(logos.coverage(),{
+  2016:11,2017:10,2018:10,2019:10,2020:10,
+  2021:10,2022:10,2023:10,2024:10,2025:10,2026:11
+ });
+ for(let year=2016;year<=2026;year++){
+  assert.equal(logos.sources(year).length,logos.coverage()[year]);
+  for(const entry of logos.sources(year)){
+   assert.equal(entry.year,year);
+   assert.ok(entry.source.startsWith("https://"));
+   assert.ok(entry.archive_url.startsWith(
+    "https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/"));
+   assert.equal(entry.trademark,true);
+  }
  }
+ assert.equal(logos.get("red_bull",2016).year,2016);
+ assert.equal(logos.get("red-bull",2026).year,2026);
+ assert.equal(logos.get("alpha-tauri",2022).year,2022);
+ assert.equal(logos.get("racing-bulls",2024).year,2024);
+ assert.equal(logos.get("kick-sauber",2024).year,2024);
+ assert.equal(logos.get("kick-sauber",2025).year,2025);
+ assert.equal(logos.get("racing-point",2020).year,2020);
+});
+test("Pre-2024 authentic Formula1.com files remain their original bitmaps (not false SVGs)",()=>{
+ assert.equal(logos.get("haas",2023).format,"PNG");
+ assert.equal(logos.get("sauber",2017).year,2017);
+ assert.equal(logos.get("force-india",2016).year,2016);
+ assert.equal(logos.get("racing-point-force-india",2018).year,2018);
+ const official=logos.get("force-india",2018);
+ assert.equal(logos.get("racing-point-force-india",2018).archive_url,official.archive_url);
+ assert.equal(logos.get("alfa-romeo",2023).format,"PNG");
+ assert.equal(logos.get("mclaren",2025).format,"SVG");
+ assert.equal(logos.get("haas",2026).format,"SVG");
+});
+test("Current archives have real source variations and country-independent team names",()=>{
+ assert.equal(logos.get("red-bull",2026).source.includes("2026redbullracinglogo"),true);
+ assert.equal(logos.get("racing-bulls",2026).source.includes("2026racingbullslogo"),true);
+ assert.equal(logos.get("audi",2026).source.includes("2026audilogo"),true);
+ const logo=logos.get("mercedes",2026);
+ assert.notEqual(logos.url(logo,"light"),logos.url(logo,"dark"));
+ assert.equal(logos.url(logo,"light"),logo.variants.light);
+ assert.equal(logos.url(logo,"dark"),logo.variants.dark);
+ assert.equal(logos.url(logo),logo.variants.default);
+ assert.equal(logos.url(null),null);
+ assert.equal(logos.get("not-a-team",2025),null);
 });
