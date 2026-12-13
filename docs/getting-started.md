@@ -1,6 +1,6 @@
 # Install and run
 
-This guide uses VS Code and macOS as the main example. The application uses Python 3.11 and Streamlit.
+The application uses Python 3.11 and Streamlit. This guide covers macOS first; for **Windows, Linux, and virtual machines**, use the [Platform support guide](platforms.md).
 
 ## 1. Prepare your computer
 
@@ -35,7 +35,7 @@ Never use `git reset --hard` to resolve a merge conflict without first backing u
 bash setup_mac.sh
 ```
 
-The script creates `.venv` with Python 3.11 if missing, checks the interpreter, and installs Python dependencies. If you already use Python 3.11 on Linux or Windows, install `requirements.txt` into a project-local environment instead.
+The script creates `.venv` with Python 3.11 if missing, checks the interpreter, and installs Python dependencies. For Windows use `setup_windows.ps1`; for Linux use `setup_linux.sh`. For headless Linux VMs use `docker compose up --build -d` or follow the native Linux steps. See [Platform support](platforms.md).
 
 ## 4. Run the app
 

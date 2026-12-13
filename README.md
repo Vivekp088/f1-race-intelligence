@@ -40,18 +40,31 @@ More specialized pages include **F1 Account Timing (Experimental)**, **Desktop C
 
 ## Quick start
 
-Use VS Code or Terminal on macOS (Intel or Apple Silicon). Python 3.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/) are recommended. The setup script avoids Homebrew builds and does not require an existing working pip environment.
+The dashboard runs on **macOS, Windows, Linux, and Linux-based virtual machines**. It uses Python 3.11, Streamlit and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+| macOS (Intel / Apple Silicon) | Windows 10/11 (PowerShell) | Linux / VM |
+|---|---|---|
+| `bash setup_mac.sh` | `powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1` | `bash setup_linux.sh` |
+| `.venv/bin/python -m streamlit run app.py` | `.\.venv\Scripts\python.exe -m streamlit run app.py` | `.venv/bin/python -m streamlit run app.py` |
+
+Clone the project first:
 
 ```bash
 git clone https://github.com/Vivekp088/f1-race-intelligence.git
 cd f1-race-intelligence
-bash setup_mac.sh
-.venv/bin/python -m streamlit run app.py
 ```
 
-Open **http://localhost:8501**. Inside VS Code, select the `.venv/bin/python` interpreter. On another operating system, create a Python 3.11 environment and install `requirements.txt` with uv or pip.
+For a headless Linux VM or Docker Desktop:
+
+```bash
+docker compose up --build -d
+```
+
+Open **http://localhost:8501** on the machine running the dashboard. Remote VMs should use an SSH tunnel instead of exposing a public port. For full instructions, see [Platform support](docs/platforms.md).
 
 **Your first session:** Open **Race Overview**, choose **2025**, select **Find Grand Prix sessions**, pick a completed event, and select **Load FastF1 session**. For a one-screen experience, open **Race Center** and load a completed race from its own selector.
+
+CI verifies Python tests and Streamlit HTTP startup on Windows, Intel macOS and Linux, plus a Docker container health check. These automated tests do not establish paid live-access availability or full real-browser compatibility.
 
 See [Installation & setup](docs/getting-started.md) for detailed instructions and troubleshooting.
 

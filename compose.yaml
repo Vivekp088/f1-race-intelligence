@@ -1,0 +1,17 @@
+services:
+  dashboard:
+    build:
+      context: .
+    image: f1-race-intelligence:local
+    init: true
+    restart: unless-stopped
+    # Localhost-only by default: do not expose session tokens to the Internet.
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - fastf1_cache:/app/.fastf1-cache
+      - radio_cache:/app/.radio-cache
+
+volumes:
+  fastf1_cache:
+  radio_cache:
