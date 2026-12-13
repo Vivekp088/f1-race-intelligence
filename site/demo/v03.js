@@ -198,6 +198,50 @@
     a.remove();
     URL.revokeObjectURL(url);
   }
+  function tyreChart(stints) {
+    const chart = $("tyre-chart");
+    chart.replaceChildren();
+    const lines = stints.filter(s => s.rows.length >= 2).slice(0, 4);
+    const ns = "http://www.w3.org/2000/svg";
+    const make = (name, attrs, label) => {
+      const node = document.createElementNS(ns, name);
+      for (const [key, value] of Object.entries(attrs || {})) node.setAttribute(key, String(value));
+      if (label) node.textContent = label;
+      chart.append(node);
+      return node;
+    };
+    if (!lines.length) {
+      make("text", {x:290,y:90,fill:"#aab9c9","text-anchor":"middle","font-size":13},
+        "No comparable multi-lap stint data available");
+      chart.setAttribute("aria-label", "No multi-lap tyre stint data is available");
+      return;
+    }
+    const all = lines.flatMap(s => s.rows);
+    const minAge = Math.min(...all.map(x => x.age)), maxAge = Math.max(...all.map(x => x.age));
+    const minSec = Math.min(...all.map(x => x.seconds)), maxSec = Math.max(...all.map(x => x.seconds));
+    const range = Math.max(0.5, maxSec - minSec);
+    const x = age => 45 + (age - minAge) / Math.max(1, maxAge - minAge) * 510;
+    const y = sec => 136 - (sec - (minSec - range * .10)) / (range * 1.2) * 110;
+    for (let i = 0; i <= 3; i++) {
+      const sec = minSec + range * i / 3;
+      const yy = y(sec);
+      make("line",{x1:45,y1:yy,x2:556,y2:yy,stroke:"#405166","stroke-width":1});
+      make("text",{x:39,y:yy+4,fill:"#a6b9c9","text-anchor":"end","font-size":10},sec.toFixed(1));
+    }
+    make("text",{x:290,y:169,fill:"#b6c4d0","text-anchor":"middle","font-size":11},"Lap within recorded stint");
+    const colors = ["#f07567","#86c4c1","#e9c46a","#ad9fd9"];
+    lines.forEach((stint,i) => {
+      const path = stint.rows.map((point,j) => (j ? "L" : "M") +
+        x(point.age).toFixed(1) + "," + y(point.seconds).toFixed(1)).join(" ");
+      const node = make("path",{d:path,fill:"none",stroke:colors[i],"stroke-width":2.3,
+        "stroke-dasharray":i%2?"5 3":"none"});
+      const title = document.createElementNS(ns,"title");
+      title.textContent = stint.driver+" "+stint.compound+" stint from lap "+stint.start;
+      node.append(title);
+    });
+    chart.setAttribute("aria-label", "Measured lap seconds by recorded stint lap for " +
+      lines.map(s => s.driver+" "+s.compound).join(", ") + ". All plotted points are published laps.");
+  }
   let current = null;
   function render(state, first, second) {
     current = state;
@@ -214,6 +258,7 @@
     table("tyre-body", stint, [x => x.driver, x => x.compound, x => x.start + "–" + (x.end ?? "—"),
       x => x.count, x => fmt(x.median),
       x => x.slope === null ? "Insufficient data" : (x.slope > 0 ? "+" : "") + x.slope.toFixed(3) + " s/lap"]);
+    tyreChart(stint);
     $("pace-note").textContent = "Clean laps: excludes published pit-out laps, laps >115% of that driver's median, " +
       "and explicitly lap-numbered flagged events. Still affected by traffic, fuel and other missing conditions.";
     $("tyre-note").textContent = "Estimated stint trend is a simple line fit to recorded clean laps (minimum five). " +
