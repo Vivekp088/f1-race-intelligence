@@ -39,6 +39,7 @@ class ProjectSiteTests(unittest.TestCase):
         expected = [
             "index.html", "404.html", "assets/site.css", "assets/site.js",
             "assets/v04.css", "assets/v04.js", "assets/theme.css", "assets/theme.js",
+            "assets/polish.css", "assets/track-zoom.js",
             "assets/mark.svg", "assets/data-universe.svg",
             "assets/session-timeline.svg", "data/calendar_2027.json",
             "data/f1-2027-weekends.ics", ".nojekyll",
@@ -90,12 +91,28 @@ class ProjectSiteTests(unittest.TestCase):
             ("assets/site.js", "src"),
             ("assets/v04.js", "src"),
             ("assets/v04.css", "href"),
+            ("assets/polish.css", "href"),
+            ("assets/track-zoom.js", "src"),
             ("assets/site.css", "href"),
             ("assets/theme.css", "href"),
             ("assets/theme.js", "src"),
         ):
             digest = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
             self.assertIn(f'{attribute}="{asset}?v={digest}"', self.html)
+
+    def test_shared_track_zoom_and_compact_navigation(self) -> None:
+        self.assertIn('id="rc-zoom"', self.html)
+        self.assertIn('class="site-nav-more"', self.html)
+        self.assertIn('class="site-nav-popover"', self.html)
+        self.assertIn('href="#race-center"', self.html)
+        self.assertIn('href="standings/"', self.html)
+        css = (OUTPUT / "assets/polish.css").read_text(encoding="utf-8")
+        for token in (
+            ":root[data-theme=light]", ".race-center-section",
+            ".passport-visual", ".standings-highlight", ".demo-main",
+            ".track-zoom-dialog", ".track-zoom-stage",
+        ):
+            self.assertIn(token, css)
 
     def test_ical_export_is_unmodified(self) -> None:
         self.assertEqual(
@@ -150,7 +167,8 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertRegex(scripts[1], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[2], r"^assets/site\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[3], r"^assets/v04\.js\?v=[0-9a-f]{12}$")
-        self.assertEqual(len(scripts), 4)
+        self.assertRegex(scripts[4], r"^assets/track-zoom\.js\?v=[0-9a-f]{12}$")
+        self.assertEqual(len(scripts), 5)
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)
@@ -191,11 +209,13 @@ class ProjectSiteTests(unittest.TestCase):
             ("src", "../assets/season-utils.js"),
             ("href", "./circuits.css"),
             ("src", "./circuits.js"),
+            ("href", "../assets/polish.css"),
+            ("src", "../assets/track-zoom.js"),
         ):
             binary = (OUTPUT / "circuits" / asset).read_bytes()
             digest = hashlib.sha256(binary).hexdigest()[:12]
             self.assertIn(f'{attribute}="{asset}?v={digest}"', page)
-        for identifier in ("passport-race", "passport-city", "passport-detail",
+        for identifier in ("passport-track-zoom", "passport-race", "passport-city", "passport-detail",
                            "passport-track", "passport-sessions", "passport-index"):
             self.assertIn(f'id="{identifier}"', page)
         self.assertIn('data-round="0"', page)
@@ -213,6 +233,7 @@ class ProjectSiteTests(unittest.TestCase):
             ("src", "./history.js"),
             ("href", "./standings.css"),
             ("src", "./standings.js"),
+            ("href", "../assets/polish.css"),
         ):
             data = (OUTPUT / "standings" / asset).read_bytes()
             digest = hashlib.sha256(data).hexdigest()[:12]
@@ -239,6 +260,7 @@ class ProjectSiteTests(unittest.TestCase):
                 page=(OUTPUT / name).read_text(encoding="utf-8")
                 self.assertIn("theme.css?v=",page)
                 self.assertIn("theme.js?v=",page)
+                self.assertIn("polish.css?v=",page)
 
     def test_circuit_passport_copy_is_accessible_and_not_technical(self) -> None:
         page = (OUTPUT / "circuits/index.html").read_text(encoding="utf-8")
