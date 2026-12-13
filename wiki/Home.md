@@ -1,8 +1,10 @@
 # F1 Race Intelligence
 
-**Welcome to the project's knowledge base.** Find racing calendars, FIA rulebook links, system diagrams, platform setup guides and ways to contribute.
+Explore the 2027 race calendar, official FIA references, system diagrams, installation guides, and open-source development notes.
 
 > Independent open-source project. Not affiliated with, sponsored by, or endorsed by Formula 1, Formula One Management, F1 TV or the FIA. Data and trademarks remain with their owners.
+
+**[Project website](https://vivekp088.github.io/f1-race-intelligence/)** · [Source code](https://github.com/Vivekp088/f1-race-intelligence) · [Report an issue](https://github.com/Vivekp088/f1-race-intelligence/issues)
 
 ## Explore
 
