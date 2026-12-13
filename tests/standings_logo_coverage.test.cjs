@@ -44,3 +44,18 @@ test("No generic corporation or fake team logo substitutes are used",()=>{
  assert.ok(!js.includes("Aston_Martin_wordmark.svg"));
  assert.ok(!js.includes("PD-textlogo"));
 });
+
+test("Untrusted hostname substrings and wrong Wayback origin cannot impersonate F1 logo sources",()=>{
+ const allowed="https://media.formula1.com/image/upload/common/f1/2026/ferrari/2026ferrarilogo";
+ const archived="https://web.archive.org/web/20160708090406id_/https://www.formula1.com/content/fom-website/en/championship/teams/Ferrari/_jcr_content/logo.img.png";
+ assert.equal(logos.approvedSource(allowed),allowed);
+ assert.equal(logos.approvedSource(archived),archived);
+ for(const fake of [
+  "https://media.formula1.com.attacker.example/logo.svg",
+  "https://attacker.example/media.formula1.com/logo.svg",
+  "https://web.archive.org/web/20160708090406id_/https://attacker.example/Ferrari/logo.jpg",
+  "http://media.formula1.com/team.png",
+  "https://evil.example/@media.formula1.com",
+  "javascript:alert(1)"
+ ])assert.equal(logos.approvedSource(fake),null,fake);
+});
