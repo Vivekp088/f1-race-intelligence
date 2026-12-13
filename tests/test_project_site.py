@@ -41,7 +41,7 @@ class ProjectSiteTests(unittest.TestCase):
             "assets/mark.svg", "assets/data-universe.svg",
             "assets/session-timeline.svg", "data/calendar_2027.json",
             "data/f1-2027-weekends.ics", ".nojekyll",
-            "demo/index.html", "demo/demo.css", "demo/demo.js",
+            "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js",
             "assets/season-utils.js",
         ]
         for path in expected:
@@ -150,6 +150,17 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("https://api.openf1.org/v1", script)
         self.assertIn('credentials: "omit"', script)
         self.assertNotIn("Authorization", script)
+        for name in ("demo.css", "demo.js", "v03.js"):
+            asset = (OUTPUT / "demo" / name).read_bytes()
+            digest = hashlib.sha256(asset).hexdigest()[:12]
+            attr = "href" if name.endswith(".css") else "src"
+            self.assertIn(f'{attr}="./{name}?v={digest}"', landing)
+        for section in ("pace-heading", "sector-heading", "tyre-heading", "story-heading",
+                        "circuit-heading", "quality-heading", "favorite-driver",
+                        "share-url", "export-download", "story-filter", "recent-select"):
+            self.assertIn(f'id="{section}"', landing)
+        self.assertIn("aria-label=", landing)
+        self.assertNotIn("<script src=\"https://", landing)
 
     def test_no_secrets_or_personal_paths_in_public_files(self) -> None:
         readable = [OUTPUT / "index.html", OUTPUT / "assets/site.js", OUTPUT / "assets/site.css"]
