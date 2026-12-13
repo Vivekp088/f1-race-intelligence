@@ -33,7 +33,7 @@ def clean_lap_table(snapshot, codes=None, *, exclude_flagged=True):
         flagged = events["message"].fillna("").str.upper().str.contains(
             "|".join(FLAG_TERMS), regex=True
         ) | events["category"].fillna("").str.upper().str.contains(
-            "SAFETY|FLAG", regex=True
+            "SAFETY|RED FLAG", regex=True
         )
         # Only exclude explicitly numbered laps. Events without lap numbers
         # cannot reliably be mapped to lap timing.
