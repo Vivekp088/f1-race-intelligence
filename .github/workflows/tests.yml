@@ -30,6 +30,28 @@ jobs:
           python -m pip install -r requirements-dev.txt
       - name: Check Python imports and syntax
         run: python -m compileall -q app.py bridge.py ui_nav.py views services components utils scripts tests
+      - name: Check shell setup script syntax
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          bash -n scripts/setup/setup_mac.sh
+          bash -n scripts/setup/setup_linux.sh
+          bash -n scripts/setup/setup_radio_local.sh
+      - name: Check PowerShell setup script syntax
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path 'scripts/setup/setup_windows.ps1').Path,
+            [ref]$tokens,
+            [ref]$parseErrors
+          ) | Out-Null
+          if ($parseErrors.Count -gt 0) {
+            $parseErrors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
       - name: Run unit and Streamlit AppTest tests
         run: python -m pytest -q
       - name: Lint critical errors
