@@ -11,13 +11,21 @@ Understand the race. Explore the data.
 [![MIT License](https://img.shields.io/badge/License-MIT-2EA44F)](LICENSE)
 [![Tests](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml)
 
-[Quick start](#quick-start) · [2027 season calendar](wiki/2027-Calendar.md) · [FIA rulebook](wiki/FIA-Rulebook.md) · [How it works](docs/architecture.md) · [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md)
+[Project website](https://vivekp088.github.io/f1-race-intelligence/) · [Quick start](#quick-start) · [2027 season calendar](wiki/2027-Calendar.md) · [FIA rulebook](wiki/FIA-Rulebook.md) · [How it works](docs/architecture.md) · [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md)
 
 </div>
 
 ![System overview: historical, live, and desktop sources connect to one race intelligence workspace](docs/assets/data-universe.svg)
 
 > **Independent open-source project.** Not affiliated with, endorsed by, or officially connected to Formula 1, F1 TV, or the FIA. Data and trademarks belong to their respective owners.
+
+## Project homepage
+
+The public project homepage presents the features, verified 2027 calendar, architecture diagrams, and a beginner-friendly installation path. It is a **static website**, separate from the Python/Streamlit dashboard.
+
+**[Explore the project website](https://vivekp088.github.io/f1-race-intelligence/)** · [GitHub Pages setup and local preview](docs/website.md)
+
+> GitHub Pages must be enabled under **Settings → Pages → GitHub Actions** before the website becomes accessible. The existing source code and Wiki remain available regardless of Pages status.
 
 ## At a glance
 
