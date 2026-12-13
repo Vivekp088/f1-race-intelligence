@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="300" viewBox="0 0 1440 300" role="img" aria-labelledby="title desc">
+<title id="title">Race weekend timeline</title><desc id="desc">Five stages show how practice, qualifying, an optional sprint, the Grand Prix, and historical analysis form a complete race story.</desc>
+<defs><linearGradient id="back" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#0D1423"/><stop offset="1" stop-color="#1A263C"/></linearGradient><marker id="end" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#6984A7"/></marker><style>.h{font:700 26px system-ui;fill:#F4F7FB}.label{font:700 19px system-ui;fill:#fff}.text{font:400 13px system-ui;fill:#B7C7DA}</style></defs>
+<rect width="1440" height="300" rx="26" fill="url(#back)"/>
+<text x="56" y="55" class="h">THE RACE WEEKEND STORY</text><text x="56" y="82" class="text">Follow the session, then rewind and explain what happened.</text>
+<path d="M165 172H1270" fill="none" stroke="#6482A5" stroke-width="3" stroke-dasharray="9 9" marker-end="url(#end)"/>
+<g text-anchor="middle">
+ <circle cx="165" cy="172" r="27" fill="#183F50" stroke="#4DD0D7" stroke-width="3"/><text x="165" y="179" class="label">1</text><text x="165" y="126" class="label">Practice</text><text x="165" y="226" class="text">Learn the pace</text>
+ <circle cx="439" cy="172" r="27" fill="#293654" stroke="#719AF4" stroke-width="3"/><text x="439" y="179" class="label">2</text><text x="439" y="126" class="label">Qualifying</text><text x="439" y="226" class="text">Set the grid</text>
+ <circle cx="713" cy="172" r="27" fill="#352944" stroke="#B08BDF" stroke-width="3"/><text x="713" y="179" class="label">3</text><text x="713" y="126" class="label">Sprint*</text><text x="713" y="226" class="text">Optional format</text>
+ <circle cx="987" cy="172" r="27" fill="#4A2935" stroke="#F36C77" stroke-width="3"/><text x="987" y="179" class="label">4</text><text x="987" y="126" class="label">Grand Prix</text><text x="987" y="226" class="text">Race and strategy</text>
+ <circle cx="1261" cy="172" r="27" fill="#284239" stroke="#67D5AD" stroke-width="3"/><text x="1261" y="179" class="label">5</text><text x="1261" y="126" class="label">Analyze</text><text x="1261" y="226" class="text">Replay the story</text>
+</g>
+<text x="60" y="275" class="text">* Sprint events use a different timetable. This graphic explains the workflow, not an official event schedule.</text>
+</svg>

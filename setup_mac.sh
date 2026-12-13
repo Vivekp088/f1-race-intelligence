@@ -1,21 +1,14 @@
-#!/usr/bin/env bash
+#!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-
-if command -v uv >/dev/null 2>&1; then
-  uv python install 3.11
-  uv venv --python 3.11 --managed-python --clear .venv
-  uv pip install --python .venv/bin/python -r requirements.txt
-else
-  echo "uv is recommended for Intel macOS, to avoid Homebrew Python ensurepip issues."
-  echo "Install from https://docs.astral.sh/uv/getting-started/installation/"
-  echo "Then re-run: bash setup_mac.sh"
+if ! command -v uv >/dev/null 2>&1; then
+  echo 'Install standalone uv from https://docs.astral.sh/uv/getting-started/installation/ then rerun this script.'
   exit 1
 fi
-
-mkdir -p upstream
-if ! test -d upstream/f1-race-replay; then
-  git clone https://github.com/IAmTomShaw/f1-race-replay.git upstream/f1-race-replay
+if ! test -x .venv/bin/python; then
+  uv venv --python 3.11 --managed-python .venv
 fi
-
-printf '\nSetup complete. Run:\n  source .venv/bin/activate\n  python -m streamlit run app.py\n\n'
+.venv/bin/python -c 'import sys; assert sys.version_info[:2] == (3, 11), "This project requires Python 3.11"'
+uv pip install --python .venv/bin/python -r requirements.txt
+uv pip check --python .venv/bin/python
+printf '\nStart with: .venv/bin/python -m streamlit run app.py\n'

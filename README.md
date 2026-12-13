@@ -1,105 +1,107 @@
+<div align="center">
+
 # F1 Race Intelligence
 
-An independent Formula 1 pit-wall dashboard built with **Python, Streamlit, FastF1, OpenF1 and Plotly**. Analyze completed races, compare drivers, explore tyre strategy, listen to available team radio, review race-control and weather data, and follow timing information with an eligible OpenF1 subscription.
+**A race-weekend workspace for timing, telemetry, strategy, and replay.**
 
-## Capabilities
+Understand the race. Explore the data.
 
-| Area | Features | Data source |
-|---|---|---|
-| Race replay | Sampled, time-aligned circuit coordinates, play/pause/seek | FastF1 |
-| Driver telemetry | Speed, throttle, braking, fastest laps and distance charts | FastF1 |
-| Timing | Latest reported position, gaps, intervals and lap information | OpenF1 |
-| Team radio | Available timestamped audio clips, driver filtering | OpenF1 |
-| Race strategy | Tyre stints, compound distribution, pit stops, lap-time trends | FastF1 / OpenF1 |
-| Race control | Flags, Safety Car incidents and messages | OpenF1 |
-| Weather | Air/track temperatures, rainfall and wind trends | OpenF1 |
-| Driver analysis | Race pace, lap time distribution and results | FastF1 |
-| Desktop bridge | Optional local TCP stream from the F1 Race Replay application | F1 Race Replay |
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![MIT License](https://img.shields.io/badge/License-MIT-2EA44F)](LICENSE)
+[![Tests](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml)
 
-Not every F1 weekend has downloadable radio clips. Some data is delayed or missing. The interface shows available information instead of inventing values. Replay positions are **sampled approximations**, not official GPS.
+[Quick start](#quick-start) · [Explore features](#explore-the-platform) · [How it works](docs/architecture.md) · [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md)
 
-## Requirements
+</div>
 
-- macOS (Intel and Apple Silicon), Linux, or Windows
-- Python 3.11
-- Git
-- Internet access for historical data downloads
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) recommended
+![System overview: historical, live, and desktop sources connect to one race intelligence workspace](docs/assets/data-universe.svg)
 
-## Install on macOS
+> **Independent open-source project.** Not affiliated with, endorsed by, or officially connected to Formula 1, F1 TV, or the FIA. Data and trademarks belong to their respective owners.
+
+## At a glance
+
+F1 Race Intelligence brings commonly used racing tools into one browser interface. Choose a completed weekend for historical analysis, compare drivers' telemetry, explore published radio clips, or view available timing information during a current session. Each screen labels its data source and limitations.
+
+| You want to… | Open | What you'll see |
+| --- | --- | --- |
+| Understand a race quickly | **Race Center** | Positions, tyre choices, sector times, gaps and selected radio |
+| See an event summary | **Race Overview** | Session results, timing and weather |
+| Follow timing information | **Live Timing** | Available gaps and positions, with timestamps |
+| Watch or revisit a race | **Watch & Replay** | Links to the official player and past sessions |
+| Reconstruct on-track action | **Race Replay** | Approximate historical position animation |
+| Compare drivers | **Telemetry** | Speed, throttle, brake and lap-time charts |
+| Study pit stops | **Tyre Strategy** | Stints, compounds and lap trends |
+| Hear the pit wall | **Team Radio** | Released radio recordings and optional local transcripts |
+| Track incidents | **Flags & Weather** | Race control, flags and track conditions |
+| Explore performance | **Driver & Team Trends** | Pace and comparative statistics |
+
+More specialized pages include **F1 Account Timing (Experimental)**, **Desktop Connection**, and an in-app **How It Works** guide.
+
+## Quick start
+
+Use VS Code or Terminal on macOS (Intel or Apple Silicon). Python 3.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/) are recommended. The setup script avoids Homebrew builds and does not require an existing working pip environment.
 
 ```bash
 git clone https://github.com/Vivekp088/f1-race-intelligence.git
 cd f1-race-intelligence
 bash setup_mac.sh
-source .venv/bin/activate
-python -m streamlit run app.py
+.venv/bin/python -m streamlit run app.py
 ```
 
-Open http://localhost:8501. In VS Code, select `.venv/bin/python` as the Python interpreter.
+Open **http://localhost:8501**. Inside VS Code, select the `.venv/bin/python` interpreter. On another operating system, create a Python 3.11 environment and install `requirements.txt` with uv or pip.
 
-For a manual install, run `uv venv --python 3.11 --managed-python .venv` and `uv pip install --python .venv/bin/python -r requirements.txt`.
+**Your first session:** Open **Race Overview**, choose **2025**, select **Find Grand Prix sessions**, pick a completed event, and select **Load FastF1 session**. For a one-screen experience, open **Race Center** and load a completed race from its own selector.
 
-## Live data and API access
+See [Installation & setup](docs/getting-started.md) for detailed instructions and troubleshooting.
 
-[OpenF1](https://openf1.org/docs/) offers free **historical** API access starting in 2023. Real-time data requires a **separate OpenF1 subscription**; an F1 TV subscription is not an OpenF1 subscription.
+## Explore the platform
 
-To enable authenticated API requests, configure OpenF1 credentials **only on the server**:
+The application works with three independent sources. You can use historical functionality without signing in.
 
-```bash
-export OPENF1_USERNAME="your_openf1_username"
-export OPENF1_PASSWORD="your_openf1_password"
-python -m streamlit run app.py
+| Source | Used for | Access |
+| --- | --- | --- |
+| [FastF1](https://github.com/theOehrly/Fast-F1) | Sessions, car telemetry, results, replays and strategy | Historical availability varies |
+| [OpenF1](https://openf1.org/) | Race timing, positions, weather, race control and released radio | Historical data free; live API access typically requires a separate OpenF1 subscription |
+| [F1 Race Replay](https://github.com/IAmTomShaw/f1-race-replay) | Optional desktop replay telemetry | Separate local application |
+
+An **experimental F1 account timing connector** is also available. It uses an independently authenticated timing client; it is not the OpenF1 API, is not guaranteed to work with every subscription, and never embeds or retransmits paid video.
+
+![How session data travels through the platform](docs/assets/session-timeline.svg)
+
+## How it's built
+
+```mermaid
+flowchart LR
+    A[FastF1<br/>Historical sessions] --> D[Python services]
+    B[OpenF1<br/>Timing and radio] --> D
+    C[Optional F1 timing<br/>Authorized session] --> D
+    E[Local desktop replay] --> F[Telemetry bridge]
+    D --> G[Streamlit app]
+    F --> G
+    G --> H[Race Center · Replay · Analysis]
 ```
 
-Alternatively, put credentials in a local, git-ignored `.streamlit/secrets.toml` file. Do not commit or share that file. The application exchanges OpenF1 credentials for a short-lived Bearer token server-side; it never intentionally exposes account passwords or tokens in the UI. Do not attempt to bypass F1 TV authentication, paywalls, or DRM.
+Read [System Architecture](docs/architecture.md), the [Data Journey](docs/data-flow.md), and the [Race Weekend Timeline](docs/session-timeline.md) for a detailed, illustrated guide.
 
-The live dashboard is a *recent-snapshot* viewer. Streamlit polls the OpenF1 REST API at a conservative interval. It is not a guaranteed millisecond-accurate, uninterrupted live feed. For low-latency, continuous streaming, use OpenF1's authenticated MQTT/WebSocket service in a dedicated backend.
+## Data accuracy and account access
 
-## Integrations
+- **Historical data:** FastF1 provides historical timing and telemetry; availability varies by session and year.
+- **Live data:** OpenF1 real-time access requires its own authorization. An F1 TV subscription does **not** grant OpenF1 access.
+- **Team radio:** Only selected released recordings are available. Automatic transcripts are generated locally and may contain errors.
+- **Race replay:** Browser position samples are approximations, **not official GPS**.
+- **F1 account timing:** The optional integration is experimental and subject to provider authentication and service changes.
+- **Video:** Playback remains in the official player. No DRM bypass, video extraction, or rebroadcasting is included.
 
-- [FastF1](https://github.com/theOehrly/Fast-F1): session data, car telemetry, position traces, results and strategy.
-- [OpenF1](https://github.com/br-g/openf1): REST API for sessions, positions, intervals, radio, weather, laps and race control.
-- [F1 Race Replay](https://github.com/IAmTomShaw/f1-race-replay): optional, separately running desktop application and TCP telemetry source.
+## Open-source development
 
-The web race replay is built independently and **does not embed** the original Arcade/PySide6 desktop interface. The optional bridge reads newline-delimited JSON on localhost port 9999.
+This project welcomes improvements to data accuracy, visualizations, usability, performance, accessibility, and documentation. Check the [Contribution Guide](CONTRIBUTING.md) and [Good First Issues](https://github.com/Vivekp088/f1-race-intelligence/labels/good%20first%20issue) before opening a pull request.
 
-```bash
-# After setup, in a separate terminal:
-source .venv/bin/activate
-uv pip install --python .venv/bin/python -r upstream/f1-race-replay/requirements.txt
-cd upstream/f1-race-replay
-../../.venv/bin/python main.py --telemetry
-```
+- [Documentation hub](docs/README.md) — all guides and diagrams
+- [Feature map](docs/features.md) — what each page does
+- [Developer guide](docs/development.md) — setup, tests and code structure
+- [Roadmap](docs/roadmap.md) — current work and ideas
+- [Security policy](SECURITY.md) — credentials and responsible reporting
+- [Changelog](CHANGELOG.md) — project changes
 
-The setup script downloads the upstream replay project into `upstream/`, which is ignored by Git. Third-party source files and their Git history are not duplicated here.
-
-## Development
-
-```bash
-uv pip install --python .venv/bin/python -r requirements-dev.txt
-.venv/bin/python -m pytest -q
-.venv/bin/python -m compileall -q app.py bridge.py f1core
-```
-
-Automated checks run through GitHub Actions on pushes and pull requests.
-
-## Project structure
-
-```text
-app.py                     Streamlit dashboard and navigation
-bridge.py                  Optional desktop telemetry consumer
-f1core/openf1.py           REST client and OpenF1 authentication
-f1core/analytics.py        Data transforms and chart input
-f1core/security.py         Approved radio URL validation
-tests/                     Offline unit tests
-.github/workflows/ci.yml   CI checks
-setup_mac.sh               Local uv/Python setup
-.streamlit/config.toml     Theme
-```
-
-## Security and limitations
-
-See [SECURITY.md](SECURITY.md) for secure configuration and reporting. Large datasets, telemetry caches, Python environments, credentials and cloned third-party repositories are excluded via `.gitignore`.
-
-This is an **unofficial, independent** educational and analytical application, not associated with Formula 1 or the FIA. F1 and associated trademarks belong to their owners. Comply with data provider terms and applicable third-party licenses. No commercial redistribution rights are implied by this repository.
+The **source code** is provided under the [MIT License](LICENSE). Upstream code, data, recordings, team logos, and trademarks are **not** relicensed by this project. See [Third-party notices](THIRD_PARTY_NOTICES.md).

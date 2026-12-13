@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 580" width="1440" height="580" role="img" aria-labelledby="title desc">
+<title id="title">F1 Race Intelligence — data universe map</title>
+<desc id="desc">Four data sources flow through a service layer into a central dashboard. Historical sessions, OpenF1 data, experimental authorized timing and a local desktop replay become timing, telemetry, strategy and replay tools.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#080F1D"/><stop offset="1" stop-color="#17243C"/></linearGradient>
+  <linearGradient id="hub" x1="0" x2="1"><stop stop-color="#D62435"/><stop offset="1" stop-color="#FC655A"/></linearGradient>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#6684A9"/></marker>
+  <style>.title{font:700 27px system-ui,-apple-system,sans-serif;fill:#F7FAFF}.hint{font:400 14px system-ui,-apple-system,sans-serif;fill:#A5BDD7}.label{font:700 17px system-ui,-apple-system,sans-serif;fill:#F0F5FF}.small{font:400 13px system-ui,-apple-system,sans-serif;fill:#B8C8DA}.track{stroke:#6982A2;stroke-width:2.5;fill:none;marker-end:url(#arrow);opacity:.92}</style>
+</defs>
+<rect width="1440" height="580" rx="26" fill="url(#bg)"/>
+<circle cx="730" cy="300" r="246" fill="none" stroke="#263C5B" stroke-width="1.3" stroke-dasharray="6 12"/>
+<circle cx="730" cy="300" r="199" fill="none" stroke="#2D4563" stroke-width="1.2" opacity=".6"/>
+<text x="68" y="62" class="title">ONE RACE. MANY DATA PATHS.</text>
+<text x="68" y="89" class="hint">Explore where every session, chart and timing value comes from.</text>
+<text x="64" y="153" class="hint" letter-spacing="2">SOURCES</text>
+<text x="465" y="153" class="hint" letter-spacing="2">PROCESS</text>
+<text x="1108" y="153" class="hint" letter-spacing="2">EXPLORE</text>
+<g>
+ <rect x="64" y="174" width="295" height="76" rx="13" fill="#152F3F" stroke="#2E8293"/>
+ <rect x="64" y="270" width="295" height="76" rx="13" fill="#2D263D" stroke="#8465B3"/>
+ <rect x="64" y="366" width="295" height="76" rx="13" fill="#3A2931" stroke="#B07074"/>
+ <rect x="64" y="462" width="295" height="70" rx="13" fill="#263141" stroke="#68849E"/>
+ <circle cx="91" cy="201" r="7" fill="#47BFCB"/><circle cx="91" cy="297" r="7" fill="#B58CFF"/><circle cx="91" cy="393" r="7" fill="#F5928B"/><circle cx="91" cy="488" r="7" fill="#94B2D4"/>
+ <text x="111" y="204" class="label">FastF1</text><text x="111" y="228" class="small">Past sessions &amp; telemetry</text>
+ <text x="111" y="300" class="label">OpenF1</text><text x="111" y="324" class="small">Timing, weather &amp; released radio</text>
+ <text x="111" y="396" class="label">F1 account · optional</text><text x="111" y="420" class="small">Experimental authorized timing</text>
+ <text x="111" y="491" class="label">Desktop replay · optional</text><text x="111" y="515" class="small">Local telemetry bridge</text>
+</g>
+<g class="track"><path d="M359 211 C420 211 430 270 498 270"/><path d="M359 306 C415 306 436 293 498 293"/><path d="M359 402 C421 402 436 318 498 318"/><path d="M359 493 C424 493 438 344 498 344"/></g>
+<rect x="499" y="239" width="225" height="142" rx="16" fill="#17283D" stroke="#54708C" stroke-width="2"/>
+<text x="526" y="276" class="label">Data services</text><text x="526" y="303" class="small">Fetch · validate · cache</text><text x="526" y="327" class="small">Label source &amp; time</text><text x="526" y="350" class="small">Keep missing data missing</text>
+<path class="track" d="M724 307H790"/>
+<rect x="794" y="248" width="272" height="124" rx="17" fill="url(#hub)"/>
+<text x="818" y="282" fill="#FFFFFF" style="font:800 20px system-ui">F1 Race Intelligence</text>
+<text x="818" y="309" fill="#FFFFFF" style="font:500 14px system-ui">Streamlit workspace</text>
+<text x="818" y="338" fill="#FFF3F5" style="font:400 13px system-ui">One interface, clear context</text>
+<g class="track"><path d="M1066 275C1100 275 1094 212 1122 212"/><path d="M1066 297H1122"/><path d="M1066 323C1100 323 1094 399 1122 399"/></g>
+<g>
+ <rect x="1123" y="175" width="251" height="76" rx="13" fill="#183146" stroke="#3A6D91"/><text x="1144" y="206" class="label">Race Center</text><text x="1144" y="230" class="small">Timing · flags · radio</text>
+ <rect x="1123" y="265" width="251" height="76" rx="13" fill="#243046" stroke="#62779B"/><text x="1144" y="296" class="label">Race Replay</text><text x="1144" y="320" class="small">Map · controls · history</text>
+ <rect x="1123" y="357" width="251" height="76" rx="13" fill="#2D2D42" stroke="#7B77A6"/><text x="1144" y="387" class="label">Driver Analysis</text><text x="1144" y="412" class="small">Telemetry · tyres · pace</text>
+</g>
+<text x="73" y="563" class="hint">Historical</text><circle cx="60" cy="559" r="5" fill="#47BFCB"/>
+<text x="194" y="563" class="hint">API data</text><circle cx="180" cy="559" r="5" fill="#B58CFF"/>
+<text x="324" y="563" class="hint">Optional access</text><circle cx="308" cy="559" r="5" fill="#F5928B"/>
+<text x="1110" y="552" class="hint">UNOFFICIAL COMMUNITY PROJECT</text>
+</svg>

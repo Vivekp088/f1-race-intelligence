@@ -1,0 +1,38 @@
+name: Python checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+      - name: Compile Python files
+        run: python -m compileall -q app.py bridge.py ui_nav.py views services components utils tests
+      - name: Run unit tests
+        run: python -m pytest -q
+      - name: Check formatting-sensitive errors
+        run: python -m ruff check .
+      - name: Verify no common local secret files are tracked
+        shell: bash
+        run: |
+          if git ls-files | grep -E '(^|/)(\.env|secrets\.toml|\.venv|\.fastf1-cache|\.radio-cache)(/|$)'; then
+            echo 'Private or generated files were found in source control.'
+            exit 1
+          fi

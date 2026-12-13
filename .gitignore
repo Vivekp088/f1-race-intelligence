@@ -1,28 +1,44 @@
+# Python environments and build outputs
 .venv/
 venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+
+# Provider caches and generated outputs
+.fastf1-cache/
+.radio-cache/
+computed_data/
+data/cache/
+*.sqlite
+*.sqlite3
+*.pkl
+*.pickle
+*.log
+
+# User preferences and secrets
 .env
 .env.*
 !.env.example
 .streamlit/secrets.toml
+.pitwall-preferences.json
+*.pem
+*.key
+
+# Large third-party checkouts and binaries
+upstream/
+backups/
+
+# Machine/editor metadata
+.DS_Store
+__MACOSX/
+._*
 .vscode/
 .idea/
-.DS_Store
-__pycache__/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-*.py[cod]
-*.log
-*.pkl
-*.pickle
-*.sqlite
-*.db
-coverage/
-htmlcov/
-.coverage
-dist/
-build/
-.fastf1-cache/
-computed_data/
-data/cache/
-upstream/

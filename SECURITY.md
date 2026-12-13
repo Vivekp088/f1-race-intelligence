@@ -1,20 +1,28 @@
-# Security
+# Security policy
 
-## Credentials
+## Supported source
 
-- Use OpenF1 credentials **only** via local environment variables or git-ignored Streamlit secrets.
-- Do not commit `.env`, `.streamlit/secrets.toml`, tokens, session cookies, usernames tied to personal identity, or passwords.
-- OpenF1 authentication occurs server-side. If publishing Streamlit publicly, configure credentials through the hosting provider's secret manager, not in code.
-- F1 TV login details are **not used** by this application. There is no supported integration with F1 TV accounts.
-- The locally connected F1 Race Replay bridge listens on `127.0.0.1:9999` only. Do not expose this port to the public Internet.
-- Team radio URLs are accepted only from known HTTPS F1/OpenF1 domains.
+Report vulnerabilities against the latest `main` branch. This project is community-maintained and does not promise an enterprise support SLA.
 
-## Reporting
+## Report a problem privately
 
-If a credential or personal detail is accidentally committed, remove it from the working tree, revoke/rotate the affected credential, and treat Git history and forks as potential copies. Deleting a file or replacing its content in a new commit **does not erase historical Git commits**. Review any Git history rewrite carefully before attempting it.
+Use GitHub's **Report a vulnerability / private vulnerability reporting** control under **Security** if enabled. Never include passwords, API keys, account tokens, or personal information in a public issue. If private reporting is unavailable, open a generic issue requesting a private contact route **without including exploit details or secrets**.
 
-Please report vulnerabilities privately to the repository owner rather than opening an issue containing a secret.
+## Credential safety
 
-## Data usage
+- Never commit `.env`, `.streamlit/secrets.toml`, session tokens, email/password pairs, cookies, or machine-specific home directories.
+- OpenF1 and experimental F1 account timing are **distinct** connections. Neither connection grants access to DRM-protected race video.
+- Interactive authentication tokens are intended to stay in server-side session memory. Do not copy them into logs, browser screenshots or source control.
+- Local desktop telemetry listens only on loopback. Do not expose its port on the Internet.
+- Data providers may rate-limit or deny access. Do not bypass these restrictions.
 
-Respect upstream API rate limits, individual package licenses, and data-provider terms. No mechanism for bypassing subscriptions, paywalls, digital rights management or unauthorized access is implemented.
+## If a secret has already been committed
+
+1. **Immediately revoke or rotate it** with its provider.
+2. Remove the secret from the current files and stop affected sessions.
+3. Audit Git history, forks, released archives, CI logs, and cached artifacts. A new commit deleting a value **does not remove it from history**.
+4. Coordinate any history rewrite with maintainers and collaborators; force-push only after reviewing impact.
+
+## Data safety
+
+Only public historical examples and synthetic fixtures should be in the repository. Keep provider media, paid timing streams, voice recordings, third-party graphics and private datasets out of source control unless explicit redistribution rights exist.

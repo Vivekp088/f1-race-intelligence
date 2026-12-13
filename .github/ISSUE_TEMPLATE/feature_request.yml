@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest a useful improvement
+labels: ["enhancement"]
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      placeholder: "It's hard to compare two drivers' tyre stints."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggested solution
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Race Center
+        - Race replay
+        - Telemetry or strategy
+        - Live data
+        - Team radio
+        - Documentation
+        - Performance and accessibility
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Data permissions
+      options:
+        - label: I understand new features must respect provider licenses, access rules, and rate limits.
+          required: true

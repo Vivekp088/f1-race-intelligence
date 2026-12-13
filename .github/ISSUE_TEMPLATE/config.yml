@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/README.md
+    about: Read guides and troubleshooting steps before opening an issue.

@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible problem in the app
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not include credentials, access tokens, cookies, or private logs."
+  - type: input
+    id: summary
+    attributes:
+      label: What went wrong?
+      placeholder: "The race replay won't load for a completed session."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include season, session, and page where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "macOS Intel, Python 3.11, Streamlit version"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted error or screenshot
+      description: Remove any private data, account identifiers, and secrets before sharing.
