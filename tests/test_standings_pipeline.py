@@ -58,6 +58,18 @@ class StandingsPipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             convert(data, 2020, "drivers")
 
+    def test_missing_provider_rank_remains_unranked_without_invented_position(self) -> None:
+        raw = payload(2019, "drivers")
+        entrant = raw["MRData"]["StandingsTable"]["StandingsLists"][0]["DriverStandings"][1]
+        entrant["position"] = None
+        entrant["positionText"] = "D"
+        entrant["wins"] = None
+        normalized = convert(raw, 2019, "drivers")
+        self.assertIsNone(normalized["rows"][-1]["position"])
+        self.assertEqual(normalized["rows"][-1]["position_label"], "D")
+        self.assertIsNone(normalized["rows"][-1]["wins"])
+        self.assertEqual(normalized["rows"][-1]["points"], 382)
+
     def test_empty_current_season_is_distinct_from_missing_historical_data(self) -> None:
         empty = {"MRData": {"StandingsTable": {"season": "2026", "StandingsLists": []}}}
         self.assertEqual(convert(empty, 2026, "drivers"), {"round": None, "rows": []})
