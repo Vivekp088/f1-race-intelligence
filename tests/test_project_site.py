@@ -247,12 +247,33 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("CC BY 4.0", page)
         self.assertIn("trademark", page.lower())
         self.assertIn('id="standings-source-details"', page)
-        self.assertIn("<summary>Sources, team logo credits", page)
+        self.assertIn("<summary>Data and logo sources", page)
         self.assertNotIn('class="standings-sources"', page)
         self.assertNotIn('class="shell logo-sources"', page)
         self.assertEqual(page.count('id="logo-source-list"'), 1)
         self.assertIn('class="standings-credits"', page)
+        logo_js = (OUTPUT / "standings/team-logos.js").read_text(encoding="utf-8")
+        self.assertIn("McLaren_wordmark_(2026).svg", logo_js)
+        self.assertIn("Logo_of_Stake_F1_Team_Kick_Sauber.png", logo_js)
+        self.assertIn("MoneyGram_Haas_F1_Team_Logo.svg", logo_js)
+        self.assertIn("TGR_Haas_F1_Team_Logo_(2026).svg", logo_js)
 
+
+
+    def test_binary_theme_and_shared_readable_palette(self) -> None:
+        toggle=(OUTPUT / "assets/theme.js").read_text(encoding="utf-8")
+        self.assertIn('setAttribute("role", "switch")', toggle)
+        self.assertIn('input.type = "checkbox"', toggle)
+        self.assertNotIn('createElement("select")', toggle)
+        theme=(OUTPUT / "assets/theme.css").read_text(encoding="utf-8")
+        for token in ("--ui-ink", "--ui-body", "--ui-muted",
+                      "--ui-link", "--ui-code-bg"):
+            self.assertIn(token, theme)
+        polish=(OUTPUT / "assets/polish.css").read_text(encoding="utf-8")
+        for section in (".world-session-row", ".feature-card",
+                        ".terminal", ".code-container pre",
+                        ".passport-visual", ".standings-table-wrap"):
+            self.assertIn(section, polish)
 
     def test_light_dark_mode_assets_on_each_page(self) -> None:
         for name in ("index.html", "circuits/index.html",
