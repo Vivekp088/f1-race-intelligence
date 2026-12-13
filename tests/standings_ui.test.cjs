@@ -9,8 +9,8 @@ const standings=require("../site/standings/standings.js");
 
 const fixture={
   schema_version:1,start_season:2016,current_season:2017,fetched_at:"2017-12-01T14:00:00Z",
-  data_source:"https://github.com/jolpica/jolpica-f1",
-  data_license:"https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  data_source:"https://github.com/f1db/f1db",
+  data_license:"https://creativecommons.org/licenses/by/4.0/",
   seasons:{}
 };
 for(const year of [2016,2017]) fixture.seasons[String(year)]={
@@ -124,6 +124,8 @@ test("built standings HTML references cache-safe files and generated snapshots c
   assert.ok(json.seasons["2016"].drivers.rows.length>0);
   assert.ok(json.seasons[String(json.current_season)].drivers.round===null ||
     Number.isInteger(json.seasons[String(json.current_season)].drivers.round));
-  assert.equal(json.data_license,"https://creativecommons.org/licenses/by-nc-sa/4.0/");
+  assert.equal(json.data_license,"https://creativecommons.org/licenses/by/4.0/");
+  assert.ok(json.seasons["2021"].drivers.history.length>0);
+  assert.ok(json.seasons["2021"].constructors.history.length>0);
   assert.ok(!/F1 TV|apiKey|Bearer/.test(JSON.stringify(json)));
 });
