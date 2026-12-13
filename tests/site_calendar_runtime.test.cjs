@@ -212,6 +212,8 @@ test("v0.4 Race Weekend Control Center reuses embedded calendar and fixed circui
   assert.equal(forId("rc-sessions").children.length,3);
   assert.match(forId("rc-time").textContent,/Mar/);
   assert.equal(forId("rc-passport").href,"circuits/?round=1");
+  assert.equal(forId("rc-analysis").href,"demo/#historical-library",
+    "New 2027 venues must not be misrepresented as a matching 2025 Grand Prix");
   assert.match(forId("rc-source").textContent,/Calendar verified/);
   assert.deepEqual(warnings,[]);
   const source = expected.races[0];
