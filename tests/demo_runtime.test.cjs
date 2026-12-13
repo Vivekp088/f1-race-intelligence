@@ -102,7 +102,7 @@ function environment() {
     body:new Element("body")
   };
   const url = new URL("https://example.test/f1-race-intelligence/demo/?race=2025%7CBahrain&drivers=AAA%2CBBB");
-  const window = {};
+  const window = {location:url};
   const globals = {document,window,location:url,navigator:{clipboard:{writeText:async()=>{}}},
     localStorage:{getItem(k){return store.get(k) || null;},setItem(k,v){store.set(k,String(v));}},
     URL,URLSearchParams,Date,Math,Number,Map,Set,Array,Object,JSON,String,Blob,
