@@ -427,3 +427,21 @@ a:not(.button){text-underline-offset:3px;}
   .standings-hero-panel{padding:14px 16px;}
   .passport-intro,.standings-hero p{font-size:14px;}
 }
+
+/* Use the existing accessible hamburger on smaller laptops too:
+   seven desktop controls otherwise risk wrapping above the page content. */
+@media(min-width:821px) and (max-width:1120px){
+  .menu-button{display:block;}
+  .site-nav{
+    display:none;position:absolute;left:0;right:0;top:67px;
+    background:var(--ui-surface);border-bottom:1px solid var(--ui-stroke);
+    padding:18px 26px;flex-direction:column;align-items:stretch;gap:12px;
+    max-height:calc(100dvh - 68px);overflow-y:auto;
+  }
+  .site-nav.is-open{display:flex;}
+  .site-nav>a{font-size:13px;}
+  .site-nav-more{width:100%;}
+  .site-nav-popover{position:static;margin:2px 0 0;box-shadow:none;min-width:0;}
+  .f1-theme-control{border:0;border-top:1px solid var(--ui-stroke);padding:12px 0 0;}
+  .f1-theme-label{display:block;}
+}
