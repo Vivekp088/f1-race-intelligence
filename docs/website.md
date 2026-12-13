@@ -13,14 +13,16 @@ The GitHub Pages website introduces F1 Race Intelligence, displays the reviewed 
 
 ## 2027 Circuit Explorer
 
-Every 2027 Grand Prix calendar card includes a **stationary reference track outline** and the race's FIA-confirmed start time. A timezone selector switches between **US Eastern (ET), India (IST), Australia (Sydney), and the venue's local time**. Select **Compare world times** on any card to see the same event in all four zones and the associated date (which may change after midnight).
+Every 2027 Grand Prix calendar card includes a **stationary reference track outline** and the race's FIA-confirmed start time. A grouped **city dropdown** offers 30 major cities across the United States, Canada, India, Australia, Europe, Asia, and the Pacific, plus local circuit time. The default is New York / New Jersey. Each card and the featured schedule display times for the selected city; a compact **Compare popular cities** expander is optional. The countdown shows the next published Grand Prix start.
 
-- **Official publication:** [F1 start times, 9 December 2026](https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G)
+- **Official publication:** [F1 Grand Prix, qualifying, and Sprint times, 9 December 2026](https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G)
 - **Single calendar source:** `data/calendar_2027.json` stores official local starts, venue IANA time zones, and validated UTC timestamps.
 - **Track visuals:** `site/assets/tracks/` contains 24 edited silhouettes derived from [ROY Jules / f1-circuits-svg](https://github.com/f1db/f1-circuits-svg), under CC BY 4.0. See [attribution](legal/THIRD_PARTY_NOTICES.md).
 - **Tests:** `tests/test_2027_timezones.py` checks every UTC conversion and daylight-saving transitions; `tests/season_utils.test.cjs` checks browser rendering logic.
 
-The track illustrations are reference configurations from the available source catalog, not claims of final 2027 homologation. The existing iCalendar export contains all-day weekend dates; it is **not** a race-start reminder calendar. Session times may be revised by organizers.
+**Per-session reminders:** In the selected race's schedule, **Add to calendar** downloads a time-zone-independent UTC `.ics` event with a 30-minute reminder. These contain the confirmed *start*; the calendar event duration is a placeholder, not an official finish time. The separate whole-season `.ics` export is still all-day weekends. We display published Sprint and qualifying starts and derive their event date from the standard Saturday-before-race slot (Friday night for Las Vegas); check the official schedule before travel. Session times may change.
+
+The track illustrations are reference configurations from the available source catalog, not claims of final 2027 homologation.
 
 ## Website source
 
@@ -28,7 +30,8 @@ The track illustrations are reference configurations from the available source c
 | --- | --- |
 | `site/index.html` | Homepage content and navigation |
 | `site/assets/site.css` | Responsive design and accessibility styling |
-| `site/assets/site.js` | Calendar search, filters, navigation, and install-command tabs |
+| `site/assets/site.js` | City picker, countdown, session reminders, calendar filters, and installation tabs |
+| `site/assets/season-utils.js` | Time-zone conversion, city list, event selection, and UTC calendar exports |
 | `site/assets/mark.svg` | Project visual mark |
 | `data/calendar_2027.json` | Reviewed season dates shared with the dashboard |
 | `data/f1-2027-weekends.ics` | All-day calendar download |
