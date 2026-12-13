@@ -32,6 +32,21 @@ def build() -> Path:
         raise ValueError("The published 2027 calendar must contain 24 races.")
     if sum(bool(race.get("sprint")) for race in races) != 10:
         raise ValueError("The published calendar must contain 10 Sprint weekends.")
+    # Validate all published race starts using IANA timezone data before deployment.
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    for race in races:
+        if not all(race.get(field) for field in ("track_id", "race_start_utc", "race_start_local", "venue_timezone")):
+            raise ValueError(f'Missing circuit or start time in round {race.get("round")}')
+        local = datetime.fromisoformat(race["race_start_local"]).replace(
+            tzinfo=ZoneInfo(race["venue_timezone"])
+        )
+        actual = local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if actual != race["race_start_utc"]:
+            raise ValueError(f'Invalid race-time conversion for {race["name"]}')
+        if not (SOURCE / "assets" / "tracks" / (race["track_id"] + ".svg")).is_file():
+            raise FileNotFoundError(f'Missing track outline for {race["name"]}')
+
 
     # The target is fixed and intentionally limited to derived build output.
     if OUTPUT.exists():
@@ -56,6 +71,7 @@ def build() -> Path:
         "assets/session-timeline.svg", "data/calendar_2027.json",
         "data/f1-2027-weekends.ics",
         "demo/index.html", "demo/demo.css", "demo/demo.js",
+        "assets/season-utils.js",
     ]
     for relative in required:
         if not (OUTPUT / relative).is_file():
