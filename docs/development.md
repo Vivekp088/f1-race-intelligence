@@ -1,5 +1,7 @@
 # Developer guide
 
+Develop on macOS, Windows, or Linux. See [Platform support](platforms.md) for native installers and VM/Docker instructions.
+
 ## Set up a development environment
 
 ```bash
@@ -22,7 +24,11 @@ Run checks:
 .venv/bin/python -m pytest -q
 ```
 
-If you use another operating system, create a Python 3.11 venv and install `requirements-dev.txt` with uv or pip.
+For Windows, run `powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1 -Dev`, then `.\.venv\Scripts\python.exe -m pytest -q`.
+
+For Linux or macOS, run `bash setup_mac.sh --dev` and `.venv/bin/python -m pytest -q`.
+
+All three platforms should also run `python scripts/smoke_check.py` using the project's Python interpreter to verify the local Streamlit HTTP health endpoint.
 
 ## Architecture conventions
 
