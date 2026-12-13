@@ -50,7 +50,7 @@
   }
   // Clear only when a genuine backdrop occupies a significant, connected
   // portion of the image. A small border or logo corner must not be removed.
-  if(queue.length<width*height*.18)return {changed:false,count:0};
+  if(queue.length<width*height*.40)return {changed:false,count:0};
   for(const i of queue)imageData[i*4+3]=0;
   return {changed:true,count:queue.length};
  }
