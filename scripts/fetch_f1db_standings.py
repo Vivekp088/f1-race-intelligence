@@ -73,6 +73,8 @@ def source_release(fetch=fetch_bytes) -> tuple[str, bytes]:
 
 def read_csv_archive(data: bytes) -> dict[str, list[dict]]:
     """Only extract 5 known CSV files. Reject traversal, duplicates and giant CSVs."""
+    if not zipfile.is_zipfile(io.BytesIO(data)) and not data.startswith(b"\x1f\x8b"):
+        raise ValueError("Unrecognized F1DB archive format")
     wanted = set(CSV_NAMES.values())
     output = {}
     if zipfile.is_zipfile(io.BytesIO(data)):
