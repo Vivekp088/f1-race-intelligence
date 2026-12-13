@@ -36,6 +36,14 @@ The Streamlit dashboard groups pages by task. Data and session availability vary
 | **F1 Account Timing · Experimental** | Uses an optional, authorized F1 timing connection with provider-dependent access |
 | **Desktop Connection** | Reads telemetry from a separately running local replay application |
 
+## v0.3 preview (draft)
+
+- Historical explorer: clean-lap pace, median sectors, published stint trends, and source-labelled event timeline.
+- Main dashboard: bookmarked FastF1 race selection, in-session recents, lap-time formatting, and CSV/interactive chart export.
+- Season Guide: selected circuit venue, official recorded start time, Sprint marker and link to the circuit artwork.
+
+See [v0.3 analysis, data-quality rules and limitations](v0.3-race-insights.md).
+
 ## Reading the charts
 
 - **Tyres:** Soft (red), medium (yellow), hard (white), intermediate (green), wet (blue).
