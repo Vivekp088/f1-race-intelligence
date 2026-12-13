@@ -33,6 +33,15 @@
   const key=String(id||"").trim().toLowerCase().replace(/\s+/g,"-");
   return ALIASES[key]||key.replace(/-/g,"_");
  }
+ function approvedSource(value){
+  if(typeof value!=="string")return null;
+  try{
+   const url=new URL(value);
+   // Exact HTTPS official origin, not a substring match.
+   return url.protocol==="https:" && url.hostname==="media.formula1.com" &&
+     !url.username && !url.password ? url.href : null;
+  }catch(_){return null;}
+ }
  function archived(mark){
   if(!mark||!/^[a-f0-9]{64}$/.test(mark.sha)||!["svg","png","jpg","jpeg"].includes(mark.ext))return null;
   return CDN+mark.sha.slice(0,2)+"/"+mark.sha+"."+mark.ext;
@@ -45,6 +54,8 @@
   // branding according to the FIA's official Russian GP 2018 media kit.
   const selected=DATA[key]?.[season];
   if(!selected||!selected.marks?.default)return null;
+  const official=approvedSource(selected.marks.default.origin);
+  if(!official)return null;
   const marks=selected.marks;
   const variations={
    default:archived(marks.default),
@@ -56,7 +67,7 @@
    id:key,year:season,label:selected.name,
    file:marks.default.origin.split("/").at(-1),
    format:marks.default.ext.toUpperCase(),
-   source:marks.default.origin,
+   source:official,
    archive_url:variations.default,
    // Faithful build-time presentation raster, same origin and background-clean.
    // Original official SVG/JPG/PNG and SHA256 are preserved above.
