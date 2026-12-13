@@ -101,5 +101,5 @@
    year,sources(year).length
   ]));
  }
- return {get,url,sources,normalize,coverage};
+ return {get,url,sources,normalize,coverage,approvedSource};
 });
