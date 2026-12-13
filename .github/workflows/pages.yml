@@ -16,6 +16,7 @@ on:
       - 'tests/standings_ui.test.cjs'
       - 'tests/test_f1db_pipeline.py'
       - 'tests/standings_history.test.cjs'
+      - 'tests/standings_logo_coverage.test.cjs'
       - 'tests/theme_ui.test.cjs'
       - 'tests/track_zoom.test.cjs'
       - 'tests/track_zoom_runtime.test.cjs'
@@ -102,7 +103,7 @@ jobs:
       - name: Test browser demo transformations
         run: node --test tests/demo_js.test.cjs tests/demo_v03.test.cjs tests/demo_moments.test.cjs tests/demo_library.test.cjs tests/demo_runtime.test.cjs
       - name: Test published championship snapshot and standings UI
-        run: node --test tests/standings_ui.test.cjs tests/standings_history.test.cjs tests/theme_ui.test.cjs
+        run: node --test tests/standings_ui.test.cjs tests/standings_history.test.cjs tests/standings_logo_coverage.test.cjs tests/theme_ui.test.cjs
       - name: Upload reviewable development preview
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
