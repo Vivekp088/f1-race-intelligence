@@ -4,6 +4,7 @@ Start here if you're exploring the project for the first time. Each guide answer
 
 | Guide | What you'll learn | For |
 | --- | --- | --- |
+| [Project website](website.md) | Static GitHub Pages homepage, local preview, deployment, security | Everyone |
 | [Install and run](getting-started.md) | Set up Python, open VS Code, run the app, fix common problems | Everyone |
 | [2027 Season and FIA rulebook](../wiki/2027-Calendar.md) | Race weekends, Sprints and official regulation links | Everyone |
 | [Wiki home](../wiki/Home.md) | Visual diagrams and linked reference pages | Everyone |
