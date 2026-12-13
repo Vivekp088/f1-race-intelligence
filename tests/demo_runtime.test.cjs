@@ -281,3 +281,14 @@ test("library provider failure does not remove working example races", async () 
   await get("load-race").trigger("click");
   assert.equal(get("load-status").dataset.state,"success");
 });
+
+test("changing the library season discards an older in-flight response", async () => {
+  const env=environment(), get=id=>env.nodes.get(id);
+  const pending=get("library-find").trigger("click");
+  get("library-year").value="2024";
+  await get("library-year").trigger("change");
+  await pending;
+  assert.equal(get("library-meeting").children.length,1);
+  assert.equal(get("library-status").dataset.state,"idle");
+  assert.equal(get("library-find").disabled,false);
+});

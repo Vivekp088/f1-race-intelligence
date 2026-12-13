@@ -13,16 +13,19 @@ def render(session, selection):
     st.subheader('Session overview')
     laps = lap_table(session.laps)
     a, b, c = st.columns(3)
-    a.metric('Drivers', len(session.results))
+    a.metric('Classified drivers', len(pd.DataFrame(session.results)))
     b.metric('Recorded laps', len(laps))
-    fastest = laps.LapTimeSeconds.min() if not laps.empty else float('nan')
+    fastest = laps['LapTimeSeconds'].min() if 'LapTimeSeconds' in laps else float('nan')
     c.metric('Fastest recorded lap', _lap_clock(fastest))
     st.subheader('Session classification')
-    cols = [c for c in ['Position', 'Abbreviation', 'FullName', 'TeamName', 'GridPosition', 'Points', 'Status'] if c in session.results]
+    cols = [c for c in ['Position', 'Abbreviation', 'FullName', 'TeamName', 'GridPosition', 'Points', 'Status'] if c in pd.DataFrame(session.results)]
     classification = pd.DataFrame(session.results)[cols]
-    st.dataframe(classification, hide_index=True, width='stretch')
-    st.download_button('Export session classification CSV', classification.to_csv(index=False),
-                       file_name='f1-classification.csv', mime='text/csv')
+    if classification.empty:
+        st.info('No classification was published. Choose another completed session to see results.')
+    else:
+        st.dataframe(classification, hide_index=True, width='stretch')
+        st.download_button('Export session classification CSV', classification.to_csv(index=False),
+                           file_name='f1-classification.csv', mime='text/csv')
     st.caption('Data quality: source FastF1 · Results and lap data are historical provider records, not live timing.')
     if not session.weather_data.empty:
         st.subheader('Latest recorded weather')

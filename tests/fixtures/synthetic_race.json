@@ -1,0 +1,136 @@
+{
+  "synthetic": true,
+  "openf1": {
+    "drivers": [
+      {
+        "driver_number": 1,
+        "name_acronym": "SYN",
+        "full_name": "Synthetic Driver"
+      }
+    ],
+    "position": [
+      {
+        "driver_number": 1,
+        "date": "2025-03-16T05:00:00Z",
+        "position": 2
+      }
+    ],
+    "laps": [
+      {
+        "driver_number": 1,
+        "date_start": "2025-03-16T05:00:00Z",
+        "lap_number": 12,
+        "lap_duration": 90.0,
+        "duration_sector_1": 30.0
+      }
+    ],
+    "intervals": [
+      {
+        "driver_number": 1,
+        "date": "2025-03-16T05:00:00Z",
+        "gap_to_leader": 2.0,
+        "interval": null
+      }
+    ],
+    "stints": [
+      {
+        "driver_number": 1,
+        "stint_number": 1,
+        "compound": "HARD",
+        "lap_start": 1,
+        "lap_end": 12
+      }
+    ],
+    "pit": [],
+    "race_control": [
+      {
+        "date": "2025-03-16T05:00:00Z",
+        "category": "Flag",
+        "flag": "YELLOW",
+        "message": "YELLOW FLAG"
+      }
+    ],
+    "weather": [
+      {
+        "date": "2025-03-16T05:00:00Z",
+        "air_temperature": 20.0,
+        "track_temperature": 30.0
+      },
+      {
+        "date": null,
+        "air_temperature": null
+      },
+      {
+        "date": "2025-03-16T05:01:00Z",
+        "air_temperature": null,
+        "track_temperature": 31.0
+      }
+    ],
+    "team_radio": [
+      {
+        "date": "2025-03-16T05:00:00Z",
+        "recording_url": "https://example.invalid/synthetic-clip.mp3"
+      }
+    ],
+    "sessions": [
+      {
+        "session_key": 990001,
+        "session_name": "Race",
+        "date_start": "2025-03-16T04:00:00+00:00",
+        "date_end": "2025-03-16T06:00:00+00:00",
+        "location": "Synthetic Circuit",
+        "country_name": "Example"
+      }
+    ],
+    "location": [
+      {
+        "driver_number": 1,
+        "date": "2025-03-16T05:00:00Z",
+        "x": 100,
+        "y": 200
+      }
+    ]
+  },
+  "fastf1": {
+    "laps": [
+      {
+        "Driver": "SYN",
+        "Time": 2,
+        "LapNumber": 1,
+        "Position": 1,
+        "LapTime": 2,
+        "Compound": "HARD"
+      }
+    ],
+    "track_status": [
+      {
+        "Time": 0,
+        "Status": "1",
+        "Message": "AllClear"
+      }
+    ],
+    "frames": [
+      {
+        "frame": 0,
+        "X": 0,
+        "Y": 0,
+        "Driver": "SYN",
+        "Color": "#123456"
+      },
+      {
+        "frame": 1,
+        "X": 1,
+        "Y": 1,
+        "Driver": "SYN",
+        "Color": "#123456"
+      },
+      {
+        "frame": 2,
+        "X": 2,
+        "Y": 0,
+        "Driver": "SYN",
+        "Color": "#123456"
+      }
+    ]
+  }
+}

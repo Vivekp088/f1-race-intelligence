@@ -18,8 +18,10 @@ f1-race-intelligence/
 │   └── assets/                 Architecture and session-timeline SVGs
 │
 ├── scripts/                    Build, verification, and source-review tools
+│   ├── checks/                 Online source and asset checks
 │   └── setup/                  Windows, macOS, Linux, and radio installers
 ├── tests/                      Offline unit and application checks
+│   └── fixtures/               Synthetic race inputs and format notes
 ├── .github/                    GitHub Actions, templates, community and security policies
 ├── .streamlit/                 Streamlit theme (no secrets)
 │

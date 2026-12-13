@@ -12,6 +12,7 @@ on:
       - 'scripts/fetch_f1db_standings.py'
       - 'scripts/normalize_f1_logos.py'
       - 'tests/*.cjs'
+      - 'scripts/checks/verify_f1_logos_remote.cjs'
       - 'tests/test_logo_normalization.py'
       - 'tests/test_project_site.py'
       - 'tests/test_f1db_pipeline.py'
@@ -26,6 +27,7 @@ on:
       - 'scripts/fetch_f1db_standings.py'
       - 'scripts/normalize_f1_logos.py'
       - 'tests/*.cjs'
+      - 'scripts/checks/verify_f1_logos_remote.cjs'
       - 'tests/test_logo_normalization.py'
       - 'tests/test_project_site.py'
       - 'tests/test_f1db_pipeline.py'
@@ -124,7 +126,7 @@ jobs:
         run: node --test tests/standings_ui.test.cjs tests/standings_history.test.cjs tests/standings_logo_coverage.test.cjs tests/theme_ui.test.cjs
       - name: Verify all 11 official 2026 team SVGs and archive SHA-256
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-        run: node tests/verify_f1_logos_remote.cjs
+        run: node scripts/checks/verify_f1_logos_remote.cjs
       - name: Upload reviewable development preview
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4

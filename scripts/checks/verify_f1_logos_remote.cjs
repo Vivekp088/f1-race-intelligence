@@ -5,7 +5,7 @@
    Logo copyrights/trademarks stay with the owners. */
 const assert=require("node:assert/strict");
 const {createHash}=require("node:crypto");
-const logos=require("../site/standings/team-logos.js");
+const logos=require("../../site/standings/team-logos.js");
 const TEAMS=["red-bull","racing-bulls","mclaren","mercedes","ferrari",
  "haas","alpine","williams","aston-martin","audi","cadillac"];
 const LIMIT=3;

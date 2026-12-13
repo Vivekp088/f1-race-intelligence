@@ -7,15 +7,15 @@ def lap_table(laps):
     data = pd.DataFrame(laps).copy()
     for name in ['LapTime', 'Sector1Time', 'Sector2Time', 'Sector3Time']:
         if name in data:
-            data[name + 'Seconds'] = pd.to_timedelta(data[name]).dt.total_seconds()
+            data[name + 'Seconds'] = pd.to_timedelta(data[name], errors='coerce').dt.total_seconds()
     return data
 
 
 def clean_pace(laps):
     data = lap_table(laps)
-    if data.empty or 'LapTimeSeconds' not in data:
-        return data
-    mask = data.LapTimeSeconds.notna()
+    if not {'Driver', 'LapTimeSeconds'} <= set(data):
+        return data.iloc[:0]
+    mask = data.LapTimeSeconds.gt(0)
     for name in ['PitInTime', 'PitOutTime']:
         if name in data:
             mask &= data[name].isna()
@@ -32,8 +32,11 @@ def clean_pace(laps):
 
 def stint_summary(laps):
     data = lap_table(laps)
-    if data.empty:
+    if not {'Driver', 'Stint', 'Compound', 'LapNumber'} <= set(data):
         return pd.DataFrame()
+    data = data.dropna(subset=['Driver', 'Stint', 'LapNumber']).copy()
+    if 'LapTimeSeconds' not in data:
+        data['LapTimeSeconds'] = np.nan
     return data.groupby(['Driver', 'Stint', 'Compound'], dropna=False).agg(
         Start=('LapNumber', 'min'), End=('LapNumber', 'max'), Laps=('LapNumber', 'size'),
         MedianSeconds=('LapTimeSeconds', 'median')).reset_index()
@@ -66,6 +69,9 @@ def latest_by_driver(records, time_column='date'):
 
 
 def replay_timing(laps, seconds):
-    data = lap_table(laps)
-    data = data.loc[pd.to_timedelta(data.Time).dt.total_seconds() <= seconds]
-    return data.sort_values('Time').groupby('Driver', as_index=False).tail(1)
+    data = pd.DataFrame(laps).reset_index(drop=True)
+    if not {'Time', 'Driver', 'LapNumber'} <= set(data):
+        return data.iloc[:0]
+    times = pd.to_timedelta(data.Time, errors='coerce')
+    completed = times.loc[times.dt.total_seconds().le(seconds)].sort_values(kind='stable')
+    return data.loc[completed.index].dropna(subset=['Driver', 'LapNumber']).drop_duplicates('Driver', keep='last')

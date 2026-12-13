@@ -227,6 +227,7 @@
   }
 
   async function loadRace() {
+    if ($("load-race").disabled) return;
     const chosenValue = $("race-select").value;
     const [year, country] = chosenValue.split("|");
     const selectedOption = [...$("race-select").options].find(option => option.value === chosenValue);

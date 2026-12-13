@@ -49,6 +49,7 @@
       " " + parts.abbreviation;
   }
   function renderCountdown() {
+    if (document.hidden) return;
     if (!current || !season) return;
     const race = pickNext(races,Date.now());
     if (!race) {

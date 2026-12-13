@@ -52,3 +52,9 @@ See [v0.3 analysis, data-quality rules and limitations](v0.3-race-insights.md).
 - **Historical / Live / Experimental:** Indicates when and how the data is available. Missing records remain unavailable rather than estimated without a label.
 
 For installation, visit [Get started](getting-started.md). For details on source accuracy and authorization, visit [Data flow](data-flow.md) and [FAQ](faq.md).
+
+Historical replay refreshes on its own during playback. While paused, you can
+seek or change drivers with the controls. When a feed is incomplete, timing,
+weather and strategy views continue displaying the records they can use. The
+telemetry chart displays individual traces even when the drivers' distance
+ranges do not support a comparison.
