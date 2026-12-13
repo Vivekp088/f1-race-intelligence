@@ -181,7 +181,11 @@
       const slower = pairs.filter(x => x.delta > 0).length;
       $("comparison-status").textContent = pairs.length + " comparable laps · " + second + " slower than " +
         first + " on " + slower + " laps · median difference " +
-        (pairs.map(x => x.delta).sort((a,b) => a-b)[Math.floor(pairs.length / 2)]).toFixed(3) + " s";
+        (() => {
+          const values = pairs.map(x => x.delta).sort((a,b) => a-b);
+          const m = Math.floor(values.length / 2);
+          return (values.length % 2 ? values[m] : (values[m - 1] + values[m]) / 2).toFixed(3);
+        })() + " s";
     }
     renderGraph(pairs, first, second);
     renderStints(first, second);
@@ -231,6 +235,7 @@
     $("demo-results").setAttribute("aria-busy", "true");
     setStatus("Finding the completed Grand Prix session…", "loading");
     const previousState = state;
+    const previousRace = $("session-name").textContent;
     try {
       const sessions = await request("sessions", {year, country_name:country, session_name:"Race"});
       const session = sessions.filter(row => row.session_name === "Race" && Number.isInteger(Number(row.session_key)) &&
@@ -256,7 +261,7 @@
       $("metric-drivers").textContent = String(drivers.length);
       $("metric-laps").textContent = String(laps.length);
       $("metric-fastest").textContent = timeValue(Math.min(...laps.map(x=>x.seconds)));
-      $("metric-session").textContent = String(key);
+      $("metric-events").textContent = String(events.length + pits.length);
       resetSelectors(drivers);
       renderComparison();
       renderEvents();
@@ -269,7 +274,7 @@
       state = previousState || null;
       if (state) {
         $("demo-results").hidden = false;
-        setStatus((error.message || "Data unavailable.") + " Previously loaded race retained; try again.", "error");
+        setStatus((error.message || "Data unavailable.") + " Previously loaded " + previousRace + " retained; try again.", "error");
       } else {
         setStatus(error.message || "Data unavailable. Please retry later.", "error");
       }
