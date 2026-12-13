@@ -1,0 +1,84 @@
+/* Original championship UI; badges are generic initials, not protected team logos. */
+.standings-main{padding-top:70px;padding-bottom:95px;}
+.standings-nav{display:flex;flex-wrap:wrap;gap:24px;align-items:center;font-size:12px;font-weight:700;color:#c9d8e2;}
+.standings-nav a:hover{color:white;}
+.standings-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,.42fr);align-items:center;gap:24px;}
+.standings-main h1{font:900 clamp(48px,6.8vw,85px)/1.04 var(--display);letter-spacing:-.075em;margin:22px 0;}
+.standings-main h1 em{font-style:normal;color:var(--accent);}
+.standings-hero p{max-width:740px;color:#bfd0da;line-height:1.75;font-size:15px;margin:0 0 14px;}
+.standings-hero-panel{background:#182532;border:1px solid #435567;padding:22px;border-radius:9px;display:grid;gap:12px;}
+.standings-status-heading,.standings-stat-title{font-size:10px;color:#a1baca;font-weight:800;letter-spacing:.13em;}
+.standings-hero-panel strong{font-size:15px;line-height:1.5;color:#f0f6f7;}
+.standings-hero-panel span:last-child{font-size:12px;color:#b0c1cd;line-height:1.6;}
+.standings-licence-note{font-size:12px;line-height:1.7;background:#18232c;border-left:3px solid #7db8b5;color:#b4c7d2;
+ padding:15px 18px;margin:23px 0 28px;}
+.standings-licence-note strong{color:#ecf4fa;margin-right:8px;}
+.standings-controls{display:grid;grid-template-columns:minmax(110px,.19fr) minmax(190px,.32fr) minmax(155px,1fr) auto;
+  gap:12px;align-items:end;margin:28px 0 8px;}
+.standings-controls label,.standings-control-label{display:block;font-size:10px;color:#adbecc;letter-spacing:.12em;font-weight:800;margin-bottom:9px;}
+.standings-controls select,.standings-controls input{width:100%;height:46px;padding:11px 12px;border:1px solid #4b6375;border-radius:6px;
+ background:#101b27;color:#e9f3f8;font-size:13px;}
+.standings-tabs{display:flex;background:#0f1a25;border:1px solid #4b6375;border-radius:6px;padding:3px;min-height:46px;}
+.standings-tabs button{flex:1 1 50%;background:transparent;border:0;border-radius:4px;color:#adbfcd;font-size:12px;font-weight:800;padding:8px 10px;}
+.standings-tabs button.selected{color:#fff;background:#314354;}
+.standings-refresh{min-height:46px;border:1px solid #718796;border-radius:6px;background:#263748;color:#f1f5fa;font-size:12px;font-weight:750;padding:10px 16px;}
+.standings-refresh:hover,.standings-refresh:focus-visible{background:#38536a;}
+.standings-refresh:disabled{opacity:.5;}
+#standings-status{font-size:12px;color:#abc4ce;min-height:19px;margin:11px 0 24px;}
+#standings-status[data-status=error]{color:#ffa69a;}
+.standings-highlight{border:1px solid #385164;border-radius:11px;background:
+ radial-gradient(circle at 7% 10%,rgba(255,135,104,.12),transparent 43%),#161f2a;padding:25px;}
+.standings-highlight-head{display:flex;justify-content:space-between;gap:15px;font-size:10px;letter-spacing:.12em;
+ font-weight:850;color:#a9c0cd;}
+.standings-leader-grid{display:grid;grid-template-columns:minmax(200px,2fr) repeat(3,minmax(70px,.5fr));gap:14px;
+ margin:18px 0;align-items:center;}
+.standings-leader-main>span{font-size:10px;font-weight:750;color:#ffb8aa;letter-spacing:.08em;}
+.standings-leader-main h2{font:900 clamp(27px,3.6vw,41px)/1.1 var(--display);letter-spacing:-.05em;margin:6px 0;color:#f3f6f9;}
+#standings-leader-team{color:#9eb8c8;font-size:12px;letter-spacing:0;}
+.standings-leader-grid>div:not(:first-child){display:grid;gap:8px;}
+.standings-leader-grid>div>strong{font-size:26px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
+.standings-context{font-size:11px;color:#9bb5c4;line-height:1.6;margin:12px 0 0;}
+.standings-list-section{margin-top:38px;}
+.standings-list-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:15px;}
+.standings-kicker{font-size:10px;letter-spacing:.12em;color:#8fbabf;font-weight:850;}
+.standings-list-head h2{font:900 clamp(23px,3vw,34px)/1.2 var(--display);letter-spacing:-.04em;margin:7px 0 0;}
+.standings-table-meta{font-size:12px;color:#a7bac8;}
+.standings-table-wrap{overflow-x:auto;border:1px solid #344657;border-radius:9px;background:#151f2a;}
+.standings-table{border-collapse:collapse;width:100%;min-width:710px;font-variant-numeric:tabular-nums;}
+.standings-table th{padding:13px 16px;text-align:left;background:#1b2a38;color:#a9becd;letter-spacing:.08em;
+ font-size:10px;font-weight:850;white-space:nowrap;}
+.standings-table td{padding:14px 16px;border-top:1px solid #293a49;font-size:13px;}
+.standings-table tr:nth-child(even){background:#182431;}
+.standings-table tr:hover{background:#213142;}
+.standings-position{color:#bed4dd;font-weight:800;width:48px;}
+.standings-identity-flex{display:flex;align-items:center;gap:14px;min-width:225px;}
+.standings-identity-mark{width:38px;min-width:38px;height:38px;border-radius:9px;border:1px solid var(--identity-color);
+ color:#fff;font-size:12px;font-weight:850;display:flex;align-items:center;justify-content:center;
+ background:color-mix(in srgb,var(--identity-color) 20%,#111925);letter-spacing:-.025em;}
+.standings-names{display:grid;gap:2px;}
+.standings-name{color:#eff5f9;font-size:13px;font-weight:800;}
+.standings-team-name{font-size:11px;color:#9bb3c1;line-height:1.35;}
+.standings-numeric{text-align:right!important;}
+.standings-points-cell{min-width:115px;}
+.standings-points-cell strong{font-size:15px;color:#f2f5f9;}
+.standings-points-track{display:block;height:3px;overflow:hidden;background:#304457;border-radius:3px;margin-top:8px;}
+.standings-points-bar{display:block;height:100%;background:var(--bar-accent);border-radius:3px;}
+.standings-gap-cell{color:#b6cad4;font-weight:750;}
+.standings-wins-cell{color:#ddebf4;}
+.standings-empty{text-align:center;color:#c4d2dc;padding:30px!important;}
+.standings-note{font-size:11px;color:#99b1c0;line-height:1.7;margin:15px 0;}
+.standings-seasons{margin-top:50px;}
+.standings-year-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.standings-year-card{min-height:100px;text-align:left;display:grid;align-content:start;gap:6px;padding:15px;
+ border:1px solid #344959;border-radius:8px;background:#17232f;color:#dce9f2;cursor:pointer;}
+.standings-year-card strong{font-size:24px;letter-spacing:-.04em;}
+.standings-year-card span{font-size:13px;font-weight:750;line-height:1.3;}
+.standings-year-card small{font-size:10px;color:#a3bac7;}
+.standings-year-card:hover,.standings-year-card.active{border-color:#f27b6d;background:#252933;}
+.standings-sources{margin-top:60px;background:#121c27;border-top:2px solid #304d5e;padding:25px;border-radius:6px;}
+.standings-sources h2{font-size:16px;}
+.standings-sources p{font-size:11px;color:#aebfcd;line-height:1.9;}
+.standings-sources a{color:#8cd3f2;text-decoration:underline;}
+@media(max-width:1050px){.standings-controls{grid-template-columns:1fr 1.2fr;}.standings-year-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.standings-hero{grid-template-columns:1fr;}.standings-hero-panel{max-width:none;}}
+@media(max-width:740px){.standings-main{padding-top:42px;}.standings-nav{gap:13px;font-size:10px;}.standings-controls{grid-template-columns:1fr 1fr;}.standings-leader-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.standings-leader-main{grid-column:1/-1;}.standings-highlight{padding:18px;}.standings-year-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:510px){.standings-controls{grid-template-columns:1fr;}.standings-year-grid{grid-template-columns:1fr 1fr;}.standings-hero-panel{padding:15px;}.standings-highlight-head{display:grid;gap:8px;}.standings-leader-grid>div>strong{font-size:22px;}.standings-main h1{font-size:55px;}.standings-year-card{padding:11px;}}
