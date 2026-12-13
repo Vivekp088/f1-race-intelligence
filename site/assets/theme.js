@@ -14,7 +14,7 @@
     return {value,resolved:value==="auto"?(systemDark?"dark":"light"):value};
   }
   function read() {
-    try{return localStorage.getItem(KEY)||"auto";}catch(_){return "auto";}
+    try{return localStorage.getItem(KEY)||"dark";}catch(_){return "dark";}
   }
   function systemDark() {
     return !window.matchMedia || window.matchMedia("(prefers-color-scheme: dark)").matches;
