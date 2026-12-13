@@ -146,6 +146,28 @@ def build() -> Path:
         passport_html = passport_html.replace(literal,f'{attribute}="{asset}?v={digest}"')
     passport_page.write_text(passport_html, encoding="utf-8")
 
+    # Version the standings UI assets. Its API-derived data is written later by
+    # the workflow as a separate attributed, non-commercial snapshot.
+    standings_page = OUTPUT / "standings" / "index.html"
+    standings_html = standings_page.read_text(encoding="utf-8")
+    for asset, attribute in (
+        ("../assets/site.css", "href"),
+        ("./standings.css", "href"),
+        ("./standings.js", "src"),
+    ):
+        asset_path = (standings_page.parent / asset).resolve()
+        if not asset_path.is_relative_to(OUTPUT.resolve()):
+            raise ValueError("Standings page references an asset outside the site.")
+        digest = hashlib.sha256(asset_path.read_bytes()).hexdigest()[:12]
+        literal = f'{attribute}="{asset}"'
+        if standings_html.count(literal) != 1:
+            raise ValueError(f"Standings page must reference {asset} exactly once.")
+        standings_html = standings_html.replace(
+            literal, f'{attribute}="{asset}?v={digest}"'
+        )
+    standings_page.write_text(standings_html, encoding="utf-8")
+
+
 
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",
@@ -155,6 +177,7 @@ def build() -> Path:
         "data/f1-2027-weekends.ics",
         "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
         "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
+        "standings/index.html", "standings/standings.js", "standings/standings.css",
         "assets/season-utils.js",
     ]
     for relative in required:
