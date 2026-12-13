@@ -107,12 +107,23 @@ def build() -> Path:
         html = html.replace(literal, f'{attribute}="{asset}?v={digest}"')
     page.write_text(html, encoding="utf-8")
 
+    # Fingerprint the browser demo assets as a unit, avoiding mixed cached v0.2/v0.3 scripts.
+    demo_page = OUTPUT / "demo" / "index.html"
+    demo_html = demo_page.read_text(encoding="utf-8")
+    for asset, attribute in (("demo.css", "href"), ("v03.js", "src"), ("demo.js", "src")):
+        digest = hashlib.sha256((OUTPUT / "demo" / asset).read_bytes()).hexdigest()[:12]
+        literal = f'{attribute}="./{asset}"'
+        if demo_html.count(literal) != 1:
+            raise ValueError(f"Demo must reference {asset} exactly once.")
+        demo_html = demo_html.replace(literal, f'{attribute}="./{asset}?v={digest}"')
+    demo_page.write_text(demo_html, encoding="utf-8")
+
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",
         "assets/mark.svg", "assets/data-universe.svg",
         "assets/session-timeline.svg", "data/calendar_2027.json",
         "data/f1-2027-weekends.ics",
-        "demo/index.html", "demo/demo.css", "demo/demo.js",
+        "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js",
         "assets/season-utils.js",
     ]
     for relative in required:
