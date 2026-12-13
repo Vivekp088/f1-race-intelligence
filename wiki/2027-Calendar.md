@@ -51,10 +51,10 @@ flowchart LR
 
 ## Notes on date accuracy
 
-The table above lists **race-weekend dates**. Grand Prix start times were subsequently published by Formula 1 on **9 December 2026**. Open the [public 2027 Circuit Explorer](https://vivekp088.github.io/f1-race-intelligence/#season) to compare the confirmed race starts in US Eastern, India, Sydney, and circuit-local time, with daylight saving handled automatically.
+The table above lists **race-weekend dates**. Grand Prix start times were subsequently published by Formula 1 on **9 December 2026**. Open the [public 2027 Circuit Explorer](https://vivekp088.github.io/f1-race-intelligence/#season) to choose from 30 major cities grouped by region, including US, Indian and Australian cities, or use circuit-local time. Grand Prix, qualifying and Sprint starts use local daylight-saving rules and show the correct date when a session falls after midnight.
 
 - [Official 2027 Grand Prix start times](https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G)
 - Circuit references are static, recolored CC BY 4.0 silhouettes (© ROY Jules); final layouts may change.
-- The iCalendar file remains **all-day weekend events**, not timed session reminders. Sprint and qualifying schedules are different from Grand Prix race starts and are not included in the converter.
+- The full-season iCalendar file remains **all-day weekend events**. Individual Grand Prix, qualifying and Sprint events now provide timed `.ics` reminders with a 30-minute alert. Calendar event end times are only placeholder durations; verify dates before travel.
 
 Next: [[FIA Rulebook]] · [[How It Works]] · [[Home]]

@@ -46,6 +46,19 @@ def build() -> Path:
             raise ValueError(f'Invalid race-time conversion for {race["name"]}')
         if not (SOURCE / "assets" / "tracks" / (race["track_id"] + ".svg")).is_file():
             raise FileNotFoundError(f'Missing track outline for {race["name"]}')
+        for field in ("qualifying", "sprint"):
+            if field == "sprint" and not race["sprint"]:
+                if race.get("sprint_start_utc"):
+                    raise ValueError(f'Unexpected Sprint for {race["name"]}')
+                continue
+            if not race.get(f"{field}_start_local") or not race.get(f"{field}_start_utc"):
+                raise ValueError(f'Missing published {field} start for {race["name"]}')
+            local_session = datetime.fromisoformat(race[f"{field}_start_local"]).replace(
+                tzinfo=ZoneInfo(race["venue_timezone"])
+            )
+            actual_session = local_session.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            if actual_session != race[f"{field}_start_utc"]:
+                raise ValueError(f'Incorrect {field} UTC conversion for {race["name"]}')
 
 
     # The target is fixed and intentionally limited to derived build output.

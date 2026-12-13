@@ -91,7 +91,7 @@ Optional F1 account timing is experimental and depends on provider authorization
 
 ## 2027 calendar and FIA resources
 
-The [2027 Circuit Explorer](https://vivekp088.github.io/f1-race-intelligence/#season) displays **24 track outlines, 10 Sprint weekends, and official Grand Prix start times** converted for US Eastern, India, Australia (Sydney), and the circuit's local time. You can still [download all-day race-weekend dates](data/f1-2027-weekends.ics).
+The [2027 Circuit Explorer](https://vivekp088.github.io/f1-race-intelligence/#season) displays **24 track outlines, official Grand Prix, qualifying and Sprint starts, and a next-race countdown**. Choose from 30 major cities (US, India, Australia and more) or use circuit-local time. Each session offers a downloadable timed calendar reminder. You can also [download all-day race-weekend dates](data/f1-2027-weekends.ics).
 
 - [Official Formula 1 calendar](https://www.formula1.com/en/racing/2027)
 - [FIA regulations library](https://www.fia.com/regulations/category/110)

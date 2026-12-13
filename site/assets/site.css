@@ -340,3 +340,54 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible { 
 @media (max-width:355px) {
   .world-times-grid {grid-template-columns:1fr;}
 }
+
+
+/* v0.2.1 compact city-first timing and session schedule */
+.zone-control {min-width:195px;}
+.zone-control select {min-width:195px;max-width:250px;}
+.world-times {scroll-margin-top:95px;}
+.world-focus {display:grid;grid-template-columns:1.14fr .86fr;gap:14px;margin-top:24px;}
+.world-featured,.world-countdown {display:flex;flex-direction:column;background:#121b26;border:1px solid #3d4c5c;border-radius:9px;padding:22px;min-height:165px;}
+.world-featured {border-top:3px solid #f47d6e;}
+.world-countdown {border-top:3px solid #81c2c0;}
+.world-featured-time {font-size:clamp(42px,5vw,62px);letter-spacing:-.07em;line-height:1.15;margin-top:8px;font-variant-numeric:tabular-nums;}
+.world-featured-date {font-size:15px;font-weight:700;color:#f1ebe5;margin-top:5px;font-variant-numeric:tabular-nums;}
+.world-featured .world-time-location {margin-top:8px;font-size:11px;padding-top:0;}
+.world-countdown-value {font-size:clamp(23px,2.8vw,37px);font-variant-numeric:tabular-nums;letter-spacing:-.035em;line-height:1.25;margin-top:22px;}
+.world-countdown-target {font-size:12px;color:#afbfce;margin-top:10px;}
+.world-session-head {display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:25px 0 11px;}
+.world-session-head h4 {font-size:16px;color:#f1f1ed;margin:0;}
+.world-session-head p {font-size:11px;color:#9faebe;margin:0;}
+.world-session-list {border:1px solid #3e4d5e;border-radius:8px;overflow:hidden;}
+.world-session-row {display:grid;grid-template-columns:minmax(80px,1fr) minmax(200px,2fr) auto;gap:12px;align-items:center;padding:13px 16px;background:#131c27;}
+.world-session-row + .world-session-row {border-top:1px solid #324050;}
+.world-session-name {font-size:12px;color:#e0e7ed;font-weight:760;}
+.world-session-date {font-size:12px;color:#e4e7ef;font-weight:650;font-variant-numeric:tabular-nums;}
+.world-calendar-button {border:1px solid #586776;border-radius:6px;background:#1c2836;color:#f5b8a6;font-size:11px;font-weight:800;cursor:pointer;padding:9px 11px;white-space:nowrap;}
+.world-calendar-button:hover,.world-calendar-button:focus-visible {background:#304055;color:white;border-color:#f47d6e;}
+.world-compare {margin-top:20px;border-top:1px solid #384857;padding-top:13px;}
+.world-compare summary {cursor:pointer;color:#f3af9f;font-size:12px;font-weight:750;padding:9px 0;}
+.world-compare summary:hover,.world-compare summary:focus-visible {color:white;}
+.world-compare .world-times-grid {grid-template-columns:repeat(auto-fit,minmax(155px,1fr));margin-top:13px;gap:10px;}
+.world-compare .world-time-card {min-height:110px;padding:13px;}
+.world-compare .world-time-value {font-size:25px;margin-top:10px;}
+@media(max-width:810px) {
+  .world-focus {grid-template-columns:1fr;}
+  .world-featured,.world-countdown {min-height:145px;}
+}
+@media(max-width:560px) {
+  .zone-control {min-width:0;}
+  .zone-control select {max-width:none;width:100%;}
+  .world-featured,.world-countdown {padding:16px;}
+  .world-featured-time {font-size:52px;}
+  .world-session-row {grid-template-columns:1fr auto;gap:6px;padding:12px;}
+  .world-session-name {grid-column:1;grid-row:1;}
+  .world-session-date {grid-column:1;grid-row:2;}
+  .world-calendar-button {grid-column:2;grid-row:1 / span 2;}
+}
+@media(max-width:360px) {
+  .world-countdown-value {font-size:24px;}
+  .world-featured-time {font-size:42px;}
+  .world-session-row {grid-template-columns:1fr;}
+  .world-calendar-button {grid-column:1;grid-row:3;justify-self:start;}
+}

@@ -56,6 +56,8 @@ class ProjectSiteTests(unittest.TestCase):
         races = json.loads(original.read_text(encoding="utf-8"))["races"]
         self.assertEqual(len(races), 24)
         self.assertEqual(sum(bool(race["sprint"]) for race in races), 10)
+        self.assertEqual(sum(bool(race.get("qualifying_start_utc")) for race in races), 24)
+        self.assertEqual(sum(bool(race.get("sprint_start_utc")) for race in races), 10)
         self.assertEqual(len({r["track_id"] for r in races}), 24)
         self.assertEqual(sum(bool(r.get("race_start_utc")) for r in races), 24)
         for race in races:
@@ -101,6 +103,8 @@ class ProjectSiteTests(unittest.TestCase):
             'id="race-grid"', 'id="tab-mac"',
             "Independent", "F1 Race Intelligence",
             'id="race-zone"', 'id="world-times-grid"',
+            'id="world-primary-time"', 'id="world-countdown"',
+            'id="world-session-list"', "Compare popular cities",
             "CC BY 4.0",
         ]:
             with self.subTest(expected=expected):

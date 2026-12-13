@@ -144,12 +144,10 @@
             <label class="sr-only" for="month-filter">Filter by month</label>
             <select id="month-filter"><option value="">All months</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
             <label class="sprint-toggle"><input type="checkbox" id="sprint-filter"><span>Sprint only</span></label>
-            <label class="zone-control" for="race-zone">Race starts in
-              <select id="race-zone" aria-label="Time zone used on race cards">
-                <option value="us">US Eastern</option>
-                <option value="india">India (IST)</option>
-                <option value="aus">Australia (Sydney)</option>
-                <option value="venue">Circuit local</option>
+            <label class="zone-control" for="race-zone">Show times for city
+              <select id="race-zone" aria-label="Choose a city for 2027 session start times">
+                <option value="new-york">New York / New Jersey</option>
+                <option value="venue">Circuit local time</option>
               </select>
             </label>
           </div>
@@ -157,16 +155,35 @@
         <section class="world-times" id="world-times" aria-labelledby="world-times-title">
           <div class="world-times-head">
             <div>
-              <div class="section-label">RACE START / AROUND THE WORLD</div>
-              <h3 id="world-times-title">Bahrain Grand Prix <span>· Round 01</span></h3>
-              <p id="world-times-subtitle">Select any circuit card to compare the race start across time zones.</p>
+              <div class="section-label">2027 / RACE START CONVERTER</div>
+              <h3 id="world-times-title">2027 Grand Prix start times</h3>
+              <p id="world-times-subtitle">Choose a circuit below and your city above.</p>
             </div>
-            <a href="https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G" target="_blank" rel="noopener noreferrer">Official 2027 times ↗</a>
+            <a href="https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G" target="_blank" rel="noopener noreferrer">Official F1 start times ↗</a>
           </div>
-          <div class="world-times-grid" id="world-times-grid" aria-live="polite">
-            <p class="calendar-fallback">Loading confirmed race start times…</p>
+          <div class="world-focus">
+            <div class="world-featured">
+              <span class="world-time-label" id="world-city-label">NEW YORK / NEW JERSEY · RACE START</span>
+              <strong class="world-featured-time" id="world-primary-time">—</strong>
+              <span class="world-featured-date" id="world-primary-date">Loading published race times…</span>
+              <span class="world-time-location" id="world-primary-location">US Eastern time</span>
+            </div>
+            <div class="world-countdown">
+              <span class="world-time-label">NEXT GRAND PRIX · COUNTDOWN</span>
+              <strong class="world-countdown-value" id="world-countdown" role="timer" aria-live="off">—</strong>
+              <span class="world-countdown-target" id="world-countdown-target">Loading the next scheduled Grand Prix…</span>
+            </div>
           </div>
-          <p class="time-accuracy-note">Official 2027 Grand Prix start times announced 9 December 2026. Times use the local daylight-saving rules applicable to each 2027 event; governments and organizers may revise them.</p>
+          <div class="world-session-head">
+            <h4>Race weekend sessions</h4>
+            <p>Official Sprint and qualifying start times, converted for your selected city.</p>
+          </div>
+          <div class="world-session-list" id="world-session-list" aria-live="polite"></div>
+          <details class="world-compare" id="world-compare">
+            <summary>Compare popular cities <span aria-hidden="true">⌄</span></summary>
+            <div class="world-times-grid" id="world-times-grid"></div>
+          </details>
+          <p class="time-accuracy-note">Start times published 9 December 2026. All dates reflect the selected time zone, including daylight saving and overnight changes. Calendar reminders use published start times; event end times are estimated, not official.</p>
         </section>
         <div class="calendar-summary" id="calendar-status" role="status" aria-live="polite">Loading verified 2027 race dates…</div>
         <div class="race-grid" id="race-grid" aria-label="2027 race weekends">
