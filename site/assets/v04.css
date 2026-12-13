@@ -35,3 +35,10 @@
 @media(max-width:850px) {.race-center-layout{grid-template-columns:1fr;}.race-center-head{align-items:start;flex-direction:column;gap:16px;}.rc-primary{min-height:185px;}.rc-track-card .circuit-art{height:180px;}}
 @media(max-width:560px) {.race-center-section{padding:48px 0;}.rc-main,.rc-timing{padding:18px;}.rc-primary{grid-template-columns:1fr;min-height:0;}.rc-track-card .circuit-art{height:150px;}.rc-actions .button{flex:1 1 180px;}.rc-timing-top{flex-wrap:wrap;}.rc-session{grid-template-columns:1fr;gap:4px;}}
 @media(prefers-reduced-motion:reduce){.race-center-section *{scroll-behavior:auto;}}
+
+/* Keep the extra Circuit Guide navigation item from crowding tablet layouts. */
+@media(min-width:821px) and (max-width:1100px) {
+  .site-nav{gap:11px;}
+  .site-nav>a{font-size:10px;}
+  .brand-label{font-size:13px;}
+}
