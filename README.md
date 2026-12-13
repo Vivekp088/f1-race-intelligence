@@ -11,7 +11,8 @@ Understand the race. Explore the data.
 [![MIT License](https://img.shields.io/badge/License-MIT-2EA44F)](LICENSE)
 [![Python checks](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml)
 
-**[Project Website](https://vivekp088.github.io/f1-race-intelligence/)** ·
+**[Try the Historical Demo](https://vivekp088.github.io/f1-race-intelligence/demo/)** ·
+[Project Website](https://vivekp088.github.io/f1-race-intelligence/) ·
 [Documentation](docs/README.md) ·
 [Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) ·
 [Install](#get-started) ·
@@ -23,7 +24,7 @@ Understand the race. Explore the data.
 
 F1 Race Intelligence brings historical Formula 1 data and available timing information together in a browser-based Python application. Explore a completed Grand Prix, compare drivers, study tyre decisions, and review published race-control and radio data.
 
-The **[project website](https://vivekp088.github.io/f1-race-intelligence/)** introduces the platform and provides an interactive 2027 calendar. The **Streamlit dashboard** is the application you run locally or on your own server.
+The **[public historical demo](https://vivekp088.github.io/f1-race-intelligence/demo/)** allows visitors to explore actual OpenF1 race timing in their browser. The **[project website](https://vivekp088.github.io/f1-race-intelligence/)** introduces the platform and provides an interactive 2027 calendar. The **Streamlit dashboard** is the application you run locally or on your own server.
 
 ## Features
 
@@ -39,6 +40,18 @@ The **[project website](https://vivekp088.github.io/f1-race-intelligence/)** int
 | **2027 Season Guide** | Grand Prix weekends, Sprint events, FIA references, and calendar export |
 
 See the [full feature guide](docs/features.md) for page names, data sources, and advanced tools.
+
+## Historical race demo (v0.2)
+
+**[Launch the browser demo](https://vivekp088.github.io/f1-race-intelligence/demo/)** to compare recorded race laps, inspect tyre stints, and read published race-control messages. It is free to try and does not request credentials. If OpenF1 is unavailable, the demo displays a source error rather than fabricated race data.
+
+The independent **Streamlit version** is `historical_demo.py`, using the same session and driver schema:
+
+```bash
+python -m streamlit run historical_demo.py
+```
+
+See [Historical demo setup and cloud deployment](docs/historical-demo.md). A Streamlit Community Cloud URL will be listed after the separate hosting step is complete; the existing browser demo is already published through GitHub Pages.
 
 ## Get started
 

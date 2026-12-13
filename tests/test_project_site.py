@@ -40,6 +40,7 @@ class ProjectSiteTests(unittest.TestCase):
             "assets/mark.svg", "assets/data-universe.svg",
             "assets/session-timeline.svg", "data/calendar_2027.json",
             "data/f1-2027-weekends.ics", ".nojekyll",
+            "demo/index.html", "demo/demo.css", "demo/demo.js",
         ]
         for path in expected:
             with self.subTest(path=path):
@@ -100,6 +101,16 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("not a live race stream", self.html)
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
         self.assertEqual(scripts, ["assets/site.js"])
+
+    def test_historical_demo_assets_and_launch_link(self) -> None:
+        self.assertIn('href="demo/"', self.html)
+        landing = (OUTPUT / "demo/index.html").read_text(encoding="utf-8")
+        script = (OUTPUT / "demo/demo.js").read_text(encoding="utf-8")
+        self.assertIn("Historical Race Demo", landing)
+        self.assertIn('id="load-race"', landing)
+        self.assertIn("https://api.openf1.org/v1", script)
+        self.assertIn('credentials: "omit"', script)
+        self.assertNotIn("Authorization", script)
 
     def test_no_secrets_or_personal_paths_in_public_files(self) -> None:
         readable = [OUTPUT / "index.html", OUTPUT / "assets/site.js", OUTPUT / "assets/site.css"]

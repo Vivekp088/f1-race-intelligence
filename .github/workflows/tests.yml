@@ -29,7 +29,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt
       - name: Check Python imports and syntax
-        run: python -m compileall -q app.py bridge.py ui_nav.py views services components utils scripts tests
+        run: python -m compileall -q app.py historical_demo.py bridge.py ui_nav.py views services components utils scripts tests
       - name: Check shell setup script syntax
         if: runner.os != 'Windows'
         shell: bash

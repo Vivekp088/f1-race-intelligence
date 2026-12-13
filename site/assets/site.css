@@ -190,7 +190,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible { 
 .contribution-route span { position: relative; grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--accent); background: #20191e; color: var(--accent-soft); font-size: 11px; font-weight: 850; }
 .contribution-route strong { font-size: 16px; align-self: end; }
 .contribution-route small { color: #98a4b0; font-size: 12px; padding-top: 2px; }
-.resource-rail { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1px; background: #3d4855; border: 1px solid #3d4855; border-radius: 8px; overflow: hidden; margin-top: 75px; }
+.resource-rail { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 1px; background: #3d4855; border: 1px solid #3d4855; border-radius: 8px; overflow: hidden; margin-top: 75px; }
 .resource-rail a { display: flex; flex-direction: column; gap: 7px; padding: 22px; background: #171e28; transition: background .18s; }
 .resource-rail a:hover { background: #26313d; }
 .resource-rail strong { font-size: 13px; }

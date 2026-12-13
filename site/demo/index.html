@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore real historical Formula 1 race timing, compare driver laps, review tyre stints and race-control messages in a free open-source demo.">
+  <meta name="theme-color" content="#0a0e14">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="./demo.css">
+  <script src="./demo.js" defer></script>
+  <title>Historical Race Demo · F1 Race Intelligence</title>
+</head>
+<body>
+  <a class="skip-link" href="#race-main">Skip to race data</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="../" aria-label="F1 Race Intelligence homepage">
+        <img src="../assets/mark.svg" width="37" height="37" alt="">
+        <span class="brand-label">RACE <span>INTELLIGENCE</span><small>HISTORICAL EXPLORER</small></span>
+      </a>
+      <nav class="demo-nav" aria-label="Demo navigation">
+        <a href="../">Project homepage</a>
+        <a href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">Source code ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main id="race-main" class="shell demo-main">
+    <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> OPEN HISTORICAL TIMING / V0.2</div>
+    <h1>Explore a <em>real race.</em></h1>
+    <p class="demo-intro">Pick a completed Grand Prix. Compare driver lap times, review published tyre stints, and browse race-control messages. Everything comes from the public OpenF1 historical API, with no account required.</p>
+    <div class="notice" role="note"><strong>HISTORICAL ONLY</strong><span>This is actual provider-published race data, not live timing or official classification. Coverage may vary; no missing values are invented.</span></div>
+    <section class="data-panel" aria-label="Choose historical Grand Prix">
+      <div class="load-form">
+        <div>
+          <label for="race-select">GRAND PRIX</label>
+          <select id="race-select">
+            <option value="2025|Bahrain">2025 · Bahrain Grand Prix</option>
+            <option value="2025|Australia">2025 · Australian Grand Prix</option>
+            <option value="2025|Japan">2025 · Japanese Grand Prix</option>
+            <option value="2024|Bahrain">2024 · Bahrain Grand Prix</option>
+          </select>
+        </div>
+        <button class="button button-primary" type="button" id="load-race">Load historical race ↗</button>
+      </div>
+      <div class="load-status" id="load-status" role="status" aria-live="polite">Select a race, then load its published data.</div>
+    </section>
+    <div class="demo-results" id="demo-results" hidden aria-busy="false">
+      <div class="session-bar"><div><span class="kicker">LOADED SESSION</span><h2 id="session-name"></h2><p id="session-date"></p></div><div class="source-tag">SOURCE: OPENF1 · HISTORICAL</div></div>
+      <div class="metric-grid">
+        <div class="metric"><span>DRIVERS</span><strong id="metric-drivers">—</strong></div>
+        <div class="metric"><span>VALID LAP TIMES</span><strong id="metric-laps">—</strong></div>
+        <div class="metric"><span>FASTEST RECORDED LAP</span><strong id="metric-fastest">—</strong></div>
+        <div class="metric"><span>SESSION KEY</span><strong id="metric-session">—</strong></div>
+      </div>
+      <section class="compare-section" aria-labelledby="compare-heading">
+        <div class="panel-head"><div><span class="kicker">01 / PACE ANALYSIS</span><h2 id="compare-heading">Compare two drivers</h2></div><span class="panel-detail">SAME NUMBERED LAP · NOT TRACK GAP</span></div>
+        <div class="compare-controls">
+          <div><label for="driver-first">REFERENCE DRIVER</label><select id="driver-first"></select></div>
+          <div><label for="driver-second">COMPARISON DRIVER</label><select id="driver-second"></select></div>
+        </div>
+        <div id="comparison-status" class="comparison-status" role="status" aria-live="polite"></div>
+        <div class="chart-box">
+          <svg id="lap-chart" viewBox="0 0 1000 330" role="img" aria-label="Recorded lap times for selected drivers" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="chart-legend"><span class="legend-one">● <span id="legend-first">Reference</span></span><span class="legend-two">● <span id="legend-second">Comparison</span></span></div>
+        </div>
+        <div class="chart-note">Values include traffic, pit stops, cautions and incomplete coverage. Positive difference means the comparison driver's recorded lap was slower. Do not interpret this as an on-track time gap.</div>
+      </section>
+      <div class="detail-grid">
+        <section class="detail-panel" aria-labelledby="stint-heading">
+          <div class="panel-head"><div><span class="kicker">02 / TYRE HISTORY</span><h2 id="stint-heading">Published stints</h2></div></div>
+          <div class="table-scroll"><table><thead><tr><th>Driver</th><th>Start</th><th>End</th><th>Compound</th></tr></thead><tbody id="stint-body"></tbody></table></div>
+          <p class="empty-note" id="stint-empty"></p>
+        </section>
+        <section class="detail-panel" aria-labelledby="events-heading">
+          <div class="panel-head"><div><span class="kicker">03 / EVENT LOG</span><h2 id="events-heading">Race control</h2></div></div>
+          <ol class="event-list" id="events-list"></ol>
+          <p class="empty-note" id="events-empty"></p>
+        </section>
+      </div>
+      <p class="last-loaded" id="last-loaded"></p>
+    </div>
+    <section class="next-steps">
+      <h2>Want the complete Python dashboard?</h2>
+      <p>This browser demo is hosted on GitHub Pages. The equivalent Streamlit explorer lives in <code>historical_demo.py</code> and can be deployed independently on Streamlit Community Cloud.</p>
+      <div class="next-actions">
+        <a class="button button-outline" href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/historical_demo.py" target="_blank" rel="noopener noreferrer">View Streamlit implementation ↗</a>
+        <a class="button button-outline" href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/historical-demo.md" target="_blank" rel="noopener noreferrer">Deployment guide ↗</a>
+      </div>
+    </section>
+    <div class="demo-footnote">Independent community project. Not affiliated with Formula 1, F1 TV or the FIA. Data: <a href="https://openf1.org/docs/" target="_blank" rel="noopener noreferrer">OpenF1 API ↗</a>. No protected race video or team radio is republished.</div>
+  </main>
+</body>
+</html>

@@ -55,6 +55,7 @@ def build() -> Path:
         "assets/mark.svg", "assets/data-universe.svg",
         "assets/session-timeline.svg", "data/calendar_2027.json",
         "data/f1-2027-weekends.ics",
+        "demo/index.html", "demo/demo.css", "demo/demo.js",
     ]
     for relative in required:
         if not (OUTPUT / relative).is_file():
