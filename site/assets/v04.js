@@ -103,7 +103,7 @@
     $("rc-time").textContent = raceTime.weekday + ", " + raceTime.month + " " + raceTime.day +
       " · " + raceTime.hour + ":" + raceTime.minute + " " + raceTime.period +
       " " + raceTime.abbreviation;
-    $("rc-passport").href = "circuits/?round=" + race.round;
+    $("rc-passport").href = "circuits/?round=" + String(Number(race.round));
     // A future Grand Prix may have no 2025 counterpart (e.g. new venues).
     // Always open the actual historical race directory, not an invented
     // country/year pairing that silently yields no races.
