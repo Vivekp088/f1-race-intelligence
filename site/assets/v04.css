@@ -42,3 +42,20 @@
   .site-nav>a{font-size:10px;}
   .brand-label{font-size:13px;}
 }
+
+
+.standings-promo{padding-block:60px 85px;border-top:1px solid #2c3c49;}
+.standings-promo-inner{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:25px 28px;
+  border-radius:10px;border:1px solid #3a5364;background:#141f2b;}
+.standings-promo h2{font:900 clamp(27px,3.8vw,43px)/1.06 var(--display);letter-spacing:-.05em;margin:5px 0 9px;}
+.standings-promo h2 span{color:var(--accent);}
+.standings-promo p{font-size:13px;max-width:620px;color:#aac1cb;line-height:1.65;margin:0;}
+.standings-promo a.button{flex:0 0 auto;min-height:46px;}
+@media(min-width:821px) and (max-width:1220px){
+  .site-nav{gap:9px;}
+  .site-nav>a{font-size:10px;}
+}
+@media(max-width:740px){
+  .standings-promo-inner{flex-direction:column;align-items:stretch;padding:18px;}
+  .standings-promo a.button{align-self:flex-start;}
+}
