@@ -45,7 +45,7 @@
         <span id="standings-round-status">These are championship totals after completed rounds, not live race timing.</span>
       </div>
     </div>
-    <div class="standings-licence-note" role="note"><strong>UNOFFICIAL FAN ANALYSIS</strong> Statistics use F1DB's CC BY 4.0 published classifications. A limited selection of team wordmarks is displayed from individually attributed Wikimedia Commons files. Other teams use original badges; all team marks remain their owners' trademarks.</div>
+    <p class="standings-inline-source"><span>UNOFFICIAL CHAMPIONSHIP ANALYSIS</span> Historical results from F1DB. <a href="#standings-source-details">Sources &amp; attribution</a></p>
     <section class="standings-controls" aria-label="Select standings">
       <div class="standings-year-box">
         <label for="standings-year">SEASON</label>
@@ -140,18 +140,28 @@
       <div class="standings-list-head"><div><span class="standings-kicker">SEASON ARCHIVE</span><h2 id="standings-season-title">Explore past championships</h2></div></div>
       <div id="standings-years" class="standings-year-grid" aria-label="Available championship seasons"></div>
     </section>
-    <footer class="standings-sources">
-      <h2>Sources, licensing &amp; accuracy</h2>
-      <p>Race-by-race and final championship standings data: <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener noreferrer">F1DB contributors</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, adapted into these charts and tables. The latest source release is shown above. This data license does not grant permission to use Formula 1 or team trademarks.</p>
-      <p>Our website checks F1DB releases approximately every six hours and publishes a refreshed static snapshot when the build succeeds. F1DB may release standings later than an actual race. Refreshing this page does not provide live on-track scoring, and championship classifications can be revised after penalties or decisions.</p>
-      <p>This website is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. Team names and marks belong to their respective owners. Some team wordmarks appear as editorial identifiers from Commons file pages marked public-domain simple text logos; others use original initial badges. Copyright classifications and trademark rights are separate. <a href="#logo-sources">Review individual logo files and their source pages</a>. No driver photography is used.</p>
-    </footer>
-
-    <section class="shell logo-sources" id="logo-sources" aria-labelledby="logo-sources-title">
-      <h2 id="logo-sources-title">Team logo sources &amp; permissions</h2>
-      <p>Only a limited, year-appropriate set of public-domain-text-logo files is displayed via Wikimedia Commons; some wordmarks may not load when Commons is inaccessible. File attribution and status can be reviewed below. These are used for identifying teams in standings, not as website branding or implied endorsements. Where permission is unclear, the original monogram badge is shown.</p>
-      <ul id="logo-source-list"></ul>
-      <p>Wikimedia Commons' public-domain tag concerns copyright originality; <strong>trademark restrictions may still apply</strong>. Appearance here should not be treated as clearance for merchandising, advertising, or team endorsement.</p>
+    <section class="standings-credits" aria-label="Data sources and usage">
+      <div class="standings-credits-bar">
+        <div class="standings-credits-label"><strong>Data by F1DB contributors</strong><span>CC BY 4.0 · Championship classifications after each race</span></div>
+        <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener noreferrer">View data source ↗</a>
+      </div>
+      <details id="standings-source-details">
+        <summary>Sources, team logo credits &amp; usage details <span aria-hidden="true">+</span></summary>
+        <div class="standings-credits-content">
+          <div class="standings-credits-columns">
+            <div>
+              <h3>Standings data &amp; updates</h3>
+              <p>Driver and constructor standings and race-by-race charts are adapted from <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener noreferrer">F1DB</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. The source is checked about every six hours. Results reflect the last released classification and can change after penalties; they are not live timing.</p>
+            </div>
+            <div>
+              <h3>Team logo sources</h3>
+              <p>Team wordmarks are linked from individually checked <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> files. For unavailable or unverified artwork, the page uses its own color badge. All marks remain trademarks of their respective owners.</p>
+              <ul id="logo-source-list" class="standings-logo-links" aria-label="Individual team logo source files"></ul>
+            </div>
+          </div>
+          <p class="standings-disclaimer">Independent, unofficial fan project. Not endorsed by Formula 1, the FIA, any driver or constructor. F1 and related marks belong to Formula One Licensing B.V.; source-file copyright status does not grant trademark permission. Logo files are used only to identify teams in editorial standings.</p>
+        </div>
+      </details>
     </section>
   </main>
 </body>
