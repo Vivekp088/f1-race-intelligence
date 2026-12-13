@@ -1,0 +1,393 @@
+/* v0.4 finishing pass — shared, accessible design language.
+   Loaded AFTER page-specific styles, so Light mode is a complete palette
+   rather than isolated light cards on dark panels. No external assets. */
+:root {
+  --ui-page:#0b121b;
+  --ui-surface:#152230;
+  --ui-raised:#1c2d3d;
+  --ui-stroke:#395367;
+  --ui-text:#eef4f7;
+  --ui-copy:#b9ceda;
+  --ui-muted:#91adbf;
+  --ui-link:#9bd9e7;
+  --ui-primary:#eb8875;
+  --ui-teal:#82c9c4;
+  --ui-focus:#b0e1f2;
+}
+:root[data-theme=light] {
+  --ui-page:#eef3f8;
+  --ui-surface:#ffffff;
+  --ui-raised:#f3f7fb;
+  --ui-stroke:#bfd0dd;
+  --ui-text:#183247;
+  --ui-copy:#3c5b70;
+  --ui-muted:#556f82;
+  --ui-link:#146a84;
+  --ui-primary:#bc483b;
+  --ui-teal:#14777c;
+  --ui-focus:#126f93;
+}
+/* Stable, compact navigation on every page. */
+.site-header{box-shadow:0 1px 10px rgba(0,0,0,.06);}
+.header-inner{min-height:68px;gap:18px;}
+.site-nav,.passport-nav,.standings-nav,.demo-nav{gap:clamp(9px,1.25vw,20px);align-items:center;}
+.site-nav>a,.passport-nav>a,.standings-nav>a,.demo-nav>a{
+  font-size:12px;font-weight:720;letter-spacing:.005em;white-space:nowrap;
+}
+.site-nav>a.nav-github{padding:9px 12px;}
+.brand-label small{letter-spacing:.15em;}
+.site-nav-more{position:relative;color:#c5d5de;font-size:12px;font-weight:730;}
+.site-nav-more>summary{list-style:none;padding:10px 3px;cursor:pointer;white-space:nowrap;}
+.site-nav-more>summary::-webkit-details-marker{display:none;}
+.site-nav-more>summary span{font-size:15px;margin-left:2px;}
+.site-nav-more[open]>summary,.site-nav-more>summary:hover{color:#fff;}
+.site-nav-more>summary:focus-visible{outline:2px solid var(--ui-focus);border-radius:5px;}
+.site-nav-popover{
+  position:absolute;z-index:100;right:0;top:calc(100% + 8px);
+  min-width:185px;padding:7px;background:var(--ui-surface);
+  border:1px solid var(--ui-stroke);border-radius:9px;
+  box-shadow:0 12px 35px rgba(0,0,0,.25);display:grid;gap:2px;
+}
+.site-nav-popover a{padding:11px 13px;border-radius:5px;color:var(--ui-copy)!important;font-size:12px;}
+.site-nav-popover a:hover,.site-nav-popover a:focus-visible{background:var(--ui-raised);color:var(--ui-text)!important;}
+.f1-theme-control{border-left:1px solid var(--ui-stroke);padding-left:11px;}
+.f1-theme-label{font-size:9px!important;letter-spacing:.055em;}
+.f1-theme-select{min-height:35px;border-radius:6px;}
+
+/* Consistent hierarchy, spacing and focus. */
+.hero{padding-block:58px 62px;}
+.hero h1{margin:20px 0 22px;}
+.hero-footnote{margin-top:24px;}
+.hero-visual{min-height:405px;}
+.race-center-section{padding:60px 0 62px;}
+.race-center-layout{gap:18px;}
+.rc-main,.rc-timing{border-radius:12px;}
+.rc-primary{min-height:205px;}
+.rc-primary h3{margin:15px 0 10px;}
+.passport-main,.demo-main,.standings-main{padding-top:44px;}
+.passport-main h1,.demo-main h1,.standings-main h1{margin:14px 0 16px;}
+.passport-intro{margin-bottom:17px;}
+.passport-controls{margin-top:19px;}
+.passport-disclaimer{margin:16px 0;}
+.standings-hero{gap:20px;}
+.standings-controls{margin-top:20px;}
+.standings-hero-panel{padding:17px 19px;border-radius:8px;}
+.standings-hero-panel strong{font-size:13px;}
+.standings-hero-panel span:last-child{font-size:11px;}
+:where(button,a,input,select,summary):focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px;}
+:where(button,a,input,select)[disabled]{cursor:not-allowed;}
+.button-primary{color:#141b25;}
+a:not(.button){text-underline-offset:3px;}
+
+/* Track zoom and spacious full-screen viewer. */
+.track-zoom-inline{
+  border:1px solid var(--ui-stroke);border-radius:7px;
+  background:var(--ui-raised);color:var(--ui-text);
+  min-height:41px;padding:9px 14px;font-size:12px;font-weight:760;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;
+}
+.track-zoom-inline:hover{border-color:var(--ui-teal);background:var(--ui-surface);}
+.track-zoom-inline:disabled{opacity:.45;}
+.passport-map-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.passport-track-caption{text-align:left;}
+.race-card-actions{display:flex;align-items:center;gap:12px;margin-top:auto;flex-wrap:wrap;}
+.race-card-actions .race-expand{margin-top:0;}
+.race-zoom-button{
+  border:1px solid var(--ui-stroke);border-radius:5px;
+  color:var(--ui-link);font-size:11px;font-weight:800;
+  background:transparent;padding:7px 10px;cursor:pointer;
+}
+.race-zoom-button:hover{background:var(--ui-raised);border-color:var(--ui-teal);}
+.track-zoom-dialog{
+  width:min(980px,calc(100vw - 28px));max-width:980px;
+  max-height:calc(100dvh - 34px);padding:0;overflow:auto;
+  border:1px solid var(--ui-stroke);border-radius:15px;
+  background:var(--ui-surface);color:var(--ui-text);
+  box-shadow:0 30px 100px rgba(0,0,0,.50);
+}
+.track-zoom-dialog::backdrop{background:rgba(5,11,19,.80);backdrop-filter:blur(5px);}
+.track-zoom-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 22px;border-bottom:1px solid var(--ui-stroke);}
+.track-zoom-kicker{font-size:10px;color:var(--ui-teal);font-weight:840;letter-spacing:.12em;}
+.track-zoom-heading h2{font-size:clamp(20px,2.8vw,30px);margin:4px 0 0;letter-spacing:-.045em;color:var(--ui-text);}
+.track-zoom-close{min-height:38px;background:var(--ui-raised);border:1px solid var(--ui-stroke);border-radius:6px;color:var(--ui-text);padding:8px 12px;font-size:12px;cursor:pointer;}
+.track-zoom-stage.race-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;place-items:center;width:calc(100% - 40px);height:min(60vh,510px);
+  min-height:260px;margin:20px auto 0;padding:0;border:1px solid var(--ui-stroke);
+  background:radial-gradient(ellipse at center,var(--ui-raised),var(--ui-surface));
+  border-radius:10px;touch-action:none;cursor:default;
+}
+.track-zoom-stage.race-card.is-zoomed{cursor:grab;}
+.track-zoom-stage.race-card.is-zoomed:active{cursor:grabbing;}
+.track-zoom-stage .circuit-art{
+  height:100%;width:100%;margin:0;padding:0;
+  background-size:contain;background-position:center;background-repeat:no-repeat;
+  will-change:transform;transition:transform .12s ease-out;
+  pointer-events:none;
+}
+.track-zoom-toolbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 20px 0;}
+.track-zoom-toolbar button{
+  min-width:42px;min-height:42px;border-radius:7px;
+  border:1px solid var(--ui-stroke);background:var(--ui-raised);color:var(--ui-text);
+  cursor:pointer;font-size:20px;
+}
+.track-zoom-toolbar button:disabled{opacity:.4;cursor:default;}
+.track-zoom-toolbar button.track-zoom-reset{font-size:12px;padding:0 16px;}
+.track-zoom-value{min-width:63px;text-align:center;font-size:15px;font-weight:820;font-variant-numeric:tabular-nums;}
+.track-zoom-help{color:var(--ui-copy);text-align:center;font-size:12px;line-height:1.7;padding:0 20px 16px;margin:12px auto 0;}
+
+/* Unified dark palette; retain warm coral racing accents and teal secondary cues. */
+:root:not([data-theme=light]) .race-center-section{background:#0e1722;}
+:root:not([data-theme=light]) .rc-main,
+:root:not([data-theme=light]) .rc-timing,
+:root:not([data-theme=light]) .passport-visual,
+:root:not([data-theme=light]) .passport-info,
+:root:not([data-theme=light]) .standings-highlight,
+:root:not([data-theme=light]) .standings-table-wrap,
+:root:not([data-theme=light]) .standings-credits{
+  background:var(--ui-surface);border-color:var(--ui-stroke);
+}
+
+/* Complete light mode. Every major page surface changes together. */
+:root[data-theme=light] body{background:var(--ui-page)!important;color:var(--ui-text)!important;}
+:root[data-theme=light] .site-header,
+:root[data-theme=light] .site-nav{background:#fff!important;border-color:var(--ui-stroke)!important;}
+:root[data-theme=light] .site-nav-more{color:var(--ui-text)!important;}
+:root[data-theme=light] .site-nav-more>summary,
+:root[data-theme=light] .site-nav-more[open]>summary{color:var(--ui-text)!important;}
+:root[data-theme=light] .site-nav a.nav-github{background:#e8f0f5!important;color:#1b4259!important;border-color:#b3c6d4!important;}
+:root[data-theme=light] .menu-button{background:#edf3f8!important;border-color:var(--ui-stroke)!important;}
+:root[data-theme=light] .menu-button span{background:var(--ui-text)!important;}
+:root[data-theme=light] .brand-label small{color:#536e7f!important;}
+:root[data-theme=light] .hero,
+:root[data-theme=light] .race-center-section,
+:root[data-theme=light] .section-season,
+:root[data-theme=light] .section-start,
+:root[data-theme=light] .section,
+:root[data-theme=light] .community-layout,
+:root[data-theme=light] .passport-main,
+:root[data-theme=light] .demo-main,
+:root[data-theme=light] .standings-main{
+  background:var(--ui-page)!important;color:var(--ui-text)!important;
+}
+:root[data-theme=light] .hero-visual{
+  background:radial-gradient(ellipse at center,#dce9f2,#f7fafc)!important;
+  border-color:var(--ui-stroke)!important;box-shadow:0 12px 30px rgba(25,55,77,.10);
+}
+:root[data-theme=light] .visual-topline,
+:root[data-theme=light] .visual-bottomline,
+:root[data-theme=light] .visual-stat .v-label,
+:root[data-theme=light] .visual-stat .v-note{color:#38596d!important;}
+:root[data-theme=light] .visual-stat{background:rgba(255,255,255,.94)!important;border-color:var(--ui-stroke)!important;}
+:root[data-theme=light] .visual-stat strong{color:#18384b!important;}
+:root[data-theme=light] .signal-band,
+:root[data-theme=light] .signal-inner{background:#e1ebf3!important;color:#344f64!important;border-color:var(--ui-stroke)!important;}
+:root[data-theme=light] .band-divider{color:#bf554a!important;}
+:root[data-theme=light] .feature-card,
+:root[data-theme=light] .calendar-toolbar,
+:root[data-theme=light] .calendar-footer,
+:root[data-theme=light] .race-card,
+:root[data-theme=light] .world-times,
+:root[data-theme=light] .world-featured,
+:root[data-theme=light] .world-countdown,
+:root[data-theme=light] .world-time-card,
+:root[data-theme=light] .world-session-list,
+:root[data-theme=light] .architecture-panel,
+:root[data-theme=light] .timeline-card,
+:root[data-theme=light] .terminal,
+:root[data-theme=light] .start-grid,
+:root[data-theme=light] .resource-rail,
+:root[data-theme=light] .contribution-route,
+:root[data-theme=light] .standings-hero-panel,
+:root[data-theme=light] .standings-highlight,
+:root[data-theme=light] .standings-table-wrap,
+:root[data-theme=light] .standings-credits,
+:root[data-theme=light] .standings-year-card,
+:root[data-theme=light] .history-chart-panel,
+:root[data-theme=light] .history-focus,
+:root[data-theme=light] .history-legend-item,
+:root[data-theme=light] .passport-visual,
+:root[data-theme=light] .passport-info,
+:root[data-theme=light] .passport-facts div,
+:root[data-theme=light] .passport-index-item,
+:root[data-theme=light] .passport-disclaimer,
+:root[data-theme=light] .data-panel,
+:root[data-theme=light] .notice,
+:root[data-theme=light] .historical-library,
+:root[data-theme=light] .showcase-grid>div,
+:root[data-theme=light] .session-bar,
+:root[data-theme=light] .metric,
+:root[data-theme=light] .compare-section,
+:root[data-theme=light] .detail-panel,
+:root[data-theme=light] .chart-box,
+:root[data-theme=light] .next-steps,
+:root[data-theme=light] .source-tag,
+:root[data-theme=light] .circuit-details,
+:root[data-theme=light] .demo-tabs,
+:root[data-theme=light] .v03-grid>div,
+:root[data-theme=light] .moment-activity{
+  background:var(--ui-surface)!important;
+  border-color:var(--ui-stroke)!important;
+  color:var(--ui-text)!important;
+}
+:root[data-theme=light] .rc-main,
+:root[data-theme=light] .rc-timing,
+:root[data-theme=light] .rc-track-card,
+:root[data-theme=light] .standings-promo-inner{background:#fff!important;border-color:var(--ui-stroke)!important;}
+:root[data-theme=light] .passport-visual{background:radial-gradient(circle at center,#e1eaf2,#fff 78%)!important;}
+:root[data-theme=light] .world-compare,
+:root[data-theme=light] .world-session-row,
+:root[data-theme=light] .rc-session,
+:root[data-theme=light] .passport-session,
+:root[data-theme=light] .standings-table td{border-color:#d3dfe8!important;}
+:root[data-theme=light] .hero h1,
+:root[data-theme=light] .section h2,
+:root[data-theme=light] .section h3,
+:root[data-theme=light] .feature-card h3,
+:root[data-theme=light] .feature-card p,
+:root[data-theme=light] .passport-main h1,
+:root[data-theme=light] .passport-main h2,
+:root[data-theme=light] .passport-main h3,
+:root[data-theme=light] .standings-main h1,
+:root[data-theme=light] .standings-main h2,
+:root[data-theme=light] .standings-main h3,
+:root[data-theme=light] .demo-main h1,
+:root[data-theme=light] .demo-main h2,
+:root[data-theme=light] .demo-main h3,
+:root[data-theme=light] .rc-time,
+:root[data-theme=light] .rc-primary h3,
+:root[data-theme=light] .rc-location strong,
+:root[data-theme=light] .world-featured-time,
+:root[data-theme=light] .world-featured-date,
+:root[data-theme=light] .world-countdown-value,
+:root[data-theme=light] .world-time-value,
+:root[data-theme=light] .world-time-date,
+:root[data-theme=light] .world-session-date,
+:root[data-theme=light] .race-card h3,
+:root[data-theme=light] .race-start-time,
+:root[data-theme=light] .standings-name,
+:root[data-theme=light] .standings-leader-grid strong,
+:root[data-theme=light] .standings-year-card strong,
+:root[data-theme=light] .standings-year-card span,
+:root[data-theme=light] .metric strong,
+:root[data-theme=light] .source-tag strong,
+:root[data-theme=light] .passport-facts dd{
+  color:var(--ui-text)!important;
+}
+:root[data-theme=light] .eyebrow,
+:root[data-theme=light] .section-label,
+:root[data-theme=light] .feature-type,
+:root[data-theme=light] .feature-num,
+:root[data-theme=light] .passport-subtitle,
+:root[data-theme=light] .standings-kicker{color:#994237!important;}
+:root[data-theme=light] .hero-intro,
+:root[data-theme=light] .rc-primary p,
+:root[data-theme=light] .rc-disclaimer,
+:root[data-theme=light] .rc-session-name,
+:root[data-theme=light] .rc-session-time,
+:root[data-theme=light] .rc-time-city,
+:root[data-theme=light] .passport-main p,
+:root[data-theme=light] .passport-top,
+:root[data-theme=light] .passport-facts dt,
+:root[data-theme=light] .passport-venue,
+:root[data-theme=light] .passport-session span,
+:root[data-theme=light] .passport-all-heading p,
+:root[data-theme=light] .standings-main p,
+:root[data-theme=light] .standings-table-meta,
+:root[data-theme=light] .standings-team-name,
+:root[data-theme=light] .standings-hero-panel span,
+:root[data-theme=light] .standings-hero-panel strong,
+:root[data-theme=light] .history-intro,
+:root[data-theme=light] .history-axis-help,
+:root[data-theme=light] .history-focus label,
+:root[data-theme=light] .history-focus p,
+:root[data-theme=light] .history-status,
+:root[data-theme=light] .history-legend-item,
+:root[data-theme=light] .demo-main p,
+:root[data-theme=light] .data-quality-text,
+:root[data-theme=light] .library-caveat,
+:root[data-theme=light] .load-status,
+:root[data-theme=light] .calendar-summary,
+:root[data-theme=light] .calendar-footer,
+:root[data-theme=light] .race-card .circuit-city,
+:root[data-theme=light] .race-start-label,
+:root[data-theme=light] .world-time-location,
+:root[data-theme=light] .world-time-label,
+:root[data-theme=light] .world-session-name,
+:root[data-theme=light] .feature-card p,
+:root[data-theme=light] .start-copy p,
+:root[data-theme=light] .terminal-head,
+:root[data-theme=light] .footer-links p{
+  color:var(--ui-copy)!important;
+}
+:root[data-theme=light] .standings-inline-source span{color:#a7473d!important;}
+:root[data-theme=light] .standings-credits,
+:root[data-theme=light] .standings-credits-label strong,
+:root[data-theme=light] .standings-credits h3{color:var(--ui-text)!important;}
+:root[data-theme=light] .standings-credits p,
+:root[data-theme=light] .standings-credits-label span,
+:root[data-theme=light] #standings-source-details>summary{color:var(--ui-copy)!important;}
+:root[data-theme=light] .rc-weekend-label,
+:root[data-theme=light] #passport-sprint,
+:root[data-theme=light] .race-badge{background:#fce5e0!important;color:#9e382f!important;}
+:root[data-theme=light] .standings-table th{background:#e8eff6!important;color:#37556b!important;}
+:root[data-theme=light] .standings-table tr:nth-child(even){background:#f3f7fb!important;}
+:root[data-theme=light] .standings-table tr:hover{background:#e9f2fa!important;}
+:root[data-theme=light] .standings-table td{color:#28465a!important;}
+:root[data-theme=light] .standings-points-track{background:#d6e2eb!important;}
+:root[data-theme=light] .history-mode{background:#e3ebf3!important;}
+:root[data-theme=light] .history-mode button.selected{background:#c8dce9!important;color:#17384c!important;}
+:root[data-theme=light] .footer,
+:root[data-theme=light] .footer-main,
+:root[data-theme=light] .footer-bottom{background:#e4edf5!important;color:#345366!important;border-color:#c2d2df!important;}
+:root[data-theme=light] .footer a{color:#185a78!important;}
+:root[data-theme=light] .race-card.is-selected{background:#fcebe5!important;border-color:#bd5349!important;}
+:root[data-theme=light] .passport-index-item.active,
+:root[data-theme=light] .standings-year-card.active{background:#fff2ee!important;border-color:#bd5349!important;}
+:root[data-theme=light] .button-outline,
+:root[data-theme=light] .race-expand{color:#175f7a!important;border-color:#8ca9bd!important;}
+:root[data-theme=light] .button-primary{background:#c45143!important;color:#fff!important;border-color:#c45143!important;}
+:root[data-theme=light] .button-primary:hover{background:#a93e34!important;}
+:root[data-theme=light] select,
+:root[data-theme=light] input:not([type=checkbox]):not([type=range]),
+:root[data-theme=light] textarea{background:#fff!important;border-color:#8eacbf!important;color:#14354c!important;}
+:root[data-theme=light] .track-zoom-dialog{
+  background:#fff!important;color:#19364a!important;border-color:#bfd0dd!important;
+}
+
+/* Charts and typography stay legible at smaller widths. */
+@media(max-width:1190px) and (min-width:821px){
+  .header-inner{gap:10px;}
+  .site-nav{gap:9px;}
+  .site-nav>a{font-size:11px;}
+  .brand-label{font-size:14px;}
+}
+@media(max-width:1040px) and (min-width:821px){
+  .f1-theme-label{display:none;}
+  .site-nav-more>summary{padding:7px 1px;}
+}
+@media(max-width:820px){
+  .site-nav{top:67px;gap:8px;}
+  .site-nav-more{width:100%;}
+  .site-nav-more>summary{padding:8px 0;}
+  .site-nav-popover{position:static;margin:5px 0 0;box-shadow:none;min-width:0;}
+  .f1-theme-control{border:0;border-top:1px solid var(--ui-stroke);padding:12px 0 3px;}
+  .hero{padding-block:45px 50px;}
+  .hero-visual{min-height:0;}
+  .passport-nav,.standings-nav,.demo-nav{justify-content:flex-start;flex-wrap:wrap;gap:9px 14px;}
+  .header-inner:has(.passport-nav),.header-inner:has(.standings-nav),.header-inner:has(.demo-nav){
+    flex-wrap:wrap;justify-content:flex-start;padding-block:10px;
+  }
+}
+@media(max-width:560px){
+  .race-center-section{padding:42px 0;}
+  .rc-main,.rc-timing{padding:17px;}
+  .track-zoom-head{padding:14px 15px;}
+  .track-zoom-stage.race-card{width:calc(100% - 24px);height:min(52vh,360px);margin:12px auto 0;min-height:235px;}
+  .track-zoom-toolbar{gap:8px;}
+  .track-zoom-help{font-size:11px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .track-zoom-stage .circuit-art{transition:none;}
+}
