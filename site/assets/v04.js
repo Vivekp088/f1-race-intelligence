@@ -76,6 +76,7 @@
       intro.textContent = "All scheduled 2027 Grands Prix are now in the past. Explore the season archive and historical race analysis.";
       $("rc-countdown").textContent = "Season completed";
       $("rc-track").setAttribute("data-round","0");
+      $("rc-zoom").disabled=true;
       $("rc-track").setAttribute("aria-label","No upcoming 2027 circuit");
       $("rc-venue").textContent = "No next scheduled race";
       $("rc-sprint").textContent = "2027 ARCHIVE";
@@ -95,6 +96,9 @@
     // The drawing uses fixed reviewed stylesheet selectors by numeric round.
     // Track IDs never enter a dynamic image/source URL.
     $("rc-track").setAttribute("data-round",String(race.round));
+    $("rc-zoom").setAttribute("data-round",String(race.round));
+    $("rc-zoom").setAttribute("data-track-name",race.name + " Grand Prix");
+    $("rc-zoom").disabled=false;
     $("rc-track").setAttribute("aria-label","Reviewed circuit outline for " + race.name);
     $("rc-city").textContent = selectedCity.label + " · Race start";
     $("rc-time").textContent = raceTime.weekday + ", " + raceTime.month + " " + raceTime.day +
