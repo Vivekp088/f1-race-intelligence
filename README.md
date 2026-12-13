@@ -115,7 +115,7 @@ Browse the **2027 Calendar & FIA Rules** page in the Streamlit app for all 24 ra
 - [Version-controlled Wiki source](wiki/Home.md) — including [[2027 Calendar]], [[FIA Rulebook]] and architecture diagrams
 - [Wiki publishing instructions](wiki/README.md) — GitHub's separate Wiki must be initialized once before publishing these pages
 
-The weekly source-review workflow checks the official calendar and FIA library, and flags possible calendar changes for **manual verification**. It does not silently edit official race dates or reproduce copyrighted regulations.
+The weekly source-review workflow checks the official calendar and FIA library, and flags possible calendar or regulation-revision changes for **manual verification**. It does not silently edit official race dates or reproduce copyrighted regulations.
 
 ## Open-source development
 
