@@ -21,7 +21,6 @@ import time
 from urllib.request import Request, urlopen
 
 from PIL import Image
-import cairosvg
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "site" / "standings" / "team-logos.js"
@@ -113,6 +112,8 @@ def clear_solid_backdrop(image: Image.Image) -> tuple[Image.Image, bool, float]:
 
 def decode_image(raw: bytes, ext: str) -> Image.Image:
     if ext == "svg":
+        # CairoSVG is a build-only dependency, not required by the app/test environment.
+        import cairosvg
         # Render the actual official SVG at a crisp, fixed high resolution.
         # This is a presentation raster only; the source remains genuine SVG.
         raster = cairosvg.svg2png(bytestring=raw, output_width=MAX_SIDE)
