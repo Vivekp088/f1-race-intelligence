@@ -5,7 +5,7 @@ import streamlit as st
 from components.f1tv_connection import render as f1tv_connection
 from components.live_connection import render as live_connection
 from services.fastf1_service import get_schedule, load_fastf1
-from views import dashboard, race_replay, telemetry, strategy, openf1_pages, driver_analysis, desktop_bridge, command_center, f1tv_pitwall, watch_replay, project_guide
+from views import dashboard, race_replay, telemetry, strategy, openf1_pages, driver_analysis, desktop_bridge, command_center, f1tv_pitwall, watch_replay, project_guide, season_calendar
 
 st.set_page_config(page_title='F1 Race Intelligence', page_icon='🏎️', layout='wide')
 st.markdown('''<style>
@@ -56,7 +56,9 @@ if selection and page in fast_pages:
         st.caption(f"SELECTED · {selection[0]} / {session.event['EventName']} / {session.name} · Historical FastF1")
     except Exception as exc:
         st.error(f'Session unavailable: {exc}. Try another completed session.')
-if page == 'Guide & Data Flow':
+if page == '2027 Season Calendar':
+    season_calendar.render()
+elif page == 'Guide & Data Flow':
     project_guide.render()
 elif page == 'Watch & Replay':
     watch_replay.render()
