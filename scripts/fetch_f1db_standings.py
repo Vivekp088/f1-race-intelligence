@@ -17,6 +17,7 @@ import csv
 from datetime import datetime, timezone
 import io
 import json
+import os
 from pathlib import Path
 import tarfile
 import zipfile
@@ -39,10 +40,17 @@ MAX_BYTES = 80_000_000
 
 
 def fetch_bytes(url: str) -> bytes:
-    request = Request(url, headers={
+    headers = {
         "User-Agent": USER_AGENT,
         "Accept": "application/vnd.github+json" if url == API else "application/octet-stream",
-    })
+    }
+    # GitHub's unauthenticated shared-runner IP quota is unreliable. The
+    # workflow's scoped read-only GITHUB_TOKEN is used ONLY for the GitHub
+    # release metadata API; never forward it to downloaded asset URLs.
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if url == API and token:
+        headers["Authorization"] = "Bearer " + token
+    request = Request(url, headers=headers)
     with urlopen(request, timeout=60) as response:
         if response.status != 200:
             raise ValueError(f"Upstream released asset returned HTTP {response.status}")
