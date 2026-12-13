@@ -6,6 +6,7 @@ Find setup instructions, feature explanations, architecture diagrams, and develo
 
 | Guide | What it covers |
 | --- | --- |
+| [Historical demo](historical-demo.md) | Public browser explorer and Streamlit deployment | Everyone |
 | [Project website](website.md) | Public homepage, local preview, and publishing |
 | [Install and run](getting-started.md) | First launch and a completed-race walkthrough |
 | [Platform support](platforms.md) | Windows, macOS, Linux, Docker, and virtual machines |
