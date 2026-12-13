@@ -27,6 +27,13 @@ class LogoNormalizationTests(unittest.TestCase):
         self.assertEqual(result.getpixel((16, 16)), (251, 251, 251, 255))
         self.assertEqual(image.getpixel((0, 0))[3], 255, "Original must not be mutated")
 
+    def test_solid_original_is_never_made_invisible(self):
+        original = Image.new("RGBA", (32, 32), (10, 190, 112, 255))
+        result, changed, fraction = clear_solid_backdrop(original)
+        self.assertFalse(changed)
+        self.assertEqual(fraction, 1.0)
+        self.assertEqual(result.getpixel((0, 0)), (10, 190, 112, 255))
+
     def test_transparent_art_is_preserved(self):
         image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
         for y in range(9, 23):
