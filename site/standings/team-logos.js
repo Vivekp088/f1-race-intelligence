@@ -93,7 +93,7 @@
   ],
   cadillac:[
    record(2026,2026,"Cadillac Formula 1 Team",
-     "Cadillac_Formula_1_Team_logo.png",{license:"PD-textlogo",shape:"portrait"})
+     "Cadillac_Formula_1_Team_logo.png",{license:"CC0",shape:"portrait"})
   ],
   "racing-point":[
    record(2019,2020,"BWT Racing Point F1 Team",
