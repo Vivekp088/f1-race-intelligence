@@ -183,6 +183,11 @@
     url.searchParams.delete("year");
     url.searchParams.delete("country");
     url.searchParams.set("race", current?.raceValue || $("race-select").value);
+    url.searchParams.set("open", "1");
+    const lap = number($("moment-lap")?.value);
+    if (Number.isInteger(lap) && lap >= 1 && lap <= 200) url.searchParams.set("lap", String(lap));
+    else url.searchParams.delete("lap");
+    url.hash = "";
     if ($("driver-first").value && $("driver-second").value) {
       url.searchParams.set("drivers", $("driver-first").value + "," + $("driver-second").value);
     } else url.searchParams.delete("drivers");
@@ -264,7 +269,10 @@
     if (root.F1DemoMoments) {
       root.F1DemoMoments.render(state, first, second, cleanLaps(state.laps, state.events));
     }
-    $("pace-note").textContent = "Clean laps: excludes published pit-out laps, laps >115% of that driver's median, " +
+    const cautionNote = state.detailsLoaded === false
+      ? "Race control is unloaded, so flagged laps may be included. "
+      : state.warnings.includes("Race control unavailable") ? "Race control is unavailable, so flagged laps may be included. " : "";
+    $("pace-note").textContent = cautionNote + "Clean laps: excludes published pit-out laps, laps >115% of that driver's median, " +
       "and explicitly lap-numbered flagged events. Still affected by traffic, fuel and other missing conditions.";
     $("tyre-note").textContent = "Estimated stint trend is a simple line fit to recorded clean laps (minimum five). " +
       "Stint lap ≠ absolute tyre age. Fuel, track evolution and traffic are not corrected.";
@@ -280,7 +288,9 @@
       + completeSectors + " with all sectors · " + trapSpeeds + " with published speed-trap values · "
       + state.stints.length + " stints · " + state.events.length + " race-control messages · "
       + pitCount + " pit records.";
-    $("quality-warning").textContent = state.warnings.length
+    $("quality-warning").textContent = state.detailsLoaded === false
+      ? "Optional race events and stints are unloaded. Pace summaries have not been screened against race-control flags."
+      : state.warnings.length
       ? "Provider warnings: " + state.warnings.join("; ")
       : "Optional resources requested successfully; individual fields may still be missing.";
     const filter = $("story-filter");
@@ -302,6 +312,14 @@
       const heading = dom("strong", (event.lap ? "Lap " + event.lap : "Lap unknown")
         + " · " + event.type + " · " + formatTime(event.date));
       li.append(heading, dom("span", event.description), dom("small", event.source));
+      if (root.F1DemoMoments && [...$("moment-lap").options].some(option => Number(option.value) === event.lap)) {
+        const jump = dom("a", "Inspect lap " + event.lap);
+        jump.href = "#moment-heading";
+        jump.addEventListener("click", () => {
+          if (root.F1DemoMoments.selectLap(event.lap)) shareUrl();
+        });
+        li.append(jump);
+      }
       list.append(li);
     }
     $("story-note").textContent = filtered.length
@@ -380,6 +398,6 @@
       download(csv(data, keys), "f1-" + mode + ".csv", "text/csv;charset=utf-8");
     });
   }
-  Object.assign(api, {init, render, recordRace, applyPreferredDrivers});
+  Object.assign(api, {init, render, recordRace, applyPreferredDrivers, shareUrl});
   root.F1DemoV03 = api;
 }(typeof window !== "undefined" ? window : {}));

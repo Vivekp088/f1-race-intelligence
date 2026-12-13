@@ -130,7 +130,27 @@ def build() -> Path:
         if demo_html.count(literal) != 1:
             raise ValueError(f"Demo must reference {asset} exactly once.")
         demo_html = demo_html.replace(literal,f'{attribute}="{asset}?v={digest}"')
-    demo_page.write_text(demo_html, encoding="utf-8")
+    details_slot = "<!-- @WORKSPACE_DETAILS@ -->"
+    demo_page.write_text(demo_html.replace(details_slot, ""), encoding="utf-8")
+
+    # Serve a second entry point using the same race UI and fingerprinted code.
+    workspace = demo_html.replace(
+        "Historical Race Demo · F1 Race Intelligence", "Race Workspace · F1 Race Intelligence"
+    ).replace("HISTORICAL EXPLORER", "RACE WORKSPACE").replace(
+        "Explore a <em>real race.</em>", "Race <em>Workspace.</em>"
+    ).replace(" in a free open-source demo.", " in the browser.")
+    workspace = workspace.replace(
+        details_slot,
+        '<div class="data-panel">'
+        '<button id="load-details" class="button button-outline" type="button">Load race events and stints</button>'
+        '<p id="details-status" class="chart-note" role="status">'
+        'Load optional data to see race control, pit stops and tyre stints.</p></div>',
+    )
+    for asset in ("demo.css", "library.js", "moments.js", "v03.js", "demo.js"):
+        workspace = workspace.replace(f'"./{asset}?v=', f'"../demo/{asset}?v=')
+    workspace_page = OUTPUT / "app" / "index.html"
+    workspace_page.parent.mkdir(exist_ok=True)
+    workspace_page.write_text(workspace, encoding="utf-8")
 
     # Circuit Passport reuses exactly the same reviewed 2027 calendar and fixed
     # asset mappings. Do not fetch or interpolate unreviewed circuit art URLs.
@@ -198,7 +218,7 @@ def build() -> Path:
         "assets/mark.svg", "assets/data-universe.svg",
         "assets/session-timeline.svg", "data/calendar_2027.json",
         "data/f1-2027-weekends.ics",
-        "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
+        "app/index.html", "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
         "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
         "standings/index.html", "standings/standings.js", "standings/standings.css",
         "standings/history.js", "standings/team-logos.js",

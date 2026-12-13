@@ -94,7 +94,10 @@
       if (!response.ok) throw new Error("OpenF1 returned HTTP " + response.status + ". Choose another race or try again.");
       const payload = await response.json();
       if (!Array.isArray(payload)) throw new Error("OpenF1 returned an unexpected response format.");
-      responseCache.set(url.toString(), {data: payload, savedAt: Date.now()});
+      const cacheKey = url.toString();
+      responseCache.delete(cacheKey);
+      responseCache.set(cacheKey, {data: payload, savedAt: Date.now()});
+      if (responseCache.size > 96) responseCache.delete(responseCache.keys().next().value);
       return payload;
     } catch (error) {
       if (error.name === "AbortError") throw new Error("The provider request timed out. Try again.");
@@ -226,6 +229,46 @@
     $("events-empty").textContent = events.length ? "" : "Race-control messages were not published for this session.";
   }
 
+  async function fetchDetails(sessionKey) {
+    const details = {stints: [], events: [], pits: [], warnings: []};
+    const feeds = [
+      ["stints", "stints", "Stints"],
+      ["race_control", "events", "Race control"],
+      ["pit", "pits", "Pit records"]
+    ];
+    for (const [endpoint, field, label] of feeds) {
+      try {
+        details[field] = await request(endpoint, {session_key: sessionKey});
+      } catch (_) {
+        details.warnings.push(label + " unavailable");
+      }
+    }
+    return details;
+  }
+
+  const detailsButton = $("load-details");
+  async function loadDetails() {
+    if (!state || detailsButton.disabled || $("load-race").disabled) return;
+    const snapshot = state;
+    detailsButton.disabled = true;
+    $("load-race").disabled = true;
+    $("details-status").textContent = "Loading race control, pit stops and tyre stints…";
+    try {
+      const details = await fetchDetails(snapshot.session.session_key);
+      Object.assign(snapshot, details, {detailsLoaded: true});
+      $("metric-events").textContent = String(details.events.length + details.pits.length);
+      $("details-status").textContent = details.warnings.length
+        ? details.warnings.join(" · ") + ". Retry to check for missing records."
+        : "Optional race data loaded. Coverage varies by session.";
+      detailsButton.textContent = details.warnings.length ? "Retry missing race data" : "Race events and stints loaded";
+      renderComparison();
+      renderEvents();
+    } finally {
+      detailsButton.disabled = snapshot.detailsLoaded && !snapshot.warnings.length;
+      $("load-race").disabled = false;
+    }
+  }
+
   async function loadRace() {
     if ($("load-race").disabled) return;
     const chosenValue = $("race-select").value;
@@ -260,13 +303,15 @@
       setStatus("Loading recorded lap timing…", "loading");
       const laps = lapsFrom(await request("laps", {session_key:key}), drivers);
       if (!laps.length) throw new Error("The provider did not return usable lap timing.");
-      let stints = [], events = [], pits = [], warnings = [];
-      setStatus("Loading optional stints and race-control events…", "loading");
-      try { stints = await request("stints", {session_key:key}); } catch (_) { warnings.push("Stints unavailable"); }
-      try { events = await request("race_control", {session_key:key}); } catch (_) { warnings.push("Race control unavailable"); }
-      setStatus("Loading optional pit records…", "loading");
-      try { pits = await request("pit", {session_key:key}); } catch (_) { warnings.push("Pit records unavailable"); }
-      state = {raceValue: chosenValue, session, drivers, laps, stints, events, pits, warnings};
+      const details = detailsButton
+        ? {stints: [], events: [], pits: [], warnings: []}
+        : await fetchDetails(key);
+      state = {raceValue: chosenValue, session, drivers, laps, ...details, detailsLoaded: !detailsButton};
+      if (detailsButton) {
+        detailsButton.disabled = false;
+        detailsButton.textContent = "Load race events and stints";
+        $("details-status").textContent = "Load optional data to see race control, pit stops and tyre stints.";
+      }
       const meetingName = selectedOption && selectedOption.dataset &&
         selectedOption.dataset.meetingName ? selectedOption.dataset.meetingName : country + " Grand Prix";
       $("session-name").textContent = year + " " + meetingName;
@@ -274,13 +319,13 @@
       $("metric-drivers").textContent = String(drivers.length);
       $("metric-laps").textContent = String(laps.length);
       $("metric-fastest").textContent = timeValue(Math.min(...laps.map(x=>x.seconds)));
-      $("metric-events").textContent = String(events.length + pits.length);
+      $("metric-events").textContent = state.detailsLoaded ? String(details.events.length + details.pits.length) : "—";
       resetSelectors(drivers);
       renderComparison();
       renderEvents();
       if (window.F1DemoV03) window.F1DemoV03.recordRace(chosenValue);
       $("last-loaded").textContent = "Retrieved " + new Date().toLocaleString() + " · " +
-        (warnings.length ? warnings.join(" · ") : "All requested historical resources loaded") + " · Data source: OpenF1";
+        (details.warnings.length ? details.warnings.join(" · ") : "Recorded lap timing loaded") + " · Data source: OpenF1";
       $("demo-results").hidden = false;
       setStatus("Historical race loaded successfully. Scroll down to explore.", "success");
     } catch (error) {
@@ -299,8 +344,14 @@
   }
 
   $("load-race").addEventListener("click", loadRace);
+  if (detailsButton) detailsButton.addEventListener("click", loadDetails);
   $("driver-first").addEventListener("change", renderComparison);
   $("driver-second").addEventListener("change", renderComparison);
   if (window.F1DemoV03) window.F1DemoV03.init();
   if (window.F1DemoMoments) window.F1DemoMoments.init();
+  const shared = new URLSearchParams(location.search);
+  if (shared.get("open") === "1" &&
+      [...$("race-select").options].some(option => option.value === shared.get("race"))) {
+    loadRace();
+  }
 }());

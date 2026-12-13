@@ -58,3 +58,16 @@ seek or change drivers with the controls. When a feed is incomplete, timing,
 weather and strategy views continue displaying the records they can use. The
 telemetry chart displays individual traces even when the drivers' distance
 ranges do not support a comparison.
+
+## v0.5 Race Workspace preview
+
+The static site build provides a browser workspace at `/app/` with the same
+OpenF1 historical catalogue and comparison tools as the original demo.
+Visitors can browse seasons from 2023, load driver identities and lap timing,
+and request optional race-control, pit and stint records from the workspace.
+Event links jump to an available numbered lap, and shared links restore the
+race, pair of drivers and lap. The original `/demo/` route still works.
+
+The initial workspace uses OpenF1 as the browser data source. It does not
+prepublish race datasets or guarantee media and detailed telemetry coverage.
+The local Python dashboard remains available for FastF1 and local analysis.
