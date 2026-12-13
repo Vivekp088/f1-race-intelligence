@@ -52,6 +52,11 @@ test("2016-present snapshot guard and deep-link allowlist",()=>{
   assert.deepEqual(standings.findQuery("?year=2004&view=other",[2017,2016]),
     {year:2017,view:"drivers"});
   assert.equal(standings.teamColor("ferrari"),"#E8002D");
+  assert.equal(standings.teamColor("red-bull"),"#3671C6");
+  assert.equal(standings.teamColor("aston-martin"),"#269F80");
+  assert.equal(standings.teamColor("kick-sauber"),"#52A3B0");
+  assert.equal(standings.teamColor("racing-bulls"),"#4C83EC");
+
   assert.equal(standings.teamColor("not_listed"),"#7E96A9");
   assert.equal(standings.badgeLetters("Scuderia Ferrari"),"SF");
 });
@@ -78,8 +83,9 @@ function simulate(){
   const html=fs.readFileSync(path.join(root,"site/standings/index.html"),"utf8");
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
   const nodes=new Map(ids.map(id=>[id,new Element("div")]));
-  const requests=[],history=[];
+  const requests=[],history=[],chartRenders=[];
   const window={location:{search:"?year=2016&view=constructors"},
+    F1StandingHistory:{render(_data,year,kind){chartRenders.push({year,kind});}},
     history:{replaceState(_a,_b,v){history.push(v);}}};
   const document={getElementById:id=>nodes.get(id)||null,createElement:t=>new Element(t)};
   const context={window,document,URLSearchParams,Date,Intl,Number,String,JSON,Array,Map,Set,Object,Math,
@@ -89,7 +95,7 @@ function simulate(){
     }};
   vm.runInNewContext(fs.readFileSync(path.join(root,"site/standings/standings.js"),"utf8"),
     context,{filename:"standings.js",timeout:3000});
-  return {nodes,requests,history};
+  return {nodes,requests,history,chartRenders};
 }
 async function tick(){await new Promise(resolve=>setImmediate(resolve));}
 
@@ -106,8 +112,11 @@ test("browser UI respects historical year, constructors switch, gap display and 
   assert.equal(get("standings-body").children.length,3);
   assert.equal(get("standings-lead-gap").textContent,"+0.5");
   get("standings-search").value="Ferrari";
+  const beforeSearchChartRenders=env.chartRenders.length;
   get("standings-search").trigger("input");
   assert.equal(get("standings-body").children.length,1);
+  assert.equal(env.chartRenders.length,beforeSearchChartRenders,
+    "Typing a table filter must not reset the race-history chart and its selected drivers");
   get("standings-refresh").trigger("click");
   await tick();
   assert.equal(env.requests.length,2);
