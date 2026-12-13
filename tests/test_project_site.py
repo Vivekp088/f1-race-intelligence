@@ -38,13 +38,14 @@ class ProjectSiteTests(unittest.TestCase):
     def test_build_produces_expected_assets(self) -> None:
         expected = [
             "index.html", "404.html", "assets/site.css", "assets/site.js",
-            "assets/v04.css", "assets/v04.js",
+            "assets/v04.css", "assets/v04.js", "assets/theme.css", "assets/theme.js",
             "assets/mark.svg", "assets/data-universe.svg",
             "assets/session-timeline.svg", "data/calendar_2027.json",
             "data/f1-2027-weekends.ics", ".nojekyll",
             "demo/index.html", "demo/demo.css", "demo/demo.js", "demo/v03.js", "demo/moments.js", "demo/library.js",
             "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
             "standings/index.html", "standings/standings.css", "standings/standings.js",
+            "standings/history.js", "standings/team-logos.js",
             "assets/season-utils.js",
         ]
         for path in expected:
@@ -90,6 +91,8 @@ class ProjectSiteTests(unittest.TestCase):
             ("assets/v04.js", "src"),
             ("assets/v04.css", "href"),
             ("assets/site.css", "href"),
+            ("assets/theme.css", "href"),
+            ("assets/theme.js", "src"),
         ):
             digest = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
             self.assertIn(f'{attribute}="{asset}?v={digest}"', self.html)
@@ -143,10 +146,11 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("NOT LIVE DATA", self.html)
         self.assertIn("not a live race stream", self.html)
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
-        self.assertRegex(scripts[0], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[1], r"^assets/site\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[2], r"^assets/v04\.js\?v=[0-9a-f]{12}$")
-        self.assertEqual(len(scripts), 3)
+        self.assertRegex(scripts[0], r"^assets/theme\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[1], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[2], r"^assets/site\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[3], r"^assets/v04\.js\?v=[0-9a-f]{12}$")
+        self.assertEqual(len(scripts), 4)
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)
@@ -182,6 +186,8 @@ class ProjectSiteTests(unittest.TestCase):
         )
         for attribute, asset in (
             ("href", "../assets/site.css"),
+            ("href", "../assets/theme.css"),
+            ("src", "../assets/theme.js"),
             ("src", "../assets/season-utils.js"),
             ("href", "./circuits.css"),
             ("src", "./circuits.js"),
@@ -201,6 +207,10 @@ class ProjectSiteTests(unittest.TestCase):
         page = (OUTPUT / "standings/index.html").read_text(encoding="utf-8")
         for attribute, asset in (
             ("href", "../assets/site.css"),
+            ("href", "../assets/theme.css"),
+            ("src", "../assets/theme.js"),
+            ("src", "./team-logos.js"),
+            ("src", "./history.js"),
             ("href", "./standings.css"),
             ("src", "./standings.js"),
         ):
@@ -209,10 +219,19 @@ class ProjectSiteTests(unittest.TestCase):
             self.assertIn(f'{attribute}="{asset}?v={digest}"', page)
         for name in ("standings-year", "standings-drivers", "standings-constructors",
                      "standings-lead-gap", "standings-body", "standings-years",
-                     "standings-freshness"):
+                     "standings-freshness", "history-svg", "history-round",
+                     "history-legend", "logo-source-list"):
             self.assertIn(f'id="{name}"', page)
-        self.assertIn("CC BY-NC-SA 4.0", page)
-        self.assertIn("not official team logos", page.lower())
+        self.assertIn("CC BY 4.0", page)
+        self.assertIn("trademark", page.lower())
+
+    def test_light_dark_mode_assets_on_each_page(self) -> None:
+        for name in ("index.html", "circuits/index.html",
+                     "standings/index.html", "demo/index.html"):
+            with self.subTest(name=name):
+                page=(OUTPUT / name).read_text(encoding="utf-8")
+                self.assertIn("theme.css?v=",page)
+                self.assertIn("theme.js?v=",page)
 
     def test_circuit_passport_copy_is_accessible_and_not_technical(self) -> None:
         page = (OUTPUT / "circuits/index.html").read_text(encoding="utf-8")
