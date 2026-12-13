@@ -2,22 +2,24 @@
 
 These Markdown pages are the **canonical version-controlled source** for the GitHub Wiki. The GitHub Wiki is a separate Git repository and cannot be created through the normal GitHub repository contents API.
 
-## One-time activation
+## Publishing and synchronization
 
-1. Visit [the Wiki tab](https://github.com/Vivekp088/f1-race-intelligence/wiki).
-2. Click **Create the first page**.
-3. Save a page titled **Home**. GitHub now initializes its Wiki Git repository.
-4. Sign in to GitHub Git authentication on your computer if needed.
-5. From the project root, run:
+The GitHub Wiki is a separate Git repository. The repository owner must initialize it once from [the Wiki tab](https://github.com/Vivekp088/f1-race-intelligence/wiki) by creating a **Home** page.
+
+Once the Wiki is initialized, the [Publish GitHub Wiki](../.github/workflows/publish-wiki.yml) workflow synchronizes all maintained Markdown pages under `wiki/` when the default branch changes. It uses GitHub's short-lived Actions token and runs only on trusted pushes to `main`, not on pull requests. Contributor changes should be reviewed and merged first.
+
+The `README.md` in this directory is documentation for maintainers and is not copied into the published Wiki. Pages edited directly on GitHub that are not among the maintained source filenames are preserved.
+
+**Manual publish or fallback:** The owner can open the [Publish GitHub Wiki workflow](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/publish-wiki.yml) and select **Run workflow**. If GitHub refuses token-based Wiki publishing, use the local publisher below after authenticating Git with your GitHub account:
 
 ```bash
 python scripts/publish_wiki.py --dry-run
 python scripts/publish_wiki.py
 ```
 
-For Windows, use `.\.venv\Scripts\python.exe scripts\publish_wiki.py`.
+Windows: `.\\.venv\\Scripts\\python.exe scripts\\publish_wiki.py`.
 
-The script updates only the Markdown files present in `wiki/`; it leaves independently maintained Wiki pages untouched and does not request or write GitHub passwords. It uses Git's existing authentication and requires permission to edit the Wiki.
+No credentials should be committed to `wiki/`, and no personal access token is required for the local publisher if Git is already authenticated.
 
 ## Navigation
 
@@ -33,6 +35,6 @@ The script updates only the Markdown files present in `wiki/`; it leaves indepen
 
 ## Update policy
 
-When a calendar source changes, update **data/calendar_2027.json** and the corresponding `wiki/2027-Calendar.md` together, regenerate the .ics export, run tests, and review the official source. If the FIA releases a new regulation issue, review **data/fia_2027_reference.json** and **wiki/FIA-Rulebook.md** before editing. Re-run the Wiki publisher after merging the changes. Do not silently modify race dates based on unverified automated parsing.
+When a calendar source changes, update **data/calendar_2027.json** and the corresponding `wiki/2027-Calendar.md` together, regenerate the .ics export, run tests, and review the official source. If the FIA releases a new regulation issue, review **data/fia_2027_reference.json** and **wiki/FIA-Rulebook.md** before editing. The Wiki workflow automatically republishes the maintained pages after a push to `main`; use the manual publisher only if automation is unavailable. Do not silently modify race dates based on unverified automated parsing.
 
-The Wiki itself is not automatically published until the initial page has been created and the maintainer performs the publishing step.
+Check the [Wiki publishing workflow results](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/publish-wiki.yml) to confirm each synchronization succeeded.

@@ -112,8 +112,9 @@ Browse the **2027 Calendar & FIA Rules** page in the Streamlit app for all 24 ra
 
 - [Formula 1's official 2027 season calendar](https://www.formula1.com/en/racing/2027)
 - [FIA 2027 regulations library](https://www.fia.com/regulations/category/110)
-- [Version-controlled Wiki source](wiki/Home.md) — including [[2027 Calendar]], [[FIA Rulebook]] and architecture diagrams
-- [Wiki publishing instructions](wiki/README.md) — GitHub's separate Wiki must be initialized once before publishing these pages
+- [Version-controlled Wiki source](wiki/Home.md) — calendar, FIA rulebook, architecture diagrams and project guides
+- [Read the published GitHub Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) — season calendar, FIA references, platform setup and diagrams
+- [Wiki synchronization](wiki/README.md) — reviewed pages automatically publish after changes reach `main`
 
 The weekly source-review workflow checks the official calendar and FIA library, and flags possible calendar or regulation-revision changes for **manual verification**. It does not silently edit official race dates or reproduce copyrighted regulations.
 

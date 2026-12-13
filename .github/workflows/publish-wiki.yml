@@ -1,0 +1,67 @@
+name: Publish GitHub Wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wiki/**'
+      - '.github/workflows/publish-wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-github-wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Wiki source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Validate Wiki pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s wiki/Home.md
+          test -s wiki/_Sidebar.md
+          test -s wiki/2027-Calendar.md
+          test -s wiki/FIA-Rulebook.md
+          python scripts/publish_wiki.py --dry-run
+
+      - name: Publish version-controlled pages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Use the short-lived repository GitHub Actions token; never store credentials in the remote URL.
+          gh auth setup-git
+          target="$(mktemp -d)/wiki"
+          git clone --depth=1 "https://github.com/${GITHUB_REPOSITORY}.wiki.git" "$target"
+          git -C "$target" config user.name "github-actions[bot]"
+          git -C "$target" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          count=0
+          for source in wiki/*.md; do
+            name="$(basename "$source")"
+            [[ "$name" == 'README.md' ]] && continue
+            cp "$source" "$target/$name"
+            git -C "$target" add -- "$name"
+            count=$((count+1))
+          done
+          if [[ "$count" -lt 8 ]]; then
+            echo 'Expected Wiki source pages were not found.' >&2
+            exit 1
+          fi
+          if git -C "$target" diff --cached --quiet; then
+            echo 'Wiki already matches version-controlled pages.'
+            exit 0
+          fi
+          git -C "$target" commit -m "docs: synchronize F1 Race Intelligence Wiki"
+          git -C "$target" push origin HEAD
+          echo 'Published Wiki pages successfully.'
