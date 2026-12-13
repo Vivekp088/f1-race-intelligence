@@ -1,0 +1,184 @@
+{
+  "season": 2027,
+  "verified_on": "2026-12-12",
+  "last_reviewed": "2026-12-12",
+  "calendar_announcement": "2026-09-16",
+  "source": "https://www.formula1.com/en/racing/2027",
+  "fia_confirmation": "https://api.fia.com/news/2027-fia-formula-one-world-championship-calendar-announced",
+  "timezone_note": "Dates refer to local Grand Prix weekend dates. Exact session times and time zones are intentionally not inferred.",
+  "preseason_test": {
+    "location": "Bahrain",
+    "start_date": "2027-02-24",
+    "end_date": "2027-02-27"
+  },
+  "races": [
+    {
+      "round": 1,
+      "name": "Bahrain",
+      "start_date": "2027-03-12",
+      "end_date": "2027-03-14",
+      "sprint": true
+    },
+    {
+      "round": 2,
+      "name": "Saudi Arabia",
+      "start_date": "2027-03-19",
+      "end_date": "2027-03-21",
+      "sprint": false
+    },
+    {
+      "round": 3,
+      "name": "Australia",
+      "start_date": "2027-04-02",
+      "end_date": "2027-04-04",
+      "sprint": true
+    },
+    {
+      "round": 4,
+      "name": "Japan",
+      "start_date": "2027-04-09",
+      "end_date": "2027-04-11",
+      "sprint": true
+    },
+    {
+      "round": 5,
+      "name": "China",
+      "start_date": "2027-04-16",
+      "end_date": "2027-04-18",
+      "sprint": false
+    },
+    {
+      "round": 6,
+      "name": "Miami",
+      "start_date": "2027-04-30",
+      "end_date": "2027-05-02",
+      "sprint": false
+    },
+    {
+      "round": 7,
+      "name": "Canada",
+      "start_date": "2027-05-21",
+      "end_date": "2027-05-23",
+      "sprint": true
+    },
+    {
+      "round": 8,
+      "name": "Monaco",
+      "start_date": "2027-06-04",
+      "end_date": "2027-06-06",
+      "sprint": true
+    },
+    {
+      "round": 9,
+      "name": "Portugal",
+      "start_date": "2027-06-18",
+      "end_date": "2027-06-20",
+      "sprint": false
+    },
+    {
+      "round": 10,
+      "name": "Great Britain",
+      "start_date": "2027-07-02",
+      "end_date": "2027-07-04",
+      "sprint": true
+    },
+    {
+      "round": 11,
+      "name": "Austria",
+      "start_date": "2027-07-09",
+      "end_date": "2027-07-11",
+      "sprint": false
+    },
+    {
+      "round": 12,
+      "name": "Belgium",
+      "start_date": "2027-07-23",
+      "end_date": "2027-07-25",
+      "sprint": false
+    },
+    {
+      "round": 13,
+      "name": "Hungary",
+      "start_date": "2027-07-30",
+      "end_date": "2027-08-01",
+      "sprint": false
+    },
+    {
+      "round": 14,
+      "name": "Italy",
+      "start_date": "2027-09-03",
+      "end_date": "2027-09-05",
+      "sprint": true
+    },
+    {
+      "round": 15,
+      "name": "Spain",
+      "start_date": "2027-09-10",
+      "end_date": "2027-09-12",
+      "sprint": false
+    },
+    {
+      "round": 16,
+      "name": "Azerbaijan",
+      "start_date": "2027-09-24",
+      "end_date": "2027-09-26",
+      "sprint": false
+    },
+    {
+      "round": 17,
+      "name": "Türkiye",
+      "start_date": "2027-10-01",
+      "end_date": "2027-10-03",
+      "sprint": false
+    },
+    {
+      "round": 18,
+      "name": "Singapore",
+      "start_date": "2027-10-08",
+      "end_date": "2027-10-10",
+      "sprint": false
+    },
+    {
+      "round": 19,
+      "name": "United States",
+      "start_date": "2027-10-22",
+      "end_date": "2027-10-24",
+      "sprint": false
+    },
+    {
+      "round": 20,
+      "name": "Mexico",
+      "start_date": "2027-10-29",
+      "end_date": "2027-10-31",
+      "sprint": false
+    },
+    {
+      "round": 21,
+      "name": "Brazil",
+      "start_date": "2027-11-05",
+      "end_date": "2027-11-07",
+      "sprint": true
+    },
+    {
+      "round": 22,
+      "name": "Las Vegas",
+      "start_date": "2027-11-18",
+      "end_date": "2027-11-20",
+      "sprint": false
+    },
+    {
+      "round": 23,
+      "name": "Qatar",
+      "start_date": "2027-12-03",
+      "end_date": "2027-12-05",
+      "sprint": true
+    },
+    {
+      "round": 24,
+      "name": "Abu Dhabi",
+      "start_date": "2027-12-10",
+      "end_date": "2027-12-12",
+      "sprint": true
+    }
+  ]
+}
