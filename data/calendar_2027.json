@@ -1,11 +1,11 @@
 {
   "season": 2027,
-  "verified_on": "2026-12-12",
-  "last_reviewed": "2026-12-12",
+  "verified_on": "2026-12-13",
+  "last_reviewed": "2026-12-13",
   "calendar_announcement": "2026-09-16",
   "source": "https://www.formula1.com/en/racing/2027",
   "fia_confirmation": "https://api.fia.com/news/2027-fia-formula-one-world-championship-calendar-announced",
-  "timezone_note": "Dates refer to local Grand Prix weekend dates. Exact session times and time zones are intentionally not inferred.",
+  "timezone_note": "Official race start times are published in each venue's local time and converted from verified UTC instants; time zone rules may be revised before the event. Track images are CC BY 4.0 historical/reference layouts.",
   "preseason_test": {
     "location": "Bahrain",
     "start_date": "2027-02-24",
@@ -17,168 +17,291 @@
       "name": "Bahrain",
       "start_date": "2027-03-12",
       "end_date": "2027-03-14",
-      "sprint": true
+      "sprint": true,
+      "venue": "Sakhir",
+      "venue_timezone": "Asia/Bahrain",
+      "race_start_local": "2027-03-14T18:00",
+      "race_start_utc": "2027-03-14T15:00:00Z",
+      "track_id": "bahrain-1"
     },
     {
       "round": 2,
       "name": "Saudi Arabia",
       "start_date": "2027-03-19",
       "end_date": "2027-03-21",
-      "sprint": false
+      "sprint": false,
+      "venue": "Jeddah",
+      "venue_timezone": "Asia/Riyadh",
+      "race_start_local": "2027-03-21T21:00",
+      "race_start_utc": "2027-03-21T18:00:00Z",
+      "track_id": "jeddah-1"
     },
     {
       "round": 3,
       "name": "Australia",
       "start_date": "2027-04-02",
       "end_date": "2027-04-04",
-      "sprint": true
+      "sprint": true,
+      "venue": "Melbourne",
+      "venue_timezone": "Australia/Melbourne",
+      "race_start_local": "2027-04-04T15:00",
+      "race_start_utc": "2027-04-04T05:00:00Z",
+      "track_id": "melbourne-2"
     },
     {
       "round": 4,
       "name": "Japan",
       "start_date": "2027-04-09",
       "end_date": "2027-04-11",
-      "sprint": true
+      "sprint": true,
+      "venue": "Suzuka",
+      "venue_timezone": "Asia/Tokyo",
+      "race_start_local": "2027-04-11T15:00",
+      "race_start_utc": "2027-04-11T06:00:00Z",
+      "track_id": "suzuka-2"
     },
     {
       "round": 5,
       "name": "China",
       "start_date": "2027-04-16",
       "end_date": "2027-04-18",
-      "sprint": false
+      "sprint": false,
+      "venue": "Shanghai",
+      "venue_timezone": "Asia/Shanghai",
+      "race_start_local": "2027-04-18T15:00",
+      "race_start_utc": "2027-04-18T07:00:00Z",
+      "track_id": "shanghai-1"
     },
     {
       "round": 6,
       "name": "Miami",
       "start_date": "2027-04-30",
       "end_date": "2027-05-02",
-      "sprint": false
+      "sprint": false,
+      "venue": "Miami",
+      "venue_timezone": "America/New_York",
+      "race_start_local": "2027-05-02T16:00",
+      "race_start_utc": "2027-05-02T20:00:00Z",
+      "track_id": "miami-1"
     },
     {
       "round": 7,
       "name": "Canada",
       "start_date": "2027-05-21",
       "end_date": "2027-05-23",
-      "sprint": true
+      "sprint": true,
+      "venue": "Montréal",
+      "venue_timezone": "America/Toronto",
+      "race_start_local": "2027-05-23T15:00",
+      "race_start_utc": "2027-05-23T19:00:00Z",
+      "track_id": "montreal-6"
     },
     {
       "round": 8,
       "name": "Monaco",
       "start_date": "2027-06-04",
       "end_date": "2027-06-06",
-      "sprint": true
+      "sprint": true,
+      "venue": "Monte Carlo",
+      "venue_timezone": "Europe/Monaco",
+      "race_start_local": "2027-06-06T15:00",
+      "race_start_utc": "2027-06-06T13:00:00Z",
+      "track_id": "monaco-6"
     },
     {
       "round": 9,
       "name": "Portugal",
       "start_date": "2027-06-18",
       "end_date": "2027-06-20",
-      "sprint": false
+      "sprint": false,
+      "venue": "Portimão",
+      "venue_timezone": "Europe/Lisbon",
+      "race_start_local": "2027-06-20T15:00",
+      "race_start_utc": "2027-06-20T14:00:00Z",
+      "track_id": "portimao-1"
     },
     {
       "round": 10,
       "name": "Great Britain",
       "start_date": "2027-07-02",
       "end_date": "2027-07-04",
-      "sprint": true
+      "sprint": true,
+      "venue": "Silverstone",
+      "venue_timezone": "Europe/London",
+      "race_start_local": "2027-07-04T15:00",
+      "race_start_utc": "2027-07-04T14:00:00Z",
+      "track_id": "silverstone-8"
     },
     {
       "round": 11,
       "name": "Austria",
       "start_date": "2027-07-09",
       "end_date": "2027-07-11",
-      "sprint": false
+      "sprint": false,
+      "venue": "Spielberg",
+      "venue_timezone": "Europe/Vienna",
+      "race_start_local": "2027-07-11T15:00",
+      "race_start_utc": "2027-07-11T13:00:00Z",
+      "track_id": "spielberg-3"
     },
     {
       "round": 12,
       "name": "Belgium",
       "start_date": "2027-07-23",
       "end_date": "2027-07-25",
-      "sprint": false
+      "sprint": false,
+      "venue": "Spa-Francorchamps",
+      "venue_timezone": "Europe/Brussels",
+      "race_start_local": "2027-07-25T15:00",
+      "race_start_utc": "2027-07-25T13:00:00Z",
+      "track_id": "spa-francorchamps-4"
     },
     {
       "round": 13,
       "name": "Hungary",
       "start_date": "2027-07-30",
       "end_date": "2027-08-01",
-      "sprint": false
+      "sprint": false,
+      "venue": "Budapest",
+      "venue_timezone": "Europe/Budapest",
+      "race_start_local": "2027-08-01T15:00",
+      "race_start_utc": "2027-08-01T13:00:00Z",
+      "track_id": "hungaroring-3"
     },
     {
       "round": 14,
       "name": "Italy",
       "start_date": "2027-09-03",
       "end_date": "2027-09-05",
-      "sprint": true
+      "sprint": true,
+      "venue": "Monza",
+      "venue_timezone": "Europe/Rome",
+      "race_start_local": "2027-09-05T15:00",
+      "race_start_utc": "2027-09-05T13:00:00Z",
+      "track_id": "monza-7"
     },
     {
       "round": 15,
       "name": "Spain",
       "start_date": "2027-09-10",
       "end_date": "2027-09-12",
-      "sprint": false
+      "sprint": false,
+      "venue": "Madrid",
+      "venue_timezone": "Europe/Madrid",
+      "race_start_local": "2027-09-12T15:00",
+      "race_start_utc": "2027-09-12T13:00:00Z",
+      "track_id": "madring-1"
     },
     {
       "round": 16,
       "name": "Azerbaijan",
       "start_date": "2027-09-24",
       "end_date": "2027-09-26",
-      "sprint": false
+      "sprint": false,
+      "venue": "Baku",
+      "venue_timezone": "Asia/Baku",
+      "race_start_local": "2027-09-26T15:00",
+      "race_start_utc": "2027-09-26T11:00:00Z",
+      "track_id": "baku-1"
     },
     {
       "round": 17,
       "name": "Türkiye",
       "start_date": "2027-10-01",
       "end_date": "2027-10-03",
-      "sprint": false
+      "sprint": false,
+      "venue": "Istanbul",
+      "venue_timezone": "Europe/Istanbul",
+      "race_start_local": "2027-10-03T15:00",
+      "race_start_utc": "2027-10-03T12:00:00Z",
+      "track_id": "istanbul-1"
     },
     {
       "round": 18,
       "name": "Singapore",
       "start_date": "2027-10-08",
       "end_date": "2027-10-10",
-      "sprint": false
+      "sprint": false,
+      "venue": "Singapore",
+      "venue_timezone": "Asia/Singapore",
+      "race_start_local": "2027-10-10T20:00",
+      "race_start_utc": "2027-10-10T12:00:00Z",
+      "track_id": "marina-bay-4"
     },
     {
       "round": 19,
       "name": "United States",
       "start_date": "2027-10-22",
       "end_date": "2027-10-24",
-      "sprint": false
+      "sprint": false,
+      "venue": "Austin",
+      "venue_timezone": "America/Chicago",
+      "race_start_local": "2027-10-24T15:00",
+      "race_start_utc": "2027-10-24T20:00:00Z",
+      "track_id": "austin-1"
     },
     {
       "round": 20,
       "name": "Mexico",
       "start_date": "2027-10-29",
       "end_date": "2027-10-31",
-      "sprint": false
+      "sprint": false,
+      "venue": "Mexico City",
+      "venue_timezone": "America/Mexico_City",
+      "race_start_local": "2027-10-31T14:00",
+      "race_start_utc": "2027-10-31T20:00:00Z",
+      "track_id": "mexico-city-3"
     },
     {
       "round": 21,
       "name": "Brazil",
       "start_date": "2027-11-05",
       "end_date": "2027-11-07",
-      "sprint": true
+      "sprint": true,
+      "venue": "São Paulo",
+      "venue_timezone": "America/Sao_Paulo",
+      "race_start_local": "2027-11-07T14:00",
+      "race_start_utc": "2027-11-07T17:00:00Z",
+      "track_id": "interlagos-2"
     },
     {
       "round": 22,
       "name": "Las Vegas",
       "start_date": "2027-11-18",
       "end_date": "2027-11-20",
-      "sprint": false
+      "sprint": false,
+      "venue": "Las Vegas",
+      "venue_timezone": "America/Los_Angeles",
+      "race_start_local": "2027-11-20T20:00",
+      "race_start_utc": "2027-11-21T04:00:00Z",
+      "track_id": "las-vegas-1"
     },
     {
       "round": 23,
       "name": "Qatar",
       "start_date": "2027-12-03",
       "end_date": "2027-12-05",
-      "sprint": true
+      "sprint": true,
+      "venue": "Lusail",
+      "venue_timezone": "Asia/Qatar",
+      "race_start_local": "2027-12-05T19:00",
+      "race_start_utc": "2027-12-05T16:00:00Z",
+      "track_id": "lusail-1"
     },
     {
       "round": 24,
       "name": "Abu Dhabi",
       "start_date": "2027-12-10",
       "end_date": "2027-12-12",
-      "sprint": true
+      "sprint": true,
+      "venue": "Abu Dhabi",
+      "venue_timezone": "Asia/Dubai",
+      "race_start_local": "2027-12-12T17:00",
+      "race_start_utc": "2027-12-12T13:00:00Z",
+      "track_id": "yas-marina-2"
     }
-  ]
+  ],
+  "start_times_announced": "2026-12-09",
+  "start_time_source": "https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G",
+  "track_source": "https://github.com/f1db/f1-circuits-svg"
 }

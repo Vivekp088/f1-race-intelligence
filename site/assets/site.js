@@ -110,6 +110,12 @@
   const month = query("#month-filter");
   const sprint = query("#sprint-filter");
   const verified = query("#calendar-verified");
+  const zoneSelect = query("#race-zone");
+  const worldTitle = query("#world-times-title");
+  const worldSubtitle = query("#world-times-subtitle");
+  const worldGrid = query("#world-times-grid");
+  const season = window.F1Season;
+  let selectedRound = 1;
   const dateFormat = new Intl.DateTimeFormat("en-US", {month:"short", day:"numeric", timeZone:"UTC"});
   const longFormat = new Intl.DateTimeFormat("en-US", {day:"numeric",month:"long",year:"numeric", timeZone:"UTC"});
   const now = new Date();
@@ -141,17 +147,73 @@
     return element;
   }
 
+  function renderWorldTimes() {
+    if (!allRaces.length || !season) return;
+    const race = allRaces.find(row => row.round === selectedRound) || allRaces[0];
+    worldTitle.textContent = race.name + " Grand Prix · Round " + String(race.round).padStart(2, "0");
+    worldSubtitle.textContent = race.venue + " · Official Grand Prix start · " +
+      weekendLabel(race) + " race weekend";
+    worldGrid.replaceChildren();
+    const fragment = document.createDocumentFragment();
+    for (const code of ["venue", "us", "india", "aus"]) {
+      const detail = season.dateTimeParts(race, code);
+      const config = season.ZONES[code];
+      const card = makeNode("div", "world-time-card" + (zoneSelect.value === code ? " is-highlighted" : ""));
+      card.append(makeNode("span", "world-time-label", config.label));
+      card.append(makeNode("strong", "world-time-value", detail.hour + ":" + detail.minute + " " + detail.period));
+      card.append(makeNode("span", "world-time-date",
+        detail.weekday + ", " + detail.month + " " + detail.day + " · " + detail.abbreviation));
+      card.append(makeNode("span", "world-time-location",
+        code === "venue" ? race.venue : config.description));
+      fragment.append(card);
+    }
+    worldGrid.append(fragment);
+  }
+
   function makeCard(race, next) {
-    const card = makeNode("article", "race-card" + (race.sprint ? " is-sprint" : "") + (race.round === next ? " is-next" : ""));
-    const top = makeNode("div","race-top");
-    top.append(makeNode("span","round","ROUND " + String(race.round).padStart(2,"0")));
-    if (race.sprint) top.append(makeNode("span","race-badge","SPRINT"));
+    const isSelected = race.round === selectedRound;
+    const card = makeNode("article", "race-card" + (race.sprint ? " is-sprint" : "") +
+      (race.round === next ? " is-next" : "") + (isSelected ? " is-selected" : ""));
+    const top = makeNode("div", "race-top");
+    top.append(makeNode("span", "round", "ROUND " + String(race.round).padStart(2, "0")));
+    if (race.sprint) top.append(makeNode("span", "race-badge", "SPRINT"));
     card.append(top);
+
+    const art = makeNode("img", "circuit-art");
+    art.src = season.calendarAsset(race);
+    art.alt = "Static reference circuit outline for " + race.venue;
+    art.loading = "lazy";
+    art.decoding = "async";
+    art.width = 500;
+    art.height = 500;
+    card.append(art);
+
     card.append(makeNode("h3", "", race.name));
-    const date = makeNode("div","race-date");
+    card.append(makeNode("div", "circuit-city", race.venue));
+    const date = makeNode("div", "race-date");
     date.append(document.createTextNode(weekendLabel(race)));
-    if (race.round === next) date.append(makeNode("span","race-next","NEXT UP"));
+    if (race.round === next) date.append(makeNode("span", "race-next", "NEXT UP"));
     card.append(date);
+
+    const detail = season.dateTimeParts(race, zoneSelect.value);
+    const start = makeNode("div", "race-start");
+    start.append(makeNode("span", "race-start-label",
+      (season.ZONES[zoneSelect.value].label || "Race") + " · RACE START"));
+    start.append(makeNode("strong", "race-start-time",
+      detail.weekday + ", " + detail.month + " " + detail.day +
+      " · " + detail.hour + ":" + detail.minute + " " + detail.period + " " + detail.abbreviation));
+    card.append(start);
+
+    const expand = makeNode("button", "race-expand", "Compare world times ↗");
+    expand.type = "button";
+    expand.setAttribute("aria-label", "See official start time for " + race.name + " in four time zones");
+    expand.addEventListener("click", function () {
+      selectedRound = race.round;
+      renderWorldTimes();
+      renderCalendar();
+      query("#world-times").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    card.append(expand);
     return card;
   }
 
@@ -177,6 +239,13 @@
       (onlySprint ? " · Sprint weekends only" : "");
   }
 
+  zoneSelect.addEventListener("change", function () {
+    if (allRaces.length) {
+      renderCalendar();
+      renderWorldTimes();
+    }
+  });
+
   [search, month, sprint].forEach(function (control) {
     control.addEventListener(control === search ? "input" : "change", function () {
       if (allRaces.length) renderCalendar();
@@ -188,13 +257,15 @@
       const response = await fetch("data/calendar_2027.json", {cache:"no-cache"});
       if (!response.ok) throw new Error("Calendar response: " + response.status);
       const data = await response.json();
-      if (data.season !== 2027 || !Array.isArray(data.races) || data.races.length !== 24 ||
-          data.races.filter(function (race) { return race.sprint; }).length !== 10) {
+      if (!season || data.season !== 2027 || !Array.isArray(data.races) || data.races.length !== 24 ||
+          data.races.filter(function (race) { return race.sprint; }).length !== 10 ||
+          !data.races.every(season.validRace)) {
         throw new Error("Unexpected calendar format");
       }
       allRaces = data.races;
       if (data.verified_on) verified.textContent = longFormat.format(parseISO(data.verified_on));
       renderCalendar();
+      renderWorldTimes();
     } catch (error) {
       // Fail visibly instead of showing invented or possibly outdated race dates.
       grid.replaceChildren();

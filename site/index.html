@@ -13,6 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="canonical" href="https://vivekp088.github.io/f1-race-intelligence/">
   <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/season-utils.js" defer></script>
   <script src="assets/site.js" defer></script>
   <title>F1 Race Intelligence — The Race, Decoded</title>
 </head>
@@ -132,27 +133,50 @@
       <div class="shell">
         <div class="section-label">02 / FOLLOW THE SEASON</div>
         <div class="section-heading season-head">
-          <div><h2 id="season-title">The 2027<br><span class="muted-head">race calendar.</span></h2><p>Every published Grand Prix weekend. Filter by month, explore Sprint hosts, and add dates to your calendar.</p></div>
+          <div><h2 id="season-title">The 2027<br><span class="muted-head">race calendar.</span></h2><p>Explore all 24 circuit outlines and officially published Grand Prix start times, converted for the US, India, Australia, or the host country.</p></div>
           <div class="season-metrics"><div><strong>24</strong><span>GRANDS PRIX</span></div><div><strong>10</strong><span>SPRINT WEEKENDS</span></div></div>
         </div>
         <div class="calendar-toolbar">
-          <div class="calendar-title"><span class="live-ring" aria-hidden="true"></span> OFFICIAL WEEKEND DATES <small>2027 / ROUND SELECTOR</small></div>
+          <div class="calendar-title"><span class="live-ring" aria-hidden="true"></span> OFFICIAL 2027 RACE CALENDAR <small>TRACKS / START TIMES / SPRINTS</small></div>
           <div class="calendar-controls">
             <label class="sr-only" for="race-search">Search races</label>
             <input id="race-search" type="search" placeholder="Search Grand Prix…" autocomplete="off">
             <label class="sr-only" for="month-filter">Filter by month</label>
             <select id="month-filter"><option value="">All months</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
             <label class="sprint-toggle"><input type="checkbox" id="sprint-filter"><span>Sprint only</span></label>
+            <label class="zone-control" for="race-zone">Race starts in
+              <select id="race-zone" aria-label="Time zone used on race cards">
+                <option value="us">US Eastern</option>
+                <option value="india">India (IST)</option>
+                <option value="aus">Australia (Sydney)</option>
+                <option value="venue">Circuit local</option>
+              </select>
+            </label>
           </div>
         </div>
+        <section class="world-times" id="world-times" aria-labelledby="world-times-title">
+          <div class="world-times-head">
+            <div>
+              <div class="section-label">RACE START / AROUND THE WORLD</div>
+              <h3 id="world-times-title">Bahrain Grand Prix <span>· Round 01</span></h3>
+              <p id="world-times-subtitle">Select any circuit card to compare the race start across time zones.</p>
+            </div>
+            <a href="https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G" target="_blank" rel="noopener noreferrer">Official 2027 times ↗</a>
+          </div>
+          <div class="world-times-grid" id="world-times-grid" aria-live="polite">
+            <p class="calendar-fallback">Loading confirmed race start times…</p>
+          </div>
+          <p class="time-accuracy-note">Official 2027 Grand Prix start times announced 9 December 2026. Times use the local daylight-saving rules applicable to each 2027 event; governments and organizers may revise them.</p>
+        </section>
         <div class="calendar-summary" id="calendar-status" role="status" aria-live="polite">Loading verified 2027 race dates…</div>
         <div class="race-grid" id="race-grid" aria-label="2027 race weekends">
           <p class="calendar-fallback">The schedule is loading. You can also <a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">view the official F1 calendar</a>.</p>
         </div>
         <div class="calendar-footer">
-          <div><strong>Pre-season testing:</strong> Bahrain · 24–27 February 2027<br><span>Dates are local race-weekend dates, not exact session start times. Last reviewed <span id="calendar-verified">12 December 2026</span>.</span></div>
-          <div class="calendar-links"><a href="data/f1-2027-weekends.ics" download>Download calendar <span aria-hidden="true">↓</span></a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official schedule <span aria-hidden="true">↗</span></a></div>
+          <div><strong>Pre-season testing:</strong> Bahrain · 24–27 February 2027<br><span>Weekend dates are local to each circuit; Grand Prix start times are officially published. Last reviewed <span id="calendar-verified">12 December 2026</span>.</span></div>
+          <div class="calendar-links"><a href="data/f1-2027-weekends.ics" download>Download weekend dates <span aria-hidden="true">↓</span></a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official schedule <span aria-hidden="true">↗</span></a></div>
         </div>
+        <p class="track-attribution">Circuit outline references adapted from <a href="https://github.com/f1db/f1-circuits-svg" target="_blank" rel="noopener noreferrer">ROY Jules / f1-circuits-svg</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Static reference layouts; venue configurations may change before 2027.</p>
       </div>
     </section>
 

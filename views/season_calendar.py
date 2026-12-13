@@ -28,6 +28,8 @@ def render() -> None:
     st.caption(f"Calendar checked: {data['verified_on']} · Dates can change; always confirm with Formula 1 or the FIA.")
     races = data["races"]
     st.caption("Pre-season testing: Bahrain · 24–27 February 2027.")
+    st.markdown("[**Explore all 24 track layouts and race times in ET, IST and Sydney**]"
+                "(https://vivekp088.github.io/f1-race-intelligence/#season)")
     first, second, third = st.columns(3)
     first.metric("Grands Prix", len(races))
     second.metric("Sprint weekends", sum(bool(race["sprint"]) for race in races))

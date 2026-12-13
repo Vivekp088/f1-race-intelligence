@@ -1,8 +1,9 @@
 """Verified 2027 season data and simple calendar exports.
 
-Calendar dates come from the official published F1 season schedule and are
-maintained in data/calendar_2027.json. Exact session start times are not known
-from weekend-only dates, so iCalendar exports are all-day events.
+Calendar weekends and separately verified Grand Prix start times come from
+official F1 sources and are maintained in data/calendar_2027.json.
+The portable weekend iCalendar is intentionally all-day; timed Grand Prix starts
+are displayed by the public Circuit Explorer using race_start_utc.
 """
 from __future__ import annotations
 
