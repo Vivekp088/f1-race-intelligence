@@ -31,6 +31,17 @@
     <h1>Explore a <em>real race.</em></h1>
     <p class="demo-intro">Explore a completed Grand Prix through driver battles, clean-lap pace, sector comparisons, tyre stints and the race story. All insights use published OpenF1 historical records, with no account required.</p>
     <div class="notice" role="note"><strong>HISTORICAL ONLY</strong><span>This is actual provider-published race data, not live timing or official classification. Coverage may vary; no missing values are invented.</span></div>
+    <section class="showcase-highlights" aria-labelledby="showcase-heading">
+      <h2 id="showcase-heading">Explore what decided the race</h2>
+      <div class="showcase-grid">
+        <div><strong>Driver battles</strong><span>Recorded laps, sector medians and published speed traps.</span></div>
+        <div><strong>Race pace</strong><span>Clean-lap consistency, median pace and exclusions.</span></div>
+        <div><strong>Tyre performance</strong><span>Stint compounds and estimated lap-time trends.</span></div>
+        <div><strong>Race story</strong><span>Flag messages, investigations and pit records.</span></div>
+        <div><strong>Track guide</strong><span>Venue details and the separate 2027 Circuit Explorer.</span></div>
+        <div><strong>My analysis</strong><span>Local favorites, shared links, exports and data quality.</span></div>
+      </div>
+    </section>
     <section class="data-panel" aria-label="Choose historical Grand Prix">
       <div class="load-form">
         <div>
@@ -53,7 +64,7 @@
         <div class="metric"><span>DRIVERS</span><strong id="metric-drivers">—</strong></div>
         <div class="metric"><span>VALID LAP TIMES</span><strong id="metric-laps">—</strong></div>
         <div class="metric"><span>FASTEST RECORDED LAP</span><strong id="metric-fastest">—</strong></div>
-        <div class="metric"><span>SESSION KEY</span><strong id="metric-session">—</strong></div>
+        <div class="metric"><span>RACE EVENTS</span><strong id="metric-events">—</strong></div>
       </div>
       <nav class="demo-tabs" aria-label="Race analysis sections">
         <a href="#compare-heading">Driver battle</a><a href="#pace-heading">Race pace</a><a href="#sector-heading">Sectors</a><a href="#tyre-heading">Tyres</a><a href="#story-heading">Race story</a><a href="#quality-heading">Data quality &amp; exports</a>
@@ -85,6 +96,7 @@
         <section class="detail-panel" aria-labelledby="tyre-heading">
           <div class="panel-head"><div><span class="kicker">04 / STINT PERFORMANCE</span><h2 id="tyre-heading">Tyre Degradation Explorer</h2></div></div>
           <div class="table-scroll"><table aria-label="Recorded stint pace and estimated trends"><thead><tr><th scope="col">Driver</th><th scope="col">Tyre</th><th scope="col">Stint laps</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Trend</th></tr></thead><tbody id="tyre-body"></tbody></table></div>
+          <svg id="tyre-chart" viewBox="0 0 580 175" role="img" aria-label="Recorded clean lap times by lap within stint" preserveAspectRatio="xMidYMid meet"></svg>
           <p class="chart-note" id="tyre-note"></p>
         </section>
         <section class="detail-panel" aria-labelledby="story-heading">
