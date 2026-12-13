@@ -1,6 +1,6 @@
-/* Championship archive, 2016–current. No third-party logo assets or browser API keys.
-   The static snapshot is generated server-side with Jolpica attribution.
-   Team-colored monograms are original UI design, NOT official team logos. */
+/* Championship archive, 2016–current. No API keys in the browser.
+   Static standings are sourced from F1DB (CC BY 4.0).
+   Some team identification wordmarks are sourced and linked from Commons. */
 (function (root, factory) {
   const api = factory();
   if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -10,11 +10,11 @@
   "use strict";
   const DATA_URL = "../data/standings.json";
   const COLORS = Object.freeze({
-    red_bull:"#3671C6",mercedes:"#32B9B2",ferrari:"#E8002D",mclaren:"#FF8000",
-    renault:"#EBCB38",alpine:"#00A1E9",williams:"#56A8E0",force_india:"#E793B3",
-    racing_point:"#E793B3",sauber:"#55A0BF",alfa:"#A32635",haas:"#A9ABB3",
-    toro_rosso:"#3877C4",alphatauri:"#738CAA",rb:"#4C83EC",racing_bulls:"#4C83EC",
-    aston_martin:"#269F80",cadillac:"#B5B8C0",manor:"#CC5353"
+    red_bull:"#3671C6","red-bull":"#3671C6",mercedes:"#32B9B2",ferrari:"#E8002D",mclaren:"#FF8000",
+    renault:"#EBCB38",alpine:"#00A1E9",williams:"#56A8E0",force_india:"#E793B3","force-india":"#E793B3",
+    racing_point:"#E793B3","racing-point":"#E793B3",sauber:"#55A0BF","kick-sauber":"#52A3B0",alfa:"#A32635","alfa-romeo":"#A32635",haas:"#A9ABB3",
+    toro_rosso:"#3877C4","toro-rosso":"#3877C4",alphatauri:"#738CAA",rb:"#4C83EC",racing_bulls:"#4C83EC","racing-bulls":"#4C83EC",
+    aston_martin:"#269F80","aston-martin":"#269F80",audi:"#B4B9C0",cadillac:"#B5B8C0",manor:"#CC5353"
   });
   const points = value => Number(value);
   const format = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) ?
@@ -91,6 +91,7 @@
     mark.setAttribute("aria-hidden","true");
     const record=window.F1TeamLogos?.get?.(id,selectedYear);
     if(record){
+      mark.classList.add("logo-slot");
       const image=node("img","standings-team-logo");
       image.alt="";
       image.loading="lazy";
@@ -110,12 +111,12 @@
     list.replaceChildren();
     for(const record of window.F1TeamLogos.sources()){
       const li=node("li");
-      const a=node("a","",record.team+" · "+record.years+" · "+record.license);
+      const a=node("a","",record.team+" · "+record.years);
       a.href=record.source;
       a.target="_blank";
       a.rel="noopener noreferrer";
       li.append(a);
-      li.append(node("span",""," · trademark may still apply"));
+
       list.append(li);
     }
   }
@@ -173,7 +174,7 @@
       container.append(button);
     }
   }
-  function render() {
+  function render(keepChartSelection=false) {
     if (!snapshot) return;
     const standings=selection();
     const data=gaps(standings.rows);
@@ -205,7 +206,7 @@
       td.colSpan=6;tr.append(td);tbody.append(tr);
     }
     renderArchive();
-    if(window.F1StandingHistory)window.F1StandingHistory.render(snapshot,selectedYear,view);
+    if(!keepChartSelection && window.F1StandingHistory)window.F1StandingHistory.render(snapshot,selectedYear,view);
     updateURL();
     setStatus(data.length?"Published "+selectedYear+" "+view+" classification displayed.":
       "No completed standings are currently published for this season.","success");
@@ -248,7 +249,7 @@
     });
     $("standings-drivers").addEventListener("click",()=>{view="drivers";render();});
     $("standings-constructors").addEventListener("click",()=>{view="constructors";render();});
-    $("standings-search").addEventListener("input",render);
+    $("standings-search").addEventListener("input",()=>render(true));
     $("standings-refresh").addEventListener("click",()=>load(true));
     load(false);
   }
