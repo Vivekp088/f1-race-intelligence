@@ -17,3 +17,5 @@ Start here if you're exploring the project for the first time. Each guide answer
 **New to the project?** Follow [Install and run](getting-started.md), then open the **How It Works** page inside the dashboard.
 
 **Want to contribute?** Read [CONTRIBUTING.md](../CONTRIBUTING.md) and choose a focused issue. All changes should preserve source attribution and avoid committing secrets.
+
+- [Platform support](platforms.md) — Windows, Intel/Apple Silicon macOS, Linux, Docker, and VM setup
