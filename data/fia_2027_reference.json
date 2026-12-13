@@ -1,0 +1,45 @@
+{
+  "season": 2027,
+  "verified_on": "2026-12-12",
+  "publisher": "Fédération Internationale de l'Automobile",
+  "source": "https://www.fia.com/regulations/category/110",
+  "description": "Reference issue numbers listed 10 December 2026; official FIA library is authoritative and may publish newer issues.",
+  "sections": [
+    {
+      "code": "A",
+      "name": "General",
+      "issue": 1,
+      "issue_date": "2026-12-10"
+    },
+    {
+      "code": "B",
+      "name": "Sporting",
+      "issue": 2,
+      "issue_date": "2026-12-10"
+    },
+    {
+      "code": "C",
+      "name": "Technical",
+      "issue": 5,
+      "issue_date": "2026-12-10"
+    },
+    {
+      "code": "D",
+      "name": "Team financial",
+      "issue": 1,
+      "issue_date": "2026-12-10"
+    },
+    {
+      "code": "E",
+      "name": "Power-unit financial",
+      "issue": 1,
+      "issue_date": "2026-12-10"
+    },
+    {
+      "code": "F",
+      "name": "Operational",
+      "issue": 2,
+      "issue_date": "2026-12-10"
+    }
+  ]
+}
