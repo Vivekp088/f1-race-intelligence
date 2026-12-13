@@ -411,3 +411,19 @@ a:not(.button){text-underline-offset:3px;}
 :root[data-theme=light] .history-legend legend{color:#23475c!important;}
 :root[data-theme=light] .history-chart-panel #history-svg text{fill:var(--graph-text,#36556b)!important;}
 :root[data-theme=light] .history-chart-panel #history-svg line{stroke:var(--graph-grid,#bacbdb)!important;}
+
+/* Tighter page introductions; preserve clear reading hierarchy on mobile. */
+.hero h1{font-size:clamp(64px,7.8vw,107px);}
+.passport-main h1{font-size:clamp(42px,5.8vw,76px);line-height:1.04;}
+.standings-main h1{font-size:clamp(44px,6vw,74px);line-height:1.04;}
+.demo-main h1{font-size:clamp(43px,6.1vw,78px);line-height:1.06;}
+.passport-intro,.standings-hero p{max-width:720px;line-height:1.66;}
+.standings-hero-panel{max-width:360px;justify-self:end;}
+@media(max-width:1050px){.standings-hero-panel{max-width:none;justify-self:stretch;}}
+@media(max-width:560px){
+  .hero h1{font-size:clamp(52px,13vw,78px);}
+  .passport-main h1,.standings-main h1,.demo-main h1{font-size:clamp(42px,11vw,60px);}
+  .passport-main,.standings-main,.demo-main{padding-top:28px;}
+  .standings-hero-panel{padding:14px 16px;}
+  .passport-intro,.standings-hero p{font-size:14px;}
+}
