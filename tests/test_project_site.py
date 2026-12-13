@@ -224,6 +224,13 @@ class ProjectSiteTests(unittest.TestCase):
             self.assertIn(f'id="{name}"', page)
         self.assertIn("CC BY 4.0", page)
         self.assertIn("trademark", page.lower())
+        self.assertIn('id="standings-source-details"', page)
+        self.assertIn("<summary>Sources, team logo credits", page)
+        self.assertNotIn('class="standings-sources"', page)
+        self.assertNotIn('class="shell logo-sources"', page)
+        self.assertEqual(page.count('id="logo-source-list"'), 1)
+        self.assertIn('class="standings-credits"', page)
+
 
     def test_light_dark_mode_assets_on_each_page(self) -> None:
         for name in ("index.html", "circuits/index.html",
