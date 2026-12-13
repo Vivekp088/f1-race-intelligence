@@ -30,7 +30,8 @@ async function verify(id){
     id+" response is not actual SVG markup");
    assert.equal(createHash("sha256").update(body).digest("hex"),expected,
     id+" CDN asset hash differs from archive manifest");
-   process.stdout.write("Verified "+id+" · "+body.length+" bytes · SHA256 matches\n");
+   const cors=response.headers.get("access-control-allow-origin")||"not-advertised";
+   process.stdout.write("Verified "+id+" · "+body.length+" bytes · SHA256 matches · CORS "+cors+"\n");
    return;
   }catch(error){
    last=error;
