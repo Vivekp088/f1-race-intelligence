@@ -1,40 +1,38 @@
-# Wiki publishing
+# GitHub Wiki maintenance
 
-These Markdown pages are the **canonical version-controlled source** for the GitHub Wiki. The GitHub Wiki is a separate Git repository and cannot be created through the normal GitHub repository contents API.
+**Published Wiki:** https://github.com/Vivekp088/f1-race-intelligence/wiki
 
-## Publishing and synchronization
+The Markdown files in `wiki/` are the maintained source for the public GitHub Wiki. Keep changes in the repository so they can be reviewed and tested alongside the application.
 
-The GitHub Wiki is a separate Git repository. The repository owner must initialize it once from [the Wiki tab](https://github.com/Vivekp088/f1-race-intelligence/wiki) by creating a **Home** page.
+## Automatic publishing
 
-Once the Wiki is initialized, the [Publish GitHub Wiki](../.github/workflows/publish-wiki.yml) workflow synchronizes all maintained Markdown pages under `wiki/` when the default branch changes. It uses GitHub's short-lived Actions token and runs only on trusted pushes to `main`, not on pull requests. Contributor changes should be reviewed and merged first.
+The [Publish GitHub Wiki workflow](../.github/workflows/publish-wiki.yml) synchronizes the maintained Wiki pages after relevant changes are merged into `main`. It uses a short-lived GitHub Actions token; no personal access token belongs in the repository.
 
-The `README.md` in this directory is documentation for maintainers and is not copied into the published Wiki. Pages edited directly on GitHub that are not among the maintained source filenames are preserved.
+The workflow updates the Markdown pages in `wiki/` and leaves unrelated, independently maintained Wiki pages intact. This `README.md` is for maintainers and is not published as a Wiki page.
 
-**Manual publish or fallback:** The owner can open the [Publish GitHub Wiki workflow](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/publish-wiki.yml) and select **Run workflow**. If GitHub refuses token-based Wiki publishing, use the local publisher below after authenticating Git with your GitHub account:
+## Manual synchronization
+
+If a Wiki edit needs to be republished, use **Run workflow** in [Publish GitHub Wiki](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/publish-wiki.yml). For local Git authentication, the alternative is:
 
 ```bash
 python scripts/publish_wiki.py --dry-run
 python scripts/publish_wiki.py
 ```
 
-Windows: `.\\.venv\\Scripts\\python.exe scripts\\publish_wiki.py`.
+On Windows, use `.\.venv\Scripts\python.exe` instead of `python` if needed.
 
-No credentials should be committed to `wiki/`, and no personal access token is required for the local publisher if Git is already authenticated.
+## Page map
 
-## Navigation
+| Page | Topic |
+| --- | --- |
+| `Home.md`, `_Sidebar.md` | Landing page and navigation |
+| `2027-Calendar.md`, `FIA-Rulebook.md` | Season dates and regulations |
+| `How-It-Works.md`, `Data-Sources.md` | Architecture and data provenance |
+| `Install-and-Run.md`, `Project-Status.md` | Setup and capabilities |
+| `Contribute.md` | Open-source participation |
 
-- `Home.md`: friendly landing page
-- `_Sidebar.md`: Wiki sidebar
-- `2027-Calendar.md`: verified F1 race dates and Sprints
-- `FIA-Rulebook.md`: reference links and regulation sections
-- `How-It-Works.md`: architecture and race-weekend diagrams
-- `Data-Sources.md`: provenance, provider access and data limits
-- `Install-and-Run.md`: platform instructions
-- `Project-Status.md`: features, tests and known limitations
-- `Contribute.md`: open-source participation
+## Keeping references current
 
-## Update policy
+Update `data/calendar_2027.json` and `wiki/2027-Calendar.md` together, and regenerate the calendar download with `python scripts/build_calendar.py`. For FIA revisions, review `data/fia_2027_reference.json` and `wiki/FIA-Rulebook.md` together.
 
-When a calendar source changes, update **data/calendar_2027.json** and the corresponding `wiki/2027-Calendar.md` together, regenerate the .ics export, run tests, and review the official source. If the FIA releases a new regulation issue, review **data/fia_2027_reference.json** and **wiki/FIA-Rulebook.md** before editing. The Wiki workflow automatically republishes the maintained pages after a push to `main`; use the manual publisher only if automation is unavailable. Do not silently modify race dates based on unverified automated parsing.
-
-Check the [Wiki publishing workflow results](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/publish-wiki.yml) to confirm each synchronization succeeded.
+The [official-source review workflow](../.github/workflows/source-review.yml) flags possible changes for verification; it does not alter verified dates or regulations automatically.
