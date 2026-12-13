@@ -69,7 +69,7 @@ class HistoricalModelTests(unittest.TestCase):
         self.assertAlmostEqual(pair.delta_s.iloc[0], -0.8)
         self.assertAlmostEqual(pair.delta_s.iloc[1], 1.2)
         summary = driver_summary(snapshot)
-        self.assertEqual(summary.Driver.tolist(), ["BBB", "AAA"])
+        self.assertEqual(summary.Driver.tolist(), ["AAA", "BBB"])
         self.assertEqual(summary.Laps.tolist(), [2, 2])
 
     def test_pit_out_laps_removed_from_head_to_head(self):
