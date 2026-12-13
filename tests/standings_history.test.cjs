@@ -42,6 +42,16 @@ test("constructors use their own recorded points, CSV export contains every sele
 });
 test("logo assets are drawn only from verified, year-specific Commons manifest",()=>{
  assert.ok(logos.get("mercedes",2026));
+ assert.ok(logos.get("mclaren",2026));
+ assert.ok(logos.get("ferrari",2026));
+ assert.ok(logos.get("alpine",2022));
+ assert.ok(logos.get("aston-martin",2023));
+ assert.ok(logos.get("audi",2026));
+ assert.ok(logos.get("cadillac",2026));
+ assert.ok(logos.get("kick-sauber",2024));
+ assert.equal(logos.get("audi",2025),null);
+ assert.equal(logos.get("red-bull",2026),null);
+
  assert.ok(logos.get("haas",2023));
  assert.equal(logos.get("haas",2016),null);
  assert.equal(logos.get("williams",2021),null);
