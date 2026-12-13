@@ -1,0 +1,69 @@
+name: Publish project website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'data/calendar_2027.json'
+      - 'data/f1-2027-weekends.ics'
+      - 'docs/assets/**'
+      - 'scripts/build_site.py'
+      - 'tests/test_project_site.py'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'data/calendar_2027.json'
+      - 'data/f1-2027-weekends.ics'
+      - 'docs/assets/**'
+      - 'scripts/build_site.py'
+      - 'tests/test_project_site.py'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and test website
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v5
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Generate static site
+        run: python scripts/build_site.py
+      - name: Verify website and calendar data
+        run: python -m unittest discover -s tests -p 'test_project_site.py' -v
+      - name: Check JavaScript syntax
+        run: node --check site/assets/site.js
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/pages
+
+  deploy:
+    name: Deploy website
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
