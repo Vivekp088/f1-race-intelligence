@@ -75,10 +75,6 @@
 .standings-year-card span{font-size:13px;font-weight:750;line-height:1.3;}
 .standings-year-card small{font-size:10px;color:#a3bac7;}
 .standings-year-card:hover,.standings-year-card.active{border-color:#f27b6d;background:#252933;}
-.standings-sources{margin-top:60px;background:#121c27;border-top:2px solid #304d5e;padding:25px;border-radius:6px;}
-.standings-sources h2{font-size:16px;}
-.standings-sources p{font-size:11px;color:#aebfcd;line-height:1.9;}
-.standings-sources a{color:#8cd3f2;text-decoration:underline;}
 @media(max-width:1050px){.standings-controls{grid-template-columns:1fr 1.2fr;}.standings-year-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.standings-hero{grid-template-columns:1fr;}.standings-hero-panel{max-width:none;}}
 @media(max-width:740px){.standings-main{padding-top:42px;}.standings-nav{gap:13px;font-size:10px;}.standings-controls{grid-template-columns:1fr 1fr;}.standings-leader-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.standings-leader-main{grid-column:1/-1;}.standings-highlight{padding:18px;}.standings-year-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:510px){.standings-controls{grid-template-columns:1fr;}.standings-year-grid{grid-template-columns:1fr 1fr;}.standings-hero-panel{padding:15px;}.standings-highlight-head{display:grid;gap:8px;}.standings-leader-grid>div>strong{font-size:22px;}.standings-main h1{font-size:55px;}.standings-year-card{padding:11px;}}
@@ -125,12 +121,6 @@
 .history-mini-header span{font-size:12px;color:#a9c3d2;}
 .history-table{min-width:560px;}
 .history-table td{font-size:12px;}
-.logo-sources{margin-bottom:76px;border:1px solid #46586b;background:#15212c;border-radius:10px;padding:22px 27px;}
-.logo-sources h2{font-size:19px;line-height:1.4;margin:0 0 12px;}
-.logo-sources p{font-size:12px;color:#a8bdcb;line-height:1.8;}
-.logo-sources ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0;padding:0;list-style:none;}
-.logo-sources li{font-size:12px;color:#aec1ce;}
-.logo-sources a{color:#86cdee;text-decoration:underline;}
 :root{--graph-grid:#3f5063;--graph-text:#b6c8d5;--graph-marker:#ec9480;--graph-dot-outline:#17222f;}
 :root[data-theme=light]{--graph-grid:#bacbdb;--graph-text:#36556b;--graph-marker:#bf4e40;--graph-dot-outline:#fff;}
 :root[data-theme=light] .history-chart-panel,
@@ -156,3 +146,94 @@
   .history-export{width:100%;}.history-focus{padding:15px;}.history-legend-item{padding:7px 9px;}
   .logo-sources{padding:15px;}.history-table{min-width:480px;}}
 @media(prefers-reduced-motion:reduce){.standings-team-logo{transition:none;}}
+
+
+/* v0.4 final review: readable actual team wordmarks and concise legal footer. */
+.standings-inline-source {
+  display:flex; flex-wrap:wrap; align-items:center; gap:9px;
+  font-size:12px;line-height:1.6;color:#a9c2d0;
+  margin:18px 0 26px;
+}
+.standings-inline-source span{
+  font-size:10px;letter-spacing:.09em;font-weight:850;color:#e9b9af;
+}
+.standings-inline-source a{color:#8dcedf;text-underline-offset:3px;}
+.standings-identity-flex{min-width:0;gap:12px;}
+.standings-identity-mark{flex:0 0 40px;min-width:40px;width:40px;height:40px;}
+.standings-identity-mark.logo-slot{
+  flex-basis:88px;min-width:88px;width:88px;
+  background:#f4f6f9;border-color:#8296a5;font-size:11px;color:#263d50;
+  border-radius:7px;
+}
+.standings-identity-mark.logo-slot .standings-team-logo{
+  left:4px;top:4px;right:4px;bottom:4px;width:calc(100% - 8px);height:calc(100% - 8px);
+}
+.standings-identity-mark.logo-slot.has-logo{background:#f5f7fa;}
+.standings-names{min-width:0;}
+.standings-name{overflow-wrap:break-word;}
+.standings-credits{
+  margin:55px 0 0;background:#141f2b;border:1px solid #405566;
+  border-radius:11px;overflow:hidden;
+}
+.standings-credits-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:19px 25px;border-bottom:1px solid #304457;
+}
+.standings-credits-label{display:flex;flex-wrap:wrap;align-items:center;gap:7px 16px;}
+.standings-credits-label strong{font-size:13px;font-weight:800;color:#edf5f8;}
+.standings-credits-label span{font-size:11px;color:#a6bdcb;}
+.standings-credits-bar>a{white-space:nowrap;font-size:12px;color:#99d6ea;text-decoration:underline;text-underline-offset:3px;}
+#standings-source-details>summary{
+  list-style:none;cursor:pointer;min-height:58px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 25px;font-size:12px;font-weight:750;color:#c5d6e0;
+}
+#standings-source-details>summary::-webkit-details-marker{display:none;}
+#standings-source-details>summary:hover{background:#1d2d3a;}
+#standings-source-details>summary:focus-visible{
+  outline:3px solid #91d7eb;outline-offset:-4px;
+}
+#standings-source-details>summary span{font-size:22px;font-weight:350;line-height:1;}
+#standings-source-details[open]>summary span{transform:rotate(45deg);}
+.standings-credits-content{padding:6px 25px 24px;border-top:1px solid #304457;}
+.standings-credits-columns{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:30px;}
+.standings-credits h3{font-size:14px;color:#f1f5f9;margin:18px 0 10px;}
+.standings-credits p{color:#acbfcc;font-size:12px;line-height:1.8;margin:0 0 10px;}
+.standings-credits a{color:#94d3ee;text-underline-offset:3px;}
+.standings-logo-links{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 13px;
+  list-style:none;padding:0;margin:12px 0;
+}
+.standings-logo-links li{min-width:0;font-size:11px;line-height:1.5;}
+.standings-logo-links li a{display:inline-block;overflow-wrap:anywhere;}
+.standings-disclaimer{
+  border-top:1px solid #304457;padding-top:14px;margin-top:10px!important;
+  font-size:11px!important;
+}
+:root[data-theme=light] .standings-inline-source{color:#3a596d;}
+:root[data-theme=light] .standings-inline-source span{color:#9d493f;}
+:root[data-theme=light] .standings-inline-source a{color:#19617a;}
+:root[data-theme=light] .standings-credits{background:#fff;border-color:#bbced9;}
+:root[data-theme=light] .standings-credits-bar,
+:root[data-theme=light] .standings-credits-content,
+:root[data-theme=light] .standings-disclaimer{border-color:#d1dce5;}
+:root[data-theme=light] .standings-credits-label strong,
+:root[data-theme=light] .standings-credits h3{color:#193649;}
+:root[data-theme=light] .standings-credits-label span,
+:root[data-theme=light] .standings-credits p,
+:root[data-theme=light] #standings-source-details>summary{color:#39576c;}
+:root[data-theme=light] .standings-credits a{color:#126783;}
+:root[data-theme=light] #standings-source-details>summary:hover{background:#f0f5f8;}
+@media(max-width:900px){
+  .standings-credits-columns{grid-template-columns:1fr;gap:4px;}
+  .standings-logo-links{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:620px){
+  .standings-credits{margin-top:36px;}
+  .standings-credits-bar{align-items:flex-start;flex-direction:column;padding:16px 18px;}
+  #standings-source-details>summary{padding:14px 18px;}
+  .standings-credits-content{padding:5px 18px 19px;}
+  .standings-identity-mark.logo-slot{flex-basis:70px;min-width:70px;width:70px;}
+  .standings-identity-flex{gap:8px;}
+}
+@media(max-width:420px){.standings-logo-links{grid-template-columns:1fr;}}
