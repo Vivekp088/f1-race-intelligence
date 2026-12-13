@@ -144,8 +144,14 @@
       if(!launch)return;
       const artSource=launch.closest(".race-card")?.querySelector(".circuit-art");
       const round=launch.dataset.round||artSource?.dataset.round;
-      const label=launch.dataset.trackName||artSource?.getAttribute("aria-label")
-        ?.replace(/^Circuit outline for /,"")||"Grand Prix";
+      // Resolve the circuit title from visible, text-only headings. Do not
+      // duplicate provider-sourced names inside HTML data attributes.
+      const context=launch.closest(".hero-intelligence, .rc-main, .race-card, .passport-visual");
+      const heading=context?.querySelector("#hero-circuit-title, #rc-name, h3, #passport-title") ||
+        (launch.id==="passport-track-zoom" ? document.getElementById("passport-title") : null);
+      const label=(heading?.textContent?.trim() || launch.dataset.trackName ||
+        artSource?.getAttribute("aria-label")?.replace(/^Circuit outline for /,"") ||
+        "Grand Prix").slice(0,100);
       open(round,label,launch);
     });
   }
