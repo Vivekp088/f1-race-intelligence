@@ -61,7 +61,7 @@ class Element {
     this.tagName=tag.toLowerCase();this.children=[];this.listeners=new Map();
     this.attributes={};this.dataset={};this._text="";this._value="";
     this.disabled=false;this.style={setProperty(){}};
-    this.classList={toggle(){}};
+    this.classList={toggle(){},add(){},remove(){}};
   }
   get options(){return this.children;}
   get value(){return this._value||this.children[0]?.value||"";}
