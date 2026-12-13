@@ -1,57 +1,54 @@
 # Developer guide
 
-Develop on macOS, Windows, or Linux. See [Platform support](platforms.md) for native installers and VM/Docker instructions.
+F1 Race Intelligence uses Python 3.11, Streamlit, and modular services. See [Platform support](platforms.md) for Windows, macOS, Linux, Docker, and VM installation.
 
-## Set up a development environment
+## Local development
 
-```bash
-git clone https://github.com/Vivekp088/f1-race-intelligence.git
-cd f1-race-intelligence
-bash setup_mac.sh
-uv pip install --python .venv/bin/python -r requirements-dev.txt
-```
+Clone the repository and run the appropriate installer:
 
-Run the application:
+| Platform | Install with development tools |
+| --- | --- |
+| macOS | `bash setup_mac.sh --dev` |
+| Linux | `bash setup_linux.sh --dev` |
+| Windows | `powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1 -Dev` |
+
+Use the interpreter from your project's `.venv`. To launch the app and run the primary tests on macOS/Linux:
 
 ```bash
 .venv/bin/python -m streamlit run app.py
+.venv/bin/python -m pytest -q
+.venv/bin/python scripts/smoke_check.py
 ```
 
-Run checks:
+On Windows, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
+
+## Structure and conventions
+
+- `services/` handles provider requests, timeouts, caching, and authorized access.
+- `utils/` contains calculations and data transformations that can be tested without Streamlit.
+- `views/` contains dashboard pages; `components/` contains shared UI.
+- `ui_nav.py` and `app.py` maintain navigation and page routing.
+- `site/` is the static GitHub Pages homepage; `wiki/` holds synchronized Wiki pages.
+- `data/` contains reviewed reference data shared by the dashboard and website.
+
+Keep source labels and units clear. Distinguish **Historical**, **Live**, and **Experimental** modes, and handle empty provider responses without inventing data.
+
+## Testing and publishing
+
+Run offline tests with mock responses and synthetic sessions. UI tests use Streamlit's `AppTest` where practical, without requiring paid accounts or continuous provider availability.
+
+For website changes:
 
 ```bash
-.venv/bin/python -m compileall -q app.py bridge.py ui_nav.py views services components utils tests
-.venv/bin/python -m pytest -q
+python scripts/build_site.py
+python -m unittest discover -s tests -p 'test_project_site.py' -v
+node --check site/assets/site.js
 ```
 
-For Windows, run `powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1 -Dev`, then `.\.venv\Scripts\python.exe -m pytest -q`.
+PR checks run on Windows, Intel macOS, Linux, and Docker. Merged changes to `main` automatically publish the site and Wiki when their maintained sources change. Review deployment results under [GitHub Actions](https://github.com/Vivekp088/f1-race-intelligence/actions).
 
-For Linux or macOS, run `bash setup_mac.sh --dev` and `.venv/bin/python -m pytest -q`.
+## Security and review
 
-All three platforms should also run `python scripts/smoke_check.py` using the project's Python interpreter to verify the local Streamlit HTTP health endpoint.
+Never commit tokens, environment files, local caches, paid recordings, or unlicensed imagery. Keep new external requests bounded and explain experimental behavior.
 
-## Architecture conventions
-
-- Keep network requests in `services/` and attach clear timeouts.
-- Prefer normalized data transformations in `utils/` to formatting directly in a page.
-- Use plain language for labels and include units where needed.
-- Label data as **Historical**, **Live**, or **Experimental** where confusion is possible.
-- Add an empty/error state to every view that relies on external data.
-- Cache with bounded TTLs; avoid downloading entire position feeds on page load.
-- Never store access tokens or user passwords in source, logs, screenshots or tests.
-- Do not embed proprietary F1 TV streams, copyrighted radio files or media in the repository.
-
-## Tests
-
-Tests should use mock provider responses or synthetic timing records. A pull request should not require a paid account, race broadcast, or continuously available third-party network service. For UI navigation, prefer Streamlit's `AppTest` and keep startup network-free.
-
-## Pull request checklist
-
-- [ ] Tests pass or failures are documented.
-- [ ] New pages appear in the navigation and feature guide.
-- [ ] No credentials, personally identifying paths or downloaded datasets are committed.
-- [ ] New external requests have timeouts, rate-limit handling and clear source labels.
-- [ ] The README or appropriate docs reflect behavior changes.
-- [ ] Screenshots use non-sensitive public/mock data and include an alt description.
-
-Read [CONTRIBUTING.md](../CONTRIBUTING.md) for issue and pull-request etiquette.
+Before opening a pull request, review the [Contribution Guide](../CONTRIBUTING.md) and [Security Policy](../SECURITY.md).
