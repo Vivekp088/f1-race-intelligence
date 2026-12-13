@@ -10,6 +10,7 @@ from datetime import date
 from html.parser import HTMLParser
 import json
 import os
+import re
 from pathlib import Path
 
 import requests
@@ -60,6 +61,23 @@ def missing_weekends(html: str, races: list[dict]) -> list[str]:
             if expected_weekend(race).casefold() not in normalized]
 
 
+def fia_issue_numbers(html: str) -> dict[str, int]:
+    """Extract highest visible 2027 FIA issue per regulation section."""
+    parser = VisibleText()
+    parser.feed(html)
+    rendered = " ".join(" ".join(parser.parts).split())
+    pattern = re.compile(
+        r"FIA\\s+2027\\s+F1\\s+Regulations\\s*-\\s*Section\\s+([A-F])"
+        r"\\s*\\[[^]]+\\]\\s*-\\s*Iss\\s*0*(\\d+)",
+        re.IGNORECASE,
+    )
+    output: dict[str, int] = {}
+    for code, issue in pattern.findall(rendered):
+        code = code.upper()
+        output[code] = max(output.get(code, 0), int(issue))
+    return output
+
+
 def check_sources() -> dict:
     source = season_calendar()
     results: list[dict] = []
@@ -96,10 +114,32 @@ def check_sources() -> dict:
                         "source": name, "state": "OK",
                         "detail": "All 24 race names and weekend dates matched.",
                     })
-            elif "2027" not in response.text:
-                results.append({"source": name, "state": "UNVERIFIED", "detail": "2027 rulebook text not found in page response."})
             else:
-                results.append({"source": name, "state": "OK", "detail": "FIA 2027 documents page is reachable."})
+                reference_path = Path(__file__).resolve().parents[1] / "data" / "fia_2027_reference.json"
+                reference = json.loads(reference_path.read_text(encoding="utf-8"))
+                published = fia_issue_numbers(response.text)
+                if len(published) < 4:
+                    results.append({
+                        "source": name, "state": "UNVERIFIED",
+                        "detail": "Unable to parse enough FIA regulation issue numbers reliably.",
+                    })
+                else:
+                    new_issues = [
+                        f'Section {r["code"]}: issue {published[r["code"]]} (recorded {r["issue"]})'
+                        for r in reference["sections"]
+                        if published.get(r["code"], 0) > r["issue"]
+                    ]
+                    if new_issues:
+                        needs_review = True
+                        results.append({
+                            "source": name, "state": "REVIEW",
+                            "detail": "Possible newer FIA regulations: " + ", ".join(new_issues),
+                        })
+                    else:
+                        results.append({
+                            "source": name, "state": "OK",
+                            "detail": "No newer FIA issue identified in the visible sections.",
+                        })
         except requests.RequestException as error:
             results.append({"source": name, "state": "UNVERIFIED", "detail": f"Cannot retrieve source: {type(error).__name__}."})
     return {"checked_calendar_version": source["verified_on"], "needs_review": needs_review, "results": results}
