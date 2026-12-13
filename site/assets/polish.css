@@ -556,3 +556,41 @@ body{background:var(--ui-bg)!important;color:var(--ui-ink)!important;}
   html{scroll-behavior:auto;}
   .feature-card,.track-zoom-stage .circuit-art{transition:none;}
 }
+
+
+/* Deliberate light-mode finishing touches. The circuit/diagram/terminal
+   remain dark editorial visualizations; every adjacent control stays readable. */
+:root[data-theme=light] .feature-card{
+  box-shadow:0 6px 22px rgba(36,69,94,.055);
+}
+:root[data-theme=light] .feature-card .feature-type,
+:root[data-theme=light] .feature-card .feature-num{
+  color:#526b7c!important;
+}
+:root[data-theme=light] .standings-highlight-head,
+:root[data-theme=light] .world-times-head p,
+:root[data-theme=light] .passport-session span{
+  color:var(--ui-body)!important;
+}
+:root[data-theme=light] .world-session-row:nth-child(even){
+  background:#f5f8fb!important;
+}
+:root[data-theme=light] .world-session-row .world-session-date,
+:root[data-theme=light] .world-session-row .world-session-name{
+  color:#193247!important;
+}
+:root[data-theme=light] .terminal .platform-tab{
+  color:#c6d7e3!important;
+}
+:root[data-theme=light] .terminal .platform-tab.active{
+  color:#ffffff!important;
+}
+:root[data-theme=light] .terminal .code-container pre{
+  color:#ecf4fa!important;
+}
+:root[data-theme=light] .standings-identity-mark.logo-slot{
+  background:#ffffff!important;
+}
+:root[data-theme=light] .race-center-all{
+  color:#176882!important;
+}
