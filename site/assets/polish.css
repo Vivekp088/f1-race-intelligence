@@ -634,3 +634,35 @@ body{background:var(--ui-bg)!important;color:var(--ui-ink)!important;}
     width:75px;min-width:75px;flex-basis:75px;
   }
 }
+
+
+/* v0.4.1 unified logo presentation. Original full-color marks only;
+   neutral low-profile framing, consistent intrinsic aspect and padding.
+   Embedded square backdrops are conditionally removed in browser memory
+   by logo-clean.js only when edge pixels safely identify background. */
+.standings-identity-mark.logo-slot,
+:root[data-theme=light] .standings-identity-mark.logo-slot{
+  position:relative;width:102px;min-width:102px;flex:0 0 102px;
+  height:52px;background:#f3f5f7!important;
+  border:1px solid #d5dde5!important;
+  border-radius:11px;box-shadow:none;
+  overflow:hidden;display:grid;place-items:center;
+}
+.standings-identity-mark.logo-slot .standings-team-logo,
+:root[data-theme=light] .standings-identity-mark.logo-slot .standings-team-logo{
+  position:absolute;inset:6px;
+  width:calc(100% - 12px);height:calc(100% - 12px);
+  display:block!important;object-fit:contain;object-position:center;
+  filter:none;opacity:1;
+}
+.standings-identity-mark.logo-slot.has-logo{
+  font-size:0;line-height:0;
+}
+.standings-identity-flex{gap:13px;}
+.standings-logo-origin{font-size:10px;}
+@media(max-width:600px){
+  .standings-identity-mark.logo-slot,
+  :root[data-theme=light] .standings-identity-mark.logo-slot{
+    width:85px;min-width:85px;flex-basis:85px;height:49px;
+  }
+}
