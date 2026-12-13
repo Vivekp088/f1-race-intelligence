@@ -1,21 +1,32 @@
-# 🏎️ F1 Race Intelligence
+# F1 Race Intelligence
 
-A **Streamlit** starter dashboard for Formula 1 historical analysis, built using [FastF1](https://github.com/theOehrly/Fast-F1), the [OpenF1](https://github.com/br-g/openf1) hosted API, and an optional TCP telemetry connection to [F1 Race Replay](https://github.com/IAmTomShaw/f1-race-replay).
+An independent Formula 1 pit-wall dashboard built with **Python, Streamlit, FastF1, OpenF1 and Plotly**. Analyze completed races, compare drivers, explore tyre strategy, listen to available team radio, review race-control and weather data, and follow timing information with an eligible OpenF1 subscription.
 
-> **Project status:** Initial starter implementation. This repository contains the starter files from the ChatGPT conversation; any newer changes made locally in VS Code/Codex must be pushed separately. The app is not yet a complete live timing, team radio, or production-ready race replay system.
+## Capabilities
 
-## Current capabilities
+| Area | Features | Data source |
+|---|---|---|
+| Race replay | Sampled, time-aligned circuit coordinates, play/pause/seek | FastF1 |
+| Driver telemetry | Speed, throttle, braking, fastest laps and distance charts | FastF1 |
+| Timing | Latest reported position, gaps, intervals and lap information | OpenF1 |
+| Team radio | Available timestamped audio clips, driver filtering | OpenF1 |
+| Race strategy | Tyre stints, compound distribution, pit stops, lap-time trends | FastF1 / OpenF1 |
+| Race control | Flags, Safety Car incidents and messages | OpenF1 |
+| Weather | Air/track temperatures, rainfall and wind trends | OpenF1 |
+| Driver analysis | Race pace, lap time distribution and results | FastF1 |
+| Desktop bridge | Optional local TCP stream from the F1 Race Replay application | F1 Race Replay |
 
-- **Browser race replay:** Approximate historical driver markers based on sampled FastF1 position telemetry, with a playback timeline.
-- **FastF1 telemetry:** Compare two drivers' fastest laps using speed, throttle and brake traces.
-- **OpenF1 race control:** Browse historical race-control messages for selected sessions.
-- **Local desktop replay bridge:** Read JSON telemetry streamed by Tom Shaw's separate desktop F1 Race Replay application over `127.0.0.1:9999`.
+Not every F1 weekend has downloadable radio clips. Some data is delayed or missing. The interface shows available information instead of inventing values. Replay positions are **sampled approximations**, not official GPS.
 
-Historical OpenF1 data is accessible through its hosted API. Real-time API access may require a **separate OpenF1 subscription**; an F1 TV subscription does not grant OpenF1 credentials.
+## Requirements
 
-## macOS + VS Code setup (Intel or Apple Silicon)
+- macOS (Intel and Apple Silicon), Linux, or Windows
+- Python 3.11
+- Git
+- Internet access for historical data downloads
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) recommended
 
-Prerequisites: Git, VS Code, an internet connection, and **uv** installed using the [official installer](https://docs.astral.sh/uv/getting-started/installation/). On Intel Macs, uv-managed Python avoids known Homebrew Python virtual-environment issues.
+## Install on macOS
 
 ```bash
 git clone https://github.com/Vivekp088/f1-race-intelligence.git
@@ -25,60 +36,70 @@ source .venv/bin/activate
 python -m streamlit run app.py
 ```
 
-Open <http://localhost:8501>. In VS Code, select the interpreter at `.venv/bin/python`.
+Open http://localhost:8501. In VS Code, select `.venv/bin/python` as the Python interpreter.
 
-The first FastF1 request can take longer because it downloads and caches session data.
+For a manual install, run `uv venv --python 3.11 --managed-python .venv` and `uv pip install --python .venv/bin/python -r requirements.txt`.
 
-## Using the dashboard
+## Live data and API access
 
-1. In the sidebar, choose a year, Grand Prix and session, then select **Load FastF1 session**.
-2. In **Browser race replay**, prepare the position frames and use the controls.
-3. In **FastF1 telemetry**, choose two drivers and compare fastest laps.
-4. In **OpenF1 race control**, select a historical race and load its messages.
+[OpenF1](https://openf1.org/docs/) offers free **historical** API access starting in 2023. Real-time data requires a **separate OpenF1 subscription**; an F1 TV subscription is not an OpenF1 subscription.
 
-## Optional: desktop replay telemetry
-
-The setup script clones the third-party F1 Race Replay repository under the **ignored** `upstream/` directory. Install its dependencies and run the original desktop application in a second terminal:
+To enable authenticated API requests, configure OpenF1 credentials **only on the server**:
 
 ```bash
-source .venv/bin/activate
-python -m pip install -r upstream/f1-race-replay/requirements.txt
-cd upstream/f1-race-replay
-python main.py --telemetry
+export OPENF1_USERNAME="your_openf1_username"
+export OPENF1_PASSWORD="your_openf1_password"
+python -m streamlit run app.py
 ```
 
-If pip is unavailable in an uv-managed environment, use `uv pip install --python .venv/bin/python -r upstream/f1-race-replay/requirements.txt` from the project root instead.
+Alternatively, put credentials in a local, git-ignored `.streamlit/secrets.toml` file. Do not commit or share that file. The application exchanges OpenF1 credentials for a short-lived Bearer token server-side; it never intentionally exposes account passwords or tokens in the UI. Do not attempt to bypass F1 TV authentication, paywalls, or DRM.
 
-Start a historical replay in the desktop window, then in Streamlit select **Desktop replay bridge → Connect to local replay**. This connection uses TCP at `127.0.0.1:9999` and only works when both processes run on the same machine.
+The live dashboard is a *recent-snapshot* viewer. Streamlit polls the OpenF1 REST API at a conservative interval. It is not a guaranteed millisecond-accurate, uninterrupted live feed. For low-latency, continuous streaming, use OpenF1's authenticated MQTT/WebSocket service in a dedicated backend.
 
-The original Arcade/PySide6 desktop GUI is **not** embedded in Streamlit. The web replay is a separate, simplified visualization.
+## Integrations
 
-## Architecture
+- [FastF1](https://github.com/theOehrly/Fast-F1): session data, car telemetry, position traces, results and strategy.
+- [OpenF1](https://github.com/br-g/openf1): REST API for sessions, positions, intervals, radio, weather, laps and race control.
+- [F1 Race Replay](https://github.com/IAmTomShaw/f1-race-replay): optional, separately running desktop application and TCP telemetry source.
+
+The web race replay is built independently and **does not embed** the original Arcade/PySide6 desktop interface. The optional bridge reads newline-delimited JSON on localhost port 9999.
+
+```bash
+# After setup, in a separate terminal:
+source .venv/bin/activate
+uv pip install --python .venv/bin/python -r upstream/f1-race-replay/requirements.txt
+cd upstream/f1-race-replay
+../../.venv/bin/python main.py --telemetry
+```
+
+The setup script downloads the upstream replay project into `upstream/`, which is ignored by Git. Third-party source files and their Git history are not duplicated here.
+
+## Development
+
+```bash
+uv pip install --python .venv/bin/python -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python -m compileall -q app.py bridge.py f1core
+```
+
+Automated checks run through GitHub Actions on pushes and pull requests.
+
+## Project structure
 
 ```text
-FastF1 session API ─────────────────┐
-                                   ├── app.py (Streamlit + Plotly) ── Browser
-OpenF1 hosted historical REST API ──┤
-                                   │
-F1 Race Replay desktop ── local TCP ┴── bridge.py
+app.py                     Streamlit dashboard and navigation
+bridge.py                  Optional desktop telemetry consumer
+f1core/openf1.py           REST client and OpenF1 authentication
+f1core/analytics.py        Data transforms and chart input
+f1core/security.py         Approved radio URL validation
+tests/                     Offline unit tests
+.github/workflows/ci.yml   CI checks
+setup_mac.sh               Local uv/Python setup
+.streamlit/config.toml     Theme
 ```
 
-## Repo contents
+## Security and limitations
 
-- `app.py`: Streamlit dashboard, FastF1 replay + analytics, OpenF1 client and bridge UI.
-- `bridge.py`: Threaded local TCP telemetry consumer.
-- `setup_mac.sh`: Intel-friendly installation via uv and Python 3.11.
-- `requirements.txt`: Python dependencies.
-- `.streamlit/config.toml`: dark F1-inspired theme.
-- `.gitignore`: excludes secrets, local caches, environments and third-party cloned source.
+See [SECURITY.md](SECURITY.md) for secure configuration and reporting. Large datasets, telemetry caches, Python environments, credentials and cloned third-party repositories are excluded via `.gitignore`.
 
-## Next milestones
-
-- Historical team radio player for **available** OpenF1 audio recordings.
-- More detailed tyre strategies, pit stops and driver comparisons.
-- Live timing with proper data permissions, polling and timestamps.
-- Improved browser replay, testing and CI.
-
-## Attribution and data limitations
-
-This is an independent, unofficial educational project, **not affiliated with Formula 1**. FastF1, OpenF1 and F1 Race Replay are independent upstream open-source projects; this repo does not redistribute their source. Respect their licenses, service conditions and API rate limits. Replayed position estimates are not official GPS measurements.
+This is an **unofficial, independent** educational and analytical application, not associated with Formula 1 or the FIA. F1 and associated trademarks belong to their owners. Comply with data provider terms and applicable third-party licenses. No commercial redistribution rights are implied by this repository.
