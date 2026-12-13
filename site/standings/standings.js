@@ -97,35 +97,30 @@
       return mark;
     }
     mark.classList.add("logo-slot","logo-wide");
-    function imageFor(variant,mode){
-      const image=node("img","standings-team-logo"+(mode?" standings-logo-"+mode:""));
-      image.alt="";
-      image.loading="lazy";
-      image.decoding="async";
-      image.referrerPolicy="no-referrer";
-      image.title=record.label+" · "+record.year+" official team mark · "+record.format;
-      image.src=variant;
-      image.addEventListener("load",()=>mark.classList.add("has-logo"));
-      image.addEventListener("error",()=>{
-        // The archived mark is immutable; the original F1 URL is a genuine
-        // secondary source, not a generated approximation.
-        if(!image.dataset.triedOriginal && record.source!==variant){
-          image.dataset.triedOriginal="true";
-          image.src=record.source;
-          return;
-        }
-        image.remove();
-        if(!mark.querySelector?.("img")){
-          mark.classList.add("logo-unavailable");
-          mark.textContent="Logo unavailable";
-        }
-      });
-      mark.append(image);
-    }
-    if(record.variants.light!==record.variants.dark){
-      imageFor(record.variants.light,"light");
-      imageFor(record.variants.dark,"dark");
-    }else imageFor(record.variants.default,null);
+    // Use the authentic full-color mark in both themes, never the artificial
+    // white/black replacement when the default original contains team colors.
+    const image=node("img","standings-team-logo");
+    image.alt="";
+    image.loading="lazy";
+    image.decoding="async";
+    image.referrerPolicy="no-referrer";
+    image.title=record.label+" · "+record.year+" original team mark · "+record.format;
+    image.addEventListener("load",()=>{
+      mark.classList.add("has-logo");
+      window.F1LogoClean?.enhance?.(image);
+    });
+    image.addEventListener("error",()=>{
+      if(!image.dataset.triedOriginal && record.source!==record.variants.default){
+        image.dataset.triedOriginal="yes";
+        image.src=record.source;
+        return;
+      }
+      image.remove();
+      mark.classList.add("logo-unavailable");
+      mark.textContent="Logo unavailable";
+    });
+    image.src=record.variants.default;
+    mark.append(image);
     return mark;
   }
   function renderLogoCredits() {
