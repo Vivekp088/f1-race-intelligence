@@ -45,13 +45,13 @@ flowchart TB
 
 | Layer | Key modules | Responsibility |
 | --- | --- | --- |
-| Entry and navigation | `app.py`, `ui_nav.py`, `views/project_guide.py` | Choose pages and sessions, show clear instructions |
+| Entry and navigation | `app.py`, `components/ui_nav.py`, `views/project_guide.py` | Choose pages and sessions, show clear instructions |
 | Historical data | `services/fastf1_service.py`, `services/replay_service.py`, `services/telemetry_service.py` | Fetch and cache historical results, position traces and lap telemetry |
 | OpenF1 data | `services/openf1_service.py`, `services/openf1_auth.py`, `services/http.py` | Retrieve historical/live data with request limits and provider authorization |
 | Experimental timing | `services/f1tv_service.py`, `services/f1tv_transport.py` | Optional authorized timing client with provider-dependent availability |
 | Analysis | `utils/analysis.py`, `utils/command_center.py` | Normalize timings, sectors, lap pace and tyre stints |
 | Presentation | `views/`, `components/` | Render charts, timing tower, radio, track maps and dashboards |
-| Optional desktop | `bridge.py`, `views/desktop_bridge.py` | Consume data from locally running desktop replay |
+| Optional desktop | `services/bridge.py`, `views/desktop_bridge.py` | Consume data from locally running desktop replay |
 | Tests | `tests/` | Verify data transformations, UI startup and connection behaviors |
 
 ## Design rules

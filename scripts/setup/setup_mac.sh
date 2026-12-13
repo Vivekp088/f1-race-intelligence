@@ -16,7 +16,7 @@ fi
 .venv/bin/python -c 'import sys; assert sys.version_info[:2] == (3, 11), "The existing .venv must use Python 3.11. Back it up before rebuilding."'
 uv pip install --python .venv/bin/python -r requirements.txt
 if [[ "$#" -ge 1 && "$1" == "--dev" ]]; then
-  uv pip install --python .venv/bin/python -r requirements-dev.txt
+  uv pip install --python .venv/bin/python -r requirements/dev.txt
 fi
 uv pip check --python .venv/bin/python
 printf '\nSetup complete.\nRun: .venv/bin/python -m streamlit run app.py\nOpen: http://localhost:8501\n'

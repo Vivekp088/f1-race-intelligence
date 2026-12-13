@@ -1,6 +1,6 @@
 """Basic navigation contracts independent of any live F1 services."""
 
-from ui_nav import PAGE_GROUPS, PAGE_DETAILS, all_pages, page_label, page_summary
+from components.ui_nav import PAGE_GROUPS, PAGE_DETAILS, all_pages, page_label, page_summary
 
 
 def test_navigation_items_are_unique_and_documented():

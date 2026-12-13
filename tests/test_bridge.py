@@ -1,7 +1,7 @@
 import json
 import unittest
 from unittest.mock import patch
-from bridge import ReplayBridge
+from services.bridge import ReplayBridge
 
 
 class FakeSocket:
@@ -20,7 +20,7 @@ class FakeSocket:
 class BridgeTests(unittest.TestCase):
     def test_fragmented_json_and_snapshot_isolation(self):
         bridge=ReplayBridge()
-        with patch('bridge.socket.create_connection',return_value=FakeSocket(bridge)):
+        with patch('services.bridge.socket.create_connection',return_value=FakeSocket(bridge)):
             bridge._listen()
         _,_,data=bridge.snapshot()
         self.assertEqual(data['frame']['drivers']['VER']['position'],1)

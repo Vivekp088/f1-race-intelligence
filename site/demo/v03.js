@@ -158,12 +158,12 @@
   }
   function renderRecent() {
     const recent = read("recent", []);
-    const allowed = [...$("race-select").options].map(x => x.value);
+    const labels = new Map([...$("race-select").options].map(x => [x.value, x.textContent]));
     const select = $("recent-select");
     select.replaceChildren(dom("option", "Recent races (this device)"));
     select.firstChild.value = "";
-    if (Array.isArray(recent)) for (const race of recent.filter(x => allowed.includes(x)).slice(0, 5)) {
-      const option = dom("option", race.replace("|", " · ") + " Grand Prix");
+    if (Array.isArray(recent)) for (const race of [...new Set(recent)].filter(x => labels.has(x)).slice(0, 5)) {
+      const option = dom("option", labels.get(race));
       option.value = race;
       select.append(option);
     }
@@ -180,7 +180,9 @@
   }
   function shareUrl() {
     const url = new URL(location.href);
-    url.searchParams.set("race", $("race-select").value);
+    url.searchParams.delete("year");
+    url.searchParams.delete("country");
+    url.searchParams.set("race", current?.raceValue || $("race-select").value);
     if ($("driver-first").value && $("driver-second").value) {
       url.searchParams.set("drivers", $("driver-first").value + "," + $("driver-second").value);
     } else url.searchParams.delete("drivers");

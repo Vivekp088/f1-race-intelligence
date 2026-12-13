@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
-from ui_nav import PAGE_GROUPS
+from components.ui_nav import PAGE_GROUPS
 
 
 class NavigationTests(unittest.TestCase):

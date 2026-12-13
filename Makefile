@@ -7,5 +7,5 @@ test:
 	.venv/bin/python -m pytest -q
 
 check:
-	.venv/bin/python -m compileall -q app.py bridge.py ui_nav.py views services components utils tests
+	.venv/bin/python -m compileall -q app.py historical_demo.py scripts views services components utils tests
 	.venv/bin/python -m ruff check .

@@ -29,7 +29,7 @@ if ($LASTEXITCODE -ne 0) { throw "Python version check failed." }
 & uv pip install --python $python -r requirements.txt
 if ($LASTEXITCODE -ne 0) { throw "Dependency installation failed." }
 if ($Dev) {
-    & uv pip install --python $python -r requirements-dev.txt
+    & uv pip install --python $python -r requirements/dev.txt
     if ($LASTEXITCODE -ne 0) { throw "Development dependency installation failed." }
 }
 & uv pip check --python $python

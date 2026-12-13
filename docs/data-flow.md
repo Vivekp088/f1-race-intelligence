@@ -38,7 +38,7 @@ OpenF1 real-time requests require separate OpenF1 API authorization. The experim
 
 ### 4. Local desktop connection
 
-The desktop replay runs separately. Its optional local telemetry server streams data to `bridge.py`. The Streamlit web app remains independent of the desktop window.
+The desktop replay runs separately. Its optional local telemetry server streams data to `services/bridge.py`. The Streamlit web app remains independent of the desktop window.
 
 ## Data lifecycle
 

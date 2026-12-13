@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from ui_nav import PAGE_GROUPS, page_label, page_summary
+from components.ui_nav import PAGE_GROUPS, page_label, page_summary
 
 
 def render():
