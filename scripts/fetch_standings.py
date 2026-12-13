@@ -86,14 +86,22 @@ def convert(payload: dict, year: int, kind: str) -> dict:
     identities: set[str] = set()
     positions: set[int] = set()
     for item in standings:
-        pos = natural(item.get("position"), 150)
-        if pos < 1 or pos in positions:
-            raise ValueError("Duplicate or invalid championship position")
-        positions.add(pos)
+        # Jolpica sometimes has a result with no official numerical position.
+        # Preserve the entrant, but do not assign an invented championship rank.
+        raw_position = item.get("position")
+        pos = natural(raw_position, 150) if raw_position is not None else None
+        if pos is not None:
+            if pos < 1 or pos in positions:
+                raise ValueError("Duplicate or invalid championship position")
+            positions.add(pos)
+        label = text(item.get("positionText"), 8)
+        if pos is None and not re.fullmatch(r"[A-Za-z0-9-]{1,5}", label):
+            label = "—"
         entry: dict = {
             "position": pos,
+            "position_label": str(pos) if pos is not None else label,
             "points": points(item.get("points")),
-            "wins": natural(item.get("wins"), 100),
+            "wins": natural(item.get("wins"), 100) if item.get("wins") is not None else None,
         }
         if kind == "drivers":
             driver = item.get("Driver", {})
@@ -117,7 +125,9 @@ def convert(payload: dict, year: int, kind: str) -> dict:
             raise ValueError("Invalid or repeated championship entrant")
         identities.add(entry["id"])
         rows.append(entry)
-    rows.sort(key=lambda row: row["position"])
+    if rows and not positions:
+        raise ValueError("Provider returned no classified championship ranks")
+    rows.sort(key=lambda row: (row["position"] is None, row["position"] if row["position"] is not None else 999))
     return {"round": round_number, "rows": rows}
 
 
