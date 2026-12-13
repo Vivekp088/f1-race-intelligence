@@ -11,6 +11,8 @@ on:
       - 'scripts/build_site.py'
       - 'scripts/fetch_standings.py'
       - 'scripts/fetch_f1db_standings.py'
+      - 'scripts/normalize_f1_logos.py'
+      - 'tests/test_logo_normalization.py'
       - 'tests/test_project_site.py'
       - 'tests/test_standings_pipeline.py'
       - 'tests/standings_ui.test.cjs'
@@ -90,6 +92,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/fetch_f1db_standings.py --output dist/pages/data/standings.json
+      - name: Install safe logo presentation rasterizer
+        run: python -m pip install 'Pillow>=10.4,<13' 'CairoSVG>=2.7,<3'
+      - name: Test logo background preservation and historical coverage
+        run: python -m unittest discover -s tests -p 'test_logo_normalization.py' -v
+      - name: Prepare all historical team presentation logos from verified originals
+        run: python scripts/normalize_f1_logos.py --output dist/pages/assets/logos-normalized
       - name: Check JavaScript syntax
         run: |
           node --check site/assets/season-utils.js
