@@ -1,43 +1,46 @@
-# Contributing to F1 Race Intelligence
+# Contributing
 
-Thanks for helping make racing data easier to explore. Contributions are welcome in documentation, test coverage, data analysis, user experience and performance.
+F1 Race Intelligence welcomes bug fixes, documentation, tests, accessibility improvements, and new ways to explore published motorsport data.
 
-## Before you start
+## Before you begin
 
-1. Read the [feature guide](docs/features.md) and [project structure](docs/project-structure.md).
-2. Search [existing issues](https://github.com/Vivekp088/f1-race-intelligence/issues) to avoid duplicate work.
-3. For a large change, open a feature request describing the user problem and proposed solution.
-4. Respect the licensing and usage terms of upstream data services.
+Read the [feature guide](docs/features.md) and [repository map](docs/project-structure.md). Check [open issues](https://github.com/Vivekp088/f1-race-intelligence/issues) before starting. For larger changes, discuss the scope in a feature request.
 
-## Work on a change
+## Development workflow
+
+1. **Fork** the repository and clone your fork.
+2. Create a descriptive branch, such as `fix/missing-lap-data`.
+3. Install the application and development dependencies using the [platform guide](docs/platforms.md).
+4. Make a focused change with unit tests and any necessary documentation updates.
+5. Open a pull request against `main`, describing the change, relevant issue, and test results.
+
+On macOS and Linux:
 
 ```bash
-git clone https://github.com/Vivekp088/f1-race-intelligence.git
-cd f1-race-intelligence
-git checkout -b feat/short-descriptive-name
-bash setup_mac.sh
-uv pip install --python .venv/bin/python -r requirements-dev.txt
+bash setup_mac.sh --dev          # Use setup_linux.sh on Linux
 .venv/bin/python -m pytest -q
+.venv/bin/python scripts/smoke_check.py
 ```
 
-Create a small, focused change and use descriptive commits, such as `docs: explain the replay timeline` or `fix: handle missing sector times`.
+On Windows (PowerShell):
 
-## Open a pull request
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1 -Dev
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts\smoke_check.py
+```
 
-Tell reviewers **what changed**, **why it matters**, and **how you tested it**. Include screenshots or short recordings for visual changes using publicly shareable data. Link the issue if one exists. Expect review suggestions; do not merge your own changes without maintainer approval.
+For website changes, run `python scripts/build_site.py` and the [website checks](docs/website.md). GitHub Actions runs the cross-platform test matrix automatically on pull requests.
 
-## Quality and security rules
+## Pull request checklist
 
-- Keep authentication secrets out of issues, screenshots, source, tests and logs.
-- Do not commit `.venv`, FastF1 caches, radio files, provider archives or local preferences.
-- Never bypass account restrictions, service paywalls, rate limits, DRM or CAPTCHA.
-- Do not commit team logos or other third-party content without rights to redistribute them.
-- Keep metrics and units accurate, and label approximations and experimental integrations clearly.
-- Preserve existing working features unless a change is agreed upon.
-- Add tests for logic and documentation for new controls.
+- Tests pass, or any failures are explained.
+- New controls have clear labels and useful empty/error states.
+- Changes to data providers include timeouts, source labels, and appropriate caching.
+- Documentation matches the actual behavior.
+- Screenshots and examples contain only public or synthetic data.
+- No secrets, caches, credentials, proprietary recordings, or unlicensed artwork are committed.
 
-## Good first issues
+Use concise commit messages such as `fix: handle missing lap data` or `docs: clarify race replay controls`. Contributions are reviewed before merging.
 
-New contributors can help with README examples, chart labels, accessibility, data empty states, synthetic tests and small UI improvements. Search issues with the `good first issue` or `documentation` label when labels exist.
-
-See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations and [SECURITY.md](SECURITY.md) for responsible vulnerability reporting.
+See the [Code of Conduct](CODE_OF_CONDUCT.md), [Security Policy](SECURITY.md), and [Third-party notices](THIRD_PARTY_NOTICES.md).
