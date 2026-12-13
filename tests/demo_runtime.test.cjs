@@ -266,6 +266,10 @@ test("historical library uses unique meeting keys when a country hosts multiple 
   assert.ok(env.requestUrls.some(u=>u.includes("sessions?meeting_key=1001")),
     "Race lookup must use the unique meeting key, not only country_name");
   assert.match(get("share-url").value,/1001/);
+  assert.equal(get("recent-select").children[1].textContent,"2025 · United States Grand Prix");
+  get("race-select").value="2025|Bahrain";
+  await get("driver-first").trigger("change");
+  assert.equal(new URL(get("share-url").value).searchParams.get("race"),"2025|United States|1001");
 });
 
 test("library provider failure does not remove working example races", async () => {

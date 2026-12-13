@@ -5,12 +5,11 @@ F1 Race Intelligence separates the **Streamlit application**, **public website**
 ```text
 f1-race-intelligence/
 ├── app.py                     Streamlit entry point
-├── ui_nav.py                  Page names and navigation groups
+├── historical_demo.py         Standalone historical explorer
 ├── views/                     Dashboard pages (replay, strategy, timing, radio)
 ├── components/                Reusable charts and interface controls
 ├── services/                  FastF1, OpenF1, replay, and optional data clients
 ├── utils/                     Data analysis and formatting
-├── bridge.py                  Optional desktop replay connection
 │
 ├── data/                       Reviewed calendar and FIA reference data
 ├── site/                       Public GitHub Pages source (HTML, CSS, JavaScript)
@@ -27,7 +26,9 @@ f1-race-intelligence/
 ├── Dockerfile                  Headless Linux container
 ├── compose.yaml                Docker Compose setup
 ├── requirements.txt            Runtime Python dependencies
-├── requirements-dev.txt        Development/test dependencies
+├── requirements/dev.txt        Development/test dependencies
+├── requirements/macos-intel-lock.txt  Python 3.11 environment snapshot
+├── config/.env.example         Optional local environment template
 ├── README.md                   Project overview
 └── LICENSE                     MIT source-code license
 ```
@@ -36,7 +37,7 @@ f1-race-intelligence/
 
 | Task | Location |
 | --- | --- |
-| Add a dashboard page | `views/`, `ui_nav.py`, and `app.py` |
+| Add a dashboard page | `views/`, `components/ui_nav.py`, and `app.py` |
 | Change a chart or reusable UI element | `components/` |
 | Add a data provider or endpoint | `services/` |
 | Add calculations and data transformations | `utils/` |

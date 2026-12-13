@@ -27,7 +27,7 @@ On Windows, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
 - `services/` handles provider requests, timeouts, caching, and authorized access.
 - `utils/` contains calculations and data transformations that can be tested without Streamlit.
 - `views/` contains dashboard pages; `components/` contains shared UI.
-- `ui_nav.py` and `app.py` maintain navigation and page routing.
+- `components/ui_nav.py` and `app.py` maintain navigation and page routing.
 - `site/` is the static GitHub Pages homepage; `wiki/` holds synchronized Wiki pages.
 - `data/` contains reviewed reference data shared by the dashboard and website.
 

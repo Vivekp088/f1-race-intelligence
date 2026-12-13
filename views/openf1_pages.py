@@ -20,9 +20,10 @@ def session_picker(year):
     if saved[0] != year:
         st.info('Find OpenF1 sessions for this season to begin.')
         return None
-    rows = sorted(saved[1], key=lambda x: x.get('date_start', ''), reverse=True)
+    rows = sorted((row for row in saved[1] if row.get('session_key')),
+                  key=lambda row: str(row.get('date_start') or ''), reverse=True)
     if not rows:
-        st.info('No sessions returned.')
+        st.info(f'No usable sessions found for {year}. Choose an earlier season or try Find OpenF1 sessions again later.')
         return None
     return st.selectbox('OpenF1 session', rows, format_func=lambda r: f"{r.get('location', '')} / {r.get('session_name', '')} / {str(r.get('date_start', ''))[:10]}")
 
@@ -31,7 +32,7 @@ def table(rows):
     if rows:
         st.dataframe(pd.DataFrame(rows), hide_index=True, width='stretch')
     else:
-        st.info('No records available for this session.')
+        st.info('No records published for this session. Try a different completed race.')
 
 
 def standings(year):
@@ -146,8 +147,9 @@ def timing(record, params, completed):
                     if not completed and endpoint in ['position', 'intervals']:
                         rows = latest_by_driver(previous.get(endpoint, []) + rows).to_dict('records')
                     bundle[endpoint] = rows
-                except Exception as exc:
-                    st.warning(f'{endpoint}: {exc}')
+                except Exception:
+                    fallback = 'Showing previous records.' if previous.get(endpoint) else 'Try refreshing the snapshot.'
+                    st.warning(f'{endpoint} unavailable. {fallback}')
                     bundle[endpoint] = previous.get(endpoint, [])
             bundle['fetched_at'] = fetched
             st.session_state[cache_key] = bundle
@@ -161,8 +163,11 @@ def timing(record, params, completed):
             rows = bundle.get(endpoint, [])
             if endpoint == 'stints':
                 extra = pd.DataFrame(rows)
-                if not extra.empty:
-                    extra = extra.sort_values('stint_number').drop_duplicates('driver_number', keep='last')
+                if 'driver_number' not in extra:
+                    continue
+                if 'stint_number' in extra:
+                    extra = extra.sort_values('stint_number', na_position='first')
+                extra = extra.dropna(subset=['driver_number']).drop_duplicates('driver_number', keep='last')
             else:
                 extra = latest_by_driver(rows, time_field)
             if not extra.empty:
@@ -177,7 +182,7 @@ def timing(record, params, completed):
         except Exception:
             st.caption('Driver metadata unavailable; showing driver numbers.')
         if board.empty:
-            st.info('No timing data available.')
+            st.info('No timing records yet. Refresh the timing snapshot or choose a completed session.')
         else:
             if 'position' in board:
                 board = board.sort_values('position', na_position='last')

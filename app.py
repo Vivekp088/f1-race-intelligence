@@ -1,6 +1,6 @@
 """F1 Race Intelligence — local Streamlit pit wall."""
 from datetime import datetime
-from ui_nav import PAGE_GROUPS, page_label, page_summary
+from components.ui_nav import PAGE_GROUPS, page_label, page_summary
 import streamlit as st
 from components.f1tv_connection import render as f1tv_connection
 from components.live_connection import render as live_connection

@@ -26,8 +26,9 @@ test("Every published F1DB constructor on the 2016–present standings has a gen
  assert.ok(verified.length>=100,"Expected the full 2016–2026 constructor grids");
  const current=verified.filter(x=>x.year===2026);
  assert.ok(current.length>=11);
- for(const item of current){
-  assert.equal(item.mark.format,"SVG",item.id+" should be original vector for 2026");
+ for(const item of verified){
+  if(item.year===2026)
+   assert.equal(item.mark.format,"SVG",item.id+" should be original vector for 2026");
   const url=new URL(item.mark.source);
   assert.equal(url.protocol,"https:");
   assert.ok(["media.formula1.com","web.archive.org"].includes(url.hostname));
@@ -38,7 +39,7 @@ test("Every published F1DB constructor on the 2016–present standings has a gen
 test("No generic corporation or fake team logo substitutes are used",()=>{
  const js=fs.readFileSync("site/standings/team-logos.js","utf8");
  assert.ok(js.includes("SportsDataverse"));
- assert.ok(js.includes("Formula1.com"));
+ assert.equal(logos.approvedSource("https://media.formula1.com:8443/logo.svg"),null);
  assert.ok(!js.includes("Ferrari_wordmark.svg"));
  assert.ok(!js.includes("Logo_of_Red_bull.svg"));
  assert.ok(!js.includes("Aston_Martin_wordmark.svg"));

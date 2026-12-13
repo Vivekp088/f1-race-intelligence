@@ -265,7 +265,7 @@
       try { events = await request("race_control", {session_key:key}); } catch (_) { warnings.push("Race control unavailable"); }
       setStatus("Loading optional pit records…", "loading");
       try { pits = await request("pit", {session_key:key}); } catch (_) { warnings.push("Pit records unavailable"); }
-      state = {session, drivers, laps, stints, events, pits, warnings};
+      state = {raceValue: chosenValue, session, drivers, laps, stints, events, pits, warnings};
       const meetingName = selectedOption && selectedOption.dataset &&
         selectedOption.dataset.meetingName ? selectedOption.dataset.meetingName : country + " Grand Prix";
       $("session-name").textContent = year + " " + meetingName;
@@ -277,7 +277,7 @@
       resetSelectors(drivers);
       renderComparison();
       renderEvents();
-      if (window.F1DemoV03) window.F1DemoV03.recordRace($("race-select").value);
+      if (window.F1DemoV03) window.F1DemoV03.recordRace(chosenValue);
       $("last-loaded").textContent = "Retrieved " + new Date().toLocaleString() + " · " +
         (warnings.length ? warnings.join(" · ") : "All requested historical resources loaded") + " · Data source: OpenF1";
       $("demo-results").hidden = false;

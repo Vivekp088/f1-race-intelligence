@@ -18,6 +18,18 @@ DATA = {
 
 
 class OpenF1Views(unittest.TestCase):
+    def test_partial_timing_without_position_or_stint_number(self):
+        feeds = {'sessions': [{}, SESSION], 'stints': [{'driver_number': 1, 'compound': 'HARD'}]}
+        with patch('views.openf1_pages.historical', side_effect=lambda endpoint, params: feeds.get(endpoint, [])):
+            app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / 'app.py')).run()
+            app.sidebar.selectbox[0].set_value('Watch & follow').run()
+            app.sidebar.radio[0].set_value('Live Timing').run()
+            next(b for b in app.button if b.label == 'Find OpenF1 sessions').click().run()
+            self.assertFalse(app.exception)
+            self.assertFalse(app.error)
+            self.assertIn('HARD', app.dataframe[-1].value['stints_compound'].tolist())
+
+
     def test_historical_pages_with_provider_records(self):
         def fake(endpoint, params): return [SESSION] if endpoint == 'sessions' else DATA.get(endpoint, [])
         with patch('views.openf1_pages.historical', side_effect=fake):

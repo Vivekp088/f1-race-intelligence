@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-from bridge import ReplayBridge
+from services.bridge import ReplayBridge
 from components.charts import race_map
 
 @st.cache_resource
