@@ -6,6 +6,7 @@ rather than silently reinterpreting the official calendar.
 """
 from __future__ import annotations
 
+from datetime import date
 from html.parser import HTMLParser
 import json
 import os
@@ -42,6 +43,23 @@ def find_missing_races(html: str, names: list[str]) -> list[str]:
     return [name for name in names if name.casefold() not in text]
 
 
+def expected_weekend(race: dict) -> str:
+    """The human-visible weekend label used by Formula1.com's calendar."""
+    start = date.fromisoformat(race["start_date"])
+    end = date.fromisoformat(race["end_date"])
+    if start.month == end.month:
+        return f"{start:%d} - {end:%d %b}"
+    return f"{start:%d %b} - {end:%d %b}"
+
+
+def missing_weekends(html: str, races: list[dict]) -> list[str]:
+    parser = VisibleText()
+    parser.feed(html)
+    normalized = " ".join(" ".join(parser.parts).split()).casefold()
+    return [f'{race["name"]} ({expected_weekend(race)})' for race in races
+            if expected_weekend(race).casefold() not in normalized]
+
+
 def check_sources() -> dict:
     source = season_calendar()
     results: list[dict] = []
@@ -60,15 +78,24 @@ def check_sources() -> dict:
             response.raise_for_status()
             if name == "Formula 1 calendar":
                 missing = find_missing_races(response.text, [r["name"] for r in source["races"]])
-                # If the document is largely missing, its markup has likely
-                # changed or blocked extraction. Avoid false calendar alerts.
-                if 0 < len(missing) <= 4:
+                missing_dates = missing_weekends(response.text, source["races"])
+                # Avoid alerts if the provider changed the entire page layout,
+                # blocked scraping or stopped rendering human-readable dates.
+                if len(missing) > 4 or len(missing_dates) > 4:
+                    results.append({
+                        "source": name, "state": "UNVERIFIED",
+                        "detail": "Not enough published race names/dates could be extracted reliably.",
+                    })
+                elif missing or missing_dates:
                     needs_review = True
-                    results.append({"source": name, "state": "REVIEW", "detail": "Names not found: " + ", ".join(missing)})
-                elif len(missing) > 4:
-                    results.append({"source": name, "state": "UNVERIFIED", "detail": "Page text could not be parsed reliably."})
+                    changes = (["Race names: " + ", ".join(missing)] if missing else [])
+                    changes += (["Weekend dates: " + ", ".join(missing_dates)] if missing_dates else [])
+                    results.append({"source": name, "state": "REVIEW", "detail": "; ".join(changes)})
                 else:
-                    results.append({"source": name, "state": "OK", "detail": "All 24 published race names were present."})
+                    results.append({
+                        "source": name, "state": "OK",
+                        "detail": "All 24 race names and weekend dates matched.",
+                    })
             elif "2027" not in response.text:
                 results.append({"source": name, "state": "UNVERIFIED", "detail": "2027 rulebook text not found in page response."})
             else:
