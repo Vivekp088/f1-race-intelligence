@@ -594,3 +594,43 @@ body{background:var(--ui-bg)!important;color:var(--ui-ink)!important;}
 :root[data-theme=light] .race-center-all{
   color:#176882!important;
 }
+
+
+/* Authentic historical constructor artwork. 2024+ SVGs have dedicated
+   official Formula1.com light/dark variants; archived 2016–23 originals
+   remain their original image format rather than invented SVG conversions. */
+.standings-identity-mark.logo-slot{
+  position:relative;background:var(--ui-soft)!important;
+  border:1px solid var(--ui-line)!important;color:var(--ui-ink);
+  flex:0 0 105px;min-width:105px;width:105px;height:53px;
+  border-radius:10px;overflow:hidden;
+}
+.standings-identity-mark.logo-slot .standings-team-logo{
+  position:absolute;inset:5px;display:block;
+  width:calc(100% - 10px);height:calc(100% - 10px);
+  object-fit:contain;object-position:center;
+  opacity:0;
+}
+.standings-identity-mark.logo-slot.has-logo .standings-team-logo{opacity:1;}
+.standings-identity-mark.logo-slot .standings-logo-light{display:none;}
+.standings-identity-mark.logo-slot .standings-logo-dark{display:block;}
+:root[data-theme=light] .standings-identity-mark.logo-slot .standings-logo-light{display:block;}
+:root[data-theme=light] .standings-identity-mark.logo-slot .standings-logo-dark{display:none;}
+.standings-identity-mark.logo-unavailable{
+  width:88px;min-width:88px;flex:0 0 88px;
+  color:var(--ui-muted);font-size:10px;text-align:center;
+  line-height:1.3;padding:7px;border:1px dashed var(--ui-line);
+  background:var(--ui-soft);
+}
+.standings-logo-links .standings-logo-origin{
+  margin-left:6px;color:var(--ui-muted)!important;
+  font-size:10px;white-space:nowrap;
+}
+@media(max-width:600px){
+  .standings-identity-mark.logo-slot{
+    width:85px;min-width:85px;flex-basis:85px;
+  }
+  .standings-identity-mark.logo-unavailable{
+    width:75px;min-width:75px;flex-basis:75px;
+  }
+}
