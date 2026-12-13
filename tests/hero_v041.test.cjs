@@ -70,4 +70,6 @@ test("three keyboard-accessible hero modes have genuine sources and no synthetic
  assert.match(css,/\.hero-intel-panel\[hidden\]/);
  assert.ok(!html.includes("Stylized, fictional track"));
  assert.ok(!html.includes("FIG 01 — CONCEPTUAL CIRCUIT"));
+ assert.match(js,/String\(Number\(race\.round\)\)/,
+  "Circuit deep links must use only validated numeric race rounds");
 });
