@@ -38,8 +38,15 @@
   try{
    const url=new URL(value);
    // Exact HTTPS official origin, not a substring match.
-   return url.protocol==="https:" && url.hostname==="media.formula1.com" &&
-     !url.username && !url.password ? url.href : null;
+   if(url.protocol!=="https:" || url.username || url.password)return null;
+   if(url.hostname==="media.formula1.com")return url.href;
+   // Official F1 2016–2018 image masters survive as Internet Archive
+   // copies of Formula1.com. Permit only exact archive-origin + archived
+   // F1 domain; arbitrary hosts or filename substring tricks are rejected.
+   if(url.hostname==="web.archive.org" &&
+      /^\/web\/\d{14}id_\/https:\/\/www\.formula1\.com\//.test(url.pathname))
+     return url.href;
+   return null;
   }catch(_){return null;}
  }
  function archived(mark){
