@@ -140,10 +140,13 @@ def normalize(
     """Convert F1DB's released race standings into final + per-round history."""
     if current < START_YEAR or current > datetime.now(timezone.utc).year + 1:
         raise ValueError("Unreasonable championship date range")
+    # F1DB's published "name" is the familiar on-screen racing name:
+    # Max Verstappen, Kimi Antonelli, Lando Norris. Its "fullName"
+    # may include middle/birth names and is not suitable for compact tables.
     drivers = {
-        row["id"]: concise(row.get("fullName") or
+        row["id"]: concise(row.get("name") or
             " ".join([row.get("firstName") or "", row.get("lastName") or ""]).strip()
-            or row.get("name"))
+            or row.get("fullName"))
         for row in tables["drivers"] if row.get("id")
     }
     constructors = {
