@@ -4,6 +4,7 @@ from components.ui_nav import PAGE_GROUPS, page_label, page_summary
 import streamlit as st
 from components.f1tv_connection import render as f1tv_connection
 from components.live_connection import render as live_connection
+from services.openf1_auth import get_access_token
 from services.fastf1_service import get_schedule, load_fastf1
 from views import dashboard, race_replay, telemetry, strategy, openf1_pages, driver_analysis, desktop_bridge, command_center, f1tv_pitwall, watch_replay, project_guide, season_calendar
 
@@ -29,56 +30,81 @@ st.caption('Understand the race. Explore the data. · Independent Formula 1 anal
 full_width=st.toggle('Focus mode',key='pitwall_full_width',help='Hide the sidebar for a wider racing dashboard.')
 if full_width:
     st.html('<style>section[data-testid="stSidebar"]{display:none!important}.block-container{max-width:100%!important}</style>')
+fast_pages = {'F1 Dashboard', 'Interactive Race Replay', 'Telemetry Analysis', 'Race Strategy', 'Driver and Team Analysis'}
+open_pages = {'Race Command Center', 'Live Timing', 'Team Radio', 'Race Control & Weather'}
 with st.sidebar:
     st.markdown("### Explore F1")
+    st.button("Resources & FAQ", on_click=project_guide.go, args=("Guide & Data Flow",))
     area = st.selectbox("Section", list(PAGE_GROUPS), key="nav_section")
     if st.session_state.get("nav_page") not in PAGE_GROUPS[area]:
         st.session_state["nav_page"] = PAGE_GROUPS[area][0]
     page = st.radio("Pages", PAGE_GROUPS[area], format_func=page_label, key="nav_page")
     st.caption(page_summary(page))
     st.divider()
-    if page=='My F1 TV Pit Wall':
+    if page == 'My F1 TV Pit Wall':
+        st.caption("Optional F1 account · Timing only")
         f1tv_connection()
-    else:
-        live_connection()
-    year = st.selectbox('Season', list(range(datetime.now().year, 2017, -1)), index=1)
-    # Explicit schedule loading keeps first startup offline and inexpensive.
-    if st.button('Find Grand Prix sessions'):
-        try:
-            with st.spinner('Loading season schedule…'):
-                st.session_state['schedule'] = (year, get_schedule(year))
-        except Exception:
-            st.error('Schedule temporarily unavailable. Check your network and retry.')
-    events = st.session_state.get('schedule', (None, []))
-    if events[0] == year and not events[1]:
-        st.info('No Grand Prix sessions found. Choose a different season.')
-    if events[0] == year and events[1]:
-        event = st.selectbox('Grand Prix', events[1], format_func=lambda r: f'{r[0]} · {r[1]}')
-        code = st.selectbox('Session', ['R', 'Q', 'FP1', 'FP2', 'FP3', 'S', 'SQ'])
-        if st.button('Load FastF1 session', type='primary'):
-            chosen = (year, event[0], code)
-            st.session_state['selection'] = chosen
-            recent = st.session_state.get('recent_races', [])
-            st.session_state['recent_races'] = [chosen] + [item for item in recent if item != chosen][:4]
-    selected = st.session_state.get('selection')
-    if selected:
-        st.caption(f'Shared historical session · {selected[0]} / Round {selected[1]} / {selected[2]}')
-        if st.button('Create bookmarkable selection URL', help='Adds the selected race to the browser address bar so you can bookmark or share the link.'):
-            st.query_params['race_year'] = str(selected[0])
-            st.query_params['race_round'] = str(selected[1])
-            st.query_params['race_session'] = selected[2]
-        with st.expander('Recent races (this visit)'):
-            for item in st.session_state.get('recent_races', []):
-                if st.button(f'{item[0]} · Round {item[1]} · {item[2]}', key=f'recent_{item}'):
-                    st.session_state['selection'] = item
-                    st.rerun()
-        st.caption('Selections are shared across FastF1 pages. Recent history lasts only for this browser session; a bookmarked URL persists.')
+    if page in fast_pages or page in open_pages:
+        st.caption("No account needed for completed sessions.")
+        years = list(range(datetime.now().year, 2017, -1))
+        if page in open_pages:
+            years = [y for y in years if y >= 2023]
+        previous = st.session_state.get("season_choice")
+        default = years.index(previous) if previous in years else min(1, len(years) - 1)
+        year = st.selectbox("Season", years, index=default)
+        st.session_state['season_choice'] = year
+    if page in open_pages:
+        st.caption("Choose your session on the main page. Sign in only for live data.")
+        active = bool(get_access_token())
+        show_login = st.toggle("Connect to live OpenF1 data", key="show_live_login", disabled=active)
+        if active or show_login or st.session_state.get('_openf1_expired'):
+            live_connection()
+    if page in fast_pages:
+        # Explicit schedule loading keeps first startup offline and inexpensive.
+        if st.button('Find Grand Prix sessions'):
+            try:
+                with st.spinner('Loading season schedule…'):
+                    st.session_state['schedule'] = (year, get_schedule(year))
+            except Exception:
+                st.error('Schedule temporarily unavailable. Check your network and retry.')
+        events = st.session_state.get('schedule', (None, []))
+        if events[0] == year and not events[1]:
+            st.info('No Grand Prix sessions found. Choose a different season.')
+        if events[0] == year and events[1]:
+            event = st.selectbox('Grand Prix', events[1], format_func=lambda r: f'{r[0]} · {r[1]}')
+            sessions = dict(R="Race", Q="Qualifying", FP1="Practice 1", FP2="Practice 2", FP3="Practice 3", S="Sprint", SQ="Sprint qualifying")
+            code = st.selectbox('Session', list(sessions), format_func=sessions.get)
+            if st.button('Load session', type='primary'):
+                chosen = (year, event[0], code)
+                st.session_state['selection'] = chosen
+                recent = st.session_state.get('recent_races', [])
+                st.session_state['recent_races'] = [chosen] + [item for item in recent if item != chosen][:4]
+        selected = st.session_state.get('selection')
+        if selected:
+            st.caption(f'Shared historical session · {selected[0]} / Round {selected[1]} / {selected[2]}')
+            if st.button('Create bookmarkable selection URL', help='Adds the selected race to the browser address bar so you can bookmark or share the link.'):
+                st.query_params['race_year'] = str(selected[0])
+                st.query_params['race_round'] = str(selected[1])
+                st.query_params['race_session'] = selected[2]
+            with st.expander('Recent races (this visit)'):
+                for item in st.session_state.get('recent_races', []):
+                    if st.button(f'{item[0]} · Round {item[1]} · {item[2]}', key=f'recent_{item}'):
+                        st.session_state['selection'] = item
+                        st.rerun()
+            st.caption('Selections are shared across FastF1 pages. Recent history lasts only for this browser session; a bookmarked URL persists.')
 
-    st.caption('Practice, sprint and qualifying availability varies by event. Historical telemetry is generally available from 2018.')
+        st.caption('Practice, sprint and qualifying availability varies by event. Historical telemetry is generally available from 2018.')
 
+if full_width:
+    st.caption("Turn off Focus mode to change pages or sessions.")
+elif page != "Guide & Data Flow":
+    st.caption(f"{area}  /  {page_label(page)}")
+    with st.expander("New here? Find a tool or check account access"):
+        st.write(page_summary(page))
+        project_guide.shortcuts()
+        st.button("See all tools and FAQs", on_click=project_guide.go, args=("Guide & Data Flow",))
 selection = st.session_state.get('selection')
 session = None
-fast_pages = {'F1 Dashboard', 'Interactive Race Replay', 'Telemetry Analysis', 'Race Strategy', 'Driver and Team Analysis'}
 if selection and page in fast_pages:
     if st.sidebar.button('Reload selected session'):
         load_fastf1.clear(*selection)

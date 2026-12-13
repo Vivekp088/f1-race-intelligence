@@ -149,12 +149,16 @@ class ProjectSiteTests(unittest.TestCase):
 
         self.assertNotIn('id="rc-countdown"', self.html)
         self.assertEqual(self.html.count('id="world-countdown"'), 1)
-        self.assertEqual(self.html.count('name="finish-race"'), 3)
+        self.assertEqual(self.html.count('name="finish-race"'), 5)
         self.assertIn('Seconds behind the winner', self.html)
+        self.assertLess(self.html.index('id="season"'), self.html.index('id="race-files"'))
+        self.assertIn("Which account unlocks live timing?", self.html)
         published_finishes = [
             ("Australia", "NOR,VER", "57"),
             ("Japan", "VER,NOR", "53"),
             ("Bahrain", "PIA,RUS", "57"),
+            ("China", "PIA,NOR", "56"),
+            ("Saudi Arabia", "PIA,VER", "50"),
         ]
         links = re.findall(r'href="(app/\?race=[^"]+#moment-heading)"', self.html)
         for link, (country, drivers, lap) in zip(links, published_finishes, strict=True):
@@ -217,7 +221,8 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertRegex(scripts[2], r"^assets/site\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[3], r"^assets/hero-v041\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[4], r"^assets/track-zoom\.js\?v=[0-9a-f]{12}$")
-        self.assertEqual(len(scripts), 5)
+        self.assertRegex(scripts[5], r"^assets/finishes\.js\?v=[0-9a-f]{12}$")
+        self.assertEqual(len(scripts), 6)
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)

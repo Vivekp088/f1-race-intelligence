@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 from pathlib import Path
+from html import escape
 import hashlib
 import json
 import shutil
@@ -84,6 +85,11 @@ def build() -> Path:
     # deployments. Keep the standalone JSON too, for scripts and direct links.
     page = OUTPUT / "index.html"
     html = page.read_text(encoding="utf-8")
+    guide = json.loads((ROOT / "data" / "visitor_guide.json").read_text(encoding="utf-8"))
+    html = html.replace("<!-- @VISITOR_FAQ@ -->", "\n".join(
+        f"<details><summary>{escape(question)}</summary><p>{escape(answer)}</p></details>"
+        for question, answer in guide.items()
+    ))
     placeholder = "<!-- @CALENDAR_DATA_JSON@ -->"
     if html.count(placeholder) != 1:
         raise ValueError("Homepage is missing its unique calendar-data slot.")
@@ -101,6 +107,7 @@ def build() -> Path:
         ("assets/hero-v041.js", "src"),
         ("assets/hero-v041.css", "href"),
         ("assets/v04.css", "href"),
+        ("assets/finishes.js", "src"),
         ("assets/race-finishes.css", "href"),
         ("assets/polish.css", "href"),
         ("assets/track-zoom.js", "src"),

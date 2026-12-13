@@ -44,7 +44,7 @@ def render(year):
             return
         if live:
             if not get_access_token():
-                st.info('Open Live data connection in the sidebar and sign in with your OpenF1 API credentials, or paste an access token.')
+                st.info('Switch on Connect to live OpenF1 data in the sidebar and sign in with your OpenF1 API credentials, or paste an access token.')
                 return
             if not start<=now<=end:
                 st.info('Select a currently scheduled session for live mode. Use the historical explorer for completed races. Provider session dates are used to determine availability.')

@@ -24,7 +24,7 @@ PAGE_DETAILS = {
     "Race Command Center": ("Race Center", "Timing, positions, tyres, and radio in one place."),
     "2027 Season Calendar": ("2027 Calendar & FIA Rules", "Official race dates, Sprint weekends, FIA links and calendar download."),
     "F1 Dashboard": ("Race Overview", "A quick summary of a selected race session."),
-    "Guide & Data Flow": ("How It Works", "Find your way around and see where the data comes from."),
+    "Guide & Data Flow": ("Resources & FAQ", "Find your way around and see where the data comes from."),
     "Watch & Replay": ("Watch & Replay", "Launch the official video player and browse past races."),
     "Live Timing": ("Live Timing", "See timing and gaps from available data sources."),
     "Team Radio": ("Team Radio", "Listen to released radio clips and create local transcripts."),

@@ -47,7 +47,8 @@ class AuthServiceTests(unittest.TestCase):
 
 class AuthUI(unittest.TestCase):
     def app(self):
-        return AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20).run()
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20).run()
+        return app.sidebar.toggle(key="show_live_login").set_value(True).run()
 
     @patch('components.live_connection.exchange_credentials',return_value=('session-only-token',time.time()+3600))
     def test_login_then_disconnect(self,exchange):
