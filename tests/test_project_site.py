@@ -41,6 +41,7 @@ class ProjectSiteTests(unittest.TestCase):
             "assets/session-timeline.svg", "data/calendar_2027.json",
             "data/f1-2027-weekends.ics", ".nojekyll",
             "demo/index.html", "demo/demo.css", "demo/demo.js",
+            "assets/season-utils.js",
         ]
         for path in expected:
             with self.subTest(path=path):
@@ -55,6 +56,13 @@ class ProjectSiteTests(unittest.TestCase):
         races = json.loads(original.read_text(encoding="utf-8"))["races"]
         self.assertEqual(len(races), 24)
         self.assertEqual(sum(bool(race["sprint"]) for race in races), 10)
+        self.assertEqual(len({r["track_id"] for r in races}), 24)
+        self.assertEqual(sum(bool(r.get("race_start_utc")) for r in races), 24)
+        for race in races:
+            self.assertTrue(
+                (OUTPUT / "assets" / "tracks" / (race["track_id"] + ".svg")).is_file(),
+                race["name"],
+            )
 
     def test_ical_export_is_unmodified(self) -> None:
         self.assertEqual(
@@ -92,6 +100,8 @@ class ProjectSiteTests(unittest.TestCase):
             'id="calendar-status"', 'aria-live="polite"',
             'id="race-grid"', 'id="tab-mac"',
             "Independent", "F1 Race Intelligence",
+            'id="race-zone"', 'id="world-times-grid"',
+            "CC BY 4.0",
         ]:
             with self.subTest(expected=expected):
                 self.assertIn(expected, self.html)
@@ -100,7 +110,7 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("NOT LIVE DATA", self.html)
         self.assertIn("not a live race stream", self.html)
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
-        self.assertEqual(scripts, ["assets/site.js"])
+        self.assertEqual(scripts, ["assets/season-utils.js", "assets/site.js"])
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)
