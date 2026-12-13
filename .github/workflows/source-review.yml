@@ -1,0 +1,40 @@
+name: Review official 2027 F1 sources
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "18 9 * * 1"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lightweight source checker requirements
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Compare public calendar and FIA pages
+        id: check
+        run: python -m scripts.check_official_sources
+      - name: Flag a possible calendar change for human verification
+        if: steps.check.outputs.needs_review == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          title="Review 2027 F1 calendar against official sources"
+          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --json title --jq '.[] | select(.title == "Review 2027 F1 calendar against official sources") | .title')"
+          if [[ -n "$existing" ]]; then
+            echo "An existing calendar review issue is already open."
+            exit 0
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "$title" \
+            --body "The weekly source checker found one or more published race names missing from the current official Formula 1 calendar page. This may be a real schedule change or a site markup change. Compare https://www.formula1.com/en/racing/2027 and https://api.fia.com/news/2027-fia-formula-one-world-championship-calendar-announced with data/calendar_2027.json and wiki/2027-Calendar.md. Do not change dates without human verification. See this workflow run for details."
