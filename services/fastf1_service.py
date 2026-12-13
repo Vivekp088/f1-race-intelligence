@@ -28,8 +28,14 @@ def load_fastf1(year: int, round_number: int, session_code: str, telemetry: bool
 
 
 def abbrs(session) -> list[str]:
-    if session.results is not None and not session.results.empty:
-        return sorted(session.results["Abbreviation"].dropna().astype(str).unique().tolist())
-    return sorted(session.laps["Driver"].dropna().astype(str).unique().tolist())
+    results = session.results
+    if results is not None and "Abbreviation" in results:
+        drivers = results["Abbreviation"].dropna()
+        if not drivers.empty:
+            return sorted(drivers.astype(str).unique())
+    laps = session.laps
+    if laps is None or "Driver" not in laps:
+        return []
+    return sorted(laps["Driver"].dropna().astype(str).unique())
 
 

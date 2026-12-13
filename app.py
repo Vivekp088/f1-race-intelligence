@@ -10,6 +10,9 @@ from views import dashboard, race_replay, telemetry, strategy, openf1_pages, dri
 st.set_page_config(page_title='F1 Race Intelligence', page_icon='🏎️', layout='wide')
 st.markdown('''<style>
 .block-container{padding-top:2rem} h1{letter-spacing:-1.3px} [data-testid="stMetric"]{background:#161c27;border-top:2px solid #e10600;padding:14px;border-radius:8px} [data-testid="stSidebar"]{border-right:1px solid #303744}
+[data-testid="stApp"] :is(button,a,[role="combobox"],[role="slider"]):focus-visible{
+    outline:3px solid #78cff5;outline-offset:3px
+}
 </style>''', unsafe_allow_html=True)
 # Bookmarked selections use explicit, validated URL parameters; no user account needed.
 if 'selection' not in st.session_state:
@@ -44,9 +47,11 @@ with st.sidebar:
         try:
             with st.spinner('Loading season schedule…'):
                 st.session_state['schedule'] = (year, get_schedule(year))
-        except Exception as exc:
+        except Exception:
             st.error('Schedule temporarily unavailable. Check your network and retry.')
     events = st.session_state.get('schedule', (None, []))
+    if events[0] == year and not events[1]:
+        st.info('No Grand Prix sessions found. Choose a different season.')
     if events[0] == year and events[1]:
         event = st.selectbox('Grand Prix', events[1], format_func=lambda r: f'{r[0]} · {r[1]}')
         code = st.selectbox('Session', ['R', 'Q', 'FP1', 'FP2', 'FP3', 'S', 'SQ'])
@@ -68,19 +73,20 @@ with st.sidebar:
                     st.session_state['selection'] = item
                     st.rerun()
         st.caption('Selections are shared across FastF1 pages. Recent history lasts only for this browser session; a bookmarked URL persists.')
-    if st.button('Reload selected session from local cache'):
-        load_fastf1.clear()
+
     st.caption('Practice, sprint and qualifying availability varies by event. Historical telemetry is generally available from 2018.')
 
 selection = st.session_state.get('selection')
 session = None
 fast_pages = {'F1 Dashboard', 'Interactive Race Replay', 'Telemetry Analysis', 'Race Strategy', 'Driver and Team Analysis'}
 if selection and page in fast_pages:
+    if st.sidebar.button('Reload selected session'):
+        load_fastf1.clear(*selection)
     try:
         with st.spinner("Loading session timing and weather…"):
             session = load_fastf1(*selection)
         st.caption(f"SELECTED · {selection[0]} / {session.event['EventName']} / {session.name} · Historical FastF1")
-    except Exception as exc:
+    except Exception:
         st.error('Session data is unavailable. Try another completed session or refresh your cache.')
 if page == '2027 Season Calendar':
     season_calendar.render()
@@ -96,14 +102,14 @@ elif page == 'Desktop Bridge':
     desktop_bridge.render()
 elif page in {'Live Timing', 'Team Radio', 'Race Control & Weather'}:
     openf1_pages.render(page, year)
-elif session is None:
+elif not selection:
     st.info('Choose a season, find Grand Prix sessions, then load a completed session in the sidebar. OpenF1 pages have their own session selector.')
-else:
+elif session is not None:
     try:
         {'F1 Dashboard': dashboard.render, 'Interactive Race Replay': race_replay.render,
          'Telemetry Analysis': telemetry.render, 'Race Strategy': strategy.render,
          'Driver and Team Analysis': driver_analysis.render}[page](session, selection)
-    except Exception as exc:
+    except Exception:
         st.error('This analysis could not be completed with the available session data. Try another race or reload the session.')
 st.divider()
 st.caption('Independent community project · Not affiliated with Formula 1 or FIA · Data: FastF1, OpenF1 and optional F1 timing · Protected video stays in the official player')

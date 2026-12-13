@@ -79,8 +79,8 @@ def render(year):
                         with st.spinner('Loading circuit reference…'):
                             st.session_state[f'command_geometry_{session_key}']=circuit_geometry(selection,record.get('location'),record['date_start'],allow_older)
                             st.session_state[f'command_geometry_source_{session_key}']=f'{selection[0]} / round {selection[1]} / {selection[2]}'
-                    except Exception as exc:
-                        st.warning(str(exc))
+                    except Exception:
+                        st.warning('Circuit reference could not be attached. Choose a matching completed FastF1 event.')
             geometry=st.session_state.get(f'command_geometry_{session_key}')
             if geometry is not None:
                 st.success(f'Circuit reference attached · {len(geometry[1])} numbered turns')
@@ -117,8 +117,8 @@ def render(year):
                 return
             draw(previous,point,live,record,focus,show_map)
         cockpit()
-    except Exception as exc:
-        st.error(f'Command center unavailable: {exc}')
+    except Exception:
+        st.error('The race center could not load this session. Select another session and retry.')
 
 
 def draw(bundle,cutoff,live,record,focus,show_map):
@@ -168,8 +168,8 @@ def draw(bundle,cutoff,live,record,focus,show_map):
         if show_map:
             try:
                 locations=map_window(record['session_key'],cutoff,live)
-            except Exception as exc:
-                st.warning(f'Position map: {exc}')
+            except Exception:
+                st.warning('Driver positions could not be loaded. Try a different replay time or refresh the snapshot.')
         draw_map(locations,cutoff,bundle.get('drivers',[]),geometry,focus)
         st.caption('Approximate coordinates, not precise GPS. Markers older than 5 seconds are omitted. Historical corners are a circuit reference; no official per-turn timing feed is available.')
     if not board.empty:

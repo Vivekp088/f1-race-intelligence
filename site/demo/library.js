@@ -20,6 +20,7 @@
     if (!Array.isArray(rows)) return [];
     const seen = new Set(), result = [];
     for (const row of rows) {
+      if (!row || typeof row !== "object") continue;
       const key = Number(row.meeting_key);
       const name = String(row.meeting_name || "").trim();
       const country = String(row.country_name || "").trim();
@@ -102,7 +103,7 @@
           cache.set(allowed,{at:Date.now(),rows:raw});
         } finally { clearTimeout(timer); }
       }
-      if (token !== generation) return false;
+      if (token !== generation || Number($("library-year").value) !== allowed) return false;
       currentRows = normalizeMeetings(raw,allowed,Date.now());
       if (preferred?.country) $("library-search").value = preferred.country;
       renderList();
@@ -133,6 +134,10 @@
     }
   }
   function selectMeeting() {
+    if ($("load-race").disabled) {
+      status("Wait for the current race to finish loading, then open this meeting.","idle");
+      return false;
+    }
     const key = Number($("library-meeting").value);
     const meeting = currentRows.find(x => x.key === key);
     if (!meeting) {
@@ -166,6 +171,8 @@
     yearSelector.value = String(Math.min(current,2025));
     $("library-find").addEventListener("click",() => loadYear(yearSelector.value));
     yearSelector.addEventListener("change",() => {
+      generation += 1;
+      $("library-find").disabled = false;
       currentRows = [];
       $("library-search").value = "";
       renderList();

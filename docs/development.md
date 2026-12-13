@@ -52,3 +52,8 @@ PR checks run on Windows, Intel macOS, Linux, and Docker. Merged changes to `mai
 Never commit tokens, environment files, local caches, paid recordings, or unlicensed imagery. Keep new external requests bounded and explain experimental behavior.
 
 Before opening a pull request, review the [Contribution Guide](../.github/CONTRIBUTING.md) and [Security Policy](../.github/SECURITY.md).
+
+For offline dashboard integration checks, use the
+[synthetic race fixture](../tests/fixtures/README.md). The tests use it to
+exercise timing gaps, weather, radio controls, and replay without contacting
+a race data provider.

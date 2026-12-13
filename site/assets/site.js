@@ -184,6 +184,7 @@
   }
 
   function renderCountdown() {
+    if (document.hidden) return;
     if (!allRaces.length || !season) return;
     const race = season.upcomingRace(allRaces,Date.now());
     const output = query("#world-countdown");

@@ -20,13 +20,14 @@ def render():
         try:
             with st.spinner('Loading past-race catalogue…'):
                 st.session_state['archive_catalogue']=(year,race_catalogue(year))
-        except Exception as exc:st.error(f'Race catalogue unavailable: {exc}')
+        except Exception:
+            st.error('The race catalogue could not be loaded. Try Find previous races again.')
     saved=st.session_state.get('archive_catalogue')
     if not saved or saved[0]!=year:
         st.info('Choose a season and find previous races. Today’s and upcoming races are excluded from this catalogue.')
         return
     if not saved[1]:
-        st.info('No past races returned for this season.')
+        st.info('No completed races were found. Choose an earlier season.')
         return
     race=st.selectbox('Previous Grand Prix',saved[1],format_func=lambda r:f"{r['date']} · {r['name']}")
     selected=(year,race['round'],'R')
@@ -37,12 +38,13 @@ def render():
         st.session_state['archive_loaded']=selected
         st.session_state['selection']=selected
     if st.session_state.get('archive_loaded')!=selected:
+        st.info('Load this race’s data to open the replay and analysis tools.')
         return
     try:
         with st.spinner('Loading cached historical race data…'):
             session=load_fastf1(*selected)
-    except Exception as exc:
-        st.error(f'Historical data unavailable: {exc}')
+    except Exception:
+        st.error('The race data could not be loaded. Choose another completed Grand Prix.')
         return
     view=st.radio('Explore race',['Track replay','Telemetry','Strategy','Classification'],horizontal=True)
     if view=='Track replay':

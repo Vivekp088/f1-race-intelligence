@@ -47,8 +47,8 @@ def standings(year):
         st.subheader(title)
         try:
             table(historical(endpoint, params))
-        except Exception as exc:
-            st.info(f'{title} unavailable: {exc}')
+        except Exception:
+            st.info(f'{title} could not be loaded. Choose another completed race.')
 
 
 def render(page, year):
@@ -72,14 +72,14 @@ def render(page, year):
             control_weather(params)
         else:
             timing(record, params, completed)
-    except Exception as exc:
-        st.error(f'OpenF1 data unavailable: {exc}')
+    except Exception:
+        st.error('OpenF1 data could not be loaded. Try another session or refresh the session list.')
 
 
 def radio(record, params):
-    drivers = historical('drivers', params)
+    drivers = [row for row in historical('drivers', params) if row.get('driver_number') is not None]
     if not drivers:
-        st.info('Driver information unavailable.')
+        st.info('No driver details were published for this session. Choose another completed race.')
         return
     driver = st.selectbox('Radio driver', drivers, format_func=lambda r: f"{r.get('name_acronym', '')} · {r.get('full_name', r['driver_number'])}")
     identity=(record['session_key'], driver['driver_number'])
@@ -87,9 +87,10 @@ def radio(record, params):
         st.session_state['radio_recordings']=(identity,historical('team_radio', params + (('driver_number', driver['driver_number']),)))
     saved=st.session_state.get('radio_recordings')
     if not saved or saved[0]!=identity:
+        st.info('Select Find recordings to check for released clips for this driver.')
         return
     records=saved[1]
-    records = sorted(records, key=lambda r: r.get('date', ''))
+    records = sorted(records, key=lambda r: str(r.get('date') or ''))
     if not records:
         st.info('No recordings are available for this driver and session. No transcript has been generated.')
         return
@@ -105,14 +106,20 @@ def control_weather(params):
     messages = historical('race_control', params)
     flags = st.multiselect('Filter category / flag', sorted({str(r.get('flag') or r.get('category') or 'Other') for r in messages}))
     filtered = [r for r in messages if not flags or str(r.get('flag') or r.get('category') or 'Other') in flags]
-    table(sorted(filtered, key=lambda r: r.get('date', ''), reverse=True))
+    table(sorted(filtered, key=lambda r: str(r.get('date') or ''), reverse=True))
     weather = pd.DataFrame(historical('weather', params))
-    if weather.empty:
-        st.info('Weather observations unavailable.')
+    if 'date' in weather:
+        weather['date'] = pd.to_datetime(weather['date'], utc=True, errors='coerce')
+        weather = weather.dropna(subset=['date']).sort_values('date')
+    if weather.empty or 'date' not in weather:
+        st.info('No weather observations were published. Choose another session to compare conditions.')
         return
-    weather['date'] = pd.to_datetime(weather.date, utc=True)
-    channels = [c for c in ['air_temperature', 'track_temperature', 'wind_speed', 'wind_direction', 'rainfall', 'humidity'] if c in weather]
+    channels = [c for c in ['air_temperature', 'track_temperature', 'wind_speed', 'wind_direction', 'rainfall', 'humidity'] if c in weather and weather[c].notna().any()]
+    if not channels:
+        st.info('The weather feed has timestamps but no measurements. Choose a different session.')
+        return
     metric = st.selectbox('Weather measurement', channels)
+    st.caption(f'{metric.replace("_", " ").capitalize()} over the selected session, in UTC. The table provides the measured values.')
     st.plotly_chart(px.line(weather, x='date', y=metric, template='plotly_dark'), width='stretch')
     st.dataframe(weather.tail(10), hide_index=True)
 
