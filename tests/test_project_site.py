@@ -114,6 +114,19 @@ class ProjectSiteTests(unittest.TestCase):
         css = (OUTPUT / "assets/hero-v041.css").read_text(encoding="utf-8")
         self.assertIn(".hero-intel-panel[hidden]",css)
 
+    def test_release_removes_superseded_duplicate_pipelines(self) -> None:
+        self.assertFalse((ROOT / "scripts/fetch_standings.py").exists())
+        self.assertFalse((ROOT / "tests/test_standings_pipeline.py").exists())
+        self.assertFalse((OUTPUT / "standings/logo-clean.js").exists())
+        self.assertFalse((ROOT / "tests/logo_clean.test.cjs").exists())
+        self.assertTrue((ROOT / "scripts/fetch_f1db_standings.py").is_file())
+        self.assertTrue((ROOT / "scripts/normalize_f1_logos.py").is_file())
+        workflow = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
+        self.assertNotIn("fetch_standings.py", workflow)
+        self.assertNotIn("logo_clean.test.cjs", workflow)
+        self.assertEqual(workflow.count("tests/track_zoom.test.cjs"), 2)
+        self.assertEqual(workflow.count("tests/track_zoom_runtime.test.cjs"), 2)
+
     def test_shared_track_zoom_and_compact_navigation(self) -> None:
         self.assertIn('id="rc-zoom"', self.html)
         self.assertIn('class="site-nav-more"', self.html)
