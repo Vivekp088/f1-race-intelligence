@@ -92,15 +92,19 @@
     const record=window.F1TeamLogos?.get?.(id,selectedYear);
     if(record){
       mark.classList.add("logo-slot");
+      mark.classList.add(record.shape==="portrait"?"logo-portrait":"logo-wide");
       const image=node("img","standings-team-logo");
       image.alt="";
       image.loading="lazy";
       image.decoding="async";
       image.referrerPolicy="no-referrer";
-      image.title=record.label+" · Wikimedia Commons source-listed logo";
+      image.title=record.label+" · "+record.format+" · "+record.scope+" · Source: Wikimedia Commons";
       image.src=window.F1TeamLogos.url(record);
       image.addEventListener("load",()=>mark.classList.add("has-logo"));
-      image.addEventListener("error",()=>image.remove());
+      image.addEventListener("error",()=>{
+        image.remove();
+        mark.classList.remove("logo-slot","logo-portrait","logo-wide","has-logo");
+      });
       mark.append(image);
     }
     return mark;
@@ -109,15 +113,19 @@
     const list=$("logo-source-list");
     if(!list || !window.F1TeamLogos) return;
     list.replaceChildren();
-    for(const record of window.F1TeamLogos.sources()){
+    for(const record of window.F1TeamLogos.sources(selectedYear)){
       const li=node("li");
-      const a=node("a","",record.team+" · "+record.years);
+      const caption=record.label+" · "+record.format+
+        (record.scope==="team"?"":" · brand mark");
+      const a=node("a","",caption);
       a.href=record.source;
       a.target="_blank";
       a.rel="noopener noreferrer";
       li.append(a);
-
       list.append(li);
+    }
+    if(!list.children.length){
+      list.append(node("li","","No source-listed team logos for this season."));
     }
   }
   function standingsRow(item,max) {
@@ -176,6 +184,7 @@
   }
   function render(keepChartSelection=false) {
     if (!snapshot) return;
+    if (!keepChartSelection) renderLogoCredits();
     const standings=selection();
     const data=gaps(standings.rows);
     const query=$("standings-search").value.trim().toLowerCase();
@@ -242,7 +251,6 @@
     }finally{$("standings-refresh").disabled=false;}
   }
   function init() {
-    renderLogoCredits();
     $("standings-year").addEventListener("change",()=>{
       const year=Number($("standings-year").value);
       if(snapshot && snapshot.seasons[String(year)]){selectedYear=year;render();}
