@@ -171,7 +171,6 @@ def build() -> Path:
         ("../assets/theme.css", "href"),
         ("../assets/theme.js", "src"),
         ("./team-logos.js","src"),
-        ("./logo-clean.js","src"),
         ("./history.js","src"),
         ("./standings.css", "href"),
         ("../assets/polish.css", "href"),
@@ -203,7 +202,6 @@ def build() -> Path:
         "circuits/index.html", "circuits/circuits.js", "circuits/circuits.css",
         "standings/index.html", "standings/standings.js", "standings/standings.css",
         "standings/history.js", "standings/team-logos.js",
-        "standings/logo-clean.js",
         "assets/season-utils.js",
     ]
     for relative in required:
