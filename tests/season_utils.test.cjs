@@ -113,8 +113,9 @@ test("qualifying and Sprint times remain independent of the Grand Prix start", (
     qualifying_start_utc:"2027-03-13T16:00:00Z",
     sprint_start_utc:"2027-03-13T12:00:00Z"
   };
-  assert.equal(sessionDateTimeParts(mock,"qualifying","new-york").hour,"12");
-  assert.equal(sessionDateTimeParts(mock,"sprint","new-york").hour,"8");
+  // US Eastern DST begins on race Sunday. Saturday qualifying and Sprint are EST.
+  assert.equal(sessionDateTimeParts(mock,"qualifying","new-york").hour,"11");
+  assert.equal(sessionDateTimeParts(mock,"sprint","new-york").hour,"7");
   assert.equal(sessionDateTimeParts(mock,"race","new-york").hour,"11");
   assert.throws(()=>sessionDateTimeParts(mock,"practice","new-york"),/Unknown/);
 });
