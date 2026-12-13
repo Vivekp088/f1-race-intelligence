@@ -38,7 +38,7 @@ class ProjectSiteTests(unittest.TestCase):
     def test_build_produces_expected_assets(self) -> None:
         expected = [
             "index.html", "404.html", "assets/site.css", "assets/site.js",
-            "assets/v04.css", "assets/v04.js", "assets/theme.css", "assets/theme.js",
+            "assets/v04.css", "assets/race-finishes.css", "assets/theme.css", "assets/theme.js",
             "assets/hero-v041.js", "assets/hero-v041.css",
             "assets/polish.css", "assets/track-zoom.js",
             "assets/mark.svg", "assets/data-universe.svg",
@@ -90,7 +90,7 @@ class ProjectSiteTests(unittest.TestCase):
         for asset, attribute in (
             ("assets/season-utils.js", "src"),
             ("assets/site.js", "src"),
-            ("assets/v04.js", "src"),
+            ("assets/race-finishes.css", "href"),
             ("assets/hero-v041.js", "src"),
             ("assets/hero-v041.css", "href"),
             ("assets/v04.css", "href"),
@@ -110,7 +110,7 @@ class ProjectSiteTests(unittest.TestCase):
                     "hero-panel-circuit", "hero-panel-pace", "hero-panel-standings"):
             self.assertIn(f'id="{key}"', self.html)
         self.assertNotIn("Stylized, fictional track", self.html)
-        self.assertIn("Explore Next Race", self.html)
+        self.assertIn("Compare finishes", self.html)
         css = (OUTPUT / "assets/hero-v041.css").read_text(encoding="utf-8")
         self.assertIn(".hero-intel-panel[hidden]",css)
 
@@ -129,19 +129,39 @@ class ProjectSiteTests(unittest.TestCase):
             self.assertEqual(workflow.split().count("tests/" + suite.name), 1, suite.name)
 
     def test_shared_track_zoom_and_compact_navigation(self) -> None:
-        self.assertIn('id="rc-zoom"', self.html)
+        self.assertIn('id="hero-circuit-zoom"', self.html)
         self.assertIn('class="site-nav-more"', self.html)
         self.assertIn('class="site-nav-popover"', self.html)
-        self.assertIn('href="#race-center"', self.html)
+        self.assertIn('href="#race-files"', self.html)
         self.assertIn('href="standings/"', self.html)
         css = (OUTPUT / "assets/polish.css").read_text(encoding="utf-8")
         for token in (
-            ":root[data-theme=light]", ".race-center-section",
+            ":root[data-theme=light]",
             ".passport-visual", ".standings-highlight", ".demo-main",
             ".track-zoom-dialog", ".track-zoom-stage",
             "@media(min-width:821px) and (max-width:1120px)",
         ):
             self.assertIn(token, css)
+
+    def test_finish_comparison_preserves_the_calendar_and_links_to_recorded_laps(self):
+        from html import unescape
+        from urllib.parse import parse_qs, urlsplit
+
+        self.assertNotIn('id="rc-countdown"', self.html)
+        self.assertEqual(self.html.count('id="world-countdown"'), 1)
+        self.assertEqual(self.html.count('name="finish-race"'), 3)
+        self.assertIn('Seconds behind the winner', self.html)
+        published_finishes = [
+            ("Australia", "NOR,VER", "57"),
+            ("Japan", "VER,NOR", "53"),
+            ("Bahrain", "PIA,RUS", "57"),
+        ]
+        links = re.findall(r'href="(app/\?race=[^"]+#moment-heading)"', self.html)
+        for link, (country, drivers, lap) in zip(links, published_finishes, strict=True):
+            params = parse_qs(urlsplit(unescape(link)).query)
+            self.assertEqual(params, {
+                "race": [f"2025|{country}"], "drivers": [drivers], "lap": [lap], "open": ["1"],
+            })
 
     def test_ical_export_is_unmodified(self) -> None:
         self.assertEqual(
@@ -182,7 +202,7 @@ class ProjectSiteTests(unittest.TestCase):
             'id="race-zone"', 'id="world-times-grid"',
             'id="world-primary-time"', 'id="world-countdown"',
             'id="world-session-list"', "Compare popular cities",
-            'id="race-center"', 'id="rc-track"', 'id="rc-passport"',
+            'id="race-files"', 'id="finish-choice-japan"', 'id="hero-circuit-zoom"',
             "CC BY 4.0",
         ]:
             with self.subTest(expected=expected):
@@ -195,10 +215,9 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertRegex(scripts[0], r"^assets/theme\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[1], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[2], r"^assets/site\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[3], r"^assets/v04\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[4], r"^assets/hero-v041\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[5], r"^assets/track-zoom\.js\?v=[0-9a-f]{12}$")
-        self.assertEqual(len(scripts), 6)
+        self.assertRegex(scripts[3], r"^assets/hero-v041\.js\?v=[0-9a-f]{12}$")
+        self.assertRegex(scripts[4], r"^assets/track-zoom\.js\?v=[0-9a-f]{12}$")
+        self.assertEqual(len(scripts), 5)
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)

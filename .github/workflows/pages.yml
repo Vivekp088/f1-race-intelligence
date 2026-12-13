@@ -104,7 +104,6 @@ jobs:
         run: |
           node --check site/assets/season-utils.js
           node --check site/assets/site.js
-          node --check site/assets/v04.js
           node --check site/assets/hero-v041.js
           node --check site/circuits/circuits.js
           node --check site/demo/library.js

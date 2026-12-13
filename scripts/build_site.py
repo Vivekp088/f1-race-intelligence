@@ -98,10 +98,10 @@ def build() -> Path:
     for asset, attribute in (
         ("assets/season-utils.js", "src"),
         ("assets/site.js", "src"),
-        ("assets/v04.js", "src"),
         ("assets/hero-v041.js", "src"),
         ("assets/hero-v041.css", "href"),
         ("assets/v04.css", "href"),
+        ("assets/race-finishes.css", "href"),
         ("assets/polish.css", "href"),
         ("assets/track-zoom.js", "src"),
         ("assets/site.css", "href"),
@@ -212,7 +212,7 @@ def build() -> Path:
 
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",
-        "assets/v04.js", "assets/v04.css", "assets/theme.js", "assets/theme.css",
+        "assets/v04.css", "assets/theme.js", "assets/theme.css",
         "assets/hero-v041.js", "assets/hero-v041.css",
         "assets/polish.css", "assets/track-zoom.js",
         "assets/mark.svg", "assets/data-universe.svg",

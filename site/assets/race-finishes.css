@@ -1,0 +1,141 @@
+.finish-section {
+  padding-block: clamp(48px, 7vw, 90px);
+  color: var(--ui-ink);
+  border-bottom: 1px solid var(--ui-line);
+}
+.finish-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.finish-heading h2 {
+  margin: 0;
+  font: 900 clamp(42px, 6vw, 79px)/1 var(--display);
+  letter-spacing: -.065em;
+}
+.finish-heading em {
+  color: var(--ui-accent-strong);
+  font-style: normal;
+}
+.finish-heading p, .finish-summary {color: var(--ui-body); line-height: 1.6;}
+.finish-heading p {margin: 10px 0 0; max-width: 540px;}
+.finish-link {
+  color: var(--ui-link);
+  font-size: .83rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.finish-comparison {position: relative;}
+.finish-options {display: none;}
+.finish-card {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  padding: clamp(20px, 4vw, 48px);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 18px;
+  margin-top: 14px;
+}
+.finish-card h3 {font-size: clamp(17px, 2vw, 25px); margin: 0 0 14px;}
+.finish-number {
+  margin: 0;
+  font: 900 clamp(55px, 8vw, 109px)/.9 var(--display);
+  letter-spacing: -.075em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-accent-strong);
+}
+.finish-number span {font-size: .45em; letter-spacing: -.02em;}
+.finish-caption {font-size: .81rem; font-weight: 750; color: var(--ui-muted);}
+.finish-summary {min-height: 3.2em; max-width: 36ch;}
+.finish-figure {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(15px, 3vw, 29px);
+  border: 1px solid var(--ui-line);
+  border-radius: 13px;
+  background: var(--ui-soft);
+}
+.finish-figure figcaption {font-weight: 800;}
+.finish-figure figcaption span {display: block; color: var(--ui-muted); font-size: .8rem; margin-top: 4px;}
+.finish-axis {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  font-size: .74rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-muted);
+}
+.finish-lanes {list-style: none; padding: 0; margin: 14px 0 21px;}
+.finish-lanes li + li {margin-top: 14px;}
+.finish-driver {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: .86rem;
+}
+.finish-driver strong {white-space: nowrap; font-variant-numeric: tabular-nums;}
+.finish-track {
+  position: relative;
+  height: 8px;
+  margin-top: 8px;
+  background: var(--ui-line);
+  border-radius: 999px;
+}
+.finish-track > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--finish-gap);
+  background: var(--ui-accent-strong);
+  border-radius: inherit;
+}
+.finish-track > span::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ui-accent-strong);
+}
+@supports selector(:has(*)) {
+  .finish-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .finish-legend {font-size: .82rem; font-weight: 750; margin-bottom: 8px;}
+  .finish-options input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+  }
+  .finish-options label {
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-line);
+    background: var(--ui-surface);
+    border-radius: 999px;
+    padding: 10px 17px;
+    font-size: .85rem;
+    cursor: pointer;
+  }
+  .finish-options input:checked + label {border-color: var(--ui-accent-strong); color: var(--ui-accent-strong);}
+  .finish-options input:focus-visible + label {outline: 2px solid var(--ui-link); outline-offset: 3px;}
+  .finish-comparison:has(#finish-choice-australia:checked) .finish-card:not(#finish-australia),
+  .finish-comparison:has(#finish-choice-japan:checked) .finish-card:not(#finish-japan),
+  .finish-comparison:has(#finish-choice-bahrain:checked) .finish-card:not(#finish-bahrain) {display: none;}
+}
+@media(max-width: 720px) {
+  .finish-heading {align-items: start; flex-direction: column;}
+  .finish-card {grid-template-columns: minmax(0, 1fr);}
+  .finish-summary {min-height: 0;}
+}

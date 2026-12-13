@@ -49,7 +49,7 @@ test("both color systems provide WCAG AA contrast for normal body and secondary 
 test("light mode overrides all reported problem sections, including session rows and readable terminal",()=>{
  const css=fs.readFileSync("site/assets/polish.css","utf8");
  for(const section of [
-  ".feature-card",".world-session-row",".rc-main",".rc-timing",
+  ".feature-card",".world-session-row",
   ".world-featured",".world-countdown",".world-time-card",".passport-visual",
   ".standings-table-wrap",".standings-credits",".history-chart-panel",
   ".demo-main",".historical-library",".section-start",".terminal",
