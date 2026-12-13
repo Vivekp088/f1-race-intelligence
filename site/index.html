@@ -25,6 +25,7 @@
   <script src="assets/site.js" defer></script>
   <script src="assets/hero-v041.js" defer></script>
   <script src="assets/track-zoom.js" defer></script>
+  <script src="assets/finishes.js" defer></script>
   <title>F1 Race Intelligence — The Race, Decoded</title>
 </head>
 <body>
@@ -40,7 +41,7 @@
         <span></span><span></span><span></span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-        <a href="#race-files">Race stories</a>
+        <a href="#resources">Resources</a>
         <a href="#season">Calendar</a>
         <a href="circuits/">Circuits</a>
         <a href="standings/">Standings</a>
@@ -48,6 +49,7 @@
         <details class="site-nav-more">
           <summary>Explore <span aria-hidden="true">⌄</span></summary>
           <div class="site-nav-popover">
+            <a href="#race-files">Race stories</a>
             <a href="#features">Features</a>
             <a href="#architecture">How it works</a>
             <a href="#getting-started">Get started</a>
@@ -158,13 +160,128 @@
       </div>
     </div>
 
+    <section class="section shell" id="features" aria-labelledby="features-title">
+      <div class="section-label">01 / THE PLATFORM</div>
+      <div class="section-heading">
+        <h2 id="features-title">Every angle.<br><span class="muted-head">One clear picture.</span></h2>
+        <p>The project brings race data into a browser-based workspace. Choose a session, explore available records, and compare what happened on track.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card feature-large">
+          <div class="feature-top"><span class="feature-num">01</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
+          <div class="feature-icon icon-replay" aria-hidden="true"><span>▶</span></div>
+          <h3>Race replay</h3><p>Explore approximate driver movement around a circuit, rewind sessions, and follow the flow of a race.</p>
+          <div class="feature-type">HISTORICAL VISUALIZATION</div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-top"><span class="feature-num">02</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 100 40"><path d="M2 34L17 28L31 30L47 13L58 17L73 6L98 10" fill="none" stroke="currentColor" stroke-width="3"/></svg></div>
+          <h3>Driver telemetry</h3><p>Compare laps, speed, throttle and braking with distance-aligned charts.</p>
+          <div class="feature-type">FASTF1</div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-top"><span class="feature-num">03</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
+          <div class="feature-icon" aria-hidden="true">◎</div>
+          <h3>Timing and race control</h3><p>Review available gaps, positions, flags and incident messages, with data freshness made clear.</p>
+          <div class="feature-type">OPENF1</div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-top"><span class="feature-num">04</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
+          <div class="feature-icon" aria-hidden="true">◫</div>
+          <h3>Tyre strategy</h3><p>Study tyre stints, pit stops and lap-time trends to understand decisions across a race.</p>
+          <div class="feature-type">ANALYSIS</div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-top"><span class="feature-num">05</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
+          <div class="feature-icon" aria-hidden="true">◖))</div>
+          <h3>Team radio</h3><p>Browse and play selected recordings when a data provider has published them.</p>
+          <div class="feature-type">PROVIDER AVAILABILITY</div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-top"><span class="feature-num">06</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
+          <div class="feature-icon" aria-hidden="true">◷</div>
+          <h3>Race-weekend context</h3><p>Explore schedules, weather, session results and official public references in one place.</p>
+          <div class="feature-type">SEASON INTELLIGENCE</div>
+        </article>
+      </div>
+      <p class="section-aside">Features depend on historical data coverage, optional subscriptions, and individual provider availability. This website is documentation, not a live race stream.</p>
+    </section>
+
+    <section class="section section-season" id="season" aria-labelledby="season-title">
+      <div class="shell">
+        <div class="section-label">02 / FOLLOW THE SEASON</div>
+        <div class="section-heading season-head">
+          <div><h2 id="season-title">The 2027<br><span class="muted-head">race calendar.</span></h2><p>Explore all 24 circuit outlines and officially published Grand Prix start times, converted for the US, India, Australia, or the host country.</p></div>
+          <div class="season-metrics"><div><strong>24</strong><span>GRANDS PRIX</span></div><div><strong>10</strong><span>SPRINT WEEKENDS</span></div></div>
+        </div>
+        <div class="calendar-toolbar">
+          <div class="calendar-title"><span class="live-ring" aria-hidden="true"></span> OFFICIAL 2027 RACE CALENDAR <small>TRACKS / START TIMES / SPRINTS</small></div>
+          <div class="calendar-controls">
+            <label class="sr-only" for="race-search">Search races</label>
+            <input id="race-search" type="search" placeholder="Search Grand Prix…" autocomplete="off">
+            <label class="sr-only" for="month-filter">Filter by month</label>
+            <select id="month-filter"><option value="">All months</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+            <label class="sprint-toggle"><input type="checkbox" id="sprint-filter"><span>Sprint only</span></label>
+            <label class="zone-control" for="race-zone">Show times for city
+              <select id="race-zone" aria-label="Choose a city for 2027 session start times">
+                <option value="new-york">New York / New Jersey</option>
+                <option value="venue">Circuit local time</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <section class="world-times" id="world-times" aria-labelledby="world-times-title">
+          <div class="world-times-head">
+            <div>
+              <div class="section-label">2027 / RACE START CONVERTER</div>
+              <h3 id="world-times-title">2027 Grand Prix start times</h3>
+              <p id="world-times-subtitle">Choose a circuit below and your city above.</p>
+            </div>
+            <a href="https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G" target="_blank" rel="noopener noreferrer">Official F1 start times ↗</a>
+          </div>
+          <div class="world-focus">
+            <div class="world-featured">
+              <span class="world-time-label" id="world-city-label">NEW YORK / NEW JERSEY · RACE START</span>
+              <strong class="world-featured-time" id="world-primary-time">—</strong>
+              <span class="world-featured-date" id="world-primary-date">Loading published race times…</span>
+              <span class="world-time-location" id="world-primary-location">US Eastern time</span>
+            </div>
+            <div class="world-countdown">
+              <span class="world-time-label">NEXT GRAND PRIX · COUNTDOWN</span>
+              <strong class="world-countdown-value" id="world-countdown" role="timer" aria-live="off">—</strong>
+              <span class="world-countdown-target" id="world-countdown-target">Loading the next scheduled Grand Prix…</span>
+            </div>
+          </div>
+          <div class="world-session-head">
+            <h4>Race weekend sessions</h4>
+            <p>Official Sprint and qualifying start times, converted for your selected city.</p>
+          </div>
+          <div class="world-session-list" id="world-session-list" aria-live="polite"></div>
+          <details class="world-compare" id="world-compare">
+            <summary>Compare popular cities <span aria-hidden="true">⌄</span></summary>
+            <div class="world-times-grid" id="world-times-grid"></div>
+          </details>
+          <p class="time-accuracy-note">Start times published 9 December 2026. All dates reflect the selected time zone, including daylight saving and overnight changes. Calendar reminders use published start times; event end times are estimated, not official.</p>
+        </section>
+        <div class="calendar-summary" id="calendar-status" role="status" aria-live="polite">Loading verified 2027 race dates…</div>
+        <div class="race-grid" id="race-grid" aria-label="2027 race weekends">
+          <p class="calendar-fallback">The schedule is loading. You can also <a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">view the official F1 calendar</a>.</p>
+        </div>
+        <div class="calendar-footer">
+          <div><strong>Pre-season testing:</strong> Bahrain · 24–27 February 2027<br><span>Weekend dates are local to each circuit; Grand Prix start times are officially published. Last reviewed <span id="calendar-verified">12 December 2026</span>.</span></div>
+          <div class="calendar-links"><a href="standings/">Driver &amp; team standings <span aria-hidden="true">↗</span></a><a href="circuits/">Open Circuit Passport <span aria-hidden="true">↗</span></a><a href="data/f1-2027-weekends.ics" download>Download weekend dates <span aria-hidden="true">↓</span></a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official schedule <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <p class="track-attribution">Circuit outline references adapted from <a href="https://github.com/f1db/f1-circuits-svg" target="_blank" rel="noopener noreferrer">ROY Jules / f1-circuits-svg</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Static reference layouts; venue configurations may change before 2027.</p>
+      </div>
+    </section>
+
     <section class="finish-section" id="race-files" aria-labelledby="finish-title">
       <span id="race-center" aria-hidden="true"></span>
       <div class="shell">
         <div class="finish-heading">
           <div>
             <h2 id="finish-title">At the <em>finish.</em></h2>
-            <p>Compare three 2025 finishes on the same time scale. Pick a race, then open its final lap in the Race Workspace.</p>
+            <p>Explore five 2025 podiums on the same scale. Pick a race to see the gaps or jump to the final lap.</p>
           </div>
           <a href="app/#historical-library" class="finish-link">Browse the race archive →</a>
         </div>
@@ -177,7 +294,17 @@
             <label for="finish-choice-japan">Suzuka</label>
             <input type="radio" name="finish-race" id="finish-choice-bahrain">
             <label for="finish-choice-bahrain">Sakhir</label>
+            <input type="radio" name="finish-race" id="finish-choice-china">
+            <label for="finish-choice-china">Shanghai</label>
+            <input type="radio" name="finish-race" id="finish-choice-saudi">
+            <label for="finish-choice-saudi">Jeddah</label>
           </fieldset>
+          <div id="finish-tools" hidden>
+            <button type="button" class="button button-outline" id="random-race">Surprise me ↻</button>
+            <button type="button" class="button button-primary" id="save-race">+ Add to comparison</button>
+            <p id="finish-feedback" role="status"></p>
+            <div id="saved-finishes" aria-label="Winning margins" role="group"></div>
+          </div>
           <article class="finish-card" id="finish-australia" aria-labelledby="finish-title-australia">
             <div class="finish-copy">
               <h3 id="finish-title-australia">Australian Grand Prix</h3>
@@ -262,123 +389,82 @@
               <a class="finish-link" href="https://www.formula1.com/en/results/2025/races/1257/bahrain/race-result">Official classification ↗</a>
             </figure>
           </article>
+          <article class="finish-card" id="finish-china" aria-labelledby="finish-title-china">
+            <div class="finish-copy">
+              <h3 id="finish-title-china">Chinese Grand Prix</h3>
+              <p class="finish-number">9.748<span> s</span></p>
+              <p class="finish-caption">Winning margin · 56 laps</p>
+              <p class="finish-summary">McLaren took the top two places. Russell finished just 1.349 seconds behind Norris.</p>
+              <a href="app/?race=2025%7CChina&amp;drivers=PIA%2CNOR&amp;lap=56&amp;open=1#moment-heading" class="button button-primary">Open lap 56 ↗</a>
+            </div>
+            <figure class="finish-figure">
+              <figcaption>Podium gaps <span>Seconds behind the winner</span></figcaption>
+              <div class="finish-axis" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18 s</span></div>
+              <ol class="finish-lanes">
+                <li>
+                  <div class="finish-driver"><span>Oscar Piastri</span><strong>Winner</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:0.0000%"></span></div>
+                </li>
+                <li>
+                  <div class="finish-driver"><span>Lando Norris</span><strong>+9.748 s</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:54.1556%"></span></div>
+                </li>
+                <li>
+                  <div class="finish-driver"><span>George Russell</span><strong>+11.097 s</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:61.6500%"></span></div>
+                </li>
+              </ol>
+              <a class="finish-link" href="https://www.formula1.com/en/results/2025/races/1255/china/race-result">Official classification ↗</a>
+            </figure>
+          </article>
+          <article class="finish-card" id="finish-saudi" aria-labelledby="finish-title-saudi">
+            <div class="finish-copy">
+              <h3 id="finish-title-saudi">Saudi Arabian Grand Prix</h3>
+              <p class="finish-number">2.843<span> s</span></p>
+              <p class="finish-caption">Winning margin · 50 laps</p>
+              <p class="finish-summary">Piastri won by less than three seconds. Leclerc finished another 5.261 seconds behind Verstappen.</p>
+              <a href="app/?race=2025%7CSaudi%20Arabia&amp;drivers=PIA%2CVER&amp;lap=50&amp;open=1#moment-heading" class="button button-primary">Open lap 50 ↗</a>
+            </div>
+            <figure class="finish-figure">
+              <figcaption>Podium gaps <span>Seconds behind the winner</span></figcaption>
+              <div class="finish-axis" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18 s</span></div>
+              <ol class="finish-lanes">
+                <li>
+                  <div class="finish-driver"><span>Oscar Piastri</span><strong>Winner</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:0.0000%"></span></div>
+                </li>
+                <li>
+                  <div class="finish-driver"><span>Max Verstappen</span><strong>+2.843 s</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:15.7944%"></span></div>
+                </li>
+                <li>
+                  <div class="finish-driver"><span>Charles Leclerc</span><strong>+8.104 s</strong></div>
+                  <div class="finish-track" aria-hidden="true"><span style="--finish-gap:45.0222%"></span></div>
+                </li>
+              </ol>
+              <a class="finish-link" href="https://www.formula1.com/en/results/2025/races/1258/saudi-arabia/race-result">Official classification ↗</a>
+            </figure>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="section shell" id="features" aria-labelledby="features-title">
-      <div class="section-label">02 / THE PLATFORM</div>
+    <section id="resources" class="section shell" aria-labelledby="help-title">
+      <div class="section-label">RESOURCES / FIRST VISIT</div>
       <div class="section-heading">
-        <h2 id="features-title">Every angle.<br><span class="muted-head">One clear picture.</span></h2>
-        <p>The project brings race data into a browser-based workspace. Choose a session, explore available records, and compare what happened on track.</p>
+        <h2 id="help-title">Where do I start?</h2>
+        <p>Start in your browser for free. The optional Streamlit dashboard runs on your computer and adds tools for deeper analysis.</p>
       </div>
-      <div class="feature-grid">
-        <article class="feature-card feature-large">
-          <div class="feature-top"><span class="feature-num">01</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
-          <div class="feature-icon icon-replay" aria-hidden="true"><span>▶</span></div>
-          <h3>Race replay</h3><p>Explore approximate driver movement around a circuit, rewind sessions, and follow the flow of a race.</p>
-          <div class="feature-type">HISTORICAL VISUALIZATION</div>
-        </article>
-        <article class="feature-card">
-          <div class="feature-top"><span class="feature-num">02</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
-          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 100 40"><path d="M2 34L17 28L31 30L47 13L58 17L73 6L98 10" fill="none" stroke="currentColor" stroke-width="3"/></svg></div>
-          <h3>Driver telemetry</h3><p>Compare laps, speed, throttle and braking with distance-aligned charts.</p>
-          <div class="feature-type">FASTF1</div>
-        </article>
-        <article class="feature-card">
-          <div class="feature-top"><span class="feature-num">03</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
-          <div class="feature-icon" aria-hidden="true">◎</div>
-          <h3>Timing and race control</h3><p>Review available gaps, positions, flags and incident messages, with data freshness made clear.</p>
-          <div class="feature-type">OPENF1</div>
-        </article>
-        <article class="feature-card">
-          <div class="feature-top"><span class="feature-num">04</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
-          <div class="feature-icon" aria-hidden="true">◫</div>
-          <h3>Tyre strategy</h3><p>Study tyre stints, pit stops and lap-time trends to understand decisions across a race.</p>
-          <div class="feature-type">ANALYSIS</div>
-        </article>
-        <article class="feature-card">
-          <div class="feature-top"><span class="feature-num">05</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
-          <div class="feature-icon" aria-hidden="true">◖))</div>
-          <h3>Team radio</h3><p>Browse and play selected recordings when a data provider has published them.</p>
-          <div class="feature-type">PROVIDER AVAILABILITY</div>
-        </article>
-        <article class="feature-card">
-          <div class="feature-top"><span class="feature-num">06</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
-          <div class="feature-icon" aria-hidden="true">◷</div>
-          <h3>Race-weekend context</h3><p>Explore schedules, weather, session results and official public references in one place.</p>
-          <div class="feature-type">SEASON INTELLIGENCE</div>
-        </article>
+      <div class="guide-paths">
+        <a href="#season"><small>01 / PLAN</small><strong>When is lights out?</strong>Choose a city in the calendar to see race starts in your time zone. <b>Check my time →</b></a>
+        <a href="#race-files"><small>02 / EXPLORE</small><strong>How close was it?</strong>Pick a finish. Add two races to compare winning margins. Open the last lap to see the drivers’ times. <b>Pick a finish →</b></a>
+        <a href="app/#historical-library"><small>03 / ANALYZE</small><strong>Find another race</strong>Pick a season, select Find races, then choose a weekend and open it in the analyzer. Compare two drivers lap by lap. <b>Open the archive →</b></a>
       </div>
-      <p class="section-aside">Features depend on historical data coverage, optional subscriptions, and individual provider availability. This website is documentation, not a live race stream.</p>
-    </section>
-
-    <section class="section section-season" id="season" aria-labelledby="season-title">
-      <div class="shell">
-        <div class="section-label">03 / FOLLOW THE SEASON</div>
-        <div class="section-heading season-head">
-          <div><h2 id="season-title">The 2027<br><span class="muted-head">race calendar.</span></h2><p>Explore all 24 circuit outlines and officially published Grand Prix start times, converted for the US, India, Australia, or the host country.</p></div>
-          <div class="season-metrics"><div><strong>24</strong><span>GRANDS PRIX</span></div><div><strong>10</strong><span>SPRINT WEEKENDS</span></div></div>
-        </div>
-        <div class="calendar-toolbar">
-          <div class="calendar-title"><span class="live-ring" aria-hidden="true"></span> OFFICIAL 2027 RACE CALENDAR <small>TRACKS / START TIMES / SPRINTS</small></div>
-          <div class="calendar-controls">
-            <label class="sr-only" for="race-search">Search races</label>
-            <input id="race-search" type="search" placeholder="Search Grand Prix…" autocomplete="off">
-            <label class="sr-only" for="month-filter">Filter by month</label>
-            <select id="month-filter"><option value="">All months</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
-            <label class="sprint-toggle"><input type="checkbox" id="sprint-filter"><span>Sprint only</span></label>
-            <label class="zone-control" for="race-zone">Show times for city
-              <select id="race-zone" aria-label="Choose a city for 2027 session start times">
-                <option value="new-york">New York / New Jersey</option>
-                <option value="venue">Circuit local time</option>
-              </select>
-            </label>
-          </div>
-        </div>
-        <section class="world-times" id="world-times" aria-labelledby="world-times-title">
-          <div class="world-times-head">
-            <div>
-              <div class="section-label">2027 / RACE START CONVERTER</div>
-              <h3 id="world-times-title">2027 Grand Prix start times</h3>
-              <p id="world-times-subtitle">Choose a circuit below and your city above.</p>
-            </div>
-            <a href="https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G" target="_blank" rel="noopener noreferrer">Official F1 start times ↗</a>
-          </div>
-          <div class="world-focus">
-            <div class="world-featured">
-              <span class="world-time-label" id="world-city-label">NEW YORK / NEW JERSEY · RACE START</span>
-              <strong class="world-featured-time" id="world-primary-time">—</strong>
-              <span class="world-featured-date" id="world-primary-date">Loading published race times…</span>
-              <span class="world-time-location" id="world-primary-location">US Eastern time</span>
-            </div>
-            <div class="world-countdown">
-              <span class="world-time-label">NEXT GRAND PRIX · COUNTDOWN</span>
-              <strong class="world-countdown-value" id="world-countdown" role="timer" aria-live="off">—</strong>
-              <span class="world-countdown-target" id="world-countdown-target">Loading the next scheduled Grand Prix…</span>
-            </div>
-          </div>
-          <div class="world-session-head">
-            <h4>Race weekend sessions</h4>
-            <p>Official Sprint and qualifying start times, converted for your selected city.</p>
-          </div>
-          <div class="world-session-list" id="world-session-list" aria-live="polite"></div>
-          <details class="world-compare" id="world-compare">
-            <summary>Compare popular cities <span aria-hidden="true">⌄</span></summary>
-            <div class="world-times-grid" id="world-times-grid"></div>
-          </details>
-          <p class="time-accuracy-note">Start times published 9 December 2026. All dates reflect the selected time zone, including daylight saving and overnight changes. Calendar reminders use published start times; event end times are estimated, not official.</p>
-        </section>
-        <div class="calendar-summary" id="calendar-status" role="status" aria-live="polite">Loading verified 2027 race dates…</div>
-        <div class="race-grid" id="race-grid" aria-label="2027 race weekends">
-          <p class="calendar-fallback">The schedule is loading. You can also <a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">view the official F1 calendar</a>.</p>
-        </div>
-        <div class="calendar-footer">
-          <div><strong>Pre-season testing:</strong> Bahrain · 24–27 February 2027<br><span>Weekend dates are local to each circuit; Grand Prix start times are officially published. Last reviewed <span id="calendar-verified">12 December 2026</span>.</span></div>
-          <div class="calendar-links"><a href="standings/">Driver &amp; team standings <span aria-hidden="true">↗</span></a><a href="circuits/">Open Circuit Passport <span aria-hidden="true">↗</span></a><a href="data/f1-2027-weekends.ics" download>Download weekend dates <span aria-hidden="true">↓</span></a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official schedule <span aria-hidden="true">↗</span></a></div>
-        </div>
-        <p class="track-attribution">Circuit outline references adapted from <a href="https://github.com/f1db/f1-circuits-svg" target="_blank" rel="noopener noreferrer">ROY Jules / f1-circuits-svg</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Static reference layouts; venue configurations may change before 2027.</p>
-      </div>
+      <h3>Streamlit on your computer</h3>
+      <p>After <a class="finish-link" href="#getting-started">setup</a>, open the sidebar. For a first replay, choose Analyze a race → Race Replay. Pick a season, select Find Grand Prix sessions, choose a weekend and load Race. Switch to Telemetry to compare speed or Tyre Strategy to see pit stops.</p>
+      <h3>Accounts &amp; common questions</h3>
+      <!-- @VISITOR_FAQ@ -->
+      <p><a class="finish-link" href="https://openf1.org/#access">OpenF1 access ↗</a> · <a class="finish-link" href="https://f1tv.formula1.com/">Official F1 TV ↗</a> · <a class="finish-link" href="#architecture">How the data works ↓</a></p>
     </section>
 
     <section class="section shell" id="architecture" aria-labelledby="architecture-title">

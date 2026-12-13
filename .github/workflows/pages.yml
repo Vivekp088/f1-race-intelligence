@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/**'
       - 'data/calendar_2027.json'
+      - 'data/visitor_guide.json'
       - 'data/f1-2027-weekends.ics'
       - 'docs/assets/**'
       - 'scripts/build_site.py'
@@ -21,6 +22,7 @@ on:
     paths:
       - 'site/**'
       - 'data/calendar_2027.json'
+      - 'data/visitor_guide.json'
       - 'data/f1-2027-weekends.ics'
       - 'docs/assets/**'
       - 'scripts/build_site.py'
@@ -116,7 +118,7 @@ jobs:
           node --check site/assets/theme.js
           node --check site/assets/track-zoom.js
       - name: Test official start time conversions
-        run: node --test tests/season_utils.test.cjs tests/v04_site.test.cjs tests/v04_passport_runtime.test.cjs
+        run: node --test tests/finishes.test.cjs tests/season_utils.test.cjs tests/v04_site.test.cjs tests/v04_passport_runtime.test.cjs
       - name: Render all 24 circuits in browser DOM smoke test
         run: node --test tests/site_calendar_runtime.test.cjs tests/track_zoom.test.cjs tests/track_zoom_runtime.test.cjs tests/hero_v041.test.cjs
       - name: Test browser demo transformations

@@ -132,6 +132,8 @@
   .finish-options input:focus-visible + label {outline: 2px solid var(--ui-link); outline-offset: 3px;}
   .finish-comparison:has(#finish-choice-australia:checked) .finish-card:not(#finish-australia),
   .finish-comparison:has(#finish-choice-japan:checked) .finish-card:not(#finish-japan),
+  .finish-comparison:has(#finish-choice-china:checked) .finish-card:not(#finish-china),
+  .finish-comparison:has(#finish-choice-saudi:checked) .finish-card:not(#finish-saudi),
   .finish-comparison:has(#finish-choice-bahrain:checked) .finish-card:not(#finish-bahrain) {display: none;}
 }
 @media(max-width: 720px) {
@@ -139,3 +141,27 @@
   .finish-card {grid-template-columns: minmax(0, 1fr);}
   .finish-summary {min-height: 0;}
 }
+
+#finish-tools:not([hidden]), #saved-finishes {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+}
+#finish-tools {margin-top: 18px;}
+#finish-feedback {margin: 0; color: var(--ui-body); font-size: .9rem; flex: 1 1 260px;}
+#saved-finishes {width: 100%;}
+#saved-finishes:empty {display: none;}
+#saved-finishes button, .guide-paths a {
+  background: var(--ui-surface); color: var(--ui-ink); padding: 14px;
+  border: 1px solid var(--ui-line); border-radius: 12px; cursor: pointer;
+}
+#saved-finishes button {font: inherit; font-variant-numeric: tabular-nums;}
+#saved-finishes button[aria-pressed=true], .guide-paths a:hover {border-color: var(--ui-accent-strong);}
+#resources, #race-files {scroll-margin-top: 90px;}
+.guide-paths {display: grid; gap: 16px; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr));}
+.guide-paths a {display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; padding: 24px; text-decoration: none; line-height: 1.55;}
+.guide-paths small {letter-spacing: .14em; font-weight: 800; color: var(--ui-accent-strong);}
+.guide-paths strong {font: 800 1.55rem/1.1 var(--display);}
+.guide-paths b {color: var(--ui-link);}
+#resources h3 {margin: 32px 0 12px; font-size: 1.35rem;}
+#resources details {border-bottom: 1px solid var(--ui-line);}
+#resources summary {cursor: pointer; font-weight: 700; padding: 18px 0;}
+#resources p {line-height: 1.7; color: var(--ui-body); max-width: 76ch;}
