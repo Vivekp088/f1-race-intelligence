@@ -289,4 +289,5 @@
   $("driver-first").addEventListener("change", renderComparison);
   $("driver-second").addEventListener("change", renderComparison);
   if (window.F1DemoV03) window.F1DemoV03.init();
+  if (window.F1DemoMoments) window.F1DemoMoments.init();
 }());
