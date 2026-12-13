@@ -107,7 +107,6 @@
     image.title=record.label+" · "+record.year+" original team mark · "+record.format;
     image.addEventListener("load",()=>{
       mark.classList.add("has-logo");
-      window.F1LogoClean?.enhance?.(image);
     });
     const sources=[record.display_url,record.archive_url,record.source]
       .filter((value,index,values)=>value&&values.indexOf(value)===index);
