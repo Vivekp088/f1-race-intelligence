@@ -28,6 +28,7 @@ function runPassport(url="?round=24"){
   const html=fs.readFileSync(path.join(root,"site/circuits/index.html"),"utf8");
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
   const nodes=new Map(ids.map(id=>[id,new Element(id.includes("race")||id.includes("city")?"select":"div")]));
+  nodes.set("calendar-data",new Element("script"));
   nodes.get("calendar-data").textContent=JSON.stringify(calendar);
   const history=[];
   const window={F1Season:season,location:{search:url},history:{replaceState(_a,_b,next){history.push(next);}}};
