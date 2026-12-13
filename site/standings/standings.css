@@ -1,4 +1,4 @@
-/* Original championship UI; badges are generic initials, not protected team logos. */
+/* Formula 1 championship standings interface. Actual team marks are external, sourced artwork. */
 .standings-main{padding-top:70px;padding-bottom:95px;}
 .standings-nav{display:flex;flex-wrap:wrap;gap:24px;align-items:center;font-size:12px;font-weight:700;color:#c9d8e2;}
 .standings-nav a:hover{color:white;}
