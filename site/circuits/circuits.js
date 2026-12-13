@@ -75,7 +75,6 @@
     $("passport-sprint").textContent = race.sprint ? "SPRINT WEEKEND" : "GRAND PRIX";
     $("passport-track").setAttribute("data-round",String(race.round));
     $("passport-track-zoom").setAttribute("data-round",String(race.round));
-    $("passport-track-zoom").setAttribute("data-track-name",race.name + " Grand Prix");
     $("passport-track").setAttribute("aria-label","Reviewed 2027 circuit outline for " + race.name);
     $("passport-title").textContent = race.name + " Grand Prix";
     $("passport-venue").textContent = race.venue;
@@ -135,7 +134,9 @@
         racePicker.append(option);
         const link = element("a","passport-index-item",String(race.round).padStart(2,"0") +
           " · " + race.name);
-        link.href = "?round=" + String(race.round);
+        // A fixed internal anchor keeps the link inert to untrusted DOM input;
+        // the validated round is written to history in render().
+        link.href = "#passport-detail";
         link.dataset.round = String(race.round);
         link.addEventListener("click",event => {
           event.preventDefault();
