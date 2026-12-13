@@ -177,10 +177,11 @@ test("built demo links matching assets and includes all referenced control ident
   assert.match(deployed,/library\.js\?v=[a-f0-9]{12}/);
   assert.match(deployed,/demo\.js\?v=[a-f0-9]{12}/);
   const scripts=[...deployed.matchAll(/<script src="([^"]+)"/g)].map(match=>match[1]);
-  assert.equal(scripts.length,4);
-  assert.ok(scripts[0].startsWith("./library.js"));
-  assert.ok(scripts[1].startsWith("./moments.js"));
-  assert.ok(scripts[2].startsWith("./v03.js"));
+  assert.equal(scripts.length,5);
+  assert.ok(scripts[0].startsWith("../assets/theme.js"));
+  assert.ok(scripts[1].startsWith("./library.js"));
+  assert.ok(scripts[2].startsWith("./moments.js"));
+  assert.ok(scripts[3].startsWith("./v03.js"));
   for(const id of ["metric-events","tyre-chart","pace-body","sector-body","story-list","quality-summary","favorite-driver","moment-lap","moment-body","insights-list","historical-library","library-year","library-meeting","library-find","library-use"]) {
     assert.ok(identifiers.includes(id), "Missing id "+id);
   }
