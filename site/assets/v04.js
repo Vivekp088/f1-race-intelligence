@@ -97,7 +97,6 @@
     // Track IDs never enter a dynamic image/source URL.
     $("rc-track").setAttribute("data-round",String(race.round));
     $("rc-zoom").setAttribute("data-round",String(race.round));
-    $("rc-zoom").setAttribute("data-track-name",race.name + " Grand Prix");
     $("rc-zoom").disabled=false;
     $("rc-track").setAttribute("aria-label","Reviewed circuit outline for " + race.name);
     $("rc-city").textContent = selectedCity.label + " · Race start";
