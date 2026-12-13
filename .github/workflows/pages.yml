@@ -81,6 +81,8 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_f1db_pipeline.py' -v
       - name: Download licensed F1DB championship classifications and histories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/fetch_f1db_standings.py --output dist/pages/data/standings.json
       - name: Check JavaScript syntax
         run: |
