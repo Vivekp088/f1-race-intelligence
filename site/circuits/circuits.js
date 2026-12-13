@@ -74,6 +74,8 @@
     $("passport-round").textContent = "ROUND " + String(race.round).padStart(2,"0");
     $("passport-sprint").textContent = race.sprint ? "SPRINT WEEKEND" : "GRAND PRIX";
     $("passport-track").setAttribute("data-round",String(race.round));
+    $("passport-track-zoom").setAttribute("data-round",String(race.round));
+    $("passport-track-zoom").setAttribute("data-track-name",race.name + " Grand Prix");
     $("passport-track").setAttribute("aria-label","Reviewed 2027 circuit outline for " + race.name);
     $("passport-title").textContent = race.name + " Grand Prix";
     $("passport-venue").textContent = race.venue;
