@@ -264,7 +264,7 @@ class ProjectSiteTests(unittest.TestCase):
 
     def test_circuit_passport_copy_is_accessible_and_not_technical(self) -> None:
         page = (OUTPUT / "circuits/index.html").read_text(encoding="utf-8")
-        self.assertIn('<div class="passport-track-caption">2027 SEASON</div>', page)
+        self.assertIn('<span class="passport-track-caption">2027 SEASON</span>', page)
         self.assertNotIn("REVIEWED STATIC CIRCUIT ARTWORK", page)
         self.assertNotIn("`?round=`", page)
         self.assertIn("copy the page address", page)
