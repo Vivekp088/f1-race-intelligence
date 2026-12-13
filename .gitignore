@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.fastf1-cache/
+computed_data/
+*.pkl
+*.pickle
+upstream/
