@@ -89,6 +89,25 @@ Optional F1 account timing is experimental and depends on provider authorization
 
 **Explore the system:** [Architecture](docs/architecture.md) · [Data flow](docs/data-flow.md) · [Project structure](docs/project-structure.md)
 
+## Repository map
+
+The project has two main surfaces: a Python/Streamlit dashboard and a static GitHub Pages site. Provider integrations and analysis are separated from the UI.
+
+| Location | Purpose |
+| --- | --- |
+| `app.py` | Main Streamlit dashboard entry point and page routing |
+| `views/` · `components/` | Dashboard pages and reusable UI |
+| `services/` · `utils/` | Data providers, caching, transformations, and analysis |
+| `site/` · `data/` | Static website, browser demo, and reviewed season data |
+| `scripts/` · `tests/` | Build and maintenance tools, automated tests, and fixtures |
+| `docs/` · `wiki/` | Architecture, setup, feature, and reference documentation |
+
+Other useful entry points are `historical_demo.py` for the standalone Streamlit demo, `site/index.html` for the public website source, and `scripts/build_site.py` for building its deployable files.
+
+**Reading path:** `README.md` → `app.py` → `components/ui_nav.py` → `services/fastf1_service.py` and `services/openf1_service.py` → `views/dashboard.py` → `docs/architecture.md`.
+
+For a printable guide, [download the F1 Race Intelligence repository overview PDF](https://raw.githubusercontent.com/Vivekp088/f1-race-intelligence/main/F1-Race-Intelligence-Repository-Overview.pdf).
+
 ## 2027 calendar and FIA resources
 
 The [2027 Circuit Explorer](https://vivekp088.github.io/f1-race-intelligence/#season) displays **24 track outlines, official Grand Prix, qualifying and Sprint starts, and a next-race countdown**. Choose from 30 major cities (US, India, Australia and more) or use circuit-local time. Each session offers a downloadable timed calendar reminder. You can also [download all-day race-weekend dates](data/f1-2027-weekends.ics).
