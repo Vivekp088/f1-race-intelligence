@@ -295,7 +295,7 @@
       " · " + detail.hour + ":" + detail.minute + " " + detail.period + " " + detail.abbreviation));
     card.append(start);
 
-    const expand = makeNode("button", "race-expand", "View weekend sessions ↗");
+    const expand = makeNode("button", "race-expand", "View sessions");
     expand.type = "button";
     expand.setAttribute("aria-label", "See official race, Sprint and qualifying times for " + race.name);
     expand.addEventListener("click", function () {
@@ -304,7 +304,7 @@
       renderCalendar();
       query("#world-times").scrollIntoView({behavior:"smooth",block:"start"});
     });
-    const zoom = makeNode("button", "track-zoom-launch race-zoom-button", "Enlarge circuit ↗");
+    const zoom = makeNode("button", "track-zoom-launch race-zoom-button", "Enlarge circuit");
     zoom.type = "button";
     zoom.setAttribute("data-round",String(race.round));
     zoom.setAttribute("aria-label","Open zoomable circuit map for " + race.name + " Grand Prix");
@@ -314,25 +314,44 @@
     return card;
   }
 
+  const more = query("#calendar-more");
+  const compact = window.matchMedia?.("(max-width: 700px)");
+  let expanded = false;
+  more.addEventListener("click", function () {
+    expanded = !expanded;
+    renderCalendar();
+  });
+  compact?.addEventListener?.("change", function () {
+    if (allRaces.length) renderCalendar();
+  });
+
   function renderCalendar() {
     const term = search.value.trim().toLocaleLowerCase();
     const monthValue = month.value;
     const onlySprint = sprint.checked;
     const races = allRaces.filter(function (race) {
-      return (!term || race.name.toLocaleLowerCase().includes(term) || String(race.round) === term) &&
+      return (!term || race.name.toLocaleLowerCase().includes(term) || race.venue.toLocaleLowerCase().includes(term) || String(race.round) === term) &&
         (!monthValue || race.start_date.slice(5,7) === monthValue) &&
         (!onlySprint || race.sprint);
     });
+    // Only create visible cards, so phones skip fetching offscreen SVGs.
+    const preview = compact?.matches && !term && !monthValue && !onlySprint && races.length > 4;
+    more.hidden = !preview;
+    more.setAttribute("aria-expanded", String(expanded));
+    more.textContent = expanded ? "Show fewer weekends" : "Show all " + races.length + " weekends";
+    const next = nextRound();
+    const nextIndex = races.findIndex(race => race.round === next);
+    const start = nextIndex < 0 ? 0 : Math.min(nextIndex, Math.max(0, races.length - 4));
+    const visible = preview && !expanded ? races.slice(start, start + 4) : races;
     grid.replaceChildren();
     if (!races.length) {
       grid.append(makeNode("p","calendar-fallback","No weekends match those filters. Try another search or month."));
     } else {
-      const next = nextRound();
       const fragment = document.createDocumentFragment();
-      races.forEach(function (race) { fragment.append(makeCard(race, next)); });
+      visible.forEach(function (race) { fragment.append(makeCard(race, next)); });
       grid.append(fragment);
     }
-    status.textContent = races.length + " of " + allRaces.length + " published weekends shown" +
+    status.textContent = visible.length + " of " + allRaces.length + " published weekends shown" +
       (onlySprint ? " · Sprint weekends only" : "");
   }
 
