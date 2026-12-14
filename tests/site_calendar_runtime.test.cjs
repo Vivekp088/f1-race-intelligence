@@ -197,3 +197,29 @@ test("tampered calendar track identifiers cannot introduce an image URL", () => 
   assert.ok(!css.includes("untrusted-99"));
   assert.deepEqual(warnings,[]);
 });
+
+test("phone calendar expands, filters the full season by venue and adapts to rotation", () => {
+  const {browser,forId} = createEnvironment();
+  let resize;
+  const media = {matches:true, addEventListener(_, fn) { resize = fn; }};
+  browser.window.matchMedia = () => media;
+  vm.runInNewContext(fs.readFileSync(path.join(root,"site/assets/site.js"),"utf8"),browser);
+  const grid = forId("race-grid");
+  const more = forId("calendar-more");
+  assert.equal(grid.children.length,4);
+  more.trigger("click");
+  assert.equal(grid.children.length,24);
+  more.trigger("click");
+  const search = forId("race-search");
+  search.value = "Monza";
+  search.trigger("input");
+  assert.equal(grid.children.length,1);
+  assert.equal(more.hidden,true);
+  search.value = "";
+  search.trigger("input");
+  assert.equal(grid.children.length,4);
+  media.matches = false;
+  resize();
+  assert.equal(grid.children.length,24);
+  assert.equal(more.hidden,true);
+});

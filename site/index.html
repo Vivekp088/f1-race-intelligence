@@ -4,6 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0e14">
+  <meta name="author" content="Vivek Patel">
+  <link rel="author" href="https://github.com/Vivekp088">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "F1 Race Intelligence",
+      "url": "https://vivekp088.github.io/f1-race-intelligence/",
+      "creator": {
+        "@type": "Person",
+        "name": "Vivek Patel",
+        "url": "https://github.com/Vivekp088"
+      }
+    }
+  </script>
   <meta name="description" content="An independent, open-source Formula 1 race intelligence platform. Explore race replay, driver telemetry, timing, team radio, tyre strategy, and the 2027 season.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="F1 Race Intelligence — The race, decoded.">
@@ -67,9 +82,9 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> FORMULA 1 · RACE DATA &amp; INTELLIGENCE <span class="issue-number">/ INDEPENDENT PROJECT</span></div>
         <h1 id="hero-title">THE RACE,<br><em>DECODED.</em></h1>
-        <p class="hero-intro">Explore the strategy, performance, and defining moments behind every Grand Prix. One home for race data, circuits, and championship analysis.</p>
+        <p class="hero-intro">Compare drivers, explore strategy and find the laps that shaped a Grand Prix.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="app/">Launch Race Workspace <span aria-hidden="true">↗</span></a>
+          <a class="button button-primary" href="app/">Launch Race Workspace <span aria-hidden="true">→</span></a>
           <a class="button button-outline" href="#race-files">Compare finishes <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-footnote"><span class="rule-line" aria-hidden="true"></span> PYTHON · STREAMLIT · FASTF1 · OPENF1</div>
@@ -264,6 +279,7 @@
           <p class="time-accuracy-note">Start times published 9 December 2026. All dates reflect the selected time zone, including daylight saving and overnight changes. Calendar reminders use published start times; event end times are estimated, not official.</p>
         </section>
         <div class="calendar-summary" id="calendar-status" role="status" aria-live="polite">Loading verified 2027 race dates…</div>
+        <button type="button" class="button button-outline" id="calendar-more" aria-controls="race-grid" aria-expanded="false" hidden>Show all weekends</button>
         <div class="race-grid" id="race-grid" aria-label="2027 race weekends">
           <p class="calendar-fallback">The schedule is loading. You can also <a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">view the official F1 calendar</a>.</p>
         </div>
@@ -552,7 +568,8 @@ bash scripts/setup/setup_mac.sh
       <div class="footer-brand"><img src="assets/mark.svg" width="36" height="36" alt=""><strong>RACE INTELLIGENCE</strong><p>Understand the race.<br>Explore the data.</p></div>
       <div class="footer-links"><div><strong>PROJECT</strong><a href="#features">Features</a><a href="#season">2027 Calendar</a><a href="#architecture">Architecture</a><a href="#getting-started">Install</a></div><div><strong>RESOURCES</strong><a href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">GitHub Repository</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki" target="_blank" rel="noopener noreferrer">Documentation Wiki</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official F1 Calendar</a></div></div>
     </div>
-    <div class="shell footer-bottom"><span>© <span id="year">2026</span> F1 Race Intelligence · Independent community project.</span><span>Not affiliated with Formula 1, Formula One Management or the FIA. All trademarks belong to their respective owners.</span><a href="#top">Back to top ↑</a></div>
+    <div class="shell footer-bottom"><span>© <span id="year">2026</span> F1 Race Intelligence · Independent community project.
+      <a class="developer-credit" rel="author" href="https://github.com/Vivekp088">Built by <strong>Vivek Patel</strong> · GitHub</a></span><span>Not affiliated with Formula 1, Formula One Management or the FIA. All trademarks belong to their respective owners.</span><a href="#top">Back to top ↑</a></div>
     <p class="shell" style="font-size:10px;line-height:1.7;color:#99aebc;padding-bottom:22px">
       This website is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.
       Championship data used on the standings page is attributed to F1DB contributors under CC BY 4.0 and is separate from the project's MIT-licensed code.
