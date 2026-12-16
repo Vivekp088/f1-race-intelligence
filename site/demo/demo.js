@@ -269,7 +269,47 @@
     }
   }
 
+  let requestId=0;
+  async function radio(key,id) {
+    const clips=$("clips"),audio=$("audio"),info=$("radio-info");
+    $("radio-panel").hidden=false;
+    clips.hidden=audio.hidden=true;
+    info.textContent="Checking OpenF1 for published recordings…";
+    try {
+      const rows=await request("team_radio",{session_key:key});
+      if(id!==requestId)return;
+      clips.replaceChildren();
+      for(const row of rows){
+        if(!/^https:\/\/(?:[a-z0-9-]+\.)*formula1\.com\//i.test(row.recording_url))continue;
+        clips.add(new Option("Car "+row.driver_number+" · "+String(row.date).slice(11,19)+" UTC",row.recording_url));
+      }
+      if(!clips.length)throw new Error();
+      clips.onchange=()=>{audio.src=clips.value};
+      clips.onchange();
+      clips.hidden=audio.hidden=false;
+      info.textContent="Choose a clip and press play. Recordings via OpenF1.";
+      audio.onerror=()=>{info.textContent="This recording is unavailable. Try another clip."};
+    }catch{if(id===requestId)info.textContent="No accessible recordings for this session. Try another race."}
+  }
+  async function focusPanel(key,id) {
+    const target=(location.hash||"").slice(1);
+    if(!["tyre-heading","story-heading","radio-heading"].includes(target))return;
+    if(target==="radio-heading")radio(key,id);
+    else if(detailsButton && !state.detailsLoaded){
+      $("load-race").disabled=false;
+      await loadDetails();
+    }
+    if(id===requestId)$(target)?.scrollIntoView({block:"center"});
+  }
+  window.addEventListener?.("hashchange",()=>{
+    if(state&&!$("load-race").disabled)focusPanel(state.session.session_key,requestId);
+  });
   async function loadRace() {
+    const id=++requestId;
+    if($("radio-panel")){
+      $("audio").pause?.();
+      $("radio-panel").hidden=true;
+    }
     if ($("load-race").disabled) return;
     const chosenValue = $("race-select").value;
     const [year, country] = chosenValue.split("|");
@@ -328,6 +368,7 @@
         (details.warnings.length ? details.warnings.join(" · ") : "Recorded lap timing loaded") + " · Data source: OpenF1";
       $("demo-results").hidden = false;
       setStatus("Historical race loaded successfully. Scroll down to explore.", "success");
+      await focusPanel(key,id);
       const bookmark = new URLSearchParams(location.search);
       if (bookmark.get("open") === "1" && bookmark.get("race") === chosenValue &&
           location.hash === "#moment-heading") {

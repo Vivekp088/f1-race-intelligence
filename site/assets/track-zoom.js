@@ -97,6 +97,7 @@
       zoom=1;panX=0;panY=0;update();
       if(typeof dialog.showModal==="function")dialog.showModal();
       else{dialog.setAttribute("open","");}
+      window.drawGuide?.(art,checked,help);
       close.focus();
       return true;
     }

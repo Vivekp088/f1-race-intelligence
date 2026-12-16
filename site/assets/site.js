@@ -330,7 +330,7 @@
     const monthValue = month.value;
     const onlySprint = sprint.checked;
     const races = allRaces.filter(function (race) {
-      return (!term || race.name.toLocaleLowerCase().includes(term) || race.venue.toLocaleLowerCase().includes(term) || String(race.round) === term) &&
+      return (!term || race.country?.toLowerCase().includes(term) || race.name.toLocaleLowerCase().includes(term) || race.venue.toLocaleLowerCase().includes(term) || String(race.round) === term) &&
         (!monthValue || race.start_date.slice(5,7) === monthValue) &&
         (!onlySprint || race.sprint);
     });
@@ -389,7 +389,7 @@
           !data.races.every(season.validRace)) {
         throw new Error("Calendar or JavaScript version mismatch.");
       }
-      allRaces = data.races;
+      allRaces = data.races.map(r=>r.track_id==="austin-1"?{...r,name:"Austin",country:r.name}:r);
       if (data.verified_on) verified.textContent = longFormat.format(parseISO(data.verified_on));
       // Preserve the circuit cards even if a future session-time field or
       // selected-city formatter becomes temporarily unavailable.

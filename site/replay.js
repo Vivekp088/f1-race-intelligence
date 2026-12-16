@@ -1,3 +1,4 @@
+const telemetryView=location.hash==="#pace";
 const $ = (id) => document.getElementById(id);
 const races = {
   Bahrain: ["PIA", "RUS", "bahrain-1"],
@@ -112,6 +113,7 @@ $("line").onsubmit = (e) => {
     );
     prepare();
     paint(0);
+    if(telemetryView)$("pace").scrollIntoView({block:"center"});
   };
   worker.postMessage({
     ...args,
@@ -280,3 +282,4 @@ $("copy").onclick = async () => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stop();
 });
+if (telemetryView) $("load").click();

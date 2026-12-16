@@ -217,6 +217,12 @@ def build() -> Path:
 
 
 
+    for document in OUTPUT.rglob("*.html"):
+        content = document.read_text(encoding="utf-8")
+        for name in ("grid.css", "circuits.js", "guide.js", "earth.js", "atlas.js"):
+            digest = hashlib.sha256((OUTPUT / "assets" / name).read_bytes()).hexdigest()[:12]
+            content = content.replace(f'assets/{name}"', f'assets/{name}?v={digest}"')
+        document.write_text(content, encoding="utf-8")
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",
         "assets/v04.css", "assets/theme.js", "assets/theme.css",

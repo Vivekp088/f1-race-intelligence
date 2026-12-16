@@ -1,0 +1,281 @@
+:root:root {
+  --shell: 94vw;
+  --ui-bg: #09090a;
+  --ui-surface: #141416;
+  --ui-elevated: #212124;
+  --ui-soft: #18181a;
+  --ui-line: #37373b;
+  --ui-ink: #fff;
+  --ui-body: #dddde0;
+  --ui-muted: #b4b4b9;
+  --ui-accent: #ff5149;
+  --ui-accent-strong: #ff746c;
+  --ui-link: #ff8880;
+  --ui-focus: #ffa39f;
+  --ui-teal: #eee;
+  --ui-primary-text: #09090a;
+  --ui-code-bg: #111;
+}
+:root:root[data-theme="light"] {
+  --ui-bg: #f6f6f7;
+  --ui-surface: white;
+  --ui-elevated: #eeeef0;
+  --ui-soft: #fafafa;
+  --ui-line: #ccc;
+  --ui-ink: #111;
+  --ui-body: #303033;
+  --ui-muted: #525257;
+  --ui-accent: #c31309;
+  --ui-accent-strong: #ae110a;
+  --ui-link: #af1208;
+  --ui-focus: #b01108;
+  --ui-teal: #333;
+  --ui-primary-text: white;
+}
+body:has(#broadcast) {
+  --bg: #09090a;
+  --a: #df170c;
+}
+body:has(#broadcast) :is(main, header) {
+  width: 94%;
+}
+body .button.button-primary {
+  color: white !important;
+  background: #da140b !important;
+  border-color: #ee2316 !important;
+}
+body .hero .hero-intelligence {
+  background: radial-gradient(
+    ellipse at 60% 40%,
+    #361714,
+    #151516 55%,
+    #101011
+  ) !important;
+  border-color: #49302f !important;
+}
+.hero-intelligence
+  :is(.hero-intel-year, .hero-tabs, .hero-tab, .hero-intel-metrics div) {
+  background: #1b1b1e !important;
+  color: #fff !important;
+  border-color: #434345 !important;
+}
+.hero-intelligence .hero-tab[aria-selected="true"] {
+  background: #ce170b !important;
+}
+.hero-intelligence
+  :is(.hero-intel-source, .hero-intel-overline, .hero-zoom-link) {
+  color: #ff8b80 !important;
+}
+.hero-intelligence .circuit-art,
+.race-card .circuit-art:not(.annotated),
+#atlasMap img,
+#outline {
+  filter: brightness(0.85) saturate(3.5) !important;
+  cursor: zoom-in;
+  pointer-events: auto;
+}
+#features .feature-card {
+  text-decoration: none;
+  color: var(--ui-ink);
+  border-radius: 5px;
+  border-top: 3px solid var(--ui-line);
+}
+#features .feature-card:is(:hover, :focus-visible) {
+  border-top-color: #f21d11 !important;
+  background: var(--ui-elevated) !important;
+}
+#features .feature-symbol {
+  color: var(--ui-accent);
+  font-size: 19px;
+}
+.planet {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  padding: clamp(16px, 3vw, 60px);
+  gap: 4vw;
+  background:
+    radial-gradient(circle at 26% 48%, #371413, transparent 39%), #111113;
+  color: white;
+  border-block: 1px solid #414144;
+  border-top: 4px solid #ed2316;
+}
+.planet .sky,
+.planet .brief {
+  min-width: 0;
+}
+#atlas {
+  scroll-margin-top: 90px;
+}
+#atlas canvas {
+  display: block;
+  width: 100%;
+  max-width: 580px;
+  margin: auto;
+  cursor: crosshair;
+}
+.planet .switches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sky .switches {
+  justify-content: center;
+}
+.planet :is(button, select) {
+  font: 700 14px system-ui;
+  border-radius: 5px;
+  background: #232325 !important;
+  border: 1px solid #49494e !important;
+  color: white !important;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 14px;
+  max-width: 100%;
+}
+.planet button:hover {
+  border-color: white !important;
+}
+.planet #tour {
+  background: #d0180d !important;
+}
+.planet #place {
+  font-size: clamp(34px, 4vw, 85px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  margin: 14px 0;
+  color: white !important;
+  overflow-wrap: anywhere;
+}
+#atlas .section-label,
+#country {
+  color: #ff7970 !important;
+  font: 700 13px monospace;
+}
+.planet dl {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  margin: 16px 0;
+  gap: 12px;
+}
+.planet dl div {
+  border-top: 1px solid #444;
+  padding: 12px 0;
+}
+.planet dt,
+.planet p {
+  color: #bfbfc3 !important;
+  font: 13px/1.6 system-ui;
+}
+.planet dd {
+  font: bold clamp(15px, 1.25vw, 25px) system-ui;
+  margin: 4px 0;
+}
+.planet a {
+  color: white !important;
+  text-decoration: underline;
+  font-size: 14px;
+}
+#atlasMap {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px;
+  margin-top: 18px;
+  background: #181819 !important;
+}
+#atlasMap img {
+  width: 44%;
+  height: 125px;
+}
+body #track-zoom-dialog {
+  width: min(92vw, 1440px);
+  max-width: none;
+}
+#track-zoom-dialog .track-zoom-stage {
+  background: #19191c !important;
+}
+#track-zoom-dialog .annotated {
+  background-image: none !important;
+  filter: none !important;
+}
+#track-zoom-dialog .annotated svg {
+  display: block;
+}
+#track-zoom-help {
+  font-size: 14px;
+  line-height: 1.6;
+}
+#radio-panel {
+  padding-block: 28px;
+}
+@media (min-width: 1500px) {
+  body .hero h1 {
+    font-size: 7.1vw;
+  }
+  body .hero-intro {
+    font-size: 1.18vw;
+    max-width: 46em;
+  }
+  .hero .hero-intelligence {
+    min-height: 36vw;
+  }
+  .hero .hero-track-canvas {
+    height: 17vw;
+  }
+  #features .feature-card p {
+    font-size: 1vw;
+  }
+}
+@media (max-width: 760px) {
+  .planet {
+    grid-template-columns: 100%;
+    gap: 28px;
+  }
+  .planet :is(button, select) {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .planet dl {
+    gap: 6px;
+  }
+  .sky .switches {
+    gap: 4px;
+  }
+  .sky select {
+    min-width: 0;
+    width: calc(100% - 84px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #track-zoom-dialog[open] .track-zoom-stage {
+    animation: fly 0.55s ease-out;
+  }
+  @keyframes fly {
+    from {
+      opacity: 0.3;
+      transform: scale(0.73);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+#track-zoom-dialog .track-zoom-stage .circuit-art {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  min-width: 0;
+  height: 100% !important;
+  width: 100% !important;
+}
+#track-zoom-dialog .track-zoom-stage svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+#heritage{font:15px/1.55 system-ui;color:#e0dcdc;margin-top:16px}
