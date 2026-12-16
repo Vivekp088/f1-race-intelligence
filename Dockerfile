@@ -1,5 +1,6 @@
 # Lightweight headless dashboard. Arcade/PySide6 and optional Whisper engine are not installed.
-FROM python:3.11-slim
+ARG PYTHON_IMAGE=python:3.11-slim
+FROM ${PYTHON_IMAGE}
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
