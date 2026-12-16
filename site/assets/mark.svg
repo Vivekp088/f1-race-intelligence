@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="logoTitle">
-  <title id="logoTitle">Race Intelligence abstract mark</title>
-  <rect x="1" y="1" width="62" height="62" rx="13" fill="#1b2630" stroke="#5a6572" stroke-width="2"/>
-  <circle cx="32" cy="32" r="21" fill="none" stroke="#f46b5f" stroke-width="7" stroke-dasharray="87 45" stroke-linecap="round" transform="rotate(-35 32 32)"/>
-  <path d="M18 39 29 22 35 34 46 19" fill="none" stroke="#e9eff3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="46" cy="19" r="3" fill="#8fdfcc"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="17" fill="#101012"/><path fill="#ff2418" d="M13 21h37q12 0 8 11l-4 10q-2 6-12 6l7 11H34L23 39h18l3-7H9zM19 39h-8L4 59h14l5-12z"/><path fill="white" d="M65 21h11L62 59H51z"/></svg>

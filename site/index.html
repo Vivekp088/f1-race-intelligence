@@ -42,7 +42,7 @@
   <script src="assets/track-zoom.js" defer></script>
   <script src="assets/finishes.js" defer></script>
   <title>F1 Race Intelligence — The Race, Decoded</title>
-</head>
+<link rel="stylesheet" href="assets/grid.css"><script defer src="assets/circuits.js"></script><script defer src="assets/guide.js"></script><script defer src="assets/earth.js"></script><script defer src="assets/atlas.js"></script></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -65,7 +65,7 @@
           <summary>Explore <span aria-hidden="true">⌄</span></summary>
           <div class="site-nav-popover">
             <a href="#race-files">Race stories</a>
-            <a href="#features">Features</a>
+            <a href="#atlas">Globe</a><a href="#features">Features</a>
             <a href="#architecture">How it works</a>
             <a href="#getting-started">Get started</a>
           </div>
@@ -175,6 +175,17 @@
       </div>
     </div>
 
+<section class="shell" id="atlas" aria-label="Season globe">
+<div class="planet">
+<div class="sky"><canvas width="540" height="540" id="earth" aria-label="2027 world route. Choose a venue with the round selector."></canvas>
+<div class="switches"><button id="backStop" aria-label="Previous circuit">←</button><select id="stop" aria-label="Choose circuit"></select><button aria-label="Next circuit" id="nextStop">→</button></div></div>
+<div class="brief"><div class="section-label">2027 &nbsp; / &nbsp; WORLD TOUR</div>
+<div aria-live="polite"><h2 id="place"></h2><strong id="country"></strong></div>
+<button class="track-zoom-launch" id="atlasMap"><img src="assets/tracks/bahrain-1.svg" alt="" width="160" height="140"><span>Enlarge circuit ↗</span></button>
+<div id="heritage"></div><dl><div><dt>Lap length</dt><dd id="distance"></dd></div><div><dt>Turns</dt><dd id="bends"></dd></div><div><dt>Elevation change</dt><dd id="relief"></dd></div><div><dt>First GP at venue</dt><dd id="debut"></dd></div></dl>
+<div class="switches"><button id="tour">Play tour</button><button id="sync">Follow season</button><a id="passportLink">Circuit passport ↗</a></div>
+<p>Follows OpenF1 session end times when available, otherwise estimates three hours after lights out. <a href="https://f1-circuits.com/f1-track-stats">Reference layouts and stats ↗</a></p></div>
+</div></section>
     <section class="section shell" id="features" aria-labelledby="features-title">
       <div class="section-label">01 / THE PLATFORM</div>
       <div class="section-heading">
@@ -182,42 +193,42 @@
         <p>The project brings race data into a browser-based workspace. Choose a session, explore available records, and compare what happened on track.</p>
       </div>
       <div class="feature-grid">
-        <article class="feature-card feature-large">
+        <a class="feature-card feature-large" href="replay.html">
           <div class="feature-top"><span class="feature-num">01</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
           <div class="feature-icon icon-replay" aria-hidden="true"><span>▶</span></div>
           <h3>Race replay</h3><p>Explore approximate driver movement around a circuit, rewind sessions, and follow the flow of a race.</p>
           <div class="feature-type">HISTORICAL VISUALIZATION</div>
-        </article>
-        <article class="feature-card">
+        </a>
+        <a class="feature-card" href="replay.html#pace">
           <div class="feature-top"><span class="feature-num">02</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
           <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 100 40"><path d="M2 34L17 28L31 30L47 13L58 17L73 6L98 10" fill="none" stroke="currentColor" stroke-width="3"/></svg></div>
           <h3>Driver telemetry</h3><p>Compare laps, speed, throttle and braking with distance-aligned charts.</p>
           <div class="feature-type">FASTF1</div>
-        </article>
-        <article class="feature-card">
+        </a>
+        <a class="feature-card" href="app/?race=2025%7CBahrain&amp;open=1#story-heading">
           <div class="feature-top"><span class="feature-num">03</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
           <div class="feature-icon" aria-hidden="true">◎</div>
           <h3>Timing and race control</h3><p>Review available gaps, positions, flags and incident messages, with data freshness made clear.</p>
           <div class="feature-type">OPENF1</div>
-        </article>
-        <article class="feature-card">
+        </a>
+        <a class="feature-card" href="app/?race=2025%7CBahrain&amp;open=1#tyre-heading">
           <div class="feature-top"><span class="feature-num">04</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
           <div class="feature-icon" aria-hidden="true">◫</div>
           <h3>Tyre strategy</h3><p>Study tyre stints, pit stops and lap-time trends to understand decisions across a race.</p>
           <div class="feature-type">ANALYSIS</div>
-        </article>
-        <article class="feature-card">
+        </a>
+        <a class="feature-card" href="app/?race=2025%7CBahrain&amp;open=1#radio-heading">
           <div class="feature-top"><span class="feature-num">05</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
           <div class="feature-icon" aria-hidden="true">◖))</div>
           <h3>Team radio</h3><p>Browse and play selected recordings when a data provider has published them.</p>
           <div class="feature-type">PROVIDER AVAILABILITY</div>
-        </article>
-        <article class="feature-card">
+        </a>
+        <a class="feature-card" href="#season">
           <div class="feature-top"><span class="feature-num">06</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
           <div class="feature-icon" aria-hidden="true">◷</div>
           <h3>Race-weekend context</h3><p>Explore schedules, weather, session results and official public references in one place.</p>
           <div class="feature-type">SEASON INTELLIGENCE</div>
-        </article>
+        </a>
       </div>
       <p class="section-aside">Features depend on historical data coverage, optional subscriptions, and individual provider availability. This website is documentation, not a live race stream.</p>
     </section>
@@ -566,7 +577,7 @@ bash scripts/setup/setup_mac.sh
   <footer class="footer">
     <div class="shell footer-main">
       <div class="footer-brand"><img src="assets/mark.svg" width="36" height="36" alt=""><strong>RACE INTELLIGENCE</strong><p>Understand the race.<br>Explore the data.</p></div>
-      <div class="footer-links"><div><strong>PROJECT</strong><a href="#features">Features</a><a href="#season">2027 Calendar</a><a href="#architecture">Architecture</a><a href="#getting-started">Install</a></div><div><strong>RESOURCES</strong><a href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">GitHub Repository</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki" target="_blank" rel="noopener noreferrer">Documentation Wiki</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official F1 Calendar</a></div></div>
+      <div class="footer-links"><div><strong>PROJECT</strong><a href="#atlas">Globe</a><a href="#features">Features</a><a href="#season">2027 Calendar</a><a href="#architecture">Architecture</a><a href="#getting-started">Install</a></div><div><strong>RESOURCES</strong><a href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">GitHub Repository</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki" target="_blank" rel="noopener noreferrer">Documentation Wiki</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official F1 Calendar</a></div></div>
     </div>
     <div class="shell footer-bottom"><span>© <span id="year">2026</span> F1 Race Intelligence · Independent community project.
       <a class="developer-credit" rel="author" href="https://github.com/Vivekp088">Built by <strong>Vivek Patel</strong> · GitHub</a></span><span>Not affiliated with Formula 1, Formula One Management or the FIA. All trademarks belong to their respective owners.</span><a href="#top">Back to top ↑</a></div>

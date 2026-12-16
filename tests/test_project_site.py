@@ -222,7 +222,11 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertRegex(scripts[3], r"^assets/hero-v041\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[4], r"^assets/track-zoom\.js\?v=[0-9a-f]{12}$")
         self.assertRegex(scripts[5], r"^assets/finishes\.js\?v=[0-9a-f]{12}$")
-        self.assertEqual(len(scripts), 6)
+        self.assertEqual(len(scripts), 10)
+        for src, name in zip(scripts[6:], ("circuits", "guide", "earth", "atlas")):
+            self.assertRegex(src, rf"^assets/{name}\.js\?v=[0-9a-f]{{12}}$")
+        self.assertEqual(self.html.count('<a class="feature-card'), 6)
+        self.assertIn('id="earth"', self.html)
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)
