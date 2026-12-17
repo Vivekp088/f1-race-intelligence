@@ -84,6 +84,15 @@
     const r = races[index],
       [, , km, turns, height, first] = venues[index];
     pick.value = index;
+    $("flight").textContent = index
+      ? "From " +
+        races[index - 1].venue +
+        " · " +
+        Math.round(
+          6371 * geoDistance(places[index - 1], places[index]),
+        ).toLocaleString() +
+        " km great-circle distance"
+      : "Season opener";
     $("place").textContent = r.venue;
     $("country").textContent =
       r.name +
@@ -98,12 +107,21 @@
     $("bends").textContent = turns;
     $("relief").textContent = height === null ? "Unlisted" : height + " m";
     $("debut").textContent = first;
-    const peers=races.filter((_,j)=>j!==index&&venues[j][5]===first);
-    const previous=races.filter((_,j)=>venues[j][5]<first).length;
-    $("heritage").textContent=peers.length
-      ? "Shared its "+first+" championship debut year with "+peers.map(v=>v.venue).join(" and ")+"."
-      : previous===23 ? "The newest venue on this calendar, first raced in "+first+"."
-      : "Joined the championship in "+first+", "+(first-1950)+" years after the inaugural season.";
+    const peers = races.filter((_, j) => j !== index && venues[j][5] === first);
+    const previous = races.filter((_, j) => venues[j][5] < first).length;
+    $("heritage").textContent = peers.length
+      ? "Shared its " +
+        first +
+        " championship debut year with " +
+        peers.map((v) => v.venue).join(" and ") +
+        "."
+      : previous === 23
+        ? "The newest venue on this calendar, first raced in " + first + "."
+        : "Joined the championship in " +
+          first +
+          ", " +
+          (first - 1950) +
+          " years after the inaugural season.";
     $("atlasMap").dataset.round = r.round;
     $("atlasMap").dataset.trackName = r.venue;
     $("atlasMap").querySelector("img").src =
@@ -142,7 +160,50 @@
     $("tour").textContent = "Pause tour";
     timer = setInterval(() => show(index + 1), 4100);
   };
+  let startDrag,
+    dragged = false;
+  function scale(delta) {
+    globe.scale(Math.max(249, Math.min(900, globe.scale() + delta)));
+    $("zoomIn").disabled = globe.scale() >= 900;
+    $("zoomOut").disabled = globe.scale() <= 249;
+    draw();
+  }
+  $("zoomOut").disabled = true;
+  $("zoomIn").onclick = () => scale(150);
+  $("zoomOut").onclick = () => scale(-150);
+  $("focusEarth").onclick = () => {
+    scale(-900);
+    show(index);
+  };
+  canvas.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    dragged = false;
+    startDrag = [e.clientX, e.clientY, ...center, e.pointerId];
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove = (e) => {
+    if (!startDrag || e.pointerId !== startDrag[4]) return;
+    const [x, y, lon, lat] = startDrag,
+      dx = e.clientX - x,
+      dy = e.clientY - y;
+    if (!dragged && Math.hypot(dx, dy) < 5) return;
+    if (!dragged) {
+      manual(index);
+      cancelAnimationFrame(frame);
+      dragged = true;
+    }
+    const speed = ((540 / canvas.clientWidth / globe.scale()) * 180) / Math.PI;
+    center = [
+      ((((lon - dx * speed + 540) % 360) + 360) % 360) - 180,
+      Math.min(89, Math.max(-89, lat + dy * speed)),
+    ];
+    draw();
+  };
+  canvas.onlostpointercapture = () => {
+    startDrag = null;
+  };
   canvas.onclick = (e) => {
+    if (dragged) return;
     const scale = 540 / canvas.clientWidth;
     const hit = visible
       .map((p) => [

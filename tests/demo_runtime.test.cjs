@@ -345,3 +345,6 @@ test("a workspace bookmark resolves a unique meeting before loading its lap", as
   assert.equal(get("moment-lap").value, "3");
   assert.deepEqual(env.calls, ["meetings", "sessions", "drivers", "laps"]);
 });
+
+// Verify the shipped datasets and replay worker during the Pages runtime checks.
+require("./season_archive.js");

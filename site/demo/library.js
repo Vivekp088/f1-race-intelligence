@@ -86,7 +86,9 @@
     try {
       const cached = cache.get(allowed);
       let raw;
-      if (cached && Date.now()-cached.at < CACHE_MS) raw = cached.rows;
+      if (window.Archive?.races.some(x=>x.year===allowed)){
+        raw=window.Archive.races.filter(x=>x.year===allowed).map(x=>({meeting_key:x.meeting,meeting_name:x.city+" Grand Prix",country_name:x.country,date_start:x.start}));
+      } else if (cached && Date.now()-cached.at < CACHE_MS) raw = cached.rows;
       else {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 15000);
@@ -168,7 +170,7 @@
       option.value = String(year);
       yearSelector.append(option);
     }
-    yearSelector.value = String(Math.min(current,2025));
+    yearSelector.value = String(Math.min(current,window.Archive?.races.at(-1).year||2025));
     $("library-find").addEventListener("click",() => loadYear(yearSelector.value));
     yearSelector.addEventListener("change",() => {
       generation += 1;
@@ -187,8 +189,9 @@
     const key = parts.length === 3 && /^\d+$/.test(parts[2]) ? Number(parts[2]) : null;
     const deepYear = validYear(params.get("year") || (key !== null ? parts[0] : null),current);
     const country = params.get("country") || (key !== null ? parts[1] : "");
+    if (window.Archive && key && window.Archive.races.some(x=>x.meeting===key))return;
     if (deepYear !== null || key !== null) {
-      const year = deepYear !== null ? deepYear : Math.min(current,2025);
+      const year = deepYear !== null ? deepYear : Math.min(current,window.Archive?.races.at(-1).year||2025);
       yearSelector.value = String(year);
       loadYear(year,{key,country}).then(loaded => {
         if (loaded && key !== null && params.get("open") === "1" &&

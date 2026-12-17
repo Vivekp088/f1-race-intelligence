@@ -1,5 +1,4 @@
-/* Circuit Zoom Viewer — static, reviewed 2027 track SVGs only.
-   This viewer never accepts arbitrary asset URLs or loads third-party images. */
+/* Local outlines with publisher diagrams supplied by drawGuide. */
 (function (root, factory) {
   const api=factory();
   if(typeof module!=="undefined"&&module.exports)module.exports=api;

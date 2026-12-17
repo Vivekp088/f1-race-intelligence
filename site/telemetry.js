@@ -1,72 +1,114 @@
 let next = 0;
 async function read(path, filters, range = "") {
-  await new Promise((r) => setTimeout(r, Math.max(0, next - Date.now())));
-  next = Date.now() + 450;
-  const res = await fetch(
-    "https://api.openf1.org/v1/" +
-      path +
-      "?" +
-      new URLSearchParams(filters) +
-      range,
-    { credentials: "omit", signal: AbortSignal.timeout(18000) },
-  );
-  if (!res.ok)
-    throw Error("OpenF1 returned " + res.status + ". Try again later.");
-  return res.json();
-}
-onmessage = async ({ data: { race, lap, cars } }) => {
-  try {
-    const session = (
-      await read("sessions", {
-        year: 2025,
-        country_name: race,
-        session_name: "Race",
-      })
-    ).find(
-      (x) => x.session_name === "Race" && Date.parse(x.date_end) < Date.now(),
-    );
-    if (!session) throw Error("No completed race available.");
-    const session_key = session.session_key,
-      laps = await read("laps", { session_key, lap_number: lap }),
-      result = [];
-    for (const [code, driver_number] of cars) {
-      const r = laps.find(
-          (x) => +x.driver_number === driver_number && +x.lap_number === lap,
-        ),
-        start = Date.parse(r?.date_start),
-        duration = Number(r?.lap_duration);
-      if (!Number.isFinite(start) || !(duration > 30 && duration < 300))
-        throw Error(
-          "No usable lap for " + code + ". Change the lap or driver.",
-        );
-      const range =
-        "&date>=" +
-        new Date(start).toISOString() +
-        "&date<=" +
-        new Date(start + duration * 1000).toISOString();
-      const series = async (name, valid) =>
-        (await read(name, { session_key, driver_number }, range))
-          .map((x) => ({ ...x, t: (Date.parse(x.date) - start) / 1000 }))
-          .filter((x) => x.t >= 0 && x.t <= duration && valid(x))
-          .sort((a, b) => a.t - b.t);
-      const samples = await series(
-        "car_data",
-        (x) => Number.isFinite(x.speed) && x.speed >= 0 && x.speed <= 450,
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await new Promise((r) => setTimeout(r, Math.max(0, next - Date.now())));
+    next = Date.now() + 550;
+    try {
+      const res = await fetch(
+        "https://api.openf1.org/v1/" +
+          path +
+          "?" +
+          new URLSearchParams(filters) +
+          range,
+        { signal: AbortSignal.timeout(16000), credentials: "omit" },
       );
-      if (samples.length < 2) throw Error("No speed trace for " + code);
-      let locations = [];
-      try {
-        locations = await series(
-          "location",
-          (x) =>
-            Number.isFinite(x.x) &&
-            Number.isFinite(x.y) &&
-            (x.x !== 0 || x.y !== 0),
-        );
-      } catch {}
-      result.push({ code, duration, samples, locations });
+      if (res.status === 429) {
+        next =
+          Date.now() +
+          Math.min(
+            15000,
+            Math.max(2500, +res.headers.get("Retry-After") * 1000 || 0),
+          );
+        if (attempt === 0) continue;
+        throw Error("OpenF1 is rate limiting requests. Try again shortly.");
+      }
+      if (!res.ok) throw Error("OpenF1 HTTP " + res.status);
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw Error("Unexpected response");
+      return rows;
+    } catch (e) {
+      if (attempt) throw e;
+      next = Date.now() + 1200;
     }
-    postMessage({ result });
+  }
+}
+onmessage = async ({ data: { session_key, lap, cars, laps, stints } }) => {
+  try {
+    if (!laps?.length)
+      laps = await read("laps", { session_key, lap_number: lap });
+    const result = [],
+      warnings = [];
+    let saved;
+    if (session_key === 11436 && lap === 24) {
+      try {
+        const response = await fetch("assets/yas-11436-24.json", {
+          signal: AbortSignal.timeout(5000),
+        });
+        if (response.ok) saved = await response.json();
+      } catch {}
+    }
+    for (const [i, [code, driver_number]] of cars.entries()) {
+      postMessage({
+        progress: "Reading " + code + " · " + (i + 1) + " of " + cars.length,
+      });
+      try {
+        const r = laps.find(
+          (x) => +x.driver_number === driver_number && +x.lap_number === lap,
+        );
+        const start = Date.parse(r?.date_start),
+          duration = Number(r?.lap_duration);
+        if (!Number.isFinite(start) || !(duration > 30 && duration < 300))
+          throw Error("no timed lap");
+        const range =
+          "&date>=" +
+          new Date(start).toISOString() +
+          "&date<=" +
+          new Date(start + duration * 1000).toISOString();
+        const cached = saved?.[driver_number];
+        const series = async (name, valid) =>
+          (cached
+            ? name === "car_data"
+              ? cached.car_data.map(
+                  ([date, speed, rpm, brake, n_gear, throttle]) => ({
+                    date,
+                    speed,
+                    rpm,
+                    brake,
+                    n_gear,
+                    throttle,
+                  }),
+                )
+              : cached.location.map(([date, x, y]) => ({ date, x, y }))
+            : await read(name, { session_key, driver_number }, range)
+          )
+            .map((x) => ({ ...x, t: (Date.parse(x.date) - start) / 1000 }))
+            .filter((x) => x.t >= 0 && x.t <= duration && valid(x))
+            .sort((a, b) => a.t - b.t);
+        const samples = await series(
+          "car_data",
+          (x) => Number.isFinite(x.speed) && x.speed >= 0 && x.speed <= 450,
+        );
+        if (samples.length < 2) throw Error("no speed trace");
+        let locations = [];
+        try {
+          locations = await series(
+            "location",
+            (x) =>
+              Number.isFinite(x.x) &&
+              Number.isFinite(x.y) &&
+              (x.x !== 0 || x.y !== 0),
+          );
+        } catch {}
+        result.push({ code, duration, samples, locations });
+      } catch (e) {
+        warnings.push(code + " · " + e.message);
+      }
+    }
+    if (!result.length)
+      throw Error(warnings.join(" / ") + ". Try another lap or reload.");
+    if (!stints?.length)
+      stints = await read("stints", { session_key }).catch(() => []);
+    postMessage({ result, warnings, stints });
   } catch (e) {
     postMessage({ error: e.message || "Telemetry unavailable" });
   }

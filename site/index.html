@@ -36,13 +36,13 @@
   <link rel="stylesheet" href="assets/race-finishes.css">
   <!-- Verified calendar JSON is embedded here during the GitHub Pages build. -->
   <!-- @CALENDAR_DATA_JSON@ -->
-  <script src="assets/season-utils.js" defer></script>
+  <script defer src="assets/catalogue.js"></script><script defer src="assets/archive.js"></script><script defer src="assets/snapshots.js"></script><script src="assets/season-utils.js" defer></script>
   <script src="assets/site.js" defer></script>
   <script src="assets/hero-v041.js" defer></script>
   <script src="assets/track-zoom.js" defer></script>
   <script src="assets/finishes.js" defer></script>
   <title>F1 Race Intelligence — The Race, Decoded</title>
-<link rel="stylesheet" href="assets/grid.css"><script defer src="assets/circuits.js"></script><script defer src="assets/guide.js"></script><script defer src="assets/earth.js"></script><script defer src="assets/atlas.js"></script></head>
+<link rel="stylesheet" href="assets/grid.css"><script defer src="assets/circuits.js"></script><script defer src="assets/guide.js"></script><script defer src="assets/earth.js"></script><script defer src="assets/atlas.js"></script><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/race.css"></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -133,15 +133,15 @@
           <div class="hero-intel-titleline">
             <div>
               <span class="hero-intel-overline">HISTORICAL · OPENF1</span>
-              <h2>Race pace snapshot</h2>
-              <p>2025 Bahrain Grand Prix · recorded laps</p>
+              <h2>Race pace</h2>
+              <div class="controls"><label>Season<select id="paceYear"></select></label><label>Grand Prix<select id="paceRace"></select></label><button class="mini" id="paceRetry">Reload</button></div>
             </div>
           </div>
           <p id="hero-pace-status" class="hero-preview-status" role="status" aria-live="polite">Choose this tab to load published historical lap data.</p>
           <ol id="hero-pace-bars" class="hero-preview-bars" aria-label="Driver median usable lap pace" hidden></ol>
           <p class="hero-data-note">Median of usable race laps; excludes pit-out and outlier laps. Not fuel, weather or traffic corrected. Lower time is faster.</p>
           <div class="hero-intel-links">
-            <a href="demo/">Open full pace analysis <span aria-hidden="true">↗</span></a>
+            <a id="paceLink" href="app/">Open full pace analysis <span aria-hidden="true">↗</span></a>
             <span>SOURCE · OPENF1</span>
           </div>
         </section>
@@ -178,11 +178,11 @@
 <section class="shell" id="atlas" aria-label="Season globe">
 <div class="planet">
 <div class="sky"><canvas width="540" height="540" id="earth" aria-label="2027 world route. Choose a venue with the round selector."></canvas>
-<div class="switches"><button id="backStop" aria-label="Previous circuit">←</button><select id="stop" aria-label="Choose circuit"></select><button aria-label="Next circuit" id="nextStop">→</button></div></div>
+<div class="maptools"><button id="zoomOut" aria-label="Zoom globe out">−</button><button id="focusEarth">Recenter</button><button id="zoomIn" aria-label="Zoom globe in">+</button></div><div class="switches"><button id="backStop" aria-label="Previous circuit">←</button><select id="stop" aria-label="Choose circuit"></select><button aria-label="Next circuit" id="nextStop">→</button></div></div>
 <div class="brief"><div class="section-label">2027 &nbsp; / &nbsp; WORLD TOUR</div>
 <div aria-live="polite"><h2 id="place"></h2><strong id="country"></strong></div>
 <button class="track-zoom-launch" id="atlasMap"><img src="assets/tracks/bahrain-1.svg" alt="" width="160" height="140"><span>Enlarge circuit ↗</span></button>
-<div id="heritage"></div><dl><div><dt>Lap length</dt><dd id="distance"></dd></div><div><dt>Turns</dt><dd id="bends"></dd></div><div><dt>Elevation change</dt><dd id="relief"></dd></div><div><dt>First GP at venue</dt><dd id="debut"></dd></div></dl>
+<div id="flight"></div><div id="heritage"></div><dl><div><dt>Lap length</dt><dd id="distance"></dd></div><div><dt>Turns</dt><dd id="bends"></dd></div><div><dt>Elevation change</dt><dd id="relief"></dd></div><div><dt>First GP at venue</dt><dd id="debut"></dd></div></dl>
 <div class="switches"><button id="tour">Play tour</button><button id="sync">Follow season</button><a id="passportLink">Circuit passport ↗</a></div>
 <p>Follows OpenF1 session end times when available, otherwise estimates three hours after lights out. <a href="https://f1-circuits.com/f1-track-stats">Reference layouts and stats ↗</a></p></div>
 </div></section>
@@ -308,11 +308,18 @@
         <div class="finish-heading">
           <div>
             <h2 id="finish-title">At the <em>finish.</em></h2>
-            <p>Explore five 2025 podiums on the same scale. Pick a race to see the gaps or jump to the final lap.</p>
+            <p>Compare two drivers and see their gaps to the winner. Select a season and a Grand Prix.</p>
           </div>
           <a href="app/#historical-library" class="finish-link">Browse the race archive →</a>
         </div>
-        <div class="finish-comparison">
+        <div class="resultsBox">
+<div><div class="controls"><label>Season<select id="finishYear"></select></label><label>Grand Prix<select id="finishRace"></select></label></div>
+<div class="controls"><label>Driver A<select id="finishA"></select></label><label>Driver B<select id="finishB"></select></label></div>
+<h3 id="pairGap" aria-live="polite"></h3><p id="pairInfo"></p>
+<div class="controls"><a class="button button-primary" id="pairOpen">Compare laps ↗</a><a class="button button-outline" id="pairReplay"></a></div>
+<p class="credit">Classification from <a href="https://github.com/f1db/f1db">F1DB</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Replay depends on OpenF1 coverage.</p></div>
+<div><h3>Gap to winner</h3><div id="finishRows" tabindex="0" aria-label="Selected drivers followed by the field"></div></div></div>
+<details class="featured"><summary>Compare winning margins · five featured finishes</summary><div class="finish-comparison">
           <fieldset class="finish-options">
             <legend class="finish-legend">Choose a Grand Prix</legend>
             <input type="radio" name="finish-race" id="finish-choice-australia" checked>
@@ -472,7 +479,7 @@
               <a class="finish-link" href="https://www.formula1.com/en/results/2025/races/1258/saudi-arabia/race-result">Official classification ↗</a>
             </figure>
           </article>
-        </div>
+        </div></details>
       </div>
     </section>
 
@@ -484,9 +491,10 @@
       </div>
       <div class="guide-paths">
         <a href="#season"><small>01 / PLAN</small><strong>When is lights out?</strong>Choose a city in the calendar to see race starts in your time zone. <b>Check my time →</b></a>
-        <a href="#race-files"><small>02 / EXPLORE</small><strong>How close was it?</strong>Pick a finish. Add two races to compare winning margins. Open the last lap to see the drivers’ times. <b>Pick a finish →</b></a>
+        <a href="#race-files"><small>02 / EXPLORE</small><strong>How close was it?</strong>Choose two drivers from a race and compare their finish gaps. <b>Pick a finish →</b></a>
         <a href="app/#historical-library"><small>03 / ANALYZE</small><strong>Find another race</strong>Pick a season, select Find races, then choose a weekend and open it in the analyzer. Compare two drivers lap by lap. <b>Open the archive →</b></a>
       </div>
+      <a class="button button-outline" href="demo/">Historical race demo ↗</a> <a class="button button-outline" href="app/#power-report">Power BI tools ↗</a>
       <h3>Streamlit on your computer</h3>
       <p>After <a class="finish-link" href="#getting-started">setup</a>, open the sidebar. For a first replay, choose Analyze a race → Race Replay. Pick a season, select Find Grand Prix sessions, choose a weekend and load Race. Switch to Telemetry to compare speed or Tyre Strategy to see pit stops.</p>
       <h3>Accounts &amp; common questions</h3>
@@ -557,7 +565,7 @@ bash scripts/setup/setup_mac.sh
         </div>
       </div>
       <div class="resource-rail" aria-label="Project resources">
-        <a href="demo/"><strong>Launch Demo</strong><span>Historical races ↗</span></a>
+        <a href="#resources"><strong>Resources</strong><span>Demo and downloads ↗</span></a>
         <a href="https://github.com/Vivekp088/f1-race-intelligence/wiki" target="_blank" rel="noopener noreferrer"><strong>Project Wiki</strong><span>Guides & diagrams ↗</span></a>
         <a href="https://github.com/Vivekp088/f1-race-intelligence/issues" target="_blank" rel="noopener noreferrer"><strong>Open Issues</strong><span>Bugs & ideas ↗</span></a>
         <a href="https://github.com/Vivekp088/f1-race-intelligence/actions" target="_blank" rel="noopener noreferrer"><strong>Build Status</strong><span>Automated tests ↗</span></a>

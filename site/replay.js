@@ -1,100 +1,125 @@
-const telemetryView=location.hash==="#pace";
-const $ = (id) => document.getElementById(id);
-const races = {
-  Bahrain: ["PIA", "RUS", "bahrain-1"],
-  Japan: ["VER", "NOR", "suzuka-2"],
-  Australia: ["NOR", "VER", "melbourne-2"],
-  China: ["PIA", "NOR", "shanghai-1"],
-  "Saudi Arabia": ["PIA", "VER", "jeddah-1"],
-};
-const cars = {
-  VER: 1,
-  NOR: 4,
-  PIA: 81,
-  RUS: 63,
-  LEC: 16,
-  HAM: 44,
-  ANT: 12,
-  ALO: 14,
-  SAI: 55,
-  ALB: 23,
-  GAS: 10,
-  STR: 18,
-  TSU: 22,
-  HUL: 27,
-  OCO: 31,
-  BEA: 87,
-  HAD: 6,
-  LAW: 30,
-  BOR: 5,
-  DOO: 7,
-};
-for (const name in races) $("race").add(new Option("2025 · " + name, name));
-for (const id of ["a", "b"])
-  for (const code in cars) $(id).add(new Option(code, code));
-const q = new URLSearchParams(location.search),
-  colors = ["#7eeeda", "#ff826b"];
-let data, frame, worker, span, markers, trace, started, elapsed;
+const $ = (id) => document.getElementById(id),
+  q = new URLSearchParams(location.search);
+const colors = ["#ff4a42", "#ffffff", "#55d6ff", "#ffce55", "#c793ff"];
+let data,
+  frame,
+  worker,
+  span,
+  markers,
+  trace,
+  started,
+  elapsed,
+  race,
+  revision = 0;
+const picks = ["a", "b", "c", "d", "e"].map($);
 function stop() {
   cancelAnimationFrame(frame);
   frame = null;
   $("play").textContent = "Play";
 }
-function change(reset) {
+const initial =
+  Archive.races.find((r) => r.id === +q.get("session")) ||
+  Archive.races.find((r) => r.year === 2025 && r.country === q.get("race")) ||
+  Archive.races.at(-1);
+const requested = q.get("drivers")?.split(",") || [q.get("a"), q.get("b")];
+function chosen() {
+  return picks.map((s) => s.value).filter(Boolean);
+}
+function change() {
+  revision++;
   stop();
   worker?.terminate();
   $("load").disabled = false;
-  const race = $("race").value,
-    vals = races[race];
-  if (reset) {
-    $("a").value = vals[0];
-    $("b").value = vals[1];
-  }
-  $("outline").src = "assets/tracks/" + vals[2] + ".svg";
-  $("broadcast").hidden = true;
   $("intro").hidden = false;
-  $("note").textContent = "Load published OpenF1 data for this selection.";
-  $("more").href =
-    "app/?" +
-    new URLSearchParams({
-      race: "2025|" + race,
-      drivers: [$("a").value, $("b").value].join(","),
-      lap: $("lap").value,
-      open: "1",
-    }) +
-    "#moment-heading";
+  $("broadcast").hidden = true;
+  $("note").textContent =
+    "Choose up to five drivers. Recorded telemetry loads from OpenF1.";
+  $("more").href = Archive.link(
+    race,
+    chosen().slice(0, 2),
+    "moment-heading",
+    +$("lap").value,
+  );
 }
-if (Object.hasOwn(races, q.get("race"))) $("race").value = q.get("race");
-change(true);
-for (const k of ["a", "b"])
-  if (Object.hasOwn(cars, q.get(k))) $(k).value = q.get(k);
-if (+q.get("lap") >= 1 && +q.get("lap") <= 100) $("lap").value = q.get("lap");
-change(false);
-$("line").oninput = (e) => change(e.target.id === "race");
-$("line").onsubmit = (e) => {
+Archive.bind(
+  $("year"),
+  $("race"),
+  (r) => {
+    const first = !race;
+    race = r;
+    for (const [i, s] of picks.entries()) {
+      s.replaceChildren();
+      if (i) s.add(new Option("—", ""));
+      for (const [code] of r.drivers) s.add(new Option(code, code));
+      s.value =
+        first && r.drivers.some((x) => x[0] === requested[i])
+          ? requested[i]
+          : i === 0 || (i === 1 && !(first && q.has("drivers")))
+            ? r.drivers[i][0]
+            : "";
+    }
+    $("lap").max = r.laps;
+    $("lap").value = Math.max(
+      1,
+      Math.min(
+        r.laps,
+        first && Number.isInteger(+q.get("lap")) && +q.get("lap") > 0
+          ? +q.get("lap")
+          : Math.min(24, r.laps),
+      ),
+    );
+    $("outline").textContent = r.city;
+    $("length").textContent =
+      r.year + "  /  ROUND " + r.round + "  /  " + r.laps + " LAPS";
+    change();
+  },
+  initial,
+);
+picks.concat($("lap")).forEach((el) => (el.oninput = change));
+$("line").onsubmit = async (e) => {
   e.preventDefault();
-  change(false);
-  if ($("a").value === $("b").value) {
+  change();
+  const codes = chosen(),
+    lap = +$("lap").value,
+    token = revision;
+  if (!codes.length || new Set(codes).size !== codes.length) {
     $("note").textContent = "Select different drivers.";
     return;
   }
-  const args = {
-    race: $("race").value,
-    lap: +$("lap").value,
-    a: $("a").value,
-    b: $("b").value,
-  };
-  history.replaceState(null, "", "?" + new URLSearchParams(args));
+  const hash = location.hash;
+  history.replaceState(
+    null,
+    "",
+    "?" +
+      new URLSearchParams({ session: race.id, lap, drivers: codes.join(",") }) +
+      hash,
+  );
   $("load").disabled = true;
-  $("note").textContent = "Loading both laps…";
-  worker = new Worker("telemetry.js");
+  $("note").textContent = "Reading lap times…";
+  const pack = await Archive.snapshot(race);
+  if (token !== revision) return;
+  let w;
+  try {
+    w = worker = new Worker("telemetry.js");
+  } catch {
+    $("load").disabled = false;
+    $("note").textContent = "Replay needs Web Workers enabled.";
+    return;
+  }
   function finish(msg) {
+    if (token !== revision) return;
     $("load").disabled = false;
     $("note").textContent = msg;
-    worker.terminate();
+    w.terminate();
   }
-  worker.onerror = () => finish("Replay worker unavailable.");
-  worker.onmessage = ({ data: d }) => {
+  w.onerror = () =>
+    finish("Replay worker unavailable. Reload this page to retry.");
+  w.onmessage = ({ data: d }) => {
+    if (token !== revision) return;
+    if (d.progress) {
+      $("note").textContent = d.progress;
+      return;
+    }
     if (d.error) return finish(d.error);
     data = d.result;
     span = Math.max(...data.map((x) => x.duration));
@@ -102,22 +127,51 @@ $("line").onsubmit = (e) => {
     $("intro").hidden = true;
     $("broadcast").hidden = false;
     finish(
-      "2025 " +
-        args.race +
+      Archive.label(race) +
         " · Lap " +
-        args.lap +
+        lap +
         " · " +
-        (data.every((x) => x.locations.length > 1)
-          ? "Recorded telemetry"
-          : "Incomplete location coverage"),
+        data.length +
+        " of " +
+        codes.length +
+        " traces" +
+        (data.some((x) => !x.locations.length)
+          ? " · Some positions unavailable"
+          : "") +
+        (d.warnings.length ? " · " + d.warnings.join(" · ") : ""),
     );
     prepare();
-    paint(0);
-    if(telemetryView)$("pace").scrollIntoView({block:"center"});
+    paint(Math.min(span, Math.max(...data.map((d) => d.samples[0].t))));
+    $("rubber").replaceChildren();
+    for (const [code, num] of race.drivers.filter((v) =>
+      codes.includes(v[0]),
+    )) {
+      const row = document.createElement("div"),
+        title = document.createElement("b");
+      title.textContent = code;
+      row.append(title);
+      const runs = d.stints
+        .filter((s) => +s.driver_number === num && s.lap_start && s.lap_end)
+        .sort((a, b) => a.lap_start - b.lap_start);
+      if (!runs.length) row.append("Stints unavailable");
+      for (const s of runs) {
+        const el = document.createElement("span");
+        el.textContent =
+          (s.compound || "Unknown") + " · L" + s.lap_start + "–" + s.lap_end;
+        el.style.flexGrow = Math.max(1, s.lap_end - s.lap_start + 1);
+        el.classList.toggle("active", lap >= s.lap_start && lap <= s.lap_end);
+        row.append(el);
+      }
+      $("rubber").append(row);
+    }
+    if (hash === "#pace") $("pace").scrollIntoView({ block: "center" });
   };
-  worker.postMessage({
-    ...args,
-    cars: [args.a, args.b].map((code) => [code, cars[code]]),
+  w.postMessage({
+    session_key: race.id,
+    lap,
+    cars: codes.map((c) => race.drivers.find((v) => v[0] === c).slice(0, 2)),
+    laps: pack?.laps.filter((x) => x.lap_number === lap),
+    stints: pack?.stints,
   });
 };
 function prepare() {
@@ -164,29 +218,34 @@ function prepare() {
       fill: "white",
       "text-anchor": "middle",
     }).textContent = "No recorded positions";
-  markers = colors.map((fill) =>
-    add("circle", { r: 10, fill, stroke: "#151922", "stroke-width": 3 }),
-  );
+  markers = colors
+    .slice(0, data.length)
+    .map((fill) =>
+      add("circle", { r: 10, fill, stroke: "#151922", "stroke-width": 3 }),
+    );
   $("drivers").replaceChildren(
     ...data.map((d, i) => {
       const n = document.createElement("section");
-      n.style.color = colors[i];
-      n.append(
-        d.code + " / " + d.duration.toFixed(3) + " s",
-        document.createElement("strong"),
-        document.createElement("span"),
-      );
+      n.style.setProperty("--car", colors[i]);
+      n.innerHTML =
+        '<b></b><strong></strong><meter aria-label="Speed" min="0" max="400"></meter><label>Throttle <output></output><meter aria-label="Throttle" min="0" max="100"></meter></label><span></span><small></small>';
+      n.querySelector("b").textContent =
+        d.code + "  /  " + d.duration.toFixed(3) + " s";
       return n;
     }),
   );
-  const diff = data[0].duration - data[1].duration;
-  $("delta").textContent =
-    diff === 0
-      ? "Identical lap times"
-      : data[diff < 0 ? 0 : 1].code +
-        " was " +
-        Math.abs(diff).toFixed(3) +
-        " s faster on this lap.";
+  const sorted = [...data].sort((a, b) => a.duration - b.duration);
+  $("delta").textContent = sorted
+    .map(
+      (d, i) =>
+        d.code +
+        " " +
+        (i
+          ? "+" + (d.duration - sorted[0].duration).toFixed(3)
+          : d.duration.toFixed(3)) +
+        " s",
+    )
+    .join("  ·  ");
   trace = document.createElement("canvas");
   trace.width = 1000;
   trace.height = 370;
@@ -234,14 +293,23 @@ function paint(t) {
       : t > d.duration
         ? "Finish"
         : "—";
-    panel.querySelector("span").textContent = p
-      ? "Gear " +
-        (p.n_gear ?? "—") +
-        " · Throttle " +
-        (p.throttle == null ? "—" : p.throttle + "%") +
-        " · Brake " +
-        (p.brake == null ? "—" : p.brake ? "on" : "off")
-      : "No sample";
+    const [speed, pedal] = panel.querySelectorAll("meter");
+    speed.value = p?.speed ?? 0;
+    pedal.value = p?.throttle ?? 0;
+    panel.querySelector("output").textContent =
+      p?.throttle == null ? "—" : p.throttle + "%";
+    panel.querySelector("span").textContent =
+      "G " +
+      (p?.n_gear ?? "—") +
+      " · Brake " +
+      (p?.brake == null ? "—" : p.brake ? "ON" : "off");
+    panel.classList.toggle("braking", !!p?.brake);
+    panel.querySelector("small").textContent =
+      (p?.rpm ?? "—") +
+      " rpm · " +
+      (race.year < 2026 && p?.drs != null
+        ? "DRS " + ([10, 12, 14].includes(p.drs) ? "on" : "off")
+        : "Boost N/A");
     markers[i].setAttribute("visibility", loc ? "visible" : "hidden");
     if (loc) {
       markers[i].setAttribute("cx", loc.u);
@@ -282,4 +350,5 @@ $("copy").onclick = async () => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stop();
 });
-if (telemetryView) $("load").click();
+if (location.hash === "#pace" || (q.has("drivers") && q.has("session")))
+  $("line").requestSubmit();

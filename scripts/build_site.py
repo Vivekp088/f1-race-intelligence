@@ -217,9 +217,17 @@ def build() -> Path:
 
 
 
+    # Version the replay worker and its parent in dependency order.
+    replay = OUTPUT / "replay.js"
+    worker_version = hashlib.sha256((OUTPUT / "telemetry.js").read_bytes()).hexdigest()[:12]
+    replay.write_text(replay.read_text(encoding="utf-8").replace(
+        'new Worker("telemetry.js")', f'new Worker("telemetry.js?v={worker_version}")'
+    ), encoding="utf-8")
+    replay_version = hashlib.sha256(replay.read_bytes()).hexdigest()[:12]
     for document in OUTPUT.rglob("*.html"):
         content = document.read_text(encoding="utf-8")
-        for name in ("grid.css", "circuits.js", "guide.js", "earth.js", "atlas.js"):
+        content = content.replace('src="replay.js"', f'src="replay.js?v={replay_version}"')
+        for name in ("grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js"):
             digest = hashlib.sha256((OUTPUT / "assets" / name).read_bytes()).hexdigest()[:12]
             content = content.replace(f'assets/{name}"', f'assets/{name}?v={digest}"')
         document.write_text(content, encoding="utf-8")
