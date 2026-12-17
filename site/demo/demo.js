@@ -92,8 +92,9 @@
       return data;
     }catch(error){
       if(local){usedArchive=true;return local}
-      if(error.message.includes('rate limit')||error.message.includes('timed out')){
-        await new Promise(r=>setTimeout(r,2200));return network(endpoint,params)
+      if(error.retryMs || error.message.includes("timed out")){
+        await new Promise(resolve => setTimeout(resolve, error.retryMs || 2200));
+        return network(endpoint,params);
       }
       throw error
     }
@@ -107,7 +108,12 @@
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch(url.toString(), {signal: controller.signal, mode: "cors", credentials: "omit"});
-      if (response.status === 429) throw new Error("OpenF1 is limiting requests. Please retry after a short interval.");
+      if (response.status === 429) {
+        const error = new Error("OpenF1 is limiting requests. Please retry after a short interval.");
+        const seconds = Number(response.headers?.get("Retry-After"));
+        if (!seconds || seconds <= 15) error.retryMs = Math.max(2200, seconds * 1000 || 0);
+        throw error;
+      }
       if (!response.ok) throw new Error("OpenF1 returned HTTP " + response.status + ". Choose another race or try again.");
       const payload = await response.json();
       if (!Array.isArray(payload)) throw new Error("OpenF1 returned an unexpected response format.");

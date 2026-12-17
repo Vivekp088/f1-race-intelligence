@@ -138,7 +138,15 @@ def build() -> Path:
             raise ValueError(f"Demo must reference {asset} exactly once.")
         demo_html = demo_html.replace(literal,f'{attribute}="{asset}?v={digest}"')
     details_slot = "<!-- @WORKSPACE_DETAILS@ -->"
-    demo_page.write_text(demo_html.replace(details_slot, ""), encoding="utf-8")
+    # Both entry points should show saved timing before asking for optional network feeds.
+    demo_html = demo_html.replace(
+        details_slot,
+        '<div class="data-panel">'
+        '<button id="load-details" class="button button-outline" type="button">Load race events and stints</button>'
+        '<p id="details-status" class="chart-note" role="status">'
+        'Load optional data to see race control, pit stops and tyre stints.</p></div>',
+    )
+    demo_page.write_text(demo_html, encoding="utf-8")
 
     # Serve a second entry point using the same race UI and fingerprinted code.
     workspace = demo_html.replace(
@@ -146,13 +154,6 @@ def build() -> Path:
     ).replace("HISTORICAL EXPLORER", "RACE WORKSPACE").replace(
         "Explore a <em>real race.</em>", "Race <em>Workspace.</em>"
     ).replace(" in a free open-source demo.", " in the browser.")
-    workspace = workspace.replace(
-        details_slot,
-        '<div class="data-panel">'
-        '<button id="load-details" class="button button-outline" type="button">Load race events and stints</button>'
-        '<p id="details-status" class="chart-note" role="status">'
-        'Load optional data to see race control, pit stops and tyre stints.</p></div>',
-    )
     for asset in ("demo.css", "library.js", "moments.js", "v03.js", "demo.js"):
         workspace = workspace.replace(f'"./{asset}?v=', f'"../demo/{asset}?v=')
     workspace_page = OUTPUT / "app" / "index.html"

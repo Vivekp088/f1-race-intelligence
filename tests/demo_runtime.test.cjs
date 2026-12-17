@@ -179,6 +179,7 @@ test("changing drivers updates v0.3 analyses without provider requests", async (
 
 test("built demo links matching assets and includes all referenced control identifiers", () => {
   const deployed=fs.readFileSync(path.join(root,"dist/pages/demo/index.html"),"utf8");
+  assert.match(deployed, /id="load-details"/);
   assert.match(deployed,/v03\.js\?v=[a-f0-9]{12}/);
   assert.match(deployed,/moments\.js\?v=[a-f0-9]{12}/);
   assert.match(deployed,/library\.js\?v=[a-f0-9]{12}/);
