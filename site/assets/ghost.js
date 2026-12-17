@@ -43,7 +43,7 @@
       }),
     );
   }
-  function build(race, pack, codes, from, to, layout, openings = {}) {
+  function build(race, pack, codes, from, to, layout, openings = {}, fullGrid = false) {
     const supplement = openingRows(openings[race.id] || []);
     if (!pack?.laps.length)
       throw Error("Race timing unavailable. Reload to retry.");
@@ -56,7 +56,7 @@
       throw Error("Check the first and last lap.");
     if (
       codes.length < 2 ||
-      codes.length > 5 ||
+      codes.length > (fullGrid ? race.drivers.length : 5) ||
       new Set(codes).size !== codes.length
     )
       throw Error("Pick two to five different drivers.");

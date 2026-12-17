@@ -26,6 +26,10 @@ F1 Race Intelligence brings historical Formula 1 data and available timing infor
 
 The **[public historical demo](https://vivekp088.github.io/f1-race-intelligence/demo/)** allows visitors to explore actual OpenF1 race timing in their browser. The **[project website](https://vivekp088.github.io/f1-race-intelligence/)** introduces the platform and provides an interactive 2027 calendar. The **Streamlit dashboard** is the application you run locally or on your own server.
 
+## Take the director’s seat
+
+[Race Studio](https://vivekp088.github.io/f1-race-intelligence/studio.html) opens on lap three. Pick a car in the tower, follow a pit battle and check the recorded timing. Try a different stop in the simulator or fly over the circuit in 3D. [Read the model notes](wiki/Race-Studio.md).
+
 ## Features
 
 | Feature | Explore |
@@ -41,7 +45,7 @@ The **[public historical demo](https://vivekp088.github.io/f1-race-intelligence/
 
 See the [full feature guide](docs/features.md) for page names, data sources, and advanced tools.
 
-## Historical race demo (v0.2)
+## Historical race demo
 
 **[Launch the browser demo](https://vivekp088.github.io/f1-race-intelligence/demo/)** to compare recorded race laps, inspect tyre stints, and read published race-control messages. It is free to try and does not request credentials. If OpenF1 is unavailable, the demo displays a source error rather than fabricated race data.
 

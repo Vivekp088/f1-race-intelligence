@@ -260,3 +260,52 @@ test("consistent display marks, constructor changes and high resolution profile 
     }
   }
 });
+
+test("Race Studio aligns the field, control log, weather and scoreboard for every archived race", async () => {
+  const w = archive(),
+    G = require("../site/assets/ghost.js");
+  for (const name of ["layouts", "reference", "openings"])
+    vm.runInNewContext(file("assets/" + name + ".js"), { window: w });
+  const notices = JSON.parse(file("assets/notices.json")),
+    table = JSON.parse(file("assets/table.json")),
+    profiles = JSON.parse(file("assets/profiles.json"));
+  assert.equal(profiles.length, 24);
+  for (const track of profiles) {
+    assert.equal(track.length, 3);
+    for (const sector of track)
+      for (const series of sector) {
+        assert.equal(series.length, 81);
+        assert.ok(series.every(Number.isFinite));
+      }
+  }
+  for (const race of w.Archive.races) {
+    const [flags, weather] = notices[race.id];
+    assert.ok(
+      flags.length &&
+        Number.isFinite(weather[0]) &&
+        Number.isFinite(weather[1]),
+      race.id,
+    );
+    assert.ok(
+      flags.every((e) => Number.isFinite(e[0]) && typeof e[3] === "string"),
+    );
+    const row = table[race.year][race.round - 1];
+    assert.equal(row[3][0][0], w.driverNames[race.drivers[0][0]]);
+    const layout = [...w.lapLayouts, ...w.archiveLayouts][
+      G.keys.indexOf(race.key)
+    ];
+    const timed = G.build(
+      race,
+      await w.Archive.snapshot(race),
+      race.drivers.map((d) => d[0]),
+      1,
+      race.laps,
+      layout,
+      w.openingLaps,
+      true,
+    );
+    assert.equal(timed.cars.length + timed.missing.length, race.drivers.length);
+    assert.ok(timed.cars.length > 5 && timed.battles.length > 0);
+    assert.equal(timed.marks.length, race.laps);
+  }
+});
