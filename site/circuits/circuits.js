@@ -111,7 +111,7 @@
       if (!calendarElement || !calendarElement.textContent.trim())
         throw Error("Verified calendar missing");
       const data = JSON.parse(calendarElement.textContent);
-      races = validateCalendar(data,season);
+      races = validateCalendar(data,season)?.map(r=>r.track_id==="austin-1"?{...r,name:"Austin, Texas",venue:"Circuit of the Americas"}:r);
       if (!races) throw Error("Calendar validation failed");
       const cityPicker = $("passport-city");
       cityPicker.replaceChildren();
@@ -129,7 +129,7 @@
       index.replaceChildren();
       for (const race of races) {
         const option = element("option","",String(race.round).padStart(2,"0") +
-          " · " + race.name + " Grand Prix");
+          " · " + race.name + (race.sprint ? " · Sprint":""));
         option.value = String(race.round);
         racePicker.append(option);
         const link = element("a","passport-index-item",String(race.round).padStart(2,"0") +
@@ -138,6 +138,7 @@
         // the validated round is written to history in render().
         link.href = "#passport-detail";
         link.dataset.round = String(race.round);
+        if(race.sprint)link.append(element("span","sprintTag","SPRINT"));
         link.addEventListener("click",event => {
           event.preventDefault();
           render(race.round,true);

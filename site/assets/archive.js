@@ -3,6 +3,11 @@
   const base = new URL(".", document.currentScript.src),
     cache = new Map();
   const races = window.raceCatalogue;
+  const sprintMeetings = new Set([9070, 9118, 9141, 9221, 9213, 9205, 9673, 9507, 9550, 9617, 9636, 9655, 9998, 10033, 9939, 9888, 9869, 9850, 11245, 11280, 11291, 11326, 11353, 11388]);
+  for(const race of races){
+    if(race.key===9)race.city="Austin, Texas";
+    race.sprint=sprintMeetings.has(race.id)
+  }
   const label = (r) => r.year + " · " + r.city;
   const id = (r) => [r.year, r.country, r.meeting].join("|");
   function link(r, codes = [], hash = "compare-heading", lap = 1) {
@@ -20,7 +25,7 @@
       for (const r of races.filter((v) => v.year === +year.value))
         pick.add(
           new Option(
-            "R" + String(r.round).padStart(2, "0") + " · " + r.city,
+            "R" + String(r.round).padStart(2, "0") + " · " + r.city + (r.sprint ? " · Sprint" : ""),
             r.id,
           ),
         );

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Driver and team passports · Race Intelligence</title>
+    <link rel="icon" href="../assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <link rel="stylesheet" href="../assets/theme.css" />
+    <link rel="stylesheet" href="../assets/polish.css" />
+    <link rel="stylesheet" href="../assets/grid.css" />
+    <link rel="stylesheet" href="../assets/fonts.css" />
+    <link rel="stylesheet" href="../assets/race.css" />
+    <link rel="stylesheet" href="passports.css" />
+    <script src="../assets/theme.js"></script>
+    <script defer src="../standings/team-logos.js"></script>
+    <script defer src="passports.js"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to passports</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../"
+          ><img src="../assets/mark.svg" width="51" height="39" alt="" /><span
+            class="brand-label"
+            >RACE <span>INTELLIGENCE</span><small>GRID ARCHIVE</small></span
+          ></a
+        >
+        <nav class="passport-nav" aria-label="Explore">
+          <a href="../#season">Calendar</a><a href="../circuits/">Circuits</a
+          ><a href="../standings/">Standings</a
+          ><a href="../app/">Race Workspace</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell" id="main">
+      <div class="titleRow">
+        <div>
+          <p class="eyebrow">THE GRID / 2021–2026</p>
+          <h1>Grid <em>passports.</em></h1>
+        </div>
+        <div class="gridSwitch">
+          <button id="drivers">Drivers</button><button id="teams">Teams</button>
+        </div>
+      </div>
+      <div id="notice" role="status">Loading season results…</div>
+      <div class="directory" hidden>
+        <aside>
+          <div class="finder">
+            <label>Season<select id="year"></select></label
+            ><label
+              >Find a profile<input
+                id="filter"
+                type="search"
+                placeholder="Name, team or code"
+            /></label>
+          </div>
+          <div id="count" aria-live="polite"></div>
+          <nav id="roster" aria-label="Season standings"></nav>
+        </aside>
+        <article
+          id="passport"
+          tabindex="-1"
+          aria-label="Selected profile"
+        ></article>
+      </div>
+      <footer>
+        <a href="https://github.com/f1db/f1db">F1DB</a> · Adapted results under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        Driver images from
+        <a href="https://www.formula1.com/en/drivers">Formula 1</a>,
+        <a href="https://www.haasf1team.com/season/team/ryo-hirakawa">Haas</a>
+        and <a href="https://github.com/TracingInsights">TracingInsights</a>.
+        Portraits identify the driver and may show a different season’s suit.
+        Team marks and photos belong to their respective owners. Independent
+        project.
+      </footer>
+    </main>
+  </body>
+</html>

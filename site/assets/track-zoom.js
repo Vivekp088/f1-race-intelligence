@@ -33,7 +33,7 @@
     dialog.setAttribute("aria-describedby","track-zoom-help");
     const header=create("div","track-zoom-head");
     const titleBox=create("div","track-zoom-heading");
-    titleBox.append(create("span","track-zoom-kicker","2027 CIRCUIT VIEWER"));
+    titleBox.append(create("span","track-zoom-kicker","CIRCUIT VIEWER"));
     const title=create("h2","", "Circuit map");
     title.id="track-zoom-title";
     titleBox.append(title);
@@ -96,7 +96,7 @@
       zoom=1;panX=0;panY=0;update();
       if(typeof dialog.showModal==="function")dialog.showModal();
       else{dialog.setAttribute("open","");}
-      window.drawGuide?.(art,checked,help);
+      window.drawGuide?.(art,checked,help,trigger);
       close.focus();
       return true;
     }

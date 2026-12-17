@@ -16,7 +16,7 @@
   <script src="./v03.js" defer></script>
   <script src="./demo.js" defer></script>
   <title>Historical Race Demo · F1 Race Intelligence</title>
-<link rel="stylesheet" href="../assets/grid.css"><link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="../assets/race.css"></head>
+<link rel="stylesheet" href="../assets/grid.css"><link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="../assets/race.css"><script defer src="../assets/circuits.js"></script><script defer src="../assets/layouts.js"></script><script defer src="../assets/guide.js"></script><script defer src="../assets/track-zoom.js"></script></head>
 <body>
   <a class="skip-link" href="#race-main">Skip to race data</a>
   <header class="site-header">
@@ -27,7 +27,7 @@
       </a>
       <nav class="demo-nav" aria-label="Demo navigation">
         <a href="../">Project homepage</a>
-        <a href="../#resources">Resources</a>
+        <a href="../grid/">Drivers &amp; teams</a><a href="../#resources">Resources</a>
         <a href="../standings/">Championship standings</a>
         <a href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">Source code ↗</a>
       </nav>
@@ -167,8 +167,8 @@
         </section>
         <section class="detail-panel" aria-labelledby="circuit-heading">
           <div class="panel-head"><div><span class="kicker">08 / VENUE GUIDE</span><h2 id="circuit-heading">Circuit information</h2></div></div>
-          <p id="circuit-body" class="circuit-details"></p>
-          <p class="chart-note">Venue names come from the selected historical session. The separate <a href="../#season">2027 Circuit Explorer</a> has static track illustrations for that later season; historic layouts may differ.</p>
+          <div id="circuit-body" class="venueReport"></div>
+          <p class="chart-note">Map reference years may differ from the selected race. <a href="../circuits/">Browse circuit passports ↗</a></p>
         </section>
         <section class="detail-panel" aria-labelledby="quality-heading">
           <div class="panel-head"><div><span class="kicker">09 / SOURCES &amp; REUSE</span><h2 id="quality-heading">Data quality &amp; exports</h2></div></div>

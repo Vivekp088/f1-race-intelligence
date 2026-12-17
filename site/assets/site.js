@@ -389,7 +389,7 @@
           !data.races.every(season.validRace)) {
         throw new Error("Calendar or JavaScript version mismatch.");
       }
-      allRaces = data.races.map(r=>r.track_id==="austin-1"?{...r,name:"Austin",country:r.name}:r);
+      allRaces = data.races.map(r=>r.track_id==="austin-1"?{...r,name:"Austin, Texas",country:r.name}:r);
       if (data.verified_on) verified.textContent = longFormat.format(parseISO(data.verified_on));
       // Preserve the circuit cards even if a future session-time field or
       // selected-city formatter becomes temporarily unavailable.

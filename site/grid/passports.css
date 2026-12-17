@@ -1,0 +1,517 @@
+body {
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+}
+[hidden] {
+  display: none !important;
+}
+#main {
+  padding: clamp(25px, 3vw, 64px) 0;
+}
+.titleRow,
+.finder,
+.statHeading,
+.partners,
+.partner,
+.victories,
+.trendRow {
+  display: flex;
+  align-items: center;
+}
+.titleRow,
+.statHeading {
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.titleRow {
+  margin-bottom: 26px;
+  align-items: end;
+}
+.titleRow h1 {
+  margin: 8px 0 0;
+  font-size: clamp(54px, 5.2vw, 108px);
+}
+.titleRow em {
+  color: var(--ui-accent);
+  font-style: normal;
+}
+.gridSwitch {
+  display: flex;
+  gap: 5px;
+  background: var(--ui-elevated);
+  padding: 5px;
+  border-radius: 10px;
+}
+.gridSwitch button {
+  flex: 1;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 26px;
+  border: none;
+  color: var(--ui-ink);
+  font-weight: 700;
+  font-size: 15px;
+  background: none;
+  border-radius: 6px;
+}
+.gridSwitch button[aria-pressed="true"] {
+  color: white;
+  background: #d61c10;
+}
+.directory {
+  display: grid;
+  grid-template-columns: minmax(326px, 29%) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 36px);
+  align-items: start;
+}
+aside,
+.analysis section,
+.stats {
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+}
+aside {
+  padding: 14px 0;
+  min-width: 0;
+}
+.finder {
+  gap: 12px;
+  padding: 0 14px;
+}
+.finder label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.finder label + label {
+  flex: 1;
+}
+.finder :is(input, select) {
+  font-size: 14px;
+  padding: 10px;
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+}
+#count,
+.empty {
+  font-size: 12px;
+  color: var(--ui-muted);
+  padding: 15px;
+}
+#roster {
+  max-height: clamp(400px, 68vh, 870px);
+  overflow: auto;
+  position: relative;
+  scrollbar-width: thin;
+}
+.gridRow {
+  display: grid;
+  align-items: center;
+  gap: 9px;
+  grid-template-columns: 30px 40px minmax(0, 1fr) auto;
+  padding: 11px;
+  border-top: 1px solid var(--ui-line);
+  border-left: 4px solid transparent;
+  color: inherit;
+}
+.gridRow[aria-current],
+.gridRow:hover {
+  background: #ec170f12;
+  border-left-color: var(--ui-accent);
+}
+.gridRow:focus-visible {
+  outline-offset: -4px;
+}
+.gridRow .rank {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ui-muted);
+}
+.gridRow strong,
+.gridRow small {
+  display: block;
+}
+.rosterName {
+  font-size: clamp(13px, 1vw, 18px);
+}
+.rosterName small {
+  color: var(--ui-muted);
+  margin-top: 4px;
+  font-size: 12px;
+}
+.points {
+  font-size: 12px;
+}
+.thumb {
+  width: 40px;
+  height: 44px;
+  border-radius: 6px;
+  background: #333336;
+  overflow: hidden;
+}
+.logo {
+  display: block;
+  object-fit: contain;
+  background: #f1f1f3;
+  padding: 4px;
+  max-width: 100%;
+  height: 100%;
+  width: 100%;
+}
+.portrait {
+  display: block;
+  object-fit: cover;
+  object-position: center top;
+  width: 100%;
+  height: 100%;
+}
+.initials {
+  font-size: 13px;
+  color: #eee;
+  padding: 4px;
+}
+#passport {
+  scroll-margin-top: 84px;
+  outline: none;
+  min-width: 0;
+}
+.identity {
+  border-radius: 14px;
+  display: grid;
+  position: relative;
+  grid-template-columns: 58% 42%;
+  min-height: clamp(295px, 24vw, 510px);
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 85% 120%, #651415 5%, transparent 58%),
+    repeating-linear-gradient(-64deg, #ffffff04 0 1px, transparent 1px 9px),
+    #111113;
+  color: white;
+  border: 1px solid #343437;
+  overflow: hidden;
+}
+.identityText {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  padding: clamp(20px, 2.5vw, 60px) 0 clamp(20px, 2.5vw, 60px)
+    clamp(20px, 2.5vw, 60px);
+}
+.badge {
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: 800;
+  color: #ff736c;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.identity h2 {
+  color: #fff;
+  margin: 14px 0;
+  font-size: clamp(42px, 5.4vw, 114px);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.bio {
+  color: #dedee3;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.partners {
+  margin-top: 20px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.partner {
+  gap: 8px;
+  border-radius: 6px;
+  border: 1px solid #ffffff45;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 6px 10px 6px 6px;
+  background: #151516ab;
+  color: white;
+}
+.partner:hover {
+  border-color: #ff4439;
+}
+.partner img {
+  height: 34px;
+  width: 39px;
+  border-radius: 4px;
+}
+.portraitBox {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+.portraitBox .portrait {
+  position: absolute;
+  object-fit: cover;
+  bottom: 0;
+  left: 0;
+  object-position: top center;
+  height: 95%;
+  filter: drop-shadow(0 8px 10px #0004);
+}
+.portraitBox .suit {
+  width: 128%;
+  max-width: none;
+  left: -14%;
+  height: 98%;
+}
+.portraitBox .logo {
+  position: absolute;
+  right: 9%;
+  width: 88%;
+  height: 60%;
+  padding: 8%;
+  border-radius: 12px;
+}
+.raceNumber {
+  position: absolute;
+  right: 6%;
+  top: -4%;
+  font: 800 clamp(116px, 14vw, 280px)/1 "Barlow Condensed";
+  color: transparent;
+  -webkit-text-stroke: 2px #ff6a6585;
+  transform: skew(-12deg);
+}
+.statHeading {
+  margin: 22px 0 12px;
+}
+.statHeading a,
+.career a,
+footer a {
+  color: var(--ui-link);
+  font-weight: 650;
+  font-size: 14px;
+}
+#main h3 {
+  font:
+    750 clamp(18px, 1.4vw, 26px) Inter,
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 14px 0;
+  margin: 0;
+}
+.stats div {
+  padding: 4px clamp(10px, 1.7vw, 36px);
+  border-left: 1px solid var(--ui-line);
+}
+.stats div:first-child {
+  border: 0;
+}
+.stats dt {
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+.stats dd {
+  font: 800 clamp(26px, 2.6vw, 52px)/1.25 "Barlow Condensed";
+  margin: 3px 0 0;
+}
+.victories {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.victories span {
+  background: var(--ui-elevated);
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+.analysis {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 14px;
+  margin-top: 22px;
+}
+.analysis section {
+  padding: clamp(13px, 1.7vw, 32px);
+}
+.trendRow {
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ui-body);
+}
+.trendRow strong {
+  min-width: 62px;
+  text-align: right;
+}
+.trendRow span:last-child {
+  min-width: 24px;
+}
+.trendRow:hover,
+.trendRow[aria-current] {
+  color: var(--ui-accent-strong);
+}
+.trendRow .track {
+  flex: 1;
+  background: linear-gradient(
+    to right,
+    currentColor var(--value),
+    var(--ui-line) var(--value)
+  );
+  height: 7px;
+  border-radius: 2px;
+}
+.career .stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  border: 0;
+}
+.career .stats div {
+  border: 0;
+  padding: 4px;
+}
+footer {
+  max-width: 95ch;
+  color: var(--ui-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 24px 0;
+}
+@media (max-width: 1000px) {
+  .analysis {
+    grid-template-columns: 1fr;
+  }
+  .stats div {
+    padding: 5px;
+  }
+  .identity h2 {
+    font-size: 40px;
+  }
+  .career .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 850px) {
+  .directory {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .directory > * {
+    width: 100%;
+  }
+  #roster {
+    max-height: 206px;
+  }
+  .gridSwitch {
+    width: 100%;
+  }
+  .titleRow {
+    margin-bottom: 12px;
+  }
+  .stats dt {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .stats dd {
+    font-variant-numeric: tabular-nums;
+  }
+  .rosterName,
+  .partner {
+    overflow-wrap: anywhere;
+  }
+  .finder input {
+    font-size: 16px;
+  }
+  .identity {
+    min-height: 260px;
+  }
+  .gridRow {
+    padding: 8px;
+  }
+  .bio {
+    font-size: 12px;
+  }
+  .identityText {
+    padding-left: 16px;
+  }
+  .identity h2 {
+    font-size: clamp(30px, 7.7vw, 48px);
+  }
+  .identity:not(.team) .portraitBox img {
+    width: 135%;
+    left: -22%;
+    max-width: none;
+    height: 86%;
+  }
+  .identity:not(.team) .portraitBox .suit {
+    height: 96%;
+    width: 160%;
+    left: -36%;
+  }
+  .partners {
+    margin-top: 10px;
+  }
+  .partner {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .partner img {
+    width: 30px;
+    height: 30px;
+  }
+  .stats {
+    padding: 8px 4px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .stats dd {
+    font-size: 23px;
+  }
+  .stats div {
+    padding-inline: 5px;
+  }
+  .career .stats {
+    gap: 4px;
+  }
+  .identity.team .portraitBox img {
+    padding: 4%;
+    height: 47%;
+  }
+  .gridSwitch button {
+    padding-inline: 14px;
+  }
+  #count {
+    padding: 10px 15px;
+  }
+  .titleRow h1 {
+    font-size: 46px;
+  }
+}
+@media (max-width: 375px) {
+  .stats:not(.career .stats) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+  .stats div:nth-child(4) {
+    border: 0;
+  }
+  .career .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .partner {
+    padding-right: 5px;
+  }
+  .titleRow h1 {
+    font-size: 40px;
+  }
+}
