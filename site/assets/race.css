@@ -392,3 +392,27 @@ body .hero-intelligence .hero-intel-links a {
     grid-column: 1/-1;
   }
 }
+#line select {
+  min-width: 0;
+  width: 100%;
+}
+#line label {
+  grid-template-columns: minmax(0, 1fr);
+}
+.header-inner:has(.demo-nav, .passport-nav, .standings-nav),
+.header-inner :is(.demo-nav, .passport-nav, .standings-nav) {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  .site-header .header-inner:has(.demo-nav, .passport-nav, .standings-nav) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-block: 12px;
+  }
+  .header-inner :is(.demo-nav, .passport-nav, .standings-nav) {
+    gap: 6px 14px;
+  }
+}
