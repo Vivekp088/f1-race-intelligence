@@ -24,20 +24,26 @@
   const href = (key, id, y = year) =>
     "?" + new URLSearchParams({ year: y, view: key, id });
   const lookup = (key, id) => season[key].find((p) => p.id === id);
-  function avatar(p) {
+  function avatar(p, large = false) {
     const img = el("img", "portrait");
     img.alt = p.code ? p.name : teamName(p) + " logo";
     if (p.code) {
       const src = photos[p.code];
       if (!src) return el("span", "initials", p.code);
-      img.src = src[2];
+      img.src = large && src[3] ? src[3] : src[2];
+
       img.classList.add(src[0]);
     } else {
       img.className = "logo";
-      img.src = F1TeamLogos.get(p.id, +year).display_url;
+      const mark = F1TeamLogos.display(p.id, +year);
+      if (mark.id === "alphatauri") img.classList.add("logo-contrast");
+      img.src = mark.display_url;
     }
-    img.onerror = () =>
-      img.replaceWith(el("span", "initials", p.code || p.name));
+    img.onerror = () => {
+      if (large && p.code && img.src !== photos[p.code][2])
+        img.src = photos[p.code][2];
+      else img.replaceWith(el("span", "initials", p.code || p.name));
+    };
     return img;
   }
   function profileLink(key, id, cls, y = year) {
@@ -143,7 +149,7 @@
     }
     info.append(partners);
     if (driver) pic.append(el("span", "raceNumber", p.number));
-    pic.append(avatar(p));
+    pic.append(avatar(p, true));
     hero.append(info, pic);
     const row = el("div", "statHeading");
     row.append(el("h3", "", year + " results"));

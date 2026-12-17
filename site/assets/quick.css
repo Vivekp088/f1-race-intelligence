@@ -1,0 +1,358 @@
+/* First visit and timing graphic */
+body .hero .hero-intel-panel {
+  flex: 1 0 auto;
+  min-height: min-content;
+}
+body .hero .hero-intel-footer {
+  flex: none;
+}
+body .hero .hero-track-canvas.race-card {
+  flex: 1 0 clamp(190px, 18vw, 405px);
+}
+body .hero .hero-intel-links {
+  align-items: center;
+  flex-shrink: 0;
+}
+body .hero .hero-intel-links a {
+  padding: 12px 0;
+}
+body .track-attribution a {
+  display: inline-block;
+}
+.startRed {
+  color: var(--ui-accent-strong);
+}
+#resources .section-heading p,
+#architecture .section-heading p {
+  width: min(42%, 50ch);
+  max-width: none;
+}
+.firstRun,
+.learn,
+.lapLab,
+.dataFlow {
+  display: grid;
+  gap: clamp(16px, 2vw, 36px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+.launchBox,
+.quickLinks,
+.lapLab,
+.dataFlow {
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.launchBox,
+.lapInfo,
+.dataFlow > div {
+  padding: clamp(22px, 2.3vw, 56px);
+}
+.launchBox,
+.lapLab {
+  color: white;
+  background:
+    radial-gradient(ellipse at 100% 120%, #611911, transparent 64%),
+    repeating-linear-gradient(-62deg, transparent 0 9px, #ffffff05 9px 10px),
+    #151516;
+}
+#resources .launchBox h3 {
+  margin: 14px 0;
+  font:
+    800 clamp(46px, 4vw, 94px)/1 "Barlow Condensed",
+    sans-serif;
+  color: white;
+}
+.launchBox ol {
+  padding-left: 22px;
+  margin: 24px 0;
+  color: #e1e1e6;
+}
+.launchBox li {
+  padding: 4px 0 4px 6px;
+  line-height: 1.6;
+}
+.launchBox li::marker {
+  color: #ff7068;
+  font-weight: 800;
+}
+.launchBox .singleLink {
+  display: inline-block;
+  color: white;
+  font-weight: 650;
+  padding: 12px 16px;
+}
+.driverTickets,
+.sources29,
+#labCars,
+#labCuts,
+#lapStrip {
+  display: flex;
+  gap: 8px;
+}
+.driverTickets span {
+  border-bottom: 3px solid #ff5148;
+  background: #ffffff0d;
+  font-size: 13px;
+  padding: 7px 12px;
+  font-weight: 800;
+}
+.driverTickets span:nth-child(2) {
+  border-color: white;
+}
+.driverTickets span:nth-child(3) {
+  border-color: #46d8ff;
+}
+.driverTickets span:nth-child(4) {
+  border-color: #ffcc47;
+}
+.driverTickets span:last-child {
+  border-color: #c597ff;
+}
+.quickLinks {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+}
+.quickLinks a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(12px, 1.6vw, 31px);
+  align-items: center;
+  color: var(--ui-body);
+  font-size: clamp(14px, 1vw, 20px);
+  line-height: 1.6;
+  padding: 18px clamp(20px, 2vw, 40px);
+}
+.quickLinks a + a {
+  border-top: 1px solid var(--ui-line);
+}
+.quickLinks a:hover {
+  background: var(--ui-elevated);
+}
+.quickLinks strong {
+  display: block;
+  color: var(--ui-ink);
+  font-size: 1.28em;
+}
+.quickLinks span {
+  font: 800 27px "Barlow Condensed";
+  color: var(--ui-accent-strong);
+}
+.learn {
+  margin-top: 15px;
+}
+.learn > div:first-child {
+  max-width: 48ch;
+}
+.learn > div:first-child a {
+  display: block;
+  color: var(--ui-link);
+  font-weight: 650;
+  padding: 12px 0;
+}
+#resources .learn p {
+  font-size: 15px;
+  margin-top: 16px;
+}
+#resources summary {
+  line-height: 1.5;
+}
+.lapLab {
+  grid-template-columns: minmax(330px, 0.8fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 0;
+  background:
+    radial-gradient(#ffffff12 1px, transparent 1px) center/18px 18px,
+    #101012;
+}
+.lapInfo {
+  background: #19191b;
+  align-self: stretch;
+}
+.launchBox .section-label,
+.lapLab .section-label {
+  color: #ff8680 !important;
+  margin: 0;
+}
+#labCars {
+  margin: 22px 0;
+}
+.lapLab button {
+  font-size: 13px;
+  font-weight: 750;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  background: #262629;
+  color: white;
+  border: 1px solid #444449;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 8px 3px;
+}
+.lapLab button:hover,
+.lapLab button[aria-pressed="true"] {
+  border-color: #ff5b53;
+  background: #481a19;
+}
+#labTime {
+  display: block;
+  font: 800 clamp(62px, 5.6vw, 120px)/1 "Barlow Condensed";
+  margin: 8px 0 22px;
+  font-variant-numeric: tabular-nums;
+}
+#labCuts button {
+  text-align: left;
+  padding: 11px 9px;
+}
+#labCuts strong {
+  display: block;
+  margin-top: 6px;
+  font-weight: 600;
+  color: white;
+}
+#labCuts > :first-child {
+  color: #ff6962;
+}
+#labCuts > :last-child {
+  color: #ffbf46;
+}
+#lapStrip {
+  height: 8px;
+  margin-top: 12px;
+  gap: 3px;
+}
+#lapStrip span {
+  background: white;
+  transition: flex 0.35s;
+}
+#lapStrip span:first-child {
+  background: #ff4942;
+}
+#lapStrip span:last-child {
+  background: #ffbf46;
+}
+#labText {
+  color: #ccc;
+  font-size: 14px;
+  min-height: 2.5em;
+}
+#labReplay {
+  font-weight: 700;
+  color: #ff9992;
+}
+#labMap svg {
+  width: 100%;
+  display: block;
+  max-height: 55vh;
+}
+#labMap .turnLayer,
+#labMap .pitLayer {
+  display: none;
+}
+#labMap path {
+  transition: opacity 0.2s;
+}
+.dataFlow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 16px;
+}
+.dataFlow > div {
+  color: var(--ui-body);
+  line-height: 1.6;
+  font-size: clamp(14px, 1vw, 19px);
+}
+.dataFlow > div + div {
+  border-left: 1px solid var(--ui-line);
+}
+.dataFlow small {
+  color: var(--ui-accent-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.dataFlow strong {
+  display: block;
+  color: var(--ui-ink);
+  font-size: 1.28em;
+  margin: 10px 0 5px;
+}
+.sources29 {
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--ui-muted);
+  margin-top: 20px;
+}
+.sources29 a {
+  color: var(--ui-link);
+}
+@media (max-width: 850px) {
+  .firstRun,
+  .learn,
+  .lapLab,
+  .dataFlow {
+    grid-template-columns: 100%;
+  }
+  #resources .section-heading p,
+  #architecture .section-heading p {
+    width: auto;
+  }
+  .dataFlow > div + div {
+    border: 0;
+    border-top: 1px solid var(--ui-line);
+  }
+  .quickLinks {
+    grid-template-rows: auto;
+  }
+  #labCuts button {
+    font-size: 12px;
+    padding: 9px 4px;
+  }
+  #labCars,
+  .driverTickets {
+    gap: 4px;
+  }
+  .driverTickets span {
+    flex: 1;
+    padding: 6px 2px;
+    text-align: center;
+  }
+  .launchBox .singleLink {
+    padding: 14px 0 0;
+    display: block;
+  }
+  .lapInfo,
+  .launchBox {
+    padding: 18px;
+  }
+  .hero-intel-footer {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  body .hero .hero-intel-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body .hero .hero-intel-links {
+    gap: 5px;
+  }
+  .hero-intel-titleline {
+    flex-wrap: wrap;
+  }
+  .hero-intel-head {
+    flex-wrap: wrap;
+  }
+}
+body .hero .hero-visual.hero-intelligence {
+  max-height: none;
+  aspect-ratio: auto;
+  min-width: 0;
+}
+body .hero .eyebrow {
+  white-space: normal;
+  flex-wrap: wrap;
+  line-height: 1.65;
+}

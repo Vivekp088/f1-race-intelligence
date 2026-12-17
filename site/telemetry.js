@@ -32,7 +32,7 @@ async function read(path, filters, range = "") {
     }
   }
 }
-onmessage = async ({ data: { session_key, lap, cars, laps, stints } }) => {
+onmessage = async ({ data: { session_key, lap, cars, laps, stints, skipLocations } }) => {
   try {
     if (!laps?.length)
       laps = await read("laps", { session_key, lap_number: lap });
@@ -91,7 +91,7 @@ onmessage = async ({ data: { session_key, lap, cars, laps, stints } }) => {
         if (samples.length < 2) throw Error("no speed trace");
         let locations = [];
         try {
-          locations = await series(
+          if (!skipLocations) locations = await series(
             "location",
             (x) =>
               Number.isFinite(x.x) &&

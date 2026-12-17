@@ -42,7 +42,7 @@
   <script src="assets/track-zoom.js" defer></script>
   <script src="assets/finishes.js" defer></script>
   <title>F1 Race Intelligence — The Race, Decoded</title>
-<link rel="stylesheet" href="assets/grid.css"><script defer src="assets/circuits.js"></script><script defer src="assets/layouts.js"></script><script defer src="assets/guide.js"></script><script defer src="assets/earth.js"></script><script defer src="assets/atlas.js"></script><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/race.css"></head>
+<link rel="stylesheet" href="assets/grid.css"><script defer src="assets/circuits.js"></script><script defer src="assets/layouts.js"></script><script defer src="assets/guide.js"></script><script defer src="assets/earth.js"></script><script defer src="assets/atlas.js"></script><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/race.css"><link rel="stylesheet" href="assets/quick.css"><script defer src="assets/quick.js"></script></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -194,10 +194,10 @@
         <p>The project brings race data into a browser-based workspace. Choose a session, explore available records, and compare what happened on track.</p>
       </div>
       <div class="feature-grid">
-        <a class="feature-card feature-large" href="replay.html">
+        <a class="feature-card feature-large" href="replay.html?mode=ghost">
           <div class="feature-top"><span class="feature-num">01</span><span class="feature-symbol" aria-hidden="true">↗</span></div>
           <div class="feature-icon icon-replay" aria-hidden="true"><span>▶</span></div>
-          <h3>Race replay</h3><p>Explore approximate driver movement around a circuit, rewind sessions, and follow the flow of a race.</p>
+          <h3>Race replay</h3><p>Follow up to five drivers on one race clock. Jump to a pit window or the closest battle.</p>
           <div class="feature-type">HISTORICAL VISUALIZATION</div>
         </a>
         <a class="feature-card" href="replay.html#pace">
@@ -485,47 +485,67 @@
     </section>
 
     <section id="resources" class="section shell" aria-labelledby="help-title">
-      <div class="section-label">RESOURCES / FIRST VISIT</div>
+      <div class="section-label">RESOURCES / QUICK START</div>
       <div class="section-heading">
-        <h2 id="help-title">Where do I start?</h2>
-        <p>Start in your browser for free. The optional Streamlit dashboard runs on your computer and adds tools for deeper analysis.</p>
+        <h2 id="help-title">Your first <span class="startRed">replay.</span></h2>
+        <p>Start with five cars at Yas Marina. Everything you need for this replay is in your browser.</p>
       </div>
-      <div class="guide-paths">
-        <a href="#season"><small>01 / PLAN</small><strong>When is lights out?</strong>Choose a city in the calendar to see race starts in your time zone. <b>Check my time →</b></a>
-        <a href="#race-files"><small>02 / EXPLORE</small><strong>How close was it?</strong>Choose two drivers from a race and compare their finish gaps. <b>Pick a finish →</b></a>
-        <a href="app/#historical-library"><small>03 / ANALYZE</small><strong>Find another race</strong>Pick a season, select Find races, then choose a weekend and open it in the analyzer. Compare two drivers lap by lap. <b>Open the archive →</b></a>
+      <div class="firstRun">
+        <div class="launchBox">
+          <div class="section-label">2026 &nbsp; / &nbsp; ROUND 23 &nbsp; / &nbsp; 58 LAPS</div>
+          <h3>Yas Marina</h3>
+          <div class="driverTickets"><span>VER</span><span>PIA</span><span>ANT</span><span>RUS</span><span>NOR</span></div>
+          <ol><li>Open the race and press <strong>Play</strong>.</li><li>Choose a driver under <strong>Camera</strong> to follow their car.</li><li>Try <strong>Closest battle</strong> to rewind to a close finish across the lap line.</li></ol>
+          <a class="button button-primary" href="replay.html?mode=ghost&amp;session=11436&amp;drivers=VER,PIA,ANT,RUS,NOR">Start ghost race →</a>
+          <a class="singleLink" href="replay.html?session=11436&amp;drivers=VER,PIA,ANT,RUS,NOR&amp;lap=24">Compare lap 24 ↗</a>
+        </div>
+        <div class="quickLinks">
+          <a href="#season"><span>01</span><div><strong>Plan a race weekend</strong>Set your city for local start times and Sprint sessions.</div>↗</a>
+          <a href="#race-files"><span>02</span><div><strong>Compare the finish</strong>Pick two drivers and see the gap at the flag.</div>↗</a>
+          <a href="app/#historical-library"><span>03</span><div><strong>Investigate another race</strong>Find a Grand Prix and compare pace and tyre strategy.</div>↗</a>
+          <a href="grid/"><span>04</span><div><strong>Meet the grid</strong>Browse driver and team results from 2021 to 2026.</div>↗</a>
+        </div>
       </div>
-      <a class="button button-outline" href="demo/">Historical race demo ↗</a> <a class="button button-outline" href="app/#power-report">Power BI tools ↗</a>
-      <h3>Streamlit on your computer</h3>
-      <p>After <a class="finish-link" href="#getting-started">setup</a>, open the sidebar. For a first replay, choose Analyze a race → Race Replay. Pick a season, select Find Grand Prix sessions, choose a weekend and load Race. Switch to Telemetry to compare speed or Tyre Strategy to see pit stops.</p>
-      <h3>Accounts &amp; common questions</h3>
-      <!-- @VISITOR_FAQ@ -->
-      <p><a class="finish-link" href="https://openf1.org/#access">OpenF1 access ↗</a> · <a class="finish-link" href="https://f1tv.formula1.com/">Official F1 TV ↗</a> · <a class="finish-link" href="#architecture">How the data works ↓</a></p>
+      <div class="learn">
+        <div><h3>More ways to explore</h3>
+          <a href="demo/">Historical race demo ↗</a><a href="app/#power-report">Power BI downloads ↗</a><a href="#getting-started">Install the Python dashboard ↓</a>
+          <p>In Streamlit, choose <strong>Analyze a race → Race Replay</strong>. Pick the season and weekend, then load the race.</p>
+        </div>
+        <div><h3>Common questions</h3>
+          <!-- @VISITOR_FAQ@ -->
+          <p><a class="finish-link" href="https://openf1.org/#access">OpenF1 access ↗</a> · <a class="finish-link" href="https://f1tv.formula1.com/">Official F1 TV ↗</a></p>
+        </div>
+      </div>
     </section>
-
     <section class="section shell" id="architecture" aria-labelledby="architecture-title">
       <div class="section-label">03 / UNDER THE HOOD</div>
-      <div class="section-heading"><h2 id="architecture-title">Follow the data.<br><span class="muted-head">Understand the system.</span></h2><p>Three independent open-source tools provide the foundation. A Python service layer translates their available data into visual analysis.</p></div>
-      <div class="architecture-panel">
-        <div class="arch-top"><span>FIGURE 02 / SYSTEM ARCHITECTURE</span><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/How-It-Works" target="_blank" rel="noopener noreferrer">Read the full guide ↗</a></div>
-        <img src="assets/data-universe.svg" width="1440" height="580" loading="lazy" alt="System architecture: FastF1, OpenF1, optional F1 account timing, and desktop replay flow through data services into the race dashboard.">
+      <div class="section-heading"><h2 id="architecture-title">Inside <span class="startRed">a lap.</span></h2><p>Choose a driver to see how three sector times add up to one lap. Select a sector to find it on the track.</p></div>
+      <div class="lapLab">
+        <div class="lapInfo">
+          <div class="section-label">YAS MARINA &nbsp; / &nbsp; 2026 &nbsp; / &nbsp; LAP 24</div>
+          <div id="labCars" role="group" aria-label="Select driver"><button aria-pressed="true">VER</button><button>PIA</button><button>ANT</button><button>RUS</button><button>NOR</button></div>
+          <strong id="labName">Max Verstappen</strong>
+          <output id="labTime">1:29.669</output>
+          <div id="labCuts" role="group" aria-label="Highlight sector"></div>
+          <div id="lapStrip"></div>
+          <p id="labText" aria-live="polite"></p>
+          <a id="labReplay" href="replay.html?session=11436&amp;drivers=VER,PIA&amp;lap=24">Open telemetry →</a>
+        </div>
+        <div id="labMap" role="img" aria-label="Yas Marina reference map showing sectors 1, 2 and 3"></div>
       </div>
-      <div class="source-trio">
-        <a href="https://github.com/theOehrly/Fast-F1" target="_blank" rel="noopener noreferrer"><span>01 / HISTORICAL ANALYSIS</span><strong>FastF1</strong><small>Telemetry and session data ↗</small></a>
-        <a href="https://github.com/br-g/openf1" target="_blank" rel="noopener noreferrer"><span>02 / RACE DATA API</span><strong>OpenF1</strong><small>Timing and race-control data ↗</small></a>
-        <a href="https://github.com/IAmTomShaw/f1-race-replay" target="_blank" rel="noopener noreferrer"><span>03 / LOCAL REPLAY</span><strong>F1 Race Replay</strong><small>Optional desktop telemetry ↗</small></a>
+      <div class="dataFlow" aria-label="From race data to replay">
+        <div><small>01 / RECORD</small><strong>OpenF1 timing</strong>Each session pairs a driver number with lap times, sector splits and tyre stints.</div>
+        <div><small>02 / ALIGN</small><strong>Two ways to compare</strong>Single Lap resets every car to zero. Ghost Race keeps everyone on one clock.</div>
+        <div><small>03 / REPLAY</small><strong>Track and traces</strong>The browser draws each car between timing points on a reference layout. The speed chart uses recorded samples.</div>
       </div>
-      <div class="timeline-card">
-        <div class="arch-top"><span>FIGURE 03 / THE WEEKEND JOURNEY</span><span>CONCEPTUAL TIMELINE</span></div>
-        <img src="assets/session-timeline.svg" width="1440" height="300" loading="lazy" alt="Race-weekend workflow: practice, qualifying, optional sprint, Grand Prix and post-race analysis.">
-      </div>
+      <p class="sources29">Data and tools &nbsp; <a href="https://openf1.org/">OpenF1 ↗</a> <a href="https://github.com/theOehrly/Fast-F1">FastF1 ↗</a> <a href="https://github.com/TracingInsights">TracingInsights ↗</a> <a href="https://github.com/IAmTomShaw/f1-race-replay">Desktop replay ↗</a> <a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/How-It-Works">System guide ↗</a></p>
     </section>
 
     <section class="section section-start" id="getting-started" aria-labelledby="start-title">
       <div class="shell start-grid">
         <div class="start-copy">
-          <div class="section-label">04 / START EXPLORING</div>
-          <h2 id="start-title">Built to explore.<br><span class="muted-head">Open to everyone.</span></h2>
+          <div class="section-label">04 / OPTIONAL SETUP</div>
+          <h2 id="start-title">Run it on <span class="startRed">your computer.</span></h2>
           <p>Run the Python dashboard on macOS, Windows or Linux. Prefer a virtual machine? There's a Docker setup too.</p>
           <div class="start-actions"><a class="button button-primary" href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">Get the source code ↗</a><a class="text-link" href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Install-and-Run" target="_blank" rel="noopener noreferrer">Installation guide ↗</a></div>
           <p class="small-note">Requires Git and uv with a Python 3.11 environment. The Streamlit dashboard runs locally; the GitHub Pages site does not execute Python.</p>

@@ -101,5 +101,16 @@
    year,sources(year).length
   ]));
  }
- return {get,url,sources,normalize,coverage,approvedSource};
+ // Keep the archive intact, but show one legible mark per constructor era.
+ function display(id,year){
+  const original=get(id,year);
+  if(!original)return null;
+  const last=original.id==="sauber"&&year<2019?2018:2026;
+  for(let y=last;y>year;y--){
+   const mark=get(original.id,y);
+   if(mark)return mark;
+  }
+  return original;
+ }
+ return {get,display,url,sources,normalize,coverage,approvedSource};
 });
