@@ -81,7 +81,25 @@
     status.dataset.state = kind;
   }
 
-  async function request(endpoint, params) {
+  let usedArchive=false;
+  async function request(endpoint,params){
+    if(!window.Archive)return network(endpoint,params);
+    const local=await window.Archive.saved(endpoint,params);
+    if(local&&!$("force-refresh").checked){usedArchive=true;return local}
+    try{
+      let data=await network(endpoint,params);
+      if(!data.length&&local){usedArchive=true;return local}
+      return data;
+    }catch(error){
+      if(local){usedArchive=true;return local}
+      if(error.retryMs || error.message.includes("timed out")){
+        await new Promise(resolve => setTimeout(resolve, error.retryMs || 2200));
+        return network(endpoint,params);
+      }
+      throw error
+    }
+  }
+  async function network(endpoint, params) {
     const url = new URL(API + "/" + endpoint);
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
     const cached = responseCache.get(url.toString());
@@ -90,7 +108,12 @@
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch(url.toString(), {signal: controller.signal, mode: "cors", credentials: "omit"});
-      if (response.status === 429) throw new Error("OpenF1 is limiting requests. Please retry after a short interval.");
+      if (response.status === 429) {
+        const error = new Error("OpenF1 is limiting requests. Please retry after a short interval.");
+        const seconds = Number(response.headers?.get("Retry-After"));
+        if (!seconds || seconds <= 15) error.retryMs = Math.max(2200, seconds * 1000 || 0);
+        throw error;
+      }
       if (!response.ok) throw new Error("OpenF1 returned HTTP " + response.status + ". Choose another race or try again.");
       const payload = await response.json();
       if (!Array.isArray(payload)) throw new Error("OpenF1 returned an unexpected response format.");
@@ -191,6 +214,15 @@
         })() + " s";
     }
     renderGraph(pairs, first, second);
+    if(window.Archive){
+      fieldReport(state,first,second);
+      const updateReplay=()=>{
+        const q=new URLSearchParams({session:state.session.session_key, drivers:[...new Set([first,second])].join(","),lap:$("moment-lap").value||pairs[0]?.lap||1});
+        $("workspaceReplay").href="../replay.html?"+q;
+      };
+      $("moment-lap").onchange=updateReplay;
+      queueMicrotask(updateReplay);
+    }
     renderStints(first, second);
     if (window.F1DemoV03) window.F1DemoV03.render(state, first, second);
   }
@@ -293,9 +325,9 @@
   }
   async function focusPanel(key,id) {
     const target=(location.hash||"").slice(1);
-    if(!["tyre-heading","story-heading","radio-heading"].includes(target))return;
+    if(!["tyre-heading","story-heading","radio-heading","pace-heading","compare-heading"].includes(target))return;
     if(target==="radio-heading")radio(key,id);
-    else if(detailsButton && !state.detailsLoaded){
+    else if(detailsButton && !state.detailsLoaded && (target==="story-heading" || (target==="tyre-heading"&&!state.stints.length))){
       $("load-race").disabled=false;
       await loadDetails();
     }
@@ -311,6 +343,8 @@
       $("radio-panel").hidden=true;
     }
     if ($("load-race").disabled) return;
+    usedArchive=false;
+    if(window.Archive)$("lapExport").disabled=true;
     const chosenValue = $("race-select").value;
     const [year, country] = chosenValue.split("|");
     const selectedOption = [...$("race-select").options].find(option => option.value === chosenValue);
@@ -343,14 +377,16 @@
       setStatus("Loading recorded lap timing…", "loading");
       const laps = lapsFrom(await request("laps", {session_key:key}), drivers);
       if (!laps.length) throw new Error("The provider did not return usable lap timing.");
+      const archive=window.Archive;
+      const cachedStints=archive?await archive.saved("stints",{session_key:key}):null;
       const details = detailsButton
-        ? {stints: [], events: [], pits: [], warnings: []}
+        ? {stints: cachedStints||[], events: [], pits: [], warnings: []}
         : await fetchDetails(key);
       state = {raceValue: chosenValue, session, drivers, laps, ...details, detailsLoaded: !detailsButton};
       if (detailsButton) {
         detailsButton.disabled = false;
         detailsButton.textContent = "Load race events and stints";
-        $("details-status").textContent = "Load optional data to see race control, pit stops and tyre stints.";
+        $("details-status").textContent = cachedStints?.length ? "Saved tyre stints loaded. Race control and pit stops are optional." : "Load optional data to see race control, pit stops and tyre stints.";
       }
       const meetingName = selectedOption && selectedOption.dataset &&
         selectedOption.dataset.meetingName ? selectedOption.dataset.meetingName : country + " Grand Prix";
@@ -368,6 +404,7 @@
         (details.warnings.length ? details.warnings.join(" · ") : "Recorded lap timing loaded") + " · Data source: OpenF1";
       $("demo-results").hidden = false;
       setStatus("Historical race loaded successfully. Scroll down to explore.", "success");
+      if(usedArchive)setStatus("Loaded saved race records. Use Refresh to check OpenF1 for changes.","success");
       await focusPanel(key,id);
       const bookmark = new URLSearchParams(location.search);
       if (bookmark.get("open") === "1" && bookmark.get("race") === chosenValue &&
@@ -377,6 +414,7 @@
     } catch (error) {
       state = previousState || null;
       if (state) {
+        if(window.Archive)$("lapExport").disabled=false;
         $("demo-results").hidden = false;
         setStatus((error.message || "Data unavailable.") + " Previously loaded " + previousRace + " retained; try again.", "error");
       } else {
@@ -389,10 +427,55 @@
     }
   }
 
+ function fieldReport(state,first,second){
+ const metric=$('barMetric'),bars=$('bars')
+ function draw(){
+ const rows=state.drivers.map(d=>{
+ const laps=state.laps.filter(v=>v.driver===d.code&&!v.pitOut),times=laps.map(x=>x.seconds).sort((a,b)=>a-b),n=times.length
+ const speed=Math.max(0,...laps.map(x=>x.trap||0))
+ const values=[(times[Math.floor((n-1)/2)]+times[Math.floor(n/2)])/2,times[0],speed,n]
+ return [d.code,values[metric.selectedIndex]]
+ }).filter(x=>x[1]>0).sort((a,b)=>metric.selectedIndex<2?a[1]-b[1]:b[1]-a[1])
+ const max=Math.max(...rows.map(x=>x[1]))
+ bars.replaceChildren()
+ for(const [code,value] of rows){
+ const row=document.createElement('div'),bar=document.createElement('i')
+ row.className='finishRow'+([first,second].includes(code)?' chosen':'')
+ bar.style.setProperty('--gap',100*value/max+'%')
+ row.append(code,bar,value.toFixed(metric.selectedIndex<2?3:0));bars.append(row)
+ }
+ if(!rows.length)bars.textContent='No recorded values for this metric.'
+ }
+ metric.onchange=draw;draw()
+ const download=$('lapExport')
+ download.disabled=false
+ download.onclick=()=>{
+ const rows=[['Session','Driver','Lap','Seconds','Sector1','Sector2','Sector3','SpeedTrap','PitOut','Compound']]
+ for(const v of state.laps){
+ const num=state.drivers.find(x=>x.code===v.driver)?.number
+ const compound=state.stints.find(s=>+s.driver_number===num&&s.lap_start<=v.lap&&s.lap_end>=v.lap)?.compound
+ rows.push([Number(state.session.session_key),v.driver,v.lap,v.seconds,v.s1,v.s2,v.s3,v.trap,v.pitOut,/^[A-Z]+$/.test(compound)?compound:''])
+ }
+ const anchor=document.createElement('a');anchor.href=URL.createObjectURL(new Blob([rows.map(v=>v.join(',')).join('\r\n')],{type:'text/csv'}));anchor.download='laps-'+Number(state.session.session_key)+'.csv';anchor.click();setTimeout(()=>URL.revokeObjectURL(anchor.href),3000)
+ }
+ }
   $("load-race").addEventListener("click", loadRace);
   if (detailsButton) detailsButton.addEventListener("click", loadDetails);
   $("driver-first").addEventListener("change", renderComparison);
   $("driver-second").addEventListener("change", renderComparison);
+  if(window.Archive){
+    const A=window.Archive,sel=$("race-select"),q=new URLSearchParams(location.search);
+    const legacy=q.get("race");
+    sel.replaceChildren();
+    for(const r of [...A.races].reverse()){
+      const value=A.id(r),opt=new Option(A.label(r),value);
+      opt.dataset.meetingKey=r.meeting;opt.dataset.meetingName=r.city+" Grand Prix";
+      sel.add(opt)
+      if(legacy===r.year+"|"+r.country&&A.races.filter(v=>v.year===r.year&&v.country===r.country).length===1)opt.value=legacy
+    }
+    const reveal=()=>{if(location.hash==="#historical-library"){$("searchArchive").open=true;$("historical-library").scrollIntoView()}if(location.hash==="#power-report")$("power-report").querySelector("details").open=true};
+    reveal();window.addEventListener("hashchange",reveal)
+  }
   if (window.F1DemoV03) window.F1DemoV03.init();
   if (window.F1DemoMoments) window.F1DemoMoments.init();
   const shared = new URLSearchParams(location.search);

@@ -138,7 +138,15 @@ def build() -> Path:
             raise ValueError(f"Demo must reference {asset} exactly once.")
         demo_html = demo_html.replace(literal,f'{attribute}="{asset}?v={digest}"')
     details_slot = "<!-- @WORKSPACE_DETAILS@ -->"
-    demo_page.write_text(demo_html.replace(details_slot, ""), encoding="utf-8")
+    # Both entry points should show saved timing before asking for optional network feeds.
+    demo_html = demo_html.replace(
+        details_slot,
+        '<div class="data-panel">'
+        '<button id="load-details" class="button button-outline" type="button">Load race events and stints</button>'
+        '<p id="details-status" class="chart-note" role="status">'
+        'Load optional data to see race control, pit stops and tyre stints.</p></div>',
+    )
+    demo_page.write_text(demo_html, encoding="utf-8")
 
     # Serve a second entry point using the same race UI and fingerprinted code.
     workspace = demo_html.replace(
@@ -146,13 +154,6 @@ def build() -> Path:
     ).replace("HISTORICAL EXPLORER", "RACE WORKSPACE").replace(
         "Explore a <em>real race.</em>", "Race <em>Workspace.</em>"
     ).replace(" in a free open-source demo.", " in the browser.")
-    workspace = workspace.replace(
-        details_slot,
-        '<div class="data-panel">'
-        '<button id="load-details" class="button button-outline" type="button">Load race events and stints</button>'
-        '<p id="details-status" class="chart-note" role="status">'
-        'Load optional data to see race control, pit stops and tyre stints.</p></div>',
-    )
     for asset in ("demo.css", "library.js", "moments.js", "v03.js", "demo.js"):
         workspace = workspace.replace(f'"./{asset}?v=', f'"../demo/{asset}?v=')
     workspace_page = OUTPUT / "app" / "index.html"
@@ -217,9 +218,17 @@ def build() -> Path:
 
 
 
+    # Version the replay worker and its parent in dependency order.
+    replay = OUTPUT / "replay.js"
+    worker_version = hashlib.sha256((OUTPUT / "telemetry.js").read_bytes()).hexdigest()[:12]
+    replay.write_text(replay.read_text(encoding="utf-8").replace(
+        'new Worker("telemetry.js")', f'new Worker("telemetry.js?v={worker_version}")'
+    ), encoding="utf-8")
+    replay_version = hashlib.sha256(replay.read_bytes()).hexdigest()[:12]
     for document in OUTPUT.rglob("*.html"):
         content = document.read_text(encoding="utf-8")
-        for name in ("grid.css", "circuits.js", "guide.js", "earth.js", "atlas.js"):
+        content = content.replace('src="replay.js"', f'src="replay.js?v={replay_version}"')
+        for name in ("grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js"):
             digest = hashlib.sha256((OUTPUT / "assets" / name).read_bytes()).hexdigest()[:12]
             content = content.replace(f'assets/{name}"', f'assets/{name}?v={digest}"')
         document.write_text(content, encoding="utf-8")

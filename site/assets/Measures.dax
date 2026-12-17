@@ -1,0 +1,12 @@
+// In Power BI Desktop, create each measure separately on Results.
+Places gained =
+SUMX(FILTER(Results, Results[Grid] > 0 && Results[Finish] > 0), Results[Grid] - Results[Finish])
+
+Podiums =
+COUNTROWS(FILTER(Results, Results[Finish] >= 1 && Results[Finish] <= 3))
+
+Average gap in seconds =
+AVERAGEX(FILTER(Results, Results[Finish] > 1 && NOT ISBLANK(Results[GapSeconds])), Results[GapSeconds])
+
+Races =
+DISTINCTCOUNT(Results[Session])

@@ -216,14 +216,10 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("VERIFIED PUBLIC DATA", self.html)
         self.assertIn("not a live race stream", self.html)
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
-        self.assertRegex(scripts[0], r"^assets/theme\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[1], r"^assets/season-utils\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[2], r"^assets/site\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[3], r"^assets/hero-v041\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[4], r"^assets/track-zoom\.js\?v=[0-9a-f]{12}$")
-        self.assertRegex(scripts[5], r"^assets/finishes\.js\?v=[0-9a-f]{12}$")
-        self.assertEqual(len(scripts), 10)
-        for src, name in zip(scripts[6:], ("circuits", "guide", "earth", "atlas")):
+        expected = ("theme", "catalogue", "archive", "snapshots", "season-utils", "site",
+                    "hero-v041", "track-zoom", "finishes", "circuits", "guide", "earth", "atlas")
+        self.assertEqual(len(scripts), len(expected))
+        for src, name in zip(scripts, expected):
             self.assertRegex(src, rf"^assets/{name}\.js\?v=[0-9a-f]{{12}}$")
         self.assertEqual(self.html.count('<a class="feature-card'), 6)
         self.assertIn('id="earth"', self.html)

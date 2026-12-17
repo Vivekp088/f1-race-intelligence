@@ -54,7 +54,7 @@
    return {id,code:names.get(id),laps:clean.length,median:median(clean)};
   }).filter(r=>r.laps>=8&&/^[A-Z0-9]{2,5}$/.test(r.code)&&
    Number.isFinite(r.median))
-   .sort((a,b)=>a.median-b.median||a.code.localeCompare(b.code)).slice(0,5);
+   .sort((a,b)=>a.median-b.median||a.code.localeCompare(b.code));
  }
  function standingsRows(snapshot){
   if(!snapshot||!snapshot.seasons||typeof snapshot.seasons!=="object")return null;
@@ -93,7 +93,7 @@
    const item=items[i];
    const row=add("li");
    const head=add("div","hero-preview-head");
-   const name=add("strong","",type==="pace"?item.code:item.position+". "+item.name);
+   const name=add("strong","",type==="pace"?item.code+" · "+lapClock(item.median)+" · "+item.laps+" laps":item.position+". "+item.name);
    const difference=type==="pace"?i===0?"FASTEST":"+"+(item.median-reference).toFixed(3)+" s":
     fmtPoints(item.points)+" pts";
    const score=add("span","",difference);
@@ -122,31 +122,26 @@
    return result;
   }finally{clearTimeout(handle);}
  }
- let paceLoaded=false,standingsLoaded=false,paceLoading=false,standingsLoading=false;
- async function showPace(){
-  if(paceLoaded||paceLoading)return;
-  paceLoading=true;state("hero-pace-status","Loading recorded 2025 Bahrain Race laps from OpenF1…","loading");
-  try{
-   const query=new URLSearchParams({year:String(SAMPLE.year),country_name:SAMPLE.country,session_name:"Race"});
-   const sessions=await getJson(OPENF1+"/sessions?"+query);
-   const session=trustedSession(sessions);
-   if(!session)throw Error("The published 2025 Bahrain Race session could not be verified.");
-   const key=Number(session.session_key);
-   const [drivers,laps]=await Promise.all([
-    getJson(OPENF1+"/drivers?session_key="+key),
-    getJson(OPENF1+"/laps?session_key="+key)
-   ]);
-   const rows=paceRows(laps,drivers);
-   if(rows.length<2)throw Error("Not enough valid completed laps for a pace comparison.");
-   rowList("hero-pace-bars",rows,"pace");
-   const details=rows.reduce((a,r)=>a+r.laps,0);
-   state("hero-pace-status",rows.length+" drivers · "+
-    details+" usable laps · Median leader "+lapClock(rows[0].median),"success");
-   paceLoaded=true;
-  }catch(err){
-   state("hero-pace-status","Pace data is unavailable right now. The full historical analyzer remains available. ("+
-    (err?.name==="AbortError"?"Request timed out":"OpenF1 did not return a usable session")+")","error");
-  }finally{paceLoading=false;}
+ let standingsLoaded=false,standingsLoading=false,paceInit=false,paceToken=0;
+ function showPace(){
+ if(paceInit)return;
+ paceInit=true
+ Archive.bind($('paceYear'),$('paceRace'),async r=>{
+ const token=++paceToken;
+ $('paceLink').href=Archive.link(r,[],'pace-heading')
+ $('hero-pace-bars').hidden=true
+ state('hero-pace-status','Loading '+Archive.label(r)+'…','loading')
+ $('paceRetry').onclick=()=>$('paceRace').onchange()
+ try{
+ const pack=await Archive.snapshot(r)
+ const laps=pack?.laps.length?pack.laps:await getJson(OPENF1+"/laps?session_key="+r.id)
+ if(token!==paceToken)return;
+ const rows=paceRows(laps,Archive.drivers(r))
+ if(!rows.length)throw Error()
+ rowList('hero-pace-bars',rows,'pace')
+ state('hero-pace-status',Archive.label(r)+' · '+rows.length+' drivers with 8+ usable laps','success')
+ }catch{if(token===paceToken)state('hero-pace-status','No timing available for this session. Reload or select another race.','error')}
+ })
  }
  async function showStandings(){
   if(standingsLoaded||standingsLoading)return;

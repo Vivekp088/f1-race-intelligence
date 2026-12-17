@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script defer src="../assets/catalogue.js"></script><script defer src="../assets/archive.js"></script><script defer src="../assets/snapshots.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Explore real historical Formula 1 race timing, compare driver laps, review tyre stints and race-control messages in a free open-source demo.">
@@ -16,7 +16,7 @@
   <script src="./v03.js" defer></script>
   <script src="./demo.js" defer></script>
   <title>Historical Race Demo · F1 Race Intelligence</title>
-<link rel="stylesheet" href="../assets/grid.css"></head>
+<link rel="stylesheet" href="../assets/grid.css"><link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="../assets/race.css"></head>
 <body>
   <a class="skip-link" href="#race-main">Skip to race data</a>
   <header class="site-header">
@@ -39,7 +39,7 @@
     <p class="demo-intro">Explore a completed Grand Prix through driver battles, clean-lap pace, sector comparisons, tyre stints and the race story. All insights use published OpenF1 historical records, with no account required.</p>
     <a class="button button-primary mobile-archive" href="#historical-library">Find a race ↓</a>
     <div class="notice" role="note"><strong>HISTORICAL ONLY</strong><span>This is actual provider-published race data, not live timing or official classification. Coverage may vary; no missing values are invented.</span></div>
-    <section class="showcase-highlights" aria-labelledby="showcase-heading">
+    <details class="more-guide"><summary>What can I analyse?</summary><section class="showcase-highlights" aria-labelledby="showcase-heading">
       <h2 id="showcase-heading">Explore what decided the race</h2>
       <div class="showcase-grid">
         <div><strong>Driver battles</strong><span>Recorded laps, sector medians and published speed traps.</span></div>
@@ -50,7 +50,7 @@
         <div><strong>My analysis</strong><span>Local favorites, shared links, exports and data quality.</span></div>
       </div>
     </section>
-    <section class="historical-library" id="historical-library" aria-labelledby="library-title">
+    </details><details id="searchArchive"><summary>Search by season or venue</summary><section class="historical-library" id="historical-library" aria-labelledby="library-title">
       <div class="library-heading">
         <div><span class="kicker">2023–PRESENT</span><h2 id="library-title">Historical Race Library</h2></div>
         <p>Find additional completed Grand Prix weekends from 2023 onward using OpenF1's public meeting directory. Then analyze the actual recorded Race session.</p>
@@ -71,13 +71,13 @@
         <button id="library-use" class="button button-primary" type="button" disabled>Open race in analyzer ↗</button>
       </div>
       <p id="library-count" class="library-count">Select a season to browse past Grands Prix.</p>
-      <p id="library-status" class="load-status" role="status" aria-live="polite">The library loads only when requested. Six example races remain available below.</p>
+      <p id="library-status" class="load-status" role="status" aria-live="polite">The library loads only when requested. Choose any archived race below.</p>
       <p class="library-caveat">Meetings are a directory, not proof of lap-data availability. The analyzer verifies that a completed Race session exists before loading timing. No accounts or paid live access required.</p>
     </section>
-    <section class="data-panel" aria-label="Choose historical Grand Prix">
+    </details><section class="data-panel" aria-label="Choose historical Grand Prix">
       <div class="load-form">
         <div>
-          <label for="race-select">EXAMPLE / SELECTED GRAND PRIX</label>
+          <label for="race-select">GRAND PRIX</label>
           <select id="race-select">
             <option value="2025|Bahrain">2025 · Bahrain Grand Prix</option>
             <option value="2025|Australia">2025 · Australian Grand Prix</option>
@@ -89,10 +89,15 @@
         </div>
         <button class="button button-primary" type="button" id="load-race">Load historical race ↗</button>
       </div>
-      <div class="secondary-controls"><div><label for="recent-select">RECENT RACES ON THIS DEVICE</label><select id="recent-select"><option value="">Recent races</option></select></div><label class="toggle-inline"><input id="force-refresh" type="checkbox"> Refresh provider data instead of 10-minute cache</label></div>
+      <div class="secondary-controls"><div><label for="recent-select">RECENT RACES ON THIS DEVICE</label><select id="recent-select"><option value="">Recent races</option></select></div><label class="toggle-inline"><input id="force-refresh" type="checkbox"> Refresh directly from OpenF1</label></div>
       <div class="load-status" id="load-status" role="status" aria-live="polite">Select a race, then load its published data.</div>
     </section>
-    <div class="demo-results" id="demo-results" hidden aria-busy="false">
+    <section class="reportLinks" id="power-report">
+<details><summary>Power BI · Download race data</summary>
+<p>Import the results CSV into Power BI Desktop, or paste the Power Query file into a blank query’s Advanced Editor. Name the table <b>Results</b> and add the DAX measures individually. Filter by Season and Venue, then chart Driver against Places gained. Load a race for the lap export.</p>
+<div class="controls"><a href="../assets/results.csv" download>Results CSV ↓</a><a href="../assets/Results.pq" download>Power Query ↓</a><a href="../assets/Measures.dax" download>DAX measures ↓</a><button class="mini" id="lapExport" disabled>Selected race laps ↓</button></div>
+<small>Race results adapted from F1DB · CC BY 4.0. Lap and stint data from OpenF1.</small></details></section>
+<div class="demo-results" id="demo-results" hidden aria-busy="false">
       <div class="session-bar"><div><span class="kicker">LOADED SESSION</span><h2 id="session-name"></h2><p id="session-date"></p></div><div class="source-tag">SOURCE: OPENF1 · HISTORICAL</div></div>
       <!-- @WORKSPACE_DETAILS@ -->
       <div class="metric-grid">
@@ -101,7 +106,8 @@
         <div class="metric"><span>FASTEST RECORDED LAP</span><strong id="metric-fastest">—</strong></div>
         <div class="metric"><span>RACE EVENTS</span><strong id="metric-events">—</strong></div>
       </div>
-      <nav class="demo-tabs" aria-label="Race analysis sections">
+      <section id="raceBars"><h2>Field comparison</h2><div class="controls"><label>Metric<select id="barMetric"><option>Median lap (s)</option><option>Best lap (s)</option><option>Top trap speed (km/h)</option><option>Timed laps</option></select></label></div><div id="bars" tabindex="0"></div></section>
+<nav class="demo-tabs" aria-label="Race analysis sections">
         <a href="#compare-heading">Driver battle</a><a href="#pace-heading">Race pace</a><a href="#sector-heading">Sectors</a><a href="#tyre-heading">Tyres</a><a href="#story-heading">Race story</a><a href="#moment-heading">Race moments</a><a href="#insights-heading">Automatic insights</a><a href="#quality-heading">Data quality &amp; exports</a>
       </nav>
       <section class="compare-section" aria-labelledby="compare-heading">
@@ -112,7 +118,7 @@
         </div>
         <div id="comparison-status" class="comparison-status" role="status" aria-live="polite"></div>
         <div class="chart-box">
-          <a href="../replay.html">Open telemetry replay →</a><svg id="lap-chart" viewBox="0 0 1000 330" role="img" aria-label="Recorded lap times for selected drivers" preserveAspectRatio="xMidYMid meet"></svg>
+          <a id="workspaceReplay" href="../replay.html">Open telemetry replay →</a><svg id="lap-chart" viewBox="0 0 1000 330" role="img" aria-label="Recorded lap times for selected drivers" preserveAspectRatio="xMidYMid meet"></svg>
           <div class="chart-legend"><span class="legend-one">● <span id="legend-first">Reference</span></span><span class="legend-two">● <span id="legend-second">Comparison</span></span></div>
         </div>
         <div class="chart-note">Values include traffic, pit stops, cautions and incomplete coverage. Positive difference means the comparison driver's recorded lap was slower. Do not interpret this as an on-track time gap.</div>

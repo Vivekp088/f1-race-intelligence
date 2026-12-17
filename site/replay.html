@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en">
-  <head>
+  <head><script defer src="assets/catalogue.js"></script><script defer src="assets/archive.js"></script><script defer src="assets/snapshots.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>RACE INTELLIGENCE</title>
+    <title>Telemetry Replay · Race Intelligence</title>
     <style>
       * {
         box-sizing: border-box;
@@ -207,7 +207,7 @@
       }
     </style>
     <script defer src="replay.js"></script>
-  <link rel="stylesheet" href="assets/grid.css"></head>
+  <link rel="stylesheet" href="assets/grid.css"><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/race.css"></head>
   <body>
     <header>
       <img src="assets/mark.svg" width="40" height="40" alt=""><strong>RACE INTELLIGENCE</strong><a href="./">All tools</a
@@ -217,9 +217,9 @@
       <small>OPENF1 / HISTORICAL LAP COMPARISON</small>
       <h1>TELEMETRY REPLAY</h1>
       <form class="row" id="line">
-        <label>Grand Prix<select id="race"></select></label
+        <label>Season<select id="year"></select></label><label>Grand Prix<select id="race"></select></label
         ><label>Car A<select id="a"></select></label
-        ><label>Car B<select id="b"></select></label
+        ><label>Car B<select id="b"></select></label><label>Car C<select id="c"></select></label><label>Car D<select id="d"></select></label><label>Car E<select id="e"></select></label
         ><label
           >Lap<input
             id="lap"
@@ -233,24 +233,24 @@
       <p id="note" role="status"></p>
       <div id="intro">
         <div>
-          <small>TWO CARS / ONE CLOCK</small>
+          <small>UP TO FIVE CARS / ONE CLOCK</small>
           <h2>Who brakes later?</h2>
           <p>
             Compare speed, throttle, braking and gear from each driver’s lap
-            start. Loading a lap contacts OpenF1.
+            start. Try lap 24 at Yas Marina 2026 for five saved traces. Other selections load from OpenF1.
           </p>
         </div>
-        <img id="outline" alt="Selected circuit outline" />
+        <div><small id="length"></small><h2 id="outline"></h2></div>
       </div>
       <div id="broadcast" hidden>
-        <div class="stage">
+        <div id="drivers"></div><div class="stage">
           <svg
             viewBox="0 0 560 420"
             id="track"
             aria-label="Recorded positions"
           ></svg>
           <div>
-            <div id="drivers"></div>
+
             <small>SPEED IN KM/H · ELAPSED SECONDS</small
             ><canvas width="1000" height="370" id="pace"></canvas>
             <p id="delta"></p>
@@ -272,10 +272,9 @@
             <option value="3">3×</option>
             <option value="10">10×</option></select
           ><button id="copy">Copy link</button>
-        </div>
+        </div><h2>Tyre stints</h2><div id="rubber"></div><p>Red marks the selected stint. Brake is an on/off signal. OpenF1 does not publish a boost channel.</p>
         <p>
-          Each lap starts at zero. Compare lap times, not track gaps. Positions
-          are approximate. Missing samples over one second are left blank.
+          Each lap starts at zero. Compare lap times, not track gaps. Markers use the provider’s location samples. Missing samples over one second are left blank.
         </p>
       </div>
       <p>
