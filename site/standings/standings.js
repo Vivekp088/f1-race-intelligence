@@ -97,7 +97,7 @@
       return mark;
     }
     mark.classList.add("logo-slot","logo-wide");
-    if(record.id==="alphatauri" || record.id==="manor")mark.classList.add("logo-contrast");
+    if(record.id==="alphatauri")mark.classList.add("logo-contrast");
     // Use the authentic full-color mark in both themes, never the artificial
     // white/black replacement when the default original contains team colors.
     const image=node("img","standings-team-logo");

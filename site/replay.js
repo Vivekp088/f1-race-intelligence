@@ -204,7 +204,9 @@
           : "Laps start together. Speed, throttle, brake, gear and RPM use recorded samples. Markers follow integrated speed on the reference circuit, aligned to sector splits. Missing samples over one second stay blank. Boost is unavailable.";
         prepare();
         ready = true;
-        paint(Math.min(span, Math.max(0, offset)));
+        // Show all available readings on first load, even when samples start a fraction late.
+        const start = !mode && !offset ? Math.max(...data.map(d => d.samples[0].t)) : offset;
+        paint(Math.min(span, Math.max(0, start)));
         history.replaceState(null, "", share(offset));
         if (location.hash === "#pace")
           $("pace").scrollIntoView({ block: "center" });
@@ -712,6 +714,8 @@
                     (model.start + t - lap.start).toFixed(1) +
                     " s",
             ].join(" · ")
+          : label === "Waiting" ? "First timed lap " + d.laps[0].n
+          : label === "Long interval" ? "Timing interrupted"
           : "Last timed lap " + d.laps.at(-1).n;
         bar.style.setProperty(
           "--value",
