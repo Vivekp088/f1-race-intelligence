@@ -133,6 +133,7 @@
     for (const [label, ...anchor] of d.turns)
       marker(turns, label, anchor, 30, "#dedee1");
   }
+  window.drawRacingLine = drawing;
   window.drawGuide = (art, round, help, trigger) => {
     const [, , km, turns, height, first, laps, distance, wins, record, slug] =
       venues[round - 1];

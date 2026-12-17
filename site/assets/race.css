@@ -451,3 +451,16 @@ body .hero-intelligence .hero-intel-links a {
 .venueReport a,.passport-intro a{color:var(--ui-link)!important;text-decoration:underline}
 @media(max-width:520px){.venueReport a,.venueReport button{grid-column:1/-1}}
 #track-zoom-dialog .track-zoom-close{white-space:nowrap}
+
+/* Share the same symbol sizes and contrast across standings and passports. */
+html body .standings-identity-mark.logo-slot.logo-wide{
+  width:64px;min-width:64px;height:48px;flex:0 0 64px;border-radius:8px;
+}
+html body .standings-identity-mark.logo-slot img.standings-team-logo{
+  width:calc(100% - 8px);height:calc(100% - 8px);inset:4px;object-fit:contain;
+}
+html body .standings-identity-mark.logo-contrast,html body img.logo-contrast{background:#313744!important}
+@media(max-width:650px){
+  html body .standings-identity-mark.logo-slot.logo-wide{width:45px;min-width:45px;height:38px;flex-basis:45px}
+  .standings-identity-flex{gap:8px}
+}

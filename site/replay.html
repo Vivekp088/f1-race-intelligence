@@ -1,292 +1,150 @@
 <!doctype html>
 <html lang="en">
-  <head><script defer src="assets/catalogue.js"></script><script defer src="assets/archive.js"></script><script defer src="assets/snapshots.js"></script>
+  <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Telemetry Replay · Race Intelligence</title>
-    <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        font: 16px/1.55 system-ui;
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-      }
-      main,
-      header {
-        width: min(94%, 1180px);
-        margin: 24px auto;
-      }
-      header,
-      .row {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        flex-wrap: wrap;
-      }
-      header {
-        border-bottom: 1px solid;
-        padding-bottom: 16px;
-      }
-      header strong {
-        margin-right: auto;
-        font-size: 22px;
-      }
-      button,
-      select,
-      textarea,
-      input {
-        font: inherit;
-        color: inherit;
-        border: 1px solid #8994a4;
-        border-radius: 6px;
-        padding: 10px;
-        background: transparent;
-        max-width: 100%;
-      }
-      button {
-        cursor: pointer;
-        font-weight: 600;
-      }
-      button:hover,
-      a:hover {
-        text-decoration: underline;
-      }
-      .primary {
-        color: white;
-        background: var(--a);
-        border: none;
-      }
-      a {
-        color: inherit;
-      }
-      h1,
-      h2 {
-        line-height: 1.1;
-        letter-spacing: -0.04em;
-      }
-      h1 {
-        font-size: clamp(30px, 4vw, 52px);
-      }
-      small {
-        font: 600 13px monospace;
-      }
-      main > * {
-        min-width: 0;
-      }
-      textarea {
-        width: 100%;
-      }
-      body {
-        --bg: #0d1016;
-        --ink: #f8fafc;
-        --a: #bd3125;
-        color-scheme: dark;
-      }
-      header strong {
-        padding-left: 15px;
-        border-left: 6px solid #ff5544;
-        font-style: italic;
-      }
-      h1 {
-        font-style: italic;
-        font-weight: 900;
-        font-size: clamp(36px, 6vw, 86px);
-        letter-spacing: -0.06em;
-        margin: 0.16em 0 0.3em;
-      }
-      .stage {
-        display: grid;
-        grid-template-columns: 1fr 1.5fr;
-        gap: 22px;
-      }
-      .stage > * {
-        min-width: 0;
-      }
-      #track,
-      #pace {
-        width: 100%;
-      }
-      #track {
-        background:
-          radial-gradient(#3c4455 1px, transparent 1px) 0 0 / 18px 18px,
-          #121721;
-      }
-      #drivers {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-      }
-      section {
-        background: #191e28;
-        padding: 14px;
-        border-top: 4px solid;
-      }
-      section strong {
-        display: block;
-        font: 700 clamp(20px, 3vw, 42px) monospace;
-      }
-      section span {
-        font: 13px monospace;
-        color: white;
-      }
-      #transport {
-        padding: 15px 0;
-        border-top: 1px solid #464b55;
-      }
-      input[type="range"] {
-        flex: 1;
-        min-width: 140px;
-        accent-color: #ff5746;
-      }
-      p {
-        color: #c0cbda;
-      }
-      #line {
-        align-items: end;
-      }
-      label {
-        display: grid;
-        gap: 4px;
-        font-size: 15px;
-      }
-      select {
-        background: #171c28;
-      }
-      #note {
-        color: #ffd092;
-      }
-      #intro {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        background: linear-gradient(100deg, #171d29, #11161e);
-        padding: 3vw;
-      }
-      #intro img {
-        width: 38%;
-        height: 240px;
-        object-fit: contain;
-        filter: brightness(0) invert(1);
-      }
-      #intro h2 {
-        font-size: clamp(25px, 4vw, 54px);
-      }
-      #intro p {
-        max-width: 42ch;
-      }
-      #intro[hidden] {
-        display: none;
-      }
-      @media (max-width: 760px) {
-        .stage {
-          display: block;
-        }
-        #track {
-          max-height: 230px;
-        }
-        #intro {
-          flex-direction: column-reverse;
-          align-items: start;
-          padding: 22px;
-        }
-        #intro img {
-          width: 100%;
-          height: 150px;
-        }
-        section {
-          padding: 9px;
-        }
-        #transport input {
-          order: -1;
-          flex-basis: 100%;
-        }
-      }
-    </style>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <link rel="stylesheet" href="assets/replay.css" />
+    <script defer src="assets/catalogue.js"></script>
+    <script defer src="assets/archive.js"></script>
+    <script defer src="assets/snapshots.js"></script>
+    <script defer src="assets/layouts.js"></script>
+    <script defer src="assets/reference.js"></script>
+    <script defer src="assets/guide.js"></script>
+    <script defer src="assets/openings.js"></script>
+    <script defer src="assets/ghost.js"></script>
     <script defer src="replay.js"></script>
-  <link rel="stylesheet" href="assets/grid.css"><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/race.css"></head>
+  </head>
   <body>
     <header>
-      <img src="assets/mark.svg" width="40" height="40" alt=""><strong>RACE INTELLIGENCE</strong><a href="./">All tools</a
-      ><a href="https://vivekp088.github.io/apps/">Portfolio</a>
+      <a href="./"
+        ><img src="assets/mark.svg" width="42" height="32" alt="" />RACE
+        INTELLIGENCE</a
+      >
+      <nav>
+        <a href="./#resources">All tools</a><a href="grid/">Grid</a
+        ><a href="app/">Workspace</a>
+      </nav>
     </header>
     <main>
-      <small>OPENF1 / HISTORICAL LAP COMPARISON</small>
-      <h1>TELEMETRY REPLAY</h1>
-      <form class="row" id="line">
-        <label>Season<select id="year"></select></label><label>Grand Prix<select id="race"></select></label
-        ><label>Car A<select id="a"></select></label
-        ><label>Car B<select id="b"></select></label><label>Car C<select id="c"></select></label><label>Car D<select id="d"></select></label><label>Car E<select id="e"></select></label
-        ><label
-          >Lap<input
-            id="lap"
-            type="number"
-            required
-            min="1"
-            max="100"
-            value="24" /></label
-        ><button class="primary" id="load">Load lap →</button>
+      <div class="title">
+        <div>
+          <small>OPENF1 &nbsp; / &nbsp; RACE ARCHIVE</small>
+          <h1>Telemetry <em>replay.</em></h1>
+        </div>
+        <div class="switch" role="group" aria-label="Replay mode">
+          <button id="single" aria-pressed="true">Single lap</button
+          ><button id="ghost" aria-pressed="false">Ghost race</button>
+        </div>
+      </div>
+      <form id="line">
+        <label>Season<select id="year"></select></label
+        ><label>Grand Prix<select id="race"></select></label>
+        <div class="picks">
+          <label>Car A<select id="a"></select></label
+          ><label>Car B<select id="b"></select></label
+          ><label>Car C<select id="c"></select></label
+          ><label>Car D<select id="d"></select></label
+          ><label>Car E<select id="e"></select></label>
+        </div>
+        <div class="range">
+          <label
+            ><span id="lapLabel">Lap</span
+            ><input type="number" id="lap" min="1" required /></label
+          ><label id="last" hidden
+            >Through<input
+              id="to"
+              type="number"
+              min="1"
+              required
+              disabled /></label
+          ><button type="button" id="whole" hidden>Full race</button>
+        </div>
+        <button class="red" id="load">Load lap →</button>
       </form>
       <p id="note" role="status"></p>
-      <div id="intro">
-        <div>
-          <small>UP TO FIVE CARS / ONE CLOCK</small>
-          <h2>Who brakes later?</h2>
-          <p>
-            Compare speed, throttle, braking and gear from each driver’s lap
-            start. Try lap 24 at Yas Marina 2026 for five saved traces. Other selections load from OpenF1.
-          </p>
-        </div>
-        <div><small id="length"></small><h2 id="outline"></h2></div>
+      <div id="intro" hidden>
+        <h2 id="prompt"></h2>
+        <p id="hint"></p>
+        <a
+          href="replay.html?mode=ghost&amp;session=11436&amp;drivers=VER,PIA,ANT,RUS,NOR"
+          >Try five cars at Yas Marina →</a
+        >
       </div>
       <div id="broadcast" hidden>
-        <div id="drivers"></div><div class="stage">
-          <svg
-            viewBox="0 0 560 420"
-            id="track"
-            aria-label="Recorded positions"
-          ></svg>
-          <div>
-
-            <small>SPEED IN KM/H · ELAPSED SECONDS</small
-            ><canvas width="1000" height="370" id="pace"></canvas>
-            <p id="delta"></p>
+        <div class="studio">
+          <section class="panel" id="mapPanel">
+            <div class="tools">
+              <div id="layers" role="group" aria-label="Track layers">
+                <button>Turns</button><button>Sectors</button
+                ><button aria-pressed="true">Both</button>
+              </div>
+              <label
+                ><input type="checkbox" id="stripe" checked />Start /
+                finish</label
+              ><label><input type="checkbox" id="pit" checked />Pits</label>
+              <button id="expand" aria-pressed="false">Expand ⛶</button>
+            </div>
+            <div id="map" role="img" aria-label="Circuit replay"></div>
+            <div id="camera">
+              <span id="ref"></span
+              ><label
+                >Camera
+                <select id="follow">
+                  <option value="">Full track</option>
+                </select></label
+              >
+            </div>
+          </section>
+          <div class="playbar">
+            <button id="play" class="red">Play</button
+            ><output id="clock"></output>
+            <input
+              id="cursor"
+              type="range"
+              min="0"
+              max="1"
+              step=".01"
+              aria-label="Replay time"
+            />
+            <select id="speed" aria-label="Playback speed"></select
+            ><button id="copy">Copy link</button>
           </div>
+          <aside>
+            <div class="heading">
+              <strong id="board"></strong><small id="position"></small>
+            </div>
+            <div id="drivers"></div>
+            <div class="heading">
+              <strong id="chart"></strong><small id="unit"></small>
+            </div>
+            <canvas id="pace" width="1000" height="370"></canvas>
+            <div id="delta"></div>
+          </aside>
         </div>
-        <div class="row" id="transport">
-          <button id="play" class="primary">Play</button
-          ><input
-            id="cursor"
-            aria-label="Elapsed seconds"
-            type="range"
-            min="0"
-            step=".05"
-            value="0"
-          /><output id="clock"></output
-          ><select aria-label="Playback speed" id="speed">
-            <option value=".5">0.5×</option>
-            <option selected value="1">1×</option>
-            <option value="3">3×</option>
-            <option value="10">10×</option></select
-          ><button id="copy">Copy link</button>
-        </div><h2>Tyre stints</h2><div id="rubber"></div><p>Red marks the selected stint. Brake is an on/off signal. OpenF1 does not publish a boost channel.</p>
-        <p>
-          Each lap starts at zero. Compare lap times, not track gaps. Markers use the provider’s location samples. Missing samples over one second are left blank.
-        </p>
+        <div id="moments" hidden>
+          <button hidden id="skip">Skip timing interruption →</button
+          ><button id="prev" aria-label="Previous lap">− Lap</button
+          ><label
+            >Jump to
+            <select id="jump"></select></label
+          ><button id="next" aria-label="Next lap">+ Lap</button
+          ><button id="fight"></button><button id="stops"></button
+          ><button id="finish">Last lap ↗</button>
+        </div>
+        <h2>Tyre stints</h2>
+        <div id="rubber"></div>
+        <p id="method"></p>
       </div>
-      <p>
-        <a id="more" href="app/">Explore race pace, sectors and stints →</a>
-      </p>
-      <small
-        >OPENF1 · CIRCUITS ADAPTED FROM
-        <a href="https://github.com/f1db/f1-circuits-svg">F1DB</a> © ROY JULES ·
-        <a href="https://creativecommons.org/licenses/by/4.0/"
-          >CC BY 4.0</a
-        ></small
-      >
+      <footer>
+        <a id="more" href="app/">Explore race pace, sectors and stints →</a
+        ><a
+          href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/season-browser.md"
+          >Timing, map sources and limitations ↗</a
+        >
+      </footer>
     </main>
   </body>
 </html>

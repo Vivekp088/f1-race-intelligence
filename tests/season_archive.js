@@ -164,3 +164,99 @@ test("grid passports include every season's portraits, marks and linked lineups"
     }
   }
 });
+
+test("every race can replay its first five finishers on one clock from start to flag", async () => {
+  const window = archive();
+  for (const name of ["layouts", "reference", "openings"])
+    vm.runInNewContext(file("assets/" + name + ".js"), { window });
+  const G = require("../site/assets/ghost.js");
+  const layouts = [...window.lapLayouts, ...window.archiveLayouts];
+  for (const race of window.Archive.races) {
+    const pack = await window.Archive.snapshot(race);
+    const codes = race.drivers.slice(0, 5).map((row) => row[0]);
+    const key = G.keys.indexOf(race.key);
+    const shape = layouts[key];
+    assert.ok(shape?.s.length === 3 && shape.turns.length >= 10, race.city);
+    const model = G.build(
+      race,
+      pack,
+      codes,
+      1,
+      race.laps,
+      shape,
+      window.openingLaps,
+    );
+    assert.equal(model.cars.length, 5);
+    assert.equal(model.marks.length, race.laps, race.city);
+    assert.equal(model.marks[0].t, 0);
+    assert.ok(model.marks.every((m, i) => !i || m.t > model.marks[i - 1].t));
+    assert.ok(model.span > 100);
+    for (const car of model.cars) {
+      for (const lap of car.laps) {
+        assert.ok(lap.cuts.every((s, i) => !i || s > lap.cuts[i - 1]));
+        const s = G.state(car, lap.start + 0.1);
+        if (lap.end - lap.start > 400) assert.equal(s.resume, lap.end);
+        else assert.equal(s.lap.n, lap.n);
+      }
+    }
+    for (const curve of window.sectorCurves[key + 1]) {
+      assert.equal(curve.length, 41);
+      assert.equal(curve[0], 0);
+      assert.equal(curve.at(-1), 10000);
+    }
+  }
+});
+test("ghost race respects the requested window, gaps and driver count", async () => {
+  const w = archive(),
+    r = w.Archive.races.at(-1),
+    pack = await w.Archive.snapshot(r);
+  const G = require("../site/assets/ghost.js");
+  const run = (codes, start = 15, end = 24) =>
+    G.build(r, pack, codes, start, end, { splits: [18, 37, 34] });
+  for (const bad of [
+    [],
+    ["VER"],
+    ["VER", "VER"],
+    ["VER", "PIA", "RUS", "ANT", "NOR", "HAM"],
+  ])
+    assert.throws(() => run(bad));
+  assert.throws(() => run(["VER", "PIA"], 24, 12));
+  const battle = run(["VER", "PIA"]);
+  assert.equal(battle.marks.length, 10);
+  assert.equal(battle.marks[0].n, 15);
+  assert.equal(battle.marks.at(-1).n, 24);
+  assert.ok(battle.battles[0].gap <= battle.battles.at(-1).gap);
+  assert.ok(battle.cars.some((c) => c.start > battle.start));
+  for (const car of battle.cars) {
+    assert.equal(G.state(car, car.start - 1).label, "Waiting");
+    assert.equal(G.state(car, car.end + 1).label, "Finish");
+    assert.equal(G.state(car, car.start + car.laps[0].cuts[1] + 0.1).sector, 1);
+  }
+});
+test("consistent display marks, constructor changes and high resolution profile files", () => {
+  const logos = require("../site/standings/team-logos.js");
+  for (const team of [
+    "ferrari",
+    "mclaren",
+    "red-bull",
+    "mercedes",
+    "haas",
+    "williams",
+  ])
+    assert.equal(
+      logos.display(team, 2016).display_url,
+      logos.display(team, 2026).display_url,
+    );
+  assert.equal(logos.display("kick-sauber", 2024).year, 2025);
+  assert.equal(logos.display("kick-sauber", 2025).id, "sauber");
+  assert.equal(logos.display("audi", 2026).id, "audi");
+  for (let y = 2021; y <= 2026; y++) {
+    for (const row of Object.values(JSON.parse(file("grid/" + y + ".json")))) {
+      assert.match(row[3], /^portraits\/[A-Z]+-[a-f0-9]+\.webp$/);
+      const image = fs.readFileSync(
+        path.join(__dirname, "../site/grid", row[3]),
+      );
+      assert.equal(image.toString("ascii", 8, 12), "WEBP");
+    }
+  }
+});

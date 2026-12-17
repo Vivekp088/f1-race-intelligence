@@ -89,7 +89,7 @@
     const mark=node("span","standings-identity-mark");
     mark.style.setProperty("--identity-color",teamColor(id));
     mark.setAttribute("aria-hidden","true");
-    const record=window.F1TeamLogos?.get?.(id,selectedYear);
+    const record=window.F1TeamLogos?.display?.(id,selectedYear) || window.F1TeamLogos?.get?.(id,selectedYear);
     if(!record){
       // Never pretend an initials badge is the real team's historic identity.
       mark.classList.add("logo-unavailable");
@@ -97,6 +97,7 @@
       return mark;
     }
     mark.classList.add("logo-slot","logo-wide");
+    if(record.id==="alphatauri")mark.classList.add("logo-contrast");
     // Use the authentic full-color mark in both themes, never the artificial
     // white/black replacement when the default original contains team colors.
     const image=node("img","standings-team-logo");
@@ -130,7 +131,8 @@
     const list=$("logo-source-list");
     if(!list || !window.F1TeamLogos) return;
     list.replaceChildren();
-    for(const record of window.F1TeamLogos.sources(selectedYear)){
+    for(const source of window.F1TeamLogos.sources(selectedYear)){
+      const record=window.F1TeamLogos.display?.(source.id,selectedYear)||source;
       const li=node("li");
       const a=node("a","",record.label+" · "+record.year+" · "+record.format);
       a.href=record.archive_url;

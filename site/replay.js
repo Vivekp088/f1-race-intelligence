@@ -1,354 +1,858 @@
-const $ = (id) => document.getElementById(id),
-  q = new URLSearchParams(location.search);
-const colors = ["#ff4a42", "#ffffff", "#55d6ff", "#ffce55", "#c793ff"];
-let data,
-  frame,
-  worker,
-  span,
-  markers,
-  trace,
-  started,
-  elapsed,
-  race,
-  revision = 0;
-const picks = ["a", "b", "c", "d", "e"].map($);
-function stop() {
-  cancelAnimationFrame(frame);
-  frame = null;
-  $("play").textContent = "Play";
-}
-const initial =
-  Archive.races.find((r) => r.id === +q.get("session")) ||
-  Archive.races.find((r) => r.year === 2025 && r.country === q.get("race")) ||
-  Archive.races.at(-1);
-const requested = q.get("drivers")?.split(",") || [q.get("a"), q.get("b")];
-function chosen() {
-  return picks.map((s) => s.value).filter(Boolean);
-}
-function change() {
-  revision++;
-  stop();
-  worker?.terminate();
-  $("load").disabled = false;
-  $("intro").hidden = false;
-  $("broadcast").hidden = true;
-  $("note").textContent =
-    "Choose up to five drivers. Recorded telemetry loads from OpenF1.";
-  $("more").href = Archive.link(
-    race,
-    chosen().slice(0, 2),
-    "moment-heading",
-    +$("lap").value,
-  );
-}
-Archive.bind(
-  $("year"),
-  $("race"),
-  (r) => {
-    const first = !race;
-    race = r;
-    for (const [i, s] of picks.entries()) {
-      s.replaceChildren();
-      if (i) s.add(new Option("—", ""));
-      for (const [code] of r.drivers) s.add(new Option(code, code));
-      s.value =
-        first && r.drivers.some((x) => x[0] === requested[i])
-          ? requested[i]
-          : i === 0 || (i === 1 && !(first && q.has("drivers")))
-            ? r.drivers[i][0]
-            : "";
-    }
-    $("lap").max = r.laps;
-    $("lap").value = Math.max(
-      1,
-      Math.min(
-        r.laps,
-        first && Number.isInteger(+q.get("lap")) && +q.get("lap") > 0
-          ? +q.get("lap")
-          : Math.min(24, r.laps),
-      ),
-    );
-    $("outline").textContent = r.city;
-    $("length").textContent =
-      r.year + "  /  ROUND " + r.round + "  /  " + r.laps + " LAPS";
-    change();
-  },
-  initial,
-);
-picks.concat($("lap")).forEach((el) => (el.oninput = change));
-$("line").onsubmit = async (e) => {
-  e.preventDefault();
-  change();
-  const codes = chosen(),
-    lap = +$("lap").value,
-    token = revision;
-  if (!codes.length || new Set(codes).size !== codes.length) {
-    $("note").textContent = "Select different drivers.";
-    return;
-  }
-  const hash = location.hash;
-  history.replaceState(
-    null,
-    "",
-    "?" +
-      new URLSearchParams({ session: race.id, lap, drivers: codes.join(",") }) +
-      hash,
-  );
-  $("load").disabled = true;
-  $("note").textContent = "Reading lap times…";
-  const pack = await Archive.snapshot(race);
-  if (token !== revision) return;
-  let w;
-  try {
-    w = worker = new Worker("telemetry.js");
-  } catch {
-    $("load").disabled = false;
-    $("note").textContent = "Replay needs Web Workers enabled.";
-    return;
-  }
-  function finish(msg) {
-    if (token !== revision) return;
-    $("load").disabled = false;
-    $("note").textContent = msg;
-    w.terminate();
-  }
-  w.onerror = () =>
-    finish("Replay worker unavailable. Reload this page to retry.");
-  w.onmessage = ({ data: d }) => {
-    if (token !== revision) return;
-    if (d.progress) {
-      $("note").textContent = d.progress;
-      return;
-    }
-    if (d.error) return finish(d.error);
-    data = d.result;
-    span = Math.max(...data.map((x) => x.duration));
-    $("cursor").max = span;
-    $("intro").hidden = true;
-    $("broadcast").hidden = false;
-    finish(
-      Archive.label(race) +
-        " · Lap " +
-        lap +
-        " · " +
-        data.length +
-        " of " +
-        codes.length +
-        " traces" +
-        (data.some((x) => !x.locations.length)
-          ? " · Some positions unavailable"
-          : "") +
-        (d.warnings.length ? " · " + d.warnings.join(" · ") : ""),
-    );
-    prepare();
-    paint(Math.min(span, Math.max(...data.map((d) => d.samples[0].t))));
-    $("rubber").replaceChildren();
-    for (const [code, num] of race.drivers.filter((v) =>
-      codes.includes(v[0]),
-    )) {
-      const row = document.createElement("div"),
-        title = document.createElement("b");
-      title.textContent = code;
-      row.append(title);
-      const runs = d.stints
-        .filter((s) => +s.driver_number === num && s.lap_start && s.lap_end)
-        .sort((a, b) => a.lap_start - b.lap_start);
-      if (!runs.length) row.append("Stints unavailable");
-      for (const s of runs) {
-        const el = document.createElement("span");
-        el.textContent =
-          (s.compound || "Unknown") + " · L" + s.lap_start + "–" + s.lap_end;
-        el.style.flexGrow = Math.max(1, s.lap_end - s.lap_start + 1);
-        el.classList.toggle("active", lap >= s.lap_start && lap <= s.lap_end);
-        row.append(el);
-      }
-      $("rubber").append(row);
-    }
-    if (hash === "#pace") $("pace").scrollIntoView({ block: "center" });
-  };
-  w.postMessage({
-    session_key: race.id,
-    lap,
-    cars: codes.map((c) => race.drivers.find((v) => v[0] === c).slice(0, 2)),
-    laps: pack?.laps.filter((x) => x.lap_number === lap),
-    stints: pack?.stints,
-  });
-};
-function prepare() {
-  const svg = $("track"),
-    points = data.flatMap((x) => x.locations);
-  svg.replaceChildren();
-  const add = (tag, attrs) => {
-    const n = document.createElementNS(svg.namespaceURI, tag);
-    for (const k in attrs) n.setAttribute(k, attrs[k]);
-    svg.append(n);
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id),
+    q = new URLSearchParams(location.search);
+  const colors = ["#ff5148", "#f8f8ff", "#46d8ff", "#ffcc47", "#c597ff"];
+  const picks = ["a", "b", "c", "d", "e"].map($);
+  const chosen = () => picks.map((p) => p.value).filter(Boolean);
+  const initial =
+    Archive.races.find((r) => r.id === +q.get("session")) ||
+    Archive.races.find((r) => r.year === 2025 && r.country === q.get("race")) ||
+    Archive.races.at(-1);
+  const requested = q.get("drivers")?.split(",") || [q.get("a"), q.get("b")];
+  const el = (tag, text) => {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
     return n;
   };
-  const bounds = (k) => [
-    Math.min(...points.map((p) => p[k])),
-    Math.max(...points.map((p) => p[k])),
-  ];
-  const [x0, x1] = bounds("x"),
-    [y0, y1] = bounds("y"),
-    s = Math.min(490 / Math.max(1, x1 - x0), 360 / Math.max(1, y1 - y0));
-  for (const d of data) {
-    d.locations.forEach((p) => {
-      p.u = 280 + (p.x - (x0 + x1) / 2) * s;
-      p.v = 210 - (p.y - (y0 + y1) / 2) * s;
-    });
-    add("path", {
-      d: d.locations
-        .map(
-          (p, i) =>
-            (!i || p.t - d.locations[i - 1].t > 1 ? "M" : "L") +
-            p.u +
-            " " +
-            p.v,
-        )
-        .join(" "),
-      fill: "none",
-      stroke: "#8795ab",
-      "stroke-width": 5,
-    });
+  const pad = (n) => String(n).padStart(2, "0");
+  const clock = (t) =>
+    Math.floor(t / 60) +
+    ":" +
+    pad(Math.floor(t % 60)) +
+    "." +
+    Math.floor((t * 10) % 10);
+  const clamp = Ghost.clamp;
+  let race,
+    layout,
+    curves,
+    seq = 0,
+    frame,
+    worker,
+    elapsed,
+    stamp,
+    span,
+    data,
+    model,
+    pack,
+    track,
+    series,
+    mode = q.get("mode") === "ghost",
+    lastSingle = 24,
+    range = [1, 0],
+    ready = false;
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = null;
+    $("play").textContent = "Play";
   }
-  if (!points.length)
-    add("text", {
-      x: 280,
-      y: 210,
-      fill: "white",
-      "text-anchor": "middle",
-    }).textContent = "No recorded positions";
-  markers = colors
-    .slice(0, data.length)
-    .map((fill) =>
-      add("circle", { r: 10, fill, stroke: "#151922", "stroke-width": 3 }),
+  function change() {
+    seq++;
+    stop();
+    worker?.terminate();
+    ready = false;
+    $("load").disabled = false;
+    $("intro").hidden = false;
+    $("broadcast").hidden = true;
+    $("note").textContent =
+      Archive.label(race) +
+      " · " +
+      race.laps +
+      " laps" +
+      (race.sprint ? " · Sprint weekend" : "");
+    $("prompt").textContent = mode
+      ? "Race the full distance."
+      : "Who brakes later?";
+    $("hint").textContent = mode
+      ? "Pick two to five drivers. Keep the full distance or set your first and last lap."
+      : "Select up to five drivers. Yas Marina 2026 lap 24 has five saved traces. Other laps use OpenF1.";
+    $("more").href = Archive.link(
+      race,
+      chosen().slice(0, 2),
+      "moment-heading",
+      +$("lap").value,
     );
-  $("drivers").replaceChildren(
-    ...data.map((d, i) => {
-      const n = document.createElement("section");
-      n.style.setProperty("--car", colors[i]);
-      n.innerHTML =
-        '<b></b><strong></strong><meter aria-label="Speed" min="0" max="400"></meter><label>Throttle <output></output><meter aria-label="Throttle" min="0" max="100"></meter></label><span></span><small></small>';
-      n.querySelector("b").textContent =
-        d.code + "  /  " + d.duration.toFixed(3) + " s";
-      return n;
-    }),
+  }
+  function configure() {
+    $("single").setAttribute("aria-pressed", !mode);
+    $("ghost").setAttribute("aria-pressed", mode);
+    $("line").classList.toggle("multi", mode);
+    $("last").hidden = $("whole").hidden = $("to").disabled = !mode;
+    $("lapLabel").textContent = mode ? "From lap" : "Lap";
+    $("lap").value = mode ? range[0] : lastSingle;
+    $("to").value = range[1];
+    $("load").textContent = mode ? "Load race →" : "Load lap →";
+    $("speed").replaceChildren();
+    for (const x of mode
+      ? [1, 5, 10, 25, 50, 100]
+      : [0.25, 0.5, 1, 2, 3, 5, 10])
+      $("speed").add(new Option(x + "×", x));
+    $("speed").value = mode ? "25" : "1";
+    change();
+  }
+  function switchTo(next) {
+    if (mode === next) return;
+    if (mode) range = [+$("lap").value || 1, +$("to").value || race.laps];
+    else lastSingle = +$("lap").value || 1;
+    mode = next;
+    if (mode && chosen().length === 1)
+      picks[1].value = race.drivers.find((x) => x[0] !== picks[0].value)[0];
+    configure();
+    if ($("line").checkValidity()) $("line").requestSubmit();
+  }
+  $("single").onclick = () => switchTo(false);
+  $("ghost").onclick = () => switchTo(true);
+  $("whole").onclick = () => {
+    $("lap").value = 1;
+    $("to").value = race.laps;
+    $("line").requestSubmit();
+  };
+  Archive.bind(
+    $("year"),
+    $("race"),
+    (r) => {
+      const first = !race;
+      race = r;
+      const index = Ghost.keys.indexOf(r.key);
+      layout = [...window.lapLayouts, ...window.archiveLayouts][index];
+      curves = window.sectorCurves[index + 1];
+      for (const [i, s] of picks.entries()) {
+        s.replaceChildren();
+        if (i) s.add(new Option("—", ""));
+        for (const [code] of r.drivers) {
+          const opt = new Option(code, code);
+          opt.title = window.driverNames[code] || code;
+          s.add(opt);
+        }
+        s.value =
+          first && r.drivers.some((x) => x[0] === requested[i])
+            ? requested[i]
+            : i === 0 || (i === 1 && !(first && q.has("drivers")))
+              ? r.drivers[i][0]
+              : "";
+      }
+      $("lap").max = $("to").max = r.laps;
+      const bound = (n) => Math.max(1, Math.min(n, r.laps));
+      lastSingle = bound(
+        first && !mode && Number.isInteger(+q.get("lap")) && +q.get("lap") > 0
+          ? +q.get("lap")
+          : 24,
+      );
+      range =
+        first && mode
+          ? [bound(+q.get("lap") || 1), bound(+q.get("to") || r.laps)]
+          : [1, r.laps];
+      configure();
+    },
+    initial,
   );
-  const sorted = [...data].sort((a, b) => a.duration - b.duration);
-  $("delta").textContent = sorted
-    .map(
-      (d, i) =>
-        d.code +
-        " " +
-        (i
-          ? "+" + (d.duration - sorted[0].duration).toFixed(3)
-          : d.duration.toFixed(3)) +
-        " s",
-    )
-    .join("  ·  ");
-  trace = document.createElement("canvas");
-  trace.width = 1000;
-  trace.height = 370;
-  const ctx = trace.getContext("2d");
-  ctx.font = "22px monospace";
-  for (let n = 0; n <= 400; n += 100) {
-    ctx.fillStyle = "#394456";
-    ctx.fillRect(60, 325 - n * 0.75, 920, 1);
-    ctx.fillStyle = "#b9c4d8";
-    ctx.fillText(n, 4, 332 - n * 0.75);
+  picks.concat($("lap"), $("to")).forEach((n) => (n.oninput = change));
+  function share(t) {
+    const args = new URLSearchParams({
+      session: race.id,
+      drivers: chosen().join(","),
+      lap: $("lap").value,
+    });
+    if (mode) {
+      args.set("mode", "ghost");
+      args.set("to", $("to").value);
+    }
+    if (t > 0) args.set("t", t.toFixed(2));
+    return "?" + args + location.hash;
   }
-  for (let i = 0; i <= 4; i++)
-    ctx.fillText(((span * i) / 4).toFixed(1), 60 + i * 214, 360);
-  data.forEach((d, i) => {
-    ctx.strokeStyle = colors[i];
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    d.samples.forEach((p, j) =>
-      ctx[!j || p.t - d.samples[j - 1].t > 1 ? "moveTo" : "lineTo"](
-        60 + (920 * p.t) / span,
-        325 - 0.75 * p.speed,
-      ),
-    );
-    ctx.stroke();
-  });
-}
-function paint(t) {
-  $("cursor").value = t;
-  $("clock").textContent = t.toFixed(2) + " s";
-  const ctx = $("pace").getContext("2d");
-  ctx.clearRect(0, 0, 1000, 370);
-  ctx.drawImage(trace, 0, 0);
-  ctx.fillStyle = "white";
-  ctx.fillRect(60 + (920 * t) / span, 15, 3, 310);
-  data.forEach((d, i) => {
-    const at = (rows) => {
-      const p = rows.findLast((x) => x.t <= t);
-      return p && t <= d.duration && t - p.t <= 1 ? p : null;
+  let seek = Number.isFinite(+q.get("t")) ? +q.get("t") : 0;
+  $("line").onsubmit = async (e) => {
+    e.preventDefault();
+    change();
+    const codes = chosen(),
+      lap = +$("lap").value,
+      id = seq,
+      offset = seek;
+    seek = 0;
+    if (new Set(codes).size !== codes.length || codes.length < (mode ? 2 : 1)) {
+      $("note").textContent = mode
+        ? "Pick two to five different drivers."
+        : "Pick different drivers.";
+      return;
+    }
+    $("load").disabled = true;
+    $("note").textContent = "Reading archived timing…";
+    const saved = await Archive.snapshot(race);
+    if (id !== seq) return;
+    pack = saved;
+    const fail = (msg) => {
+      if (id === seq) {
+        $("note").textContent = msg;
+        $("load").disabled = false;
+        worker?.terminate();
+      }
     };
-    const p = at(d.samples),
-      loc = at(d.locations),
-      panel = $("drivers").children[i];
-    panel.querySelector("strong").textContent = p
-      ? p.speed + " km/h"
-      : t > d.duration
-        ? "Finish"
-        : "—";
-    const [speed, pedal] = panel.querySelectorAll("meter");
-    speed.value = p?.speed ?? 0;
-    pedal.value = p?.throttle ?? 0;
-    panel.querySelector("output").textContent =
-      p?.throttle == null ? "—" : p.throttle + "%";
-    panel.querySelector("span").textContent =
-      "G " +
-      (p?.n_gear ?? "—") +
-      " · Brake " +
-      (p?.brake == null ? "—" : p.brake ? "ON" : "off");
-    panel.classList.toggle("braking", !!p?.brake);
-    panel.querySelector("small").textContent =
-      (p?.rpm ?? "—") +
-      " rpm · " +
-      (race.year < 2026 && p?.drs != null
-        ? "DRS " + ([10, 12, 14].includes(p.drs) ? "on" : "off")
-        : "Boost N/A");
-    markers[i].setAttribute("visibility", loc ? "visible" : "hidden");
-    if (loc) {
-      markers[i].setAttribute("cx", loc.u);
-      markers[i].setAttribute("cy", loc.v);
+    function show(message) {
+      if (id !== seq) return;
+      try {
+        $("intro").hidden = true;
+        $("broadcast").hidden = false;
+        $("load").disabled = false;
+        $("cursor").max = span;
+        $("moments").hidden = !mode;
+        $("note").textContent = Archive.label(race) + "  /  " + message;
+        $("chart").textContent = mode ? "Lap times" : "Speed traces";
+        $("unit").textContent = mode ? "SECONDS / LAP" : "KM/H / SECONDS";
+        $("board").textContent = mode ? "Race order" : "Driver telemetry";
+        $("method").textContent = mode
+          ? "Shared race clock. Positions between sector crossings and pit routes are reconstructed from timing and a reference lap. Order is among your cars. Gaps use the last shared lap line, before penalties. Blank intervals indicate missing timing."
+          : "Laps start together. Speed, throttle, brake, gear and RPM use recorded samples. Markers follow integrated speed on the reference circuit, aligned to sector splits. Missing samples over one second stay blank. Boost is unavailable.";
+        prepare();
+        ready = true;
+        // Show all available readings on first load, even when samples start a fraction late.
+        const start = !mode && !offset ? Math.max(...data.map(d => d.samples[0].t)) : offset;
+        paint(Math.min(span, Math.max(0, start)));
+        history.replaceState(null, "", share(offset));
+        if (location.hash === "#pace")
+          $("pace").scrollIntoView({ block: "center" });
+      } catch (err) {
+        fail(err.message);
+        console.error(err);
+      }
+    }
+    if (mode) {
+      try {
+        model = Ghost.build(
+          race,
+          pack,
+          codes,
+          lap,
+          +$("to").value,
+          layout,
+          window.openingLaps,
+        );
+        data = model.cars;
+        span = model.span;
+        show(
+          "Laps " +
+            lap +
+            "–" +
+            $("to").value +
+            " · " +
+            data.length +
+            " cars · Timing reconstruction" +
+            (model.missing.length
+              ? " · No completed laps for " + model.missing.join(", ")
+              : ""),
+        );
+      } catch (err) {
+        fail(err.message);
+      }
+      return;
+    }
+    let w;
+    try {
+      w = worker = new Worker("telemetry.js");
+    } catch {
+      return fail("Enable Web Workers to load telemetry.");
+    }
+    w.onerror = () => fail("Telemetry worker unavailable. Retry the lap.");
+    w.onmessage = ({ data: d }) => {
+      if (id !== seq) return;
+      if (d.progress) {
+        $("note").textContent = d.progress;
+        return;
+      }
+      if (d.error) return fail(d.error);
+      w.terminate();
+      data = d.result;
+      span = Math.max(...data.map((x) => x.duration));
+      pack = { ...saved, stints: d.stints };
+      for (const car of data) {
+        car.num = race.drivers.find((x) => x[0] === car.code)[1];
+        const rows =
+          pack.laps?.filter((r) => r.driver_number === car.num) || [];
+        const row = rows.find((r) => r.lap_number === lap);
+        car.single = {
+          n: lap,
+          cuts: Ghost.splits(row, car.duration, layout),
+          out: row?.is_pit_out_lap,
+          into: rows.some((r) => r.lap_number === lap + 1 && r.is_pit_out_lap),
+        };
+        car.distance = [0];
+        for (let i = 1; i < car.samples.length; i++) {
+          const a = car.samples[i - 1],
+            b = car.samples[i];
+          car.distance.push(
+            car.distance.at(-1) + ((b.t - a.t) * (a.speed + b.speed)) / 7.2,
+          );
+        }
+        car.anchors = car.single.cuts.map((t) => distanceAt(car, t));
+      }
+      show(
+        "Lap " +
+          lap +
+          " · " +
+          data.length +
+          " of " +
+          codes.length +
+          " traces" +
+          (d.warnings.length ? " · " + d.warnings.join(" · ") : ""),
+      );
+    };
+    w.postMessage({
+      session_key: race.id,
+      lap,
+      cars: codes.map((c) => race.drivers.find((v) => v[0] === c).slice(0, 2)),
+      laps: pack?.laps.filter((x) => x.lap_number === lap),
+      stints: pack?.stints,
+      skipLocations: true,
+    });
+  };
+  function indexAt(list, t) {
+    let l = 0,
+      h = list.length;
+    while (l < h) {
+      const mid = (l + h) >> 1;
+      if (list[mid].t <= t) l = mid + 1;
+      else h = mid;
+    }
+    return l - 1;
+  }
+  function distanceAt(d, t) {
+    const j = indexAt(d.samples, t),
+      a = d.samples[j],
+      b = d.samples[j + 1];
+    if (!a) return 0;
+    if (!b) return d.distance.at(-1);
+    return (
+      d.distance[j] +
+      (d.distance[j + 1] - d.distance[j]) * clamp((t - a.t) / (b.t - a.t))
+    );
+  }
+  // Cache the track geometry once so seeking and five-car playback avoid SVG layout work.
+  function makePath(path) {
+    const len = path.getTotalLength(),
+      points = Array.from({ length: 901 }, (_, i) =>
+        path.getPointAtLength((i * len) / 900),
+      );
+    function at(f) {
+      const k = clamp(f) * 900,
+        i = Math.min(899, Math.floor(k)),
+        a = points[i],
+        b = points[i + 1];
+      return { x: a.x + (b.x - a.x) * (k - i), y: a.y + (b.y - a.y) * (k - i) };
+    }
+    function nearest(p) {
+      let best = Infinity,
+        f = 0;
+      points.forEach((q, i) => {
+        const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
+        if (d < best) {
+          best = d;
+          f = i / 900;
+        }
+      });
+      return f;
+    }
+    return { at, nearest };
+  }
+  function prepare() {
+    const map = $("map");
+    map.replaceChildren();
+    window.drawRacingLine(map, layout);
+    track = map.firstElementChild;
+    track.id = "track";
+    map.setAttribute(
+      "aria-label",
+      race.city +
+        " · " +
+        layout.turns.length +
+        " labelled bends · " +
+        data.map((d) => d.code).join(", "),
+    );
+    $("ref").textContent =
+      layout.year + " layout · " + layout.turns.length + " bends";
+    const paths = [
+      ...track.querySelectorAll("g:first-child>path:not([stroke-width])"),
+    ].map(makePath);
+    const pit = makePath(track.querySelector(".pitLayer path"));
+    const enter = paths[2].nearest(pit.at(0)),
+      exit = paths[0].nearest(pit.at(1));
+    const line = pit.nearest(paths[0].at(0));
+    const mix = (a, b, f) => ({
+      x: a.x + (b.x - a.x) * f,
+      y: a.y + (b.y - a.y) * f,
+    });
+    function locate(lap, k, f) {
+      if (lap.into && k === 2 && f > enter) {
+        const r = (f - enter) / Math.max(0.001, 1 - enter);
+        return mix(paths[2].at(enter), pit.at(line * r), clamp(r * 8));
+      }
+      if (lap.out && k === 0 && f < exit) {
+        const r = f / Math.max(0.001, exit);
+        return mix(
+          pit.at(line + (1 - line) * r),
+          paths[0].at(exit),
+          clamp((r - 0.875) * 8),
+        );
+      }
+      return paths[k].at(f);
+    }
+    function add(tag, attrs) {
+      const n = document.createElementNS(track.namespaceURI, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      track.append(n);
+      return n;
+    }
+    $("follow").replaceChildren(new Option("Full track", ""));
+    $("drivers").replaceChildren();
+    $("rubber").replaceChildren();
+    for (const [i, d] of data.entries()) {
+      d.locate = locate;
+      d.color = colors[chosen().indexOf(d.code)];
+      d.trail = add("polyline", {
+        stroke: d.color,
+        "stroke-width": 7,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      });
+      d.dot = add("circle", {
+        r: 7,
+        fill: d.color,
+        stroke: "#050505",
+        "stroke-width": 2.5,
+      });
+      $("follow").add(new Option(d.code, d.code));
+      const panel = (d.panel = el("div"));
+      panel.className = "car";
+      panel.style.setProperty("--car", d.color);
+      panel.append(
+        el("b", d.code),
+        el("span"),
+        el("strong"),
+        el("small"),
+        el("i"),
+      );
+      $("drivers").append(panel);
+      const row = el("div"),
+        runs = el("div");
+      row.className = "rubberRow";
+      runs.className = "runs";
+      const label = el("b", d.code);
+      label.style.color = d.color;
+      row.append(label, runs);
+      d.runs = (pack.stints || [])
+        .filter((s) => s.driver_number === d.num && s.lap_start && s.lap_end)
+        .sort((a, b) => a.lap_start - b.lap_start);
+      for (const s of d.runs) {
+        const btn = el(
+          "button",
+          (s.compound || "Unknown") + " · " + s.lap_start + "–" + s.lap_end,
+        );
+        btn.style.flexGrow = Math.max(1, s.lap_end - s.lap_start + 1);
+        btn.style.setProperty(
+          "--tyre",
+          {
+            SOFT: "#ff413a",
+            MEDIUM: "#ffcf35",
+            HARD: "#fff",
+            INTERMEDIATE: "#3ad581",
+            WET: "#57afff",
+          }[s.compound] || "#aaa",
+        );
+        const lap =
+          mode && d.laps.find((l) => l.n >= s.lap_start && l.n <= s.lap_end);
+        btn.disabled = mode && !lap;
+        btn.onclick = () => {
+          if (mode) go(lap.start - model.start);
+          else {
+            $("lap").value = s.lap_start;
+            $("line").requestSubmit();
+          }
+        };
+        btn.title = mode ? "Seek to stint" : "Load first lap of stint";
+        runs.append(btn);
+      }
+      if (!d.runs.length) runs.textContent = "No recorded stints";
+      d.buttons = runs.children;
+      $("rubber").append(row);
+    }
+    if (mode) moments();
+    graph();
+  }
+  function moments() {
+    $("jump").replaceChildren(
+      ...model.marks.map((m) => new Option("Lap " + m.n, m.t)),
+    );
+    $("jump").onchange = () => go(+$("jump").value);
+    $("finish").onclick = () => go(model.marks.at(-1).t);
+    let battle = 0,
+      pit = 0;
+    const set = (id, event, label, fn) => {
+      $(id).hidden = !event;
+      if (event) {
+        $(id).textContent = label;
+        $(id).onclick = fn;
+      }
+    };
+    const update = () => {
+      const b = model.battles[battle],
+        s = model.stops[pit];
+      set(
+        "fight",
+        b,
+        (battle ? "Next battle" : "Closest battle") +
+          " · L" +
+          b?.n +
+          " · " +
+          b?.gap.toFixed(3) +
+          " s",
+        () => {
+          go(b.t);
+          $("speed").value = "1";
+          $("follow").value = b.pair.split(" / ")[0];
+          paint(elapsed);
+          battle = (battle + 1) % model.battles.length;
+          update();
+          $("note").textContent =
+            b.pair +
+            " · Lap " +
+            b.n +
+            " · " +
+            b.gap.toFixed(3) +
+            " s at the line · Play at 1×";
+        },
+      );
+      set("stops", s, "Pit window · " + s?.code + " L" + s?.n, () => {
+        go(s.t);
+        $("follow").value = s.code;
+        paint(elapsed);
+        pit = (pit + 1) % model.stops.length;
+        update();
+      });
+    };
+    update();
+  }
+  function graph() {
+    series = el("canvas");
+    series.width = 1000;
+    series.height = 370;
+    const ctx = series.getContext("2d");
+    const durations = mode
+      ? data
+          .flatMap((c) => c.laps.map((l) => l.end - l.start))
+          .sort((a, b) => a - b)
+      : [];
+    const lo = mode ? Math.floor(durations[0] - 2) : 0;
+    const hi = mode
+      ? Math.ceil(durations[Math.floor(durations.length * 0.95)] + 3)
+      : 400;
+    ctx.font = "25px Inter,sans-serif";
+    ctx.fillStyle = "#aaaab4";
+    for (let j = 0; j < 5; j++) {
+      const y = 317 - 71 * j;
+      ctx.fillStyle = "#35353a";
+      ctx.fillRect(80, y, 895, 2);
+      ctx.fillStyle = "#c2c2cb";
+      ctx.fillText(Math.round(lo + ((hi - lo) * j) / 4), 6, y + 7);
+    }
+    const start = mode ? model.marks[0].n : 0,
+      last = mode ? model.marks.at(-1).n : span;
+    const x = (t) => 80 + (895 * (t - start)) / Math.max(1, last - start);
+    const y = (v) => 317 - clamp((v - lo) / (hi - lo)) * 284;
+    for (let i = 0; i <= 4; i++) {
+      const t = start + ((last - start) * i) / 4;
+      if (mode && !Number.isInteger(t) && last - start < 4) continue;
+      ctx.fillText(
+        mode ? "L" + Math.round(t) : t.toFixed(1),
+        70 + 209 * i,
+        358,
+      );
+    }
+    for (const d of data) {
+      ctx.strokeStyle = ctx.fillStyle = d.color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      if (mode) {
+        d.laps.forEach((l, j) => {
+          const v = l.end - l.start;
+          ctx[j && d.laps[j - 1].n === l.n - 1 ? "lineTo" : "moveTo"](
+            x(l.n),
+            y(v),
+          );
+          if (v > hi || d.laps.length === 1)
+            ctx.fillRect(x(l.n) - 5, y(v) - 5, 10, 10);
+        });
+      } else
+        d.samples.forEach((p, j) =>
+          ctx[j && p.t - d.samples[j - 1].t <= 1 ? "lineTo" : "moveTo"](
+            x(p.t),
+            y(p.speed),
+          ),
+        );
+      ctx.stroke();
+    }
+    $("delta").textContent = mode
+      ? "Select a lap on the chart to jump there. Squares on the top edge mark long laps above the scale."
+      : data
+          .slice()
+          .sort((a, b) => a.duration - b.duration)
+          .map((d) => d.code + " " + d.duration.toFixed(3) + " s")
+          .join("  ·  ");
+    $("pace").onclick = (e) => {
+      const ratio = clamp(
+        ((e.offsetX / $("pace").clientWidth) * 1000 - 80) / 895,
+      );
+      if (!mode) return go(span * ratio);
+      const n = start + ratio * (last - start);
+      go(
+        model.marks.reduce((a, b) =>
+          Math.abs(a.n - n) < Math.abs(b.n - n) ? a : b,
+        ).t,
+      );
+    };
+  }
+  function position(d, t) {
+    if (mode) {
+      const state = Ghost.state(d, model.start + t);
+      if (!state.lap) {
+        if (state.label === "Finish" && Math.abs(model.start + t - d.end) < 0.1)
+          state.point = d.locate(d.laps.at(-1), 2, 1);
+        return state;
+      }
+      const k = state.sector,
+        z = state.f * 40,
+        i = Math.min(39, Math.floor(z)),
+        curve = curves[k];
+      const f = (curve[i] + (curve[i + 1] - curve[i]) * (z - i)) / 10000;
+      return { ...state, point: d.locate(state.lap, k, f) };
+    }
+    if (t > d.duration) return { label: "Finish" };
+    const sample = d.samples[indexAt(d.samples, t)];
+    if (!sample || t - sample.t > 1) return { label: "—" };
+    const lap = d.single,
+      k = t < lap.cuts[1] ? 0 : t < lap.cuts[2] ? 1 : 2;
+    const f = clamp(
+      (distanceAt(d, t) - d.anchors[k]) /
+        Math.max(0.01, d.anchors[k + 1] - d.anchors[k]),
+    );
+    return { lap, sector: k, f, point: d.locate(lap, k, f), sample };
+  }
+  function paint(t) {
+    elapsed = t;
+    $("cursor").value = t;
+    $("clock").textContent = mode ? clock(t) : t.toFixed(2) + " s";
+    const focus = $("follow").value,
+      all = data.map((d) => ({ d, ...position(d, t) }));
+    const sorted = mode
+      ? [...all].sort((a, b) => progress(b) - progress(a))
+      : all;
+    function progress(s) {
+      if (s.lap) return s.lap.n - 1 + (s.sector + s.f) / 3;
+      if (s.label === "Finish") return 1000 - (s.d.end - model.start) / 1e5;
+      return -1;
+    }
+    let lead = sorted[0].d;
+    const m = mode && model.marks.findLastIndex((x) => x.t <= t + 0.00001);
+    if (mode) {
+      const resume = Math.min(...all.map((a) => a.resume || Infinity));
+      $("skip").hidden = !Number.isFinite(resume);
+      $("skip").onclick = () => go(Math.min(span, resume - model.start + 0.01));
+      $("jump").selectedIndex = Math.max(0, m);
+      $("prev").disabled = m <= 0;
+      $("next").disabled = m === model.marks.length - 1;
+      $("prev").onclick = () => go(model.marks[m - 1].t);
+      $("next").onclick = () => go(model.marks[m + 1].t);
+    }
+    $("position").textContent =
+      "LAP " +
+      (mode ? model.marks[Math.max(0, m)].n : $("lap").value) +
+      " / " +
+      race.laps;
+    const ctx = $("pace").getContext("2d");
+    ctx.clearRect(0, 0, 1000, 370);
+    ctx.drawImage(series, 0, 0);
+    ctx.fillStyle = "white";
+    ctx.fillRect(
+      80 +
+        895 *
+          (mode
+            ? (model.marks[Math.max(0, m)].n - model.marks[0].n) /
+              Math.max(1, model.marks.at(-1).n - model.marks[0].n)
+            : t / span),
+      20,
+      3,
+      302,
+    );
+    let camera;
+    sorted.forEach(({ d, lap, sector, f, point, sample, label }, i) => {
+      const p = d.panel;
+      p.style.order = i;
+      const [, mid, right, detail, bar] = p.children;
+      const tyre = d.runs.find(
+        (s) => lap && lap.n >= s.lap_start && lap.n <= s.lap_end,
+      );
+      if (mode) {
+        mid.textContent = lap ? "Lap " + lap.n + " · S" + (sector + 1) : "—";
+        const common = lap && lead.byLap.get(lap.n - 1),
+          previous = lap && d.byLap.get(lap.n - 1);
+        const gap =
+          common && previous && common.end <= model.start + t
+            ? previous.end - common.end
+            : null;
+        right.textContent =
+          label ||
+          (gap != null ? (gap >= 0 ? "+" : "") + gap.toFixed(3) + " s" : "—");
+        if (!i && lap) right.textContent = "Leader";
+        if (label === "Finish" && lead.end < d.end)
+          right.textContent = "+" + (d.end - lead.end).toFixed(3) + " s";
+        detail.textContent = lap
+          ? [
+              tyre?.compound || "Tyre unknown",
+              lap.out
+                ? "Out lap"
+                : lap.into
+                  ? "Pit in"
+                  : "Lap clock " +
+                    (model.start + t - lap.start).toFixed(1) +
+                    " s",
+            ].join(" · ")
+          : label === "Waiting" ? "First timed lap " + d.laps[0].n
+          : label === "Long interval" ? "Timing interrupted"
+          : "Last timed lap " + d.laps.at(-1).n;
+        bar.style.setProperty(
+          "--value",
+          lap ? ((sector + f) * 100) / 3 + "%" : "0%",
+        );
+      } else {
+        mid.textContent = sample
+          ? "S" + (sector + 1) + " · Gear " + (sample.n_gear ?? "—")
+          : "—";
+        right.textContent = sample ? sample.speed + " km/h" : label;
+        detail.textContent = sample
+          ? "Throttle " +
+            (sample.throttle ?? "—") +
+            "% · Brake " +
+            (sample.brake == null ? "—" : sample.brake ? "ON" : "off") +
+            " · " +
+            (sample.rpm ?? "—") +
+            " rpm" +
+            (race.year < 2026 && sample.drs != null
+              ? " · DRS " + ([10, 12, 14].includes(sample.drs) ? "on" : "off")
+              : "")
+          : "No active sample";
+        p.classList.toggle("braking", !!sample?.brake);
+        bar.style.setProperty("--value", (sample?.speed || 0) / 4 + "%");
+      }
+      d.runs.forEach((s, j) =>
+        d.buttons[j].classList.toggle(
+          "active",
+          mode
+            ? tyre === s
+            : +$("lap").value >= s.lap_start && +$("lap").value <= s.lap_end,
+        ),
+      );
+      const visible = !!point;
+      for (const n of [d.dot, d.trail])
+        n.setAttribute("visibility", visible ? "visible" : "hidden");
+      if (!visible) return;
+      if (d.code === focus) camera = point;
+      const trail = [];
+      for (let j = 13; j >= 1; j--) {
+        const before = position(d, t - j * 0.13).point;
+        if (before) trail.push(before.x + "," + before.y);
+      }
+      trail.push(point.x + "," + point.y);
+      d.trail.setAttribute("points", trail.join(" "));
+      d.trail.setAttribute("opacity", focus && focus !== d.code ? 0.35 : 0.9);
+      const near = all.filter(
+        (a) =>
+          a.point && Math.hypot(a.point.x - point.x, a.point.y - point.y) < 13,
+      );
+      const slot = near.findIndex((a) => a.d === d) - (near.length - 1) / 2;
+      if (!lap) {
+        d.dot.setAttribute("cx", point.x);
+        d.dot.setAttribute("cy", point.y);
+        if (d.code === focus) camera = point;
+        return;
+      }
+      const a = d.locate(lap, sector, Math.max(0, f - 0.02)),
+        b = d.locate(lap, sector, Math.min(1, f + 0.02));
+      const angle = Math.atan2(b.y - a.y, b.x - a.x);
+      d.dot.setAttribute("cx", point.x - Math.sin(angle) * slot * 12);
+      d.dot.setAttribute("cy", point.y + Math.cos(angle) * slot * 12);
+    });
+    const w = $("map").clientWidth < 600 ? 325 : 440,
+      h = w * 0.62;
+    track.setAttribute(
+      "viewBox",
+      camera
+        ? [camera.x - w / 2, camera.y - h / 2, w, h].join(" ")
+        : "0 0 1000 620",
+    );
+  }
+  function go(t) {
+    stop();
+    paint(Math.max(0, Math.min(span, t)));
+  }
+  function tick(now) {
+    const t = Math.min(
+      span,
+      elapsed + ((now - stamp) / 1000) * Number($("speed").value),
+    );
+    stamp = now;
+    paint(t);
+    if (t < span) frame = requestAnimationFrame(tick);
+    else stop();
+  }
+  $("play").onclick = () => {
+    if (frame) return stop();
+    if (elapsed >= span - 0.001) elapsed = 0;
+    stamp = performance.now();
+    $("play").textContent = "Pause";
+    const rect = $("mapPanel").getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > innerHeight)
+      $("mapPanel").scrollIntoView({ block: "start" });
+    frame = requestAnimationFrame(tick);
+  };
+  $("cursor").oninput = () => go(+$("cursor").value);
+  $("follow").onchange = () => paint(elapsed);
+  $("layers").onclick = (e) => {
+    if (!e.target.matches("button")) return;
+    for (const b of $("layers").children)
+      b.setAttribute("aria-pressed", b === e.target);
+    $("map").dataset.mode = e.target.textContent;
+  };
+  $("stripe").onchange = () =>
+    $("map").classList.toggle("noStart", !$("stripe").checked);
+  $("pit").onchange = () =>
+    $("map").classList.toggle("noPit", !$("pit").checked);
+  $("expand").onclick = () => {
+    const on = $("broadcast").classList.toggle("wide");
+    $("expand").setAttribute("aria-pressed", on);
+    $("expand").textContent = on ? "Restore ↙" : "Expand ⛶";
+    $("mapPanel").scrollIntoView({ block: "start" });
+  };
+  $("copy").onclick = async () => {
+    history.replaceState(null, "", share(elapsed));
+    try {
+      await navigator.clipboard.writeText(location.href);
+      $("note").textContent =
+        "Replay link copied with drivers and playback time.";
+    } catch {
+      $("note").textContent = location.href;
+    }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!ready || e.target.closest("button,input,select,a")) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      $("play").click();
+    }
+    if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
+      e.preventDefault();
+      go(elapsed + (e.key === "ArrowRight" ? 1 : -1) * (mode ? 10 : 1));
     }
   });
-}
-function tick(now) {
-  elapsed = Math.min(
-    span,
-    elapsed + ((now - started) / 1000) * Number($("speed").value),
-  );
-  started = now;
-  paint(elapsed);
-  if (elapsed < span) frame = requestAnimationFrame(tick);
-  else stop();
-}
-$("play").onclick = () => {
-  if (frame) return stop();
-  elapsed = +$("cursor").value;
-  if (elapsed >= span - 0.05) elapsed = 0;
-  started = performance.now();
-  $("play").textContent = "Pause";
-  frame = requestAnimationFrame(tick);
-};
-$("cursor").oninput = () => {
-  stop();
-  paint(+$("cursor").value);
-};
-$("copy").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(location.href);
-    $("note").textContent = "Lap link copied.";
-  } catch {
-    $("note").textContent = location.href;
-  }
-};
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stop();
-});
-if (location.hash === "#pace" || (q.has("drivers") && q.has("session")))
   $("line").requestSubmit();
+})();

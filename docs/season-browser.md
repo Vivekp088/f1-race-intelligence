@@ -22,7 +22,22 @@ To repack saved OpenF1 data, provide a directory of raw JSON responses named lap
 
 ## Replay
 
-Yas Marina 2026, lap 24, includes saved samples for VER, PIA, ANT, RUS and NOR. Other laps and drivers need provider coverage. The clock aligns each driver's recorded lap start. Missing samples over a second leave a blank reading. Brake is binary. OpenF1 does not report boost. The map uses location samples and does not interpolate vehicle positions.
+### Single lap
+
+Yas Marina 2026, lap 24, includes saved OpenF1 samples for VER, PIA, ANT, RUS and NOR. Other laps and drivers require OpenF1 coverage. Each driver's lap starts at zero. The worker returns speed, gear, RPM, throttle, brake and available DRS readings. Brake is binary. Boost is unavailable. Silences over one second blank the readings.
+
+The marker integrates the car's speed over time using the trapezoid rule, with distance rescaled at each available sector boundary. The speed chart and driver readings come from telemetry. A car's marker is a reconstruction on a reference lap.
+
+### Ghost race
+
+Choose two to five drivers and a first and last lap. The browser uses archived timestamps on one race clock. A late arrival at the first selected lap waits for its crossing. If a driver retires, the marker ends at the last completed lap. A race with fewer than two timed selections prompts a change of driver or lap range. The time in the shared link is seconds from the beginning of this selection.
+
+- Lap starts, durations, sector splits, pit-out flags and tyre stints come from OpenF1. The archive supplements incomplete or misordered opening records at [Suzuka and Monaco 2024](https://github.com/TracingInsights/2024) and [Miami 2025](https://github.com/TracingInsights/2025) with [opening laps](../site/assets/openings.js) from TracingInsights. The stored fields are driver number, lap number, UTC start in milliseconds, duration, three sector times in seconds and a pit-out flag. Suzuka's second lap uses the first lap's end to include the race interruption.
+- The renderer samples reference progress at 41 points per sector. If sector splits are missing it uses reference sector proportions. Pit-out flags identify the preceding in-lap. Movement through the pit lane uses reference geometry. Nearby dots are separated slightly for legibility. Positions and pit transit times between checkpoints are illustrative. Laps longer than 400 seconds have a skip option and no moving marker.
+- Order reflects the selected cars. Gaps are taken at the last common lap crossing before post-race penalties. Closest battle ranks pairs by absolute crossing gap and starts eight seconds before the first car crosses. This can include a close finish without an overtake. The lap-time graph limits the vertical range to keep slow laps from flattening the field. Squares mark clipped values.
+- [Reference geometry](../site/assets/reference.js) supplements the [circuit passports](circuit-passports.md) with Imola, Barcelona and Zandvoort from 2025 and Sepang from 2026. The Sepang feed wraps on the back straight. The timed path is aligned to the main straight and the pit path and bends are manually registered against the [circuit diagram](https://www.sepangcircuit.com/media/wysiwyg/pdf/Daily_Safety_Briefing.pdf#page=3). Historical track configurations may differ from the reference year.
+
+Use Space to play or pause away from form controls. The left and right arrows step one second in Single Lap or ten seconds in Ghost Race. Choose a tyre stint or click a chart to seek. Follow a driver with the camera selector.
 
 ## Power BI
 
