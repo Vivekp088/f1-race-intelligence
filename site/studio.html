@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101013" />
+    <title>Race Studio · Race Intelligence</title>
+    <meta
+      name="description"
+      content="Follow the field, try a pit call and find the lap that changed a race."
+    />
+    <meta
+      property="og:title"
+      content="Race Studio · Take the director’s seat"
+    />
+    <meta
+      property="og:image"
+      content="https://vivekp088.github.io/f1-race-intelligence/assets/mark.svg"
+    />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="manifest" href="studio.webmanifest" />
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <link rel="stylesheet" href="assets/studio.css" />
+    <script defer src="assets/catalogue.js"></script>
+    <script defer src="assets/archive.js"></script>
+    <script defer src="assets/snapshots.js"></script>
+    <script defer src="assets/layouts.js"></script>
+    <script defer src="assets/reference.js"></script>
+    <script defer src="assets/guide.js"></script>
+    <script defer src="assets/openings.js"></script>
+    <script defer src="assets/ghost.js"></script>
+    <script defer src="assets/earth.js"></script>
+    <script defer src="assets/circuits.js"></script>
+    <script defer src="assets/studio.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><img width="44" alt="" src="assets/mark.svg" /> RACE INTELLIGENCE</a
+      ><a href="replay.html" id="ghost">Telemetry ↗</a
+      ><button id="command">Jump ⌘K</button>
+    </header>
+    <main>
+      <div class="bar">
+        <h1>Race <em>Studio</em></h1>
+        <label>Archive<select id="race"></select></label
+        ><button id="bookmark">☆ Save</button><button id="share">Share</button
+        ><button id="pdf">Print</button>
+      </div>
+      <nav id="tabs" aria-label="Studio tools"></nav>
+      <div role="status" id="status">Loading saved timing…</div>
+      <section id="out"></section>
+      <footer>
+        Independent historical analysis ·
+        <a href="https://openf1.org/">OpenF1</a> ·
+        <a href="https://github.com/f1db/f1db">F1DB v2026.23.0</a> / CC BY 4.0 ·
+        TracingInsights · FastF1 · MultiViewer · Natural Earth ·
+        <a
+          href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio"
+          >How the models work ↗</a
+        >
+      </footer>
+    </main>
+    <dialog id="jump">
+      <form method="dialog"><button>Close ×</button></form>
+      <h2>Jump to</h2>
+      <input
+        id="search"
+        placeholder="Try Spa or strategy"
+        aria-label="Search"
+      />
+      <div id="results"></div>
+    </dialog>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 ### F1 Race Intelligence
 
 - [[Home]]
+- [[Race Studio]]
 - [[2027 Calendar]]
 - [[FIA Rulebook]]
 - [[How It Works]]

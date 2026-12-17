@@ -4,6 +4,8 @@ This page explains what the code can do and which parts still require validation
 
 ## Implemented
 
+- [[Race Studio]] covers 93 archived races with a timing tower, a lap heatmap and a local passport. It includes 24 Three.js circuit views and a points replay from 2016–26.
+
 - Historical race exploration and approximate circuit replay
 - FastF1 telemetry and strategy analysis
 - Available OpenF1 lap, timing, race-control and weather endpoints

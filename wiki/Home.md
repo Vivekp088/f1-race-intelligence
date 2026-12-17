@@ -10,6 +10,7 @@ Explore the 2027 race calendar, official FIA references, system diagrams, instal
 
 | Start here | What you'll find |
 | --- | --- |
+| [[Race Studio]] | Direct the field, fly over Austin, test a pit call and replay the title race |
 | [[2027 Calendar]] | All 24 Grand Prix weekends, 10 Sprint locations and pre-season testing |
 | [[FIA Rulebook]] | Find the current sporting, technical, operational and financial regulations |
 | [[How It Works]] | A visual map of the data sources, applications, and race-weekend timeline |

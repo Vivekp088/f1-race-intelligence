@@ -132,6 +132,7 @@
     $("atlasMap").dataset.trackName = r.venue;
     $("atlasMap").querySelector("img").src =
       "assets/tracks/" + r.track_id + ".svg";
+    if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&venue=" + index;
     $("passportLink").href = "circuits/?round=" + r.round;
     cancelAnimationFrame(frame);
     const travel = geoInterpolate(center, places[index]),
