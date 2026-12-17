@@ -1,31 +1,207 @@
-// Each labelled drawing comes from the circuit publisher, with no inferred marker positions.
+// No image or remote data requests. The timing cuts and label anchors are bundled.
 (() => {
   const $ = (id) => document.getElementById(id);
-  window.drawGuide = (art, round, help) => {
+  const node = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const svg = (parent, tag, attrs, text) => {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text != null) n.textContent = text;
+    parent.append(n);
+    return n;
+  };
+  function marker(group, text, [x, y, a, b], width, color, ink = "#fff") {
+    svg(group, "line", {
+      x1: x,
+      y1: y,
+      x2: a,
+      y2: b,
+      stroke: color,
+      "stroke-width": 1.6,
+    });
+    svg(group, "circle", {
+      cx: x,
+      cy: y,
+      r: 3,
+      fill: color,
+      stroke: "#111",
+      "stroke-width": 1,
+    });
+    svg(group, "rect", {
+      x: a - width / 2,
+      y: b - 14,
+      width,
+      height: 28,
+      rx: width === 30 ? 14 : 5,
+      fill: "#101012",
+      stroke: color,
+      "stroke-width": 1.5,
+    });
+    svg(
+      group,
+      "text",
+      {
+        x: a,
+        y: b + 5.6,
+        "text-anchor": "middle",
+        fill: ink,
+        "font-size": 16,
+        "font-weight": 750,
+      },
+      text,
+    );
+  }
+  function drawing(art, d) {
+    const root = svg(art, "svg", {
+      viewBox: "0 0 1000 620",
+      "aria-hidden": true,
+      class: "racingLine",
+    });
+    const colors = ["#ff4942", "#fff", "#ffbf46"];
+    const track = svg(root, "g", {
+      fill: "none",
+      "stroke-width": 11,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    });
+    for (const path of d.s)
+      svg(track, "path", { d: path, stroke: "#090909", "stroke-width": 20 });
+    d.s.forEach((path, i) =>
+      svg(track, "path", { d: path, stroke: colors[i] }),
+    );
+    const timing = svg(root, "g", { class: "timing" });
+    d.tags.forEach((tag, i) => {
+      marker(timing, "S" + (i + 1), tag, 40, colors[i], colors[i]);
+      if (i) {
+        const [x, y] = d.s[i].slice(1).split(" ")[0].split(",");
+        svg(timing, "circle", {
+          cx: x,
+          cy: y,
+          r: 7,
+          fill: colors[i],
+          stroke: "#090909",
+          "stroke-width": 3,
+        });
+      }
+    });
+    const pit = svg(root, "g", { class: "pitLayer" });
+    svg(pit, "path", {
+      d: d.pit,
+      fill: "none",
+      stroke: "#080808",
+      "stroke-width": 7,
+    });
+    svg(pit, "path", {
+      d: d.pit,
+      fill: "none",
+      stroke: "#83e2da",
+      "stroke-width": 4,
+      "stroke-dasharray": "6 3",
+    });
+    d.pins.forEach((pin, i) =>
+      marker(pit, i ? "PIT OUT" : "PIT IN", pin, 78, "#83e2da", "#b7fffa"),
+    );
+    const [x, y, angle] = d.start;
+    const line = svg(root, "g", {
+      transform: "translate(" + x + " " + y + ") rotate(" + angle + ")",
+      class: "startLine",
+    });
+    svg(line, "rect", {
+      x: -10,
+      y: -20,
+      width: 20,
+      height: 40,
+      fill: "#fff",
+      stroke: "#000",
+      "stroke-width": 2,
+    });
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 8; j++)
+        if ((i + j) % 2 === 0)
+          svg(line, "rect", {
+            x: i * 5 - 10,
+            y: j * 5 - 20,
+            width: 5,
+            height: 5,
+            fill: "#090909",
+          });
+    const turns = svg(root, "g", { class: "turnLayer" });
+    for (const [label, ...anchor] of d.turns)
+      marker(turns, label, anchor, 30, "#dedee1");
+  }
+  window.drawGuide = (art, round, help, trigger) => {
     const [, , km, turns, height, first, laps, distance, wins, record, slug] =
       venues[round - 1];
-    const old = { 9: "Portugal", 17: "Turkey" }[round];
-    const source = old
-      ? "https://www.formula1.com/en/racing/2021/" + old.toLowerCase()
-      : "https://f1-circuits.com/circuits/" + slug;
+    const calendar = $("calendar-data");
+    const race = calendar
+      ? JSON.parse(calendar.textContent).races.find((r) => r.round === round)
+      : null;
+    const d = window.lapLayouts?.[round - 1];
+    const kicker = $("track-zoom-dialog").querySelector(".track-zoom-kicker");
+    kicker.textContent = "CIRCUIT VIEWER";
+    if (race?.sprint || trigger?.dataset.sprint === "true")
+      kicker.append("  ", node("span", "sprintTag", "SPRINT"));
+    if (round === 19)
+      $("track-zoom-title").textContent =
+        "Austin, Texas · Circuit of the Americas";
+    const stage = art.parentElement;
+    $("mapLayers")?.remove();
+    stage.parentElement.querySelector(".splitLegend")?.remove();
+    art.replaceChildren();
+    art.classList.remove("annotated");
+    help.replaceChildren();
+    if (!d) {
+      help.textContent = "Map data failed to load. Reload this page to retry.";
+      return;
+    }
+    art.classList.add("annotated");
     art.setAttribute(
       "aria-label",
-      (old ? "2021 " : "") + turns + "-turn layout. " + km.toFixed(3) + " km.",
+      d.year + " reference lap. " + turns + " turns. " + km.toFixed(3) + " km.",
     );
-    const img = new Image();
-    img.draggable = false;
-    img.alt = "Numbered " + turns + "-turn circuit layout";
-    img.referrerPolicy = "no-referrer";
-    const status = document.createElement("span"),
-      link = document.createElement("a");
-    link.href = source;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = old
-      ? "Formula 1 · 2021 layout ↗"
-      : "F1 Circuits · track guide ↗";
-    const header = document.createElement("div");
-    header.className = "mapstats";
+    drawing(art, d);
+    const controls = node("div", "mapLayers");
+    controls.id = "mapLayers";
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", "Map layers");
+    const group = node("div", "layerModes");
+    for (const mode of ["Turns", "Sectors", "Both"]) {
+      const btn = node("button", "", mode);
+      btn.type = "button";
+      btn.onclick = () => {
+        for (const el of group.children)
+          el.setAttribute("aria-pressed", String(el === btn));
+        art.dataset.mode = mode;
+      };
+      group.append(btn);
+    }
+    controls.append(group);
+    group.lastElementChild.click();
+    for (const [text, key] of [
+      ["Start / finish", "start"],
+      ["Pit in / out", "pits"],
+    ]) {
+      const label = node("label", "layerCheck"),
+        input = node("input");
+      input.type = "checkbox";
+      input.checked = true;
+      input.onchange = () => (art.dataset[key] = String(input.checked));
+      input.onchange();
+      label.append(input, text);
+      controls.append(label);
+    }
+    const ref = node(
+      "span",
+      "lapRef",
+      d.year + " · " + d.driver + " · L" + d.lap,
+    );
+    controls.append(ref);
+    stage.before(controls);
+    const header = node("div", "mapstats");
     for (const [label, val] of [
       ["Lap", km.toFixed(3) + " km / " + (km / 1.609344).toFixed(2) + " mi"],
       ["Turns", turns],
@@ -35,34 +211,37 @@
       ["Most wins", wins],
       ["Lap record", record],
     ]) {
-      const cell = document.createElement("div"),
-        strong = document.createElement("strong");
-      strong.textContent = val;
-      cell.append(label, strong);
+      const cell = node("div", "", label);
+      cell.append(node("strong", "", val));
       header.append(cell);
     }
-    status.textContent = "Loading numbered map…";
-    help.replaceChildren(header, status, " · ", link);
-    art.replaceChildren(img);
-    art.classList.remove("annotated");
-    img.hidden = true;
-    img.onload = () => {
-      if (img.parentNode !== art) return;
-      img.hidden = false;
-      art.classList.add("annotated");
-      status.textContent = "Zoom with + or − and drag to pan. Esc closes.";
-    };
-    img.onerror = () => {
-      if (img.parentNode !== art) return;
-      img.remove();
-      status.textContent =
-        "Numbered map unavailable. Showing the saved outline.";
-    };
-    img.src = old
-      ? "https://media.formula1.com/content/dam/fom-website/2018-redesign-assets/Circuit%20maps%2016x9/" +
-        old +
-        "_Circuit.png"
-      : "https://f1-circuits.com/images/tracks/hero/" + slug + "-hero.webp";
+    const legend = node("div", "splitLegend");
+    d.splits.forEach((s, i) =>
+      legend.append(
+        node("span", "", "S" + (i + 1) + "  " + s.toFixed(3) + " s"),
+      ),
+    );
+    stage.after(legend);
+    const link = node("a", "", "Track guide ↗");
+    link.href = "https://f1-circuits.com/circuits/" + slug;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const source = node("a", "", "Timing data ↗");
+    source.href = "https://github.com/TracingInsights/" + d.year;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    help.append(
+      header,
+      d.year +
+        " recorded lap · Pit timing from laps " +
+        d.stop +
+        "–" +
+        (d.stop + 1) +
+        " · ",
+      link,
+      " · ",
+      source,
+    );
   };
   document.addEventListener("click", (e) => {
     const art = e.target.closest(".circuit-art");

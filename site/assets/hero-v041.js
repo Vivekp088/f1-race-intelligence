@@ -165,7 +165,8 @@
   try{
    const season=window.F1Season;
    const calendar=JSON.parse($("calendar-data").textContent);
-   const race=nextRace(calendar,Date.now());
+   let race=nextRace(calendar,Date.now());
+   if(race?.track_id==="austin-1")race={...race,name:"Austin, Texas",venue:"Circuit of the Americas"};
    if(!race)throw Error("No next GP");
    if(!season?.validRace?.(race))throw Error("Unverified GP");
    const zone=$("race-zone")?.value||season.DEFAULT_CITY;

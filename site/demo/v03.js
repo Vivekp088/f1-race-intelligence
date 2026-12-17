@@ -281,6 +281,22 @@
       dom("span", " · Circuit: " + String(state.session.circuit_short_name || "Not provided")),
       dom("span", " · Venue: " + String(state.session.location || "Not provided")),
       dom("span", " · Session date: " + String(state.session.date_start || "Unknown").slice(0, 10)));
+    if(window.Archive && window.venues){
+      const race=window.Archive.races.find(r=>r.id===+state.session.session_key);
+      const round=[63,149,10,46,49,151,23,22,75,2,19,7,4,39,153,144,5,61,9,65,14,152,150,70].indexOf(race?.key)+1;
+      if(race){
+        const root=$("circuit-body")
+        root.replaceChildren(dom("strong",race.city+" · "+race.year+" R"+race.round))
+        if(race.sprint){const badge=dom("span","SPRINT");badge.className="sprintTag";root.append(badge)}
+        root.append(dom("span",race.date+" · "+race.laps+" laps"))
+        if(round){
+          const v=window.venues[round-1],a=dom("a","Circuit passport ↗"),b=dom("button","Explore track ↗")
+          a.href="../circuits/?round="+round
+          b.className="track-zoom-launch mini";b.type="button";b.dataset.round=String(round);b.dataset.trackName=race.city;b.dataset.sprint=String(race.sprint)
+          root.append(dom("span",v[2].toFixed(3)+" km · "+v[3]+" turns"),b,a)
+        }
+      }
+    }
     const completeSectors = state.laps.filter(x => [x.s1,x.s2,x.s3].every(Number.isFinite)).length;
     const trapSpeeds = state.laps.filter(x => Number.isFinite(x.trap)).length;
     const pitCount = (state.pits || []).length;

@@ -96,3 +96,71 @@ test("five recorded traces play without a network and one missing driver leaves 
     cars[4] = ["HAM", 44];
   }
 });
+
+test("every calendar circuit carries local sector, corner and pit geometry", () => {
+  const { venues } = archive();
+  const window = {};
+  vm.runInNewContext(file("assets/layouts.js"), { window });
+  assert.equal(window.lapLayouts.length, venues.length);
+  window.lapLayouts.forEach((lap, i) => {
+    const labels = new Set(lap.turns.map((t) => t[0]));
+    for (let n = 1; n <= venues[i][3]; n++)
+      assert.ok(labels.has(String(n)), `Round ${i + 1}, turn ${n}`);
+    assert.equal(labels.size, lap.turns.length);
+    assert.equal(lap.s.length, 3);
+    assert.equal(lap.pins.length, 2);
+    assert.equal(lap.tags.length, 3);
+    assert.equal(lap.splits.length, 3);
+    assert.ok(lap.splits.every((t) => t > 0));
+    assert.ok(lap.start.length === 3 && lap.start.every(Number.isFinite));
+    for (const line of [...lap.s, lap.pit]) assert.match(line, /^M[\d., -]+$/);
+    for (const coords of [
+      ...lap.tags,
+      ...lap.pins,
+      ...lap.turns.map((t) => t.slice(1)),
+    ]) {
+      assert.equal(coords.length, 4);
+      coords.forEach((x, j) => assert.ok(x >= 0 && x <= (j % 2 ? 620 : 1000)));
+    }
+  });
+});
+
+test("historical venue and Sprint labels follow the session", () => {
+  const { races } = archive().Archive;
+  for (const year of [2023, 2024, 2025, 2026]) {
+    const season = races.filter((r) => r.year === year);
+    assert.equal(season.filter((r) => r.sprint).length, 6);
+    assert.equal(season.find((r) => r.key === 9).city, "Austin, Texas");
+  }
+});
+
+test("grid passports include every season's portraits, marks and linked lineups", () => {
+  const logos = require("../site/standings/team-logos.js");
+  const seasons = JSON.parse(file("grid/seasons.json"));
+  for (let year = 2021; year <= 2026; year++) {
+    const { drivers, teams } = seasons[year];
+    const photos = JSON.parse(file(`grid/${year}.json`));
+    assert.equal(teams.length, year === 2026 ? 11 : 10);
+    assert.equal(drivers.length, [21, 22, 22, 24, 21, 25][year - 2021]);
+    assert.equal(drivers.filter((d) => d.title).length, 1);
+    assert.equal(teams.filter((t) => t.title).length, 1);
+    for (const d of drivers) {
+      const [, url, photo] = photos[d.code];
+      assert.match(url, /^https:\/\//);
+      assert.match(photo, /^data:image\/webp;base64,UklGR/);
+      assert.ok(
+        d.teams.every((id) =>
+          teams.find((t) => t.id === id).drivers.includes(d.id),
+        ),
+      );
+    }
+    for (const t of teams) {
+      assert.ok(logos.get(t.id, year).display_url.includes("/" + year + "/"));
+      assert.ok(
+        t.drivers.every((id) =>
+          drivers.find((d) => d.id === id).teams.includes(t.id),
+        ),
+      );
+    }
+  }
+});

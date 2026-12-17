@@ -228,7 +228,11 @@ def build() -> Path:
     for document in OUTPUT.rglob("*.html"):
         content = document.read_text(encoding="utf-8")
         content = content.replace('src="replay.js"', f'src="replay.js?v={replay_version}"')
-        for name in ("grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js"):
+        if document == OUTPUT / "grid" / "index.html":
+            for asset in ("passports.css", "passports.js"):
+                version = hashlib.sha256((document.parent / asset).read_bytes()).hexdigest()[:12]
+                content = content.replace(f'"{asset}"', f'"{asset}?v={version}"')
+        for name in ("layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js"):
             digest = hashlib.sha256((OUTPUT / "assets" / name).read_bytes()).hexdigest()[:12]
             content = content.replace(f'assets/{name}"', f'assets/{name}?v={digest}"')
         document.write_text(content, encoding="utf-8")

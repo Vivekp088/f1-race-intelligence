@@ -12,7 +12,7 @@
   } = window.RaceGeo;
   const calendar = $("calendar-data");
   if (!calendar) return;
-  const races = JSON.parse(calendar.textContent).races,
+  const races = JSON.parse(calendar.textContent).races.map(r=>r.track_id==="austin-1"?{...r,name:"Austin, Texas",venue:"Austin, Texas"}:r),
     places = venues.map((a) => a.slice(0, 2));
   const globe = geoOrthographic().scale(249).translate([270, 270]),
     path = geoPath(globe, ctx),
@@ -76,7 +76,7 @@
   const pick = $("stop");
   races.forEach((race, i) =>
     pick.add(
-      new Option(String(i + 1).padStart(2, "0") + "  /  " + race.venue, i),
+      new Option(String(i + 1).padStart(2, "0") + "  /  " + race.venue + (race.sprint?" · Sprint":""), i),
     ),
   );
   function show(i) {
@@ -102,6 +102,12 @@
         month: "short",
         timeZone: r.venue_timezone,
       });
+    if(r.sprint){
+      const badge=document.createElement("span")
+      badge.className="sprintTag"
+      badge.textContent="SPRINT"
+      $("country").append("  ",badge)
+    }
     $("distance").textContent =
       km.toFixed(3) + " km · " + (km / 1.609344).toFixed(2) + " mi";
     $("bends").textContent = turns;

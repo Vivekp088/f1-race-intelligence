@@ -416,3 +416,38 @@ body .hero-intelligence .hero-intel-links a {
     gap: 6px 14px;
   }
 }
+#track-zoom-dialog .track-zoom-head{padding:12px 20px}
+#track-zoom-dialog .track-zoom-stage{margin-top:0;height:clamp(230px,50dvh,680px);background:radial-gradient(#ffffff12 1px,transparent 1px) 0 0 /18px 18px,#121214!important}
+#track-zoom-dialog .annotated{pointer-events:none}
+.annotated[data-mode="Turns"] .timing,.annotated[data-mode="Sectors"] .turnLayer,.annotated[data-start="false"] .startLine,.annotated[data-pits="false"] .pitLayer,#track-zoom-dialog:has([data-mode="Turns"]) .splitLegend{display:none}
+.annotated[data-mode="Turns"] .racingLine g:first-child>path:not([stroke-width]){stroke:#f7f7fa}
+.mapLayers,.layerModes,.layerCheck,.splitLegend{display:flex;align-items:center}
+.mapLayers{flex-wrap:wrap;gap:12px 22px;color:var(--ui-ink);padding:12px 20px;font-size:14px}
+.layerModes{background:var(--ui-elevated);border:1px solid var(--ui-line);padding:3px;border-radius:9px}
+.layerModes button{background:transparent!important;color:inherit!important;cursor:pointer;font-weight:700;font-size:14px;border:0;border-radius:6px;padding:10px 17px}
+.layerModes button[aria-pressed=true]{background:#ce160c!important;color:white!important}
+.layerCheck{gap:6px;font-weight:600;cursor:pointer;min-height:34px}
+#mapLayers input{width:17px;height:17px;accent-color:#d6160b;margin:0}
+.lapRef{margin-left:auto;color:var(--ui-muted);font-weight:650;font-size:13px}
+.splitLegend{gap:24px;justify-content:center;flex-wrap:wrap;padding-top:10px}
+.splitLegend span{font-size:13px;font-weight:700}
+.splitLegend span:before{content:"";display:inline-block;background:#ff4942;width:19px;height:5px;margin:0 7px 2px 0}
+.splitLegend span:nth-child(2):before{background:white;outline:1px solid #666}
+.splitLegend span:last-child:before{background:#ffbf46}
+#track-zoom-help .mapstats{margin:8px 0}
+.passport-index-item .sprintTag,#atlas .sprintTag,.sprintTag{background:#cd180e;color:#fff!important;letter-spacing:.08em;border-radius:4px;padding:4px 7px;font:800 11px Inter,sans-serif;margin-left:auto;white-space:nowrap}
+#passport-index .passport-index-item{display:flex;align-items:center;gap:8px;justify-content:space-between}
+@media(max-width:670px){
+ .mapLayers{padding:10px;gap:4px 12px;font-size:12px}
+ .layerModes{width:100%}.layerModes button{flex:1;padding:10px 8px}
+ .lapRef{width:100%;margin:0 0 4px;text-align:center;font-size:12px}
+ #track-zoom-dialog .track-zoom-stage{height:clamp(220px,32dvh,360px);width:calc(100% - 14px)}
+ .splitLegend{gap:10px}.splitLegend span{font-size:11px}.splitLegend span:before{width:11px}
+ body #track-zoom-dialog{width:96vw}
+}
+.venueReport{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin-block:16px;font-size:14px}
+.venueReport>span:not(.sprintTag){grid-column:1/-1;color:var(--ui-muted)}
+.venueReport button{background:#ce160c!important;color:white!important;padding:11px;border-radius:7px;font-weight:700;cursor:pointer;border:0}
+.venueReport a,.passport-intro a{color:var(--ui-link)!important;text-decoration:underline}
+@media(max-width:520px){.venueReport a,.venueReport button{grid-column:1/-1}}
+#track-zoom-dialog .track-zoom-close{white-space:nowrap}

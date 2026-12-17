@@ -468,7 +468,7 @@
     const legacy=q.get("race");
     sel.replaceChildren();
     for(const r of [...A.races].reverse()){
-      const value=A.id(r),opt=new Option(A.label(r),value);
+      const value=A.id(r),opt=new Option(A.label(r)+(r.sprint?" · Sprint":""),value);
       opt.dataset.meetingKey=r.meeting;opt.dataset.meetingName=r.city+" Grand Prix";
       sel.add(opt)
       if(legacy===r.year+"|"+r.country&&A.races.filter(v=>v.year===r.year&&v.country===r.country).length===1)opt.value=legacy
