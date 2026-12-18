@@ -1983,6 +1983,8 @@
         ["chase", "Chase"],
         ["above", "Overhead"],
         ["trackside", "Trackside"],
+        ["grandstand", "Grandstand"],
+        ["pitwall", "Pit wall"],
         ["2d", "2D guide"],
       ]) +
       select("layer", "Surface", [
@@ -2160,7 +2162,7 @@
           camera = new T.PerspectiveCamera(48, 1, 0.15, 4500),
           canvas = renderer.domElement;
         canvas.id = "three";
-        renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+        renderer.setPixelRatio(Math.min(1.25, devicePixelRatio));
         stage.replaceChildren(canvas);
         const meta = custom || l,
           reference = series[i],
@@ -2384,7 +2386,7 @@
         canvas.onlostpointercapture = () => (drag = null);
         canvas.onwheel = (e) => {
           e.preventDefault();
-          radius = Math.max(200, Math.min(1800, radius + e.deltaY));
+          radius = Math.max(35, Math.min(1800, radius + e.deltaY));
         };
         $("travel").oninput = (e) => {
           pause();
@@ -2488,6 +2490,10 @@
             camera.position.y += 320;
             camera.position.z += 0.1;
             camera.lookAt(v);
+          } else if (cam === "grandstand" || cam === "pitwall") {
+            camera.position.copy(start).addScaledVector(side,cam==="grandstand"?32:-10).addScaledVector(tan,-12);
+            camera.position.y += cam==="grandstand"?19:9;
+            camera.lookAt(start.clone().addScaledVector(tan,35).add(new T.Vector3(0,6,0)));
           } else if (cam === "trackside") {
             const station = ((Math.floor(q * 24) + 0.5) / 24) % 1,
               tan = curve.getTangent(station);
@@ -2508,7 +2514,7 @@
             ahead.y += 8;
             camera.lookAt(cam === "chase" ? marker.position : ahead);
           }
-          if (!playing || now - lastUpdate > 45) {
+          if (!playing || now - lastUpdate > 100) {
             lastUpdate = now;
             const sector =
               t < splits[0] ? 0 : t < splits[0] + splits[1] ? 1 : 2;
