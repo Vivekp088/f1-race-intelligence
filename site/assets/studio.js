@@ -1002,37 +1002,18 @@
         () => diff + cost(p, $("compound").value) - cost(q, "HARD"),
       ).sort((a, b) => a - b);
       const win = sims.filter((x) => x < 0).length / 5;
-      $("answer").innerHTML =
-        stats([
-          [a + " ahead", win.toFixed(1) + "%"],
-          ["Median " + a + " − " + b, med(sims).toFixed(1) + " s"],
-          [
-            "10–90% of trials",
-            sims[50].toFixed(1) + " to " + sims[449].toFixed(1) + " s",
-          ],
-        ]) +
-        '<div style="background:#555;height:16px"><div style="background:#ff4138;height:100%;width:' +
-        win +
-        '%"></div></div><p>' +
-        a +
-        " " +
-        (p < q
-          ? "tries the undercut"
-          : p === q
-            ? "covers the rival"
-            : "stays out longer") +
-        ". " +
-        a +
-        " starts from " +
-        fmt(base(a)) +
-        " pace, " +
-        b +
-        " from " +
-        fmt(base(b)) +
-        ". Negative gaps favor " +
-        a +
-        ".</p>" +
-        link("heat", "See the recorded stints");
+      const answer=$("answer");
+      const metrics=document.createElement("div");metrics.className="stats";
+      for(const [label,value] of [[a+" ahead",win.toFixed(1)+"%"],["Median "+a+" − "+b,med(sims).toFixed(1)+" s"],["10–90% of trials",sims[50].toFixed(1)+" to "+sims[449].toFixed(1)+" s"]]){
+        const item=document.createElement("div"), title=document.createElement("small"), number=document.createElement("strong");
+        title.textContent=label;number.textContent=value;item.append(title,number);metrics.append(item);
+      }
+      const bar=document.createElement("div"), fill=document.createElement("div");
+      bar.style.cssText="background:#555;height:16px";fill.style.cssText="background:#ff4138;height:100%";fill.style.width=win+"%";bar.append(fill);
+      const explanation=document.createElement("p");
+      explanation.textContent=a+" "+(p<q?"tries the undercut":p===q?"covers the rival":"stays out longer")+". "+a+" starts from "+fmt(base(a))+" pace, "+b+" from "+fmt(base(b))+". Negative gaps favor "+a+".";
+      const anchor=document.createElement("a");anchor.href="studio.html?view=heat";anchor.textContent="See the recorded stints";
+      answer.replaceChildren(metrics,bar,explanation,anchor);
     }
     out.oninput = run;
     dispose = () => (out.oninput = null);

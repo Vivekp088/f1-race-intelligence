@@ -316,7 +316,7 @@
         clips.add(new Option("Car "+row.driver_number+" · "+String(row.date).slice(11,19)+" UTC",row.recording_url));
       }
       if(!clips.length)throw new Error();
-      clips.onchange=()=>{audio.src=clips.value};
+      clips.onchange=()=>{const url=new URL(clips.value);if(url.protocol==="https:" && (url.hostname==="formula1.com" || url.hostname.endsWith(".formula1.com"))) audio.src=url.href;};
       clips.onchange();
       clips.hidden=audio.hidden=false;
       info.textContent="Choose a clip and press play. Recordings via OpenF1.";

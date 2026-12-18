@@ -152,9 +152,9 @@
     $("atlasMap").dataset.round = r.round;
     $("atlasMap").dataset.trackName = r.venue;
     $("atlasMap").querySelector("img").src =
-      "assets/tracks/" + r.track_id + ".svg";
+      "assets/tracks/" + encodeURIComponent(r.track_id) + ".svg";
     if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&venue=" + index;
-    $("passportLink").href = "circuits/?round=" + r.round;
+    $("passportLink").href = "circuits/?round=" + Number(r.round);
     cancelAnimationFrame(frame);
     const travel = geoInterpolate(center, places[index]),
       start = performance.now();
