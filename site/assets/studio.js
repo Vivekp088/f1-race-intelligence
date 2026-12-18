@@ -112,7 +112,7 @@
     }
     field("Latitude", format(lat,"N","S")); field("Longitude",format(lon,"E","W"));
     const altitude = field("Altitude (above sea level)", "Loading…");
-    const source = document.createElement("small"); source.textContent = "Terrain estimate · Open-Meteo"; node.append(source);
+    const source = document.createElement("small"); source.textContent = "Ground elevation at reference coordinate · Open-Meteo (not track surface)"; node.append(source);
     const key = lat + "," + lon;
     if (!geoCache.has(key)) geoCache.set(key, fetch("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{const h=r.elevation?.[0];if(!Number.isFinite(h))throw Error();return h;}).catch(()=>{geoCache.delete(key);return null;}));
     geoCache.get(key).then(h=>{if(altitude.isConnected) altitude.textContent=h===null?"Unavailable":Math.round(h)+" m · "+Math.round(h*3.28084).toLocaleString()+" ft";});
@@ -1908,7 +1908,16 @@
       m.position.set(x, y, z);
       car.add(m);
     }
+    part(0, .65, 0, 4.2,.25,6.4,0x242429);
     part(0, 1, 0, 2, 1.2, 9, 0xff3926);
+    for(const sign of [-1,1]){
+      part(sign*1.65,1.1,-.5,1.25,.85,3.8,0xd62418);
+      part(sign*2.4,1.8,-4.3,.2,1.1,1.4,0x202027);
+      part(sign*2.4,.8,4.5,.2,.7,1.4,0x202027);
+      part(sign*.8,2.5,-.1,.18,.25,2.1,0x242429);
+    }
+    part(0,2.5,.95,1.7,.25,.22,0x242429);
+    part(0,2.15,1.1,.22,.7,.22,0x242429);
     part(0, 1, -1, 4, 1, 4, 0xc41610);
     part(0, 1.9, -1, 1.7, 1.3, 2.1, 0x161620);
     part(0, 2.6, -0.4, 1, 1, 1, 0xffcf40);
@@ -2285,6 +2294,13 @@
           tube(path,2.4,0x555963);
           const wall=pit.map((v,j)=>{const t=path.getTangent(j/(pit.length-1));return v.clone().addScaledVector(new T.Vector3(-t.z,0,t.x).normalize(),3.6).add(new T.Vector3(0,1.5,0));});
           tube(new T.CatmullRomCurve3(wall),.65,0xb6b7bc);
+          for(let j=1;j<9;j++){
+            const u=.15+j*.07,v=path.getPoint(u),t=path.getTangent(u),s=new T.Vector3(-t.z,0,t.x).normalize();
+            const garage=add(new T.Mesh(new T.BoxGeometry(8,6,10),mat(0x777b84)));
+            garage.position.copy(v).addScaledVector(s,-10);garage.position.y+=3;garage.rotation.y=Math.atan2(t.x,t.z);
+            const door=add(new T.Mesh(new T.BoxGeometry(.2,4,7),mat(0x252932)));
+            door.position.copy(garage.position).addScaledVector(s,4.1);door.rotation.y=garage.rotation.y;
+          }
         }
         function badge(text, v, c) {
           if (!["orbit", "above"].includes($("camera").value)) return;
@@ -2310,8 +2326,7 @@
           s.position.y += 26;
         }
         l.turns.forEach(([n, x, y]) => badge(String(n), nearest(x, y), "#fff"));
-        badge("IN", pit[0], "#64ffef");
-        badge("OUT", pit.at(-1), "#64ffef");
+        if(pit.length){badge("IN", pit[0], "#64ffef");badge("OUT", pit.at(-1), "#64ffef");}
         badge("S / F", line[0], "#ff655a");
         const start = line[0],
           tan = curve.getTangent(0),
@@ -2447,6 +2462,7 @@
           " · " +
           fmt(duration);
         let smoothPosition=null, smoothTarget=null;
+        let perfStart=performance.now(),perfFrames=0,adaptiveRatio=renderer.getPixelRatio();
         let lastUpdate = -Infinity,
           previousFrame;
         function animate(now) {
@@ -2563,6 +2579,16 @@
             camera.lookAt(cam==="chase"?marker.position:ahead);
           } else smoothPosition=null;
           renderer.render(scene, camera);
+          if(quality==="auto" && playing){
+            perfFrames++;
+            const elapsed=now-perfStart;
+            if(elapsed>=2500){
+              const fps=perfFrames*1000/elapsed;
+              const next=Math.max(.65,Math.min(1.25,devicePixelRatio,adaptiveRatio+(fps<28?-.15:fps>52?.1:0)));
+              if(Math.abs(next-adaptiveRatio)>.04){adaptiveRatio=next;renderer.setPixelRatio(next);}
+              perfStart=now;perfFrames=0;
+            }
+          }else{perfStart=now;perfFrames=0;}
           raf = requestAnimationFrame(animate);
         }
         cleanup = () => {
