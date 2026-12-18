@@ -622,3 +622,153 @@ select:disabled {
     width: 100%;
   }
 }
+
+.bar [hidden],
+#pickLap[hidden] {
+  display: none !important;
+}
+.tour .screen {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  background: radial-gradient(ellipse at center, #18232d, #08090d 75%);
+}
+#miles {
+  text-align: center;
+  padding: 12px 8px 20px;
+  font-weight: 600;
+}
+.tour #arrival {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+#arrival h2 {
+  font-size: clamp(24px, 2.3vw, 42px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#arrival img {
+  vertical-align: middle;
+}
+#descend {
+  display: block;
+  margin: 14px 0;
+  padding: 14px;
+  text-align: center;
+  border: 1px solid #38383d;
+  border-radius: 10px;
+  background: #09090c;
+}
+#descend:hover {
+  border-color: var(--red);
+}
+#descend svg {
+  width: 100%;
+  height: clamp(110px, 20vh, 260px);
+  display: block;
+  margin-bottom: 12px;
+}
+#pickLap {
+  padding: 5px 0 12px;
+}
+#pickLap summary {
+  cursor: pointer;
+  color: #ff958d;
+  font-weight: 700;
+}
+.hud,
+#splits3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.hud > * {
+  flex: auto;
+  font-weight: 700;
+}
+.hud meter {
+  width: 75px;
+  vertical-align: middle;
+}
+#splits3 span {
+  flex: 1;
+  text-align: center;
+  padding: 8px 2px;
+  background: #202024;
+  border-top: 3px solid #555;
+}
+#splits3 .active {
+  background: #421816;
+  border-color: var(--red);
+}
+.hud .hot {
+  color: #ff685e;
+}
+.controls label,
+.controls select,
+.tour > * {
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .tour {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tour #globe {
+    max-height: 41vh;
+  }
+  .tourbar label {
+    flex: auto;
+  }
+  .tourbar button {
+    padding: 9px;
+    font-size: 13px;
+    flex: auto;
+  }
+  .hud {
+    font-size: 13px;
+  }
+  #splits3 {
+    font-size: 12px;
+  }
+  .tour .box {
+    padding: 14px;
+  }
+  .tourbar label:has(#stopTour) {
+    flex-basis: 62%;
+  }
+  #miles {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+}
+#travel {
+  width: 100%;
+  display: block;
+}
+.hud label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+  #tabs {
+    position: static;
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  main {
+    padding-bottom: 24px;
+  }
+  #stage #three {
+    height: clamp(245px, 75vw, 430px);
+  }
+  #caption .hud {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(139px, 1fr));
+  }
+}

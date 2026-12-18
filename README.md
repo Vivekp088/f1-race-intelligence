@@ -30,6 +30,8 @@ The **[public historical demo](https://vivekp088.github.io/f1-race-intelligence/
 
 [Race Studio](https://vivekp088.github.io/f1-race-intelligence/studio.html) opens on lap three. Pick a car in the tower, follow a pit battle and check the recorded timing. Try a different stop in the simulator or fly over the circuit in 3D. [Read the model notes](wiki/Race-Studio.md).
 
+[World Tour](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=globe) follows the calendar from 2023 to 2027. Choose a stop, fly into the circuit and follow throttle, braking and sector times on a recorded lap.
+
 ## Features
 
 | Feature | Explore |
