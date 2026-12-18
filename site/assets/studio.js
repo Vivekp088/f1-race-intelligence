@@ -1667,11 +1667,15 @@
           .catch(() => (label.textContent = "Current weather unavailable"))
           .finally(() => clearTimeout(timeout));
       }
+      const nav = document.createElement("div"); nav.className="call"; nav.style.cssText="font-variant-numeric:tabular-nums;letter-spacing:.08em;line-height:1.8"; geography.before(nav);
       const from = center || last || pt,
         mid = geoInterpolate(from, pt),
         start = performance.now();
       draw = (u) => {
         center = mid(u);
+        const d2=Math.PI/180, a=from[1]*d2,b=pt[1]*d2,dl=(pt[0]-from[0])*d2;
+        const bearing=(Math.atan2(Math.sin(dl)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(dl))/d2+360)%360;
+        nav.textContent=(u<1?"IN TRANSIT":"ARRIVED")+" · "+Math.abs(center[1]).toFixed(5)+"° "+(center[1]>=0?"N":"S")+" / "+Math.abs(center[0]).toFixed(5)+"° "+(center[0]>=0?"E":"W")+" · "+km(geoDistance(center,pt))+" remaining"+(u<1?" · initial heading "+Math.round(bearing)+"°":"");
         proj.rotate([-center[0], -center[1]]);
         ctx.clearRect(0, 0, 850, 850);
         function layer(shape, fill, line, width) {
@@ -1987,6 +1991,7 @@
         ["pitwall", "Pit wall"],
         ["2d", "2D guide"],
       ]) +
+      select("quality3", "Graphics", [["auto","Auto"],["low","Low"],["medium","Medium"],["high","High"]]) +
       select("layer", "Surface", [
         ["sector", "Sectors"],
         ["speed", "Speed"],
@@ -2162,7 +2167,8 @@
           camera = new T.PerspectiveCamera(48, 1, 0.15, 4500),
           canvas = renderer.domElement;
         canvas.id = "three";
-        renderer.setPixelRatio(Math.min(1.25, devicePixelRatio));
+        const quality=$("quality3").value;
+        renderer.setPixelRatio(Math.min(devicePixelRatio,quality==="low"?.75:quality==="high"?2:quality==="medium"?1:1.25));
         stage.replaceChildren(canvas);
         const meta = custom || l,
           reference = series[i],
@@ -2440,6 +2446,7 @@
           (custom ? "OpenF1 race lap" : "Saved replay") +
           " · " +
           fmt(duration);
+        let smoothPosition=null, smoothTarget=null;
         let lastUpdate = -Infinity,
           previousFrame;
         function animate(now) {
@@ -2548,6 +2555,13 @@
               el.classList.toggle("active", sector === k),
             );
           }
+          if (["fly","chase","on"].includes(cam) && !reduced && playing) {
+            const desired=camera.position.clone();
+            if(!smoothPosition) smoothPosition=desired.clone();
+            smoothPosition.lerp(desired,1-Math.exp(-dt*12));
+            camera.position.copy(smoothPosition);
+            camera.lookAt(cam==="chase"?marker.position:ahead);
+          } else smoothPosition=null;
           renderer.render(scene, camera);
           raf = requestAnimationFrame(animate);
         }
@@ -2582,7 +2596,7 @@
       $("readout").textContent = "";
       build();
     };
-    for (const id of ["camera", "layer"]) $(id).onchange = build;
+    for (const id of ["camera", "layer", "quality3"]) $(id).onchange = build;
     dispose = () => {
       request++;
       worker?.terminate();
