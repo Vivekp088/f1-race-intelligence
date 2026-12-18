@@ -79,6 +79,24 @@
       new Option(String(i + 1).padStart(2, "0") + "  /  " + race.venue + (race.sprint?" · Sprint":""), i),
     ),
   );
+
+  const geoCache = new Map();
+  function circuitGeography(node, point) {
+    const [lon, lat] = point;
+    const format = (v, positive, negative) => Math.abs(v).toFixed(4) + "° " + (v < 0 ? negative : positive);
+    node.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:12px 0;font-size:.85rem;line-height:1.5";
+    node.replaceChildren();
+    function field(label, value) {
+      const box = document.createElement("div"), caption = document.createElement("small"), data = document.createElement("strong");
+      caption.textContent = label; caption.style.display = "block"; data.textContent = value; box.append(caption,data); node.append(box); return data;
+    }
+    field("Latitude", format(lat,"N","S")); field("Longitude",format(lon,"E","W"));
+    const altitude = field("Altitude (above sea level)", "Loading…");
+    const source = document.createElement("small"); source.textContent = "Terrain estimate · Open-Meteo"; node.append(source);
+    const key = lat + "," + lon;
+    if (!geoCache.has(key)) geoCache.set(key, fetch("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{const h=r.elevation?.[0];if(!Number.isFinite(h))throw Error();return h;}).catch(()=>{geoCache.delete(key);return null;}));
+    geoCache.get(key).then(h=>{if(altitude.isConnected) altitude.textContent=h===null?"Unavailable":Math.round(h)+" m · "+Math.round(h*3.28084).toLocaleString()+" ft";});
+  }
   function show(i) {
     index = (i + races.length) % races.length;
     const r = races[index],
@@ -94,6 +112,9 @@
         " km great-circle distance"
       : "Season opener";
     $("place").textContent = r.venue;
+    let geography = $("atlasGeography");
+    if (!geography) { geography = document.createElement("div"); geography.id = "atlasGeography"; $("country").parentElement.after(geography); }
+    circuitGeography(geography, places[index]);
     $("country").textContent =
       r.name +
       " GP  /  " +
