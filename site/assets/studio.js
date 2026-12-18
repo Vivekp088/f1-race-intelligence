@@ -2220,9 +2220,28 @@
               mat(c),
             ),
           );
-        tube(curve, 6.3, 0x41414c);
+        function road(path,width,color,closed=true) {
+          const vertices=[],indices=[];
+          const n=480;
+          for(let j=0;j<=n;j++){
+            const v=path.getPoint(j/n),t=path.getTangent(j/n);
+            const side=new T.Vector3(-t.z,0,t.x).normalize();
+            for(const sign of [-1,1]){const p=v.clone().addScaledVector(side,sign*width/2);vertices.push(p.x,p.y+5.8,p.z);}
+            if(j<n){const k=j*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);}
+          }
+          const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
+          add(new T.Mesh(g,new T.MeshBasicMaterial({color,side:T.DoubleSide})));
+        }
+        road(curve,Math.max(8,12*scale),0x41414c);
+        for(const sign of [-1,1]){
+          const edge=line.map((v,j)=>{const t=curve.getTangent(j/240);return v.clone().addScaledVector(new T.Vector3(-t.z,0,t.x).normalize(),sign*(Math.max(8,12*scale)/2+2)).add(new T.Vector3(0,6,0));});
+          tube(new T.CatmullRomCurve3(edge,true),0.6,0xa0a3aa);
+        }
         const colors = ["#ff3e32", "#fff", "#ffc043"],
           mode = $("layer").value;
+        const ribbons=new T.InstancedMesh(new T.BoxGeometry(5,.8,1),mat(0xffffff),240);
+        const dummy=new T.Object3D();
+        add(ribbons);
         for (let j = 0; j < 240; j++) {
           const ink =
             mode === "sector"
@@ -2240,14 +2259,7 @@
             b = curve.getPoint((j + 1) / 240);
           a.y += 5.9;
           b.y += 5.9;
-          const ribbon = add(
-            new T.Mesh(
-              new T.BoxGeometry(5, 0.8, a.distanceTo(b) + 0.6),
-              mat(ink),
-            ),
-          );
-          ribbon.position.lerpVectors(a, b, 0.5);
-          ribbon.lookAt(b);
+          dummy.position.lerpVectors(a,b,.5);dummy.lookAt(b);dummy.scale.set(1,1,a.distanceTo(b)+.6);dummy.updateMatrix();ribbons.setMatrixAt(j,dummy.matrix);ribbons.setColorAt(j,new T.Color(ink));
         }
         function nearest(x, y) {
           return line.reduce((a, v) =>
@@ -2262,7 +2274,12 @@
           .map(
             (p) => new T.Vector3(p.x - 500, nearest(p.x, p.y).y + 5, p.y - 310),
           );
-        tube(new T.CatmullRomCurve3(pit), 1.8, 0x4be7de);
+        if(pit.length>1){
+          const path=new T.CatmullRomCurve3(pit);
+          tube(path,2.4,0x555963);
+          const wall=pit.map((v,j)=>{const t=path.getTangent(j/(pit.length-1));return v.clone().addScaledVector(new T.Vector3(-t.z,0,t.x).normalize(),3.6).add(new T.Vector3(0,1.5,0));});
+          tube(new T.CatmullRomCurve3(wall),.65,0xb6b7bc);
+        }
         function badge(text, v, c) {
           if (!["orbit", "above"].includes($("camera").value)) return;
 
@@ -2410,7 +2427,7 @@
             .join("") +
           "</div><small>Recorded lap · Modeled position on the " +
           l.year +
-          " reference line. " +
+          " reference line. Road width, barriers and spectator locations are modeled estimates. " +
           (area
             ? 'Map data <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
             : "Surroundings unavailable.") +
@@ -2426,7 +2443,8 @@
         let lastUpdate = -Infinity,
           previousFrame;
         function animate(now) {
-          const dt = Math.min(2, (now - prev) / 1000);
+          if(document.hidden){prev=now;raf=requestAnimationFrame(animate);return;}
+          const dt = Math.min(.15, (now - prev) / 1000);
           prev = now;
           if (playing && !document.hidden) {
             p = (p + (dt * +$("rate").value) / duration) % 1;
