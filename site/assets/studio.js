@@ -112,7 +112,7 @@
     }
     field("Latitude", format(lat,"N","S")); field("Longitude",format(lon,"E","W"));
     const altitude = field("Altitude (above sea level)", "Loading…");
-    const source = document.createElement("small"); source.textContent = "Terrain estimate · Open-Meteo"; node.append(source);
+    const source = document.createElement("small"); source.textContent = "Ground elevation at reference coordinate · Open-Meteo (not track surface)"; node.append(source);
     const key = lat + "," + lon;
     if (!geoCache.has(key)) geoCache.set(key, fetch("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{const h=r.elevation?.[0];if(!Number.isFinite(h))throw Error();return h;}).catch(()=>{geoCache.delete(key);return null;}));
     geoCache.get(key).then(h=>{if(altitude.isConnected) altitude.textContent=h===null?"Unavailable":Math.round(h)+" m · "+Math.round(h*3.28084).toLocaleString()+" ft";});
@@ -1667,11 +1667,15 @@
           .catch(() => (label.textContent = "Current weather unavailable"))
           .finally(() => clearTimeout(timeout));
       }
+      const nav = document.createElement("div"); nav.className="call"; nav.style.cssText="font-variant-numeric:tabular-nums;letter-spacing:.08em;line-height:1.8"; geography.before(nav);
       const from = center || last || pt,
         mid = geoInterpolate(from, pt),
         start = performance.now();
       draw = (u) => {
         center = mid(u);
+        const d2=Math.PI/180, a=from[1]*d2,b=pt[1]*d2,dl=(pt[0]-from[0])*d2;
+        const bearing=(Math.atan2(Math.sin(dl)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(dl))/d2+360)%360;
+        nav.textContent=(u<1?"IN TRANSIT":"ARRIVED")+" · "+Math.abs(center[1]).toFixed(5)+"° "+(center[1]>=0?"N":"S")+" / "+Math.abs(center[0]).toFixed(5)+"° "+(center[0]>=0?"E":"W")+" · "+km(geoDistance(center,pt))+" remaining"+(u<1?" · initial heading "+Math.round(bearing)+"°":"");
         proj.rotate([-center[0], -center[1]]);
         ctx.clearRect(0, 0, 850, 850);
         function layer(shape, fill, line, width) {
@@ -1904,7 +1908,16 @@
       m.position.set(x, y, z);
       car.add(m);
     }
+    part(0, .65, 0, 4.2,.25,6.4,0x242429);
     part(0, 1, 0, 2, 1.2, 9, 0xff3926);
+    for(const sign of [-1,1]){
+      part(sign*1.65,1.1,-.5,1.25,.85,3.8,0xd62418);
+      part(sign*2.4,1.8,-4.3,.2,1.1,1.4,0x202027);
+      part(sign*2.4,.8,4.5,.2,.7,1.4,0x202027);
+      part(sign*.8,2.5,-.1,.18,.25,2.1,0x242429);
+    }
+    part(0,2.5,.95,1.7,.25,.22,0x242429);
+    part(0,2.15,1.1,.22,.7,.22,0x242429);
     part(0, 1, -1, 4, 1, 4, 0xc41610);
     part(0, 1.9, -1, 1.7, 1.3, 2.1, 0x161620);
     part(0, 2.6, -0.4, 1, 1, 1, 0xffcf40);
@@ -1983,8 +1996,11 @@
         ["chase", "Chase"],
         ["above", "Overhead"],
         ["trackside", "Trackside"],
+        ["grandstand", "Grandstand"],
+        ["pitwall", "Pit wall"],
         ["2d", "2D guide"],
       ]) +
+      select("quality3", "Graphics", [["auto","Auto"],["low","Low"],["medium","Medium"],["high","High"]]) +
       select("layer", "Surface", [
         ["sector", "Sectors"],
         ["speed", "Speed"],
@@ -2160,7 +2176,8 @@
           camera = new T.PerspectiveCamera(48, 1, 0.15, 4500),
           canvas = renderer.domElement;
         canvas.id = "three";
-        renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+        const quality=$("quality3").value;
+        renderer.setPixelRatio(Math.min(devicePixelRatio,quality==="low"?.75:quality==="high"?2:quality==="medium"?1:1.25));
         stage.replaceChildren(canvas);
         const meta = custom || l,
           reference = series[i],
@@ -2218,9 +2235,28 @@
               mat(c),
             ),
           );
-        tube(curve, 6.3, 0x41414c);
+        function road(path,width,color,closed=true) {
+          const vertices=[],indices=[];
+          const n=480;
+          for(let j=0;j<=n;j++){
+            const v=path.getPoint(j/n),t=path.getTangent(j/n);
+            const side=new T.Vector3(-t.z,0,t.x).normalize();
+            for(const sign of [-1,1]){const p=v.clone().addScaledVector(side,sign*width/2);vertices.push(p.x,p.y+5.8,p.z);}
+            if(j<n){const k=j*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);}
+          }
+          const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
+          add(new T.Mesh(g,new T.MeshBasicMaterial({color,side:T.DoubleSide})));
+        }
+        road(curve,Math.max(8,12*scale),0x41414c);
+        for(const sign of [-1,1]){
+          const edge=line.map((v,j)=>{const t=curve.getTangent(j/240);return v.clone().addScaledVector(new T.Vector3(-t.z,0,t.x).normalize(),sign*(Math.max(8,12*scale)/2+2)).add(new T.Vector3(0,6,0));});
+          tube(new T.CatmullRomCurve3(edge,true),0.6,0xa0a3aa);
+        }
         const colors = ["#ff3e32", "#fff", "#ffc043"],
           mode = $("layer").value;
+        const ribbons=new T.InstancedMesh(new T.BoxGeometry(5,.8,1),mat(0xffffff),240);
+        const dummy=new T.Object3D();
+        add(ribbons);
         for (let j = 0; j < 240; j++) {
           const ink =
             mode === "sector"
@@ -2238,14 +2274,7 @@
             b = curve.getPoint((j + 1) / 240);
           a.y += 5.9;
           b.y += 5.9;
-          const ribbon = add(
-            new T.Mesh(
-              new T.BoxGeometry(5, 0.8, a.distanceTo(b) + 0.6),
-              mat(ink),
-            ),
-          );
-          ribbon.position.lerpVectors(a, b, 0.5);
-          ribbon.lookAt(b);
+          dummy.position.lerpVectors(a,b,.5);dummy.lookAt(b);dummy.scale.set(1,1,a.distanceTo(b)+.6);dummy.updateMatrix();ribbons.setMatrixAt(j,dummy.matrix);ribbons.setColorAt(j,new T.Color(ink));
         }
         function nearest(x, y) {
           return line.reduce((a, v) =>
@@ -2260,7 +2289,19 @@
           .map(
             (p) => new T.Vector3(p.x - 500, nearest(p.x, p.y).y + 5, p.y - 310),
           );
-        tube(new T.CatmullRomCurve3(pit), 1.8, 0x4be7de);
+        if(pit.length>1){
+          const path=new T.CatmullRomCurve3(pit);
+          tube(path,2.4,0x555963);
+          const wall=pit.map((v,j)=>{const t=path.getTangent(j/(pit.length-1));return v.clone().addScaledVector(new T.Vector3(-t.z,0,t.x).normalize(),3.6).add(new T.Vector3(0,1.5,0));});
+          tube(new T.CatmullRomCurve3(wall),.65,0xb6b7bc);
+          for(let j=1;j<9;j++){
+            const u=.15+j*.07,v=path.getPoint(u),t=path.getTangent(u),s=new T.Vector3(-t.z,0,t.x).normalize();
+            const garage=add(new T.Mesh(new T.BoxGeometry(8,6,10),mat(0x777b84)));
+            garage.position.copy(v).addScaledVector(s,-10);garage.position.y+=3;garage.rotation.y=Math.atan2(t.x,t.z);
+            const door=add(new T.Mesh(new T.BoxGeometry(.2,4,7),mat(0x252932)));
+            door.position.copy(garage.position).addScaledVector(s,4.1);door.rotation.y=garage.rotation.y;
+          }
+        }
         function badge(text, v, c) {
           if (!["orbit", "above"].includes($("camera").value)) return;
 
@@ -2285,8 +2326,7 @@
           s.position.y += 26;
         }
         l.turns.forEach(([n, x, y]) => badge(String(n), nearest(x, y), "#fff"));
-        badge("IN", pit[0], "#64ffef");
-        badge("OUT", pit.at(-1), "#64ffef");
+        if(pit.length){badge("IN", pit[0], "#64ffef");badge("OUT", pit.at(-1), "#64ffef");}
         badge("S / F", line[0], "#ff655a");
         const start = line[0],
           tan = curve.getTangent(0),
@@ -2384,7 +2424,7 @@
         canvas.onlostpointercapture = () => (drag = null);
         canvas.onwheel = (e) => {
           e.preventDefault();
-          radius = Math.max(200, Math.min(1800, radius + e.deltaY));
+          radius = Math.max(35, Math.min(1800, radius + e.deltaY));
         };
         $("travel").oninput = (e) => {
           pause();
@@ -2408,7 +2448,7 @@
             .join("") +
           "</div><small>Recorded lap · Modeled position on the " +
           l.year +
-          " reference line. " +
+          " reference line. Road width, barriers and spectator locations are modeled estimates. " +
           (area
             ? 'Map data <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
             : "Surroundings unavailable.") +
@@ -2421,10 +2461,13 @@
           (custom ? "OpenF1 race lap" : "Saved replay") +
           " · " +
           fmt(duration);
+        let smoothPosition=null, smoothTarget=null;
+        let perfStart=performance.now(),perfFrames=0,adaptiveRatio=renderer.getPixelRatio();
         let lastUpdate = -Infinity,
           previousFrame;
         function animate(now) {
-          const dt = Math.min(2, (now - prev) / 1000);
+          if(document.hidden){prev=now;raf=requestAnimationFrame(animate);return;}
+          const dt = Math.min(.15, (now - prev) / 1000);
           prev = now;
           if (playing && !document.hidden) {
             p = (p + (dt * +$("rate").value) / duration) % 1;
@@ -2488,6 +2531,10 @@
             camera.position.y += 320;
             camera.position.z += 0.1;
             camera.lookAt(v);
+          } else if (cam === "grandstand" || cam === "pitwall") {
+            camera.position.copy(start).addScaledVector(side,cam==="grandstand"?32:-10).addScaledVector(tan,-12);
+            camera.position.y += cam==="grandstand"?19:9;
+            camera.lookAt(start.clone().addScaledVector(tan,35).add(new T.Vector3(0,6,0)));
           } else if (cam === "trackside") {
             const station = ((Math.floor(q * 24) + 0.5) / 24) % 1,
               tan = curve.getTangent(station);
@@ -2508,7 +2555,7 @@
             ahead.y += 8;
             camera.lookAt(cam === "chase" ? marker.position : ahead);
           }
-          if (!playing || now - lastUpdate > 45) {
+          if (!playing || now - lastUpdate > 100) {
             lastUpdate = now;
             const sector =
               t < splits[0] ? 0 : t < splits[0] + splits[1] ? 1 : 2;
@@ -2524,7 +2571,24 @@
               el.classList.toggle("active", sector === k),
             );
           }
+          if (["fly","chase","on"].includes(cam) && !reduced && playing) {
+            const desired=camera.position.clone();
+            if(!smoothPosition) smoothPosition=desired.clone();
+            smoothPosition.lerp(desired,1-Math.exp(-dt*12));
+            camera.position.copy(smoothPosition);
+            camera.lookAt(cam==="chase"?marker.position:ahead);
+          } else smoothPosition=null;
           renderer.render(scene, camera);
+          if(quality==="auto" && playing){
+            perfFrames++;
+            const elapsed=now-perfStart;
+            if(elapsed>=2500){
+              const fps=perfFrames*1000/elapsed;
+              const next=Math.max(.65,Math.min(1.25,devicePixelRatio,adaptiveRatio+(fps<28?-.15:fps>52?.1:0)));
+              if(Math.abs(next-adaptiveRatio)>.04){adaptiveRatio=next;renderer.setPixelRatio(next);}
+              perfStart=now;perfFrames=0;
+            }
+          }else{perfStart=now;perfFrames=0;}
           raf = requestAnimationFrame(animate);
         }
         cleanup = () => {
@@ -2558,7 +2622,7 @@
       $("readout").textContent = "";
       build();
     };
-    for (const id of ["camera", "layer"]) $(id).onchange = build;
+    for (const id of ["camera", "layer", "quality3"]) $(id).onchange = build;
     dispose = () => {
       request++;
       worker?.terminate();
