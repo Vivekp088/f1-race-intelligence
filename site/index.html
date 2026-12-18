@@ -43,10 +43,10 @@
   <script src="assets/finishes.js" defer></script>
   <title>F1 Race Intelligence — The Race, Decoded</title>
 <link rel="stylesheet" href="assets/grid.css"><script defer src="assets/circuits.js"></script><script defer src="assets/layouts.js"></script><script defer src="assets/guide.js"></script><script defer src="assets/earth.js"></script><script defer src="assets/atlas.js"></script><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/race.css"><link rel="stylesheet" href="assets/quick.css"><script defer src="assets/quick.js"></script></head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header" id="top">
+  <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="F1 Race Intelligence, home">
         <img src="assets/mark.svg" width="37" height="37" alt="">
@@ -615,5 +615,14 @@ bash scripts/setup/setup_mac.sh
       <a href="#top" style="margin-left:auto">Back to top ↑</a>
     </div>
   </footer>
+<script>
+document.addEventListener("click",function(e){
+  var link=e.target.closest('a[href="#top"]');
+  if(!link)return;
+  e.preventDefault();
+  history.replaceState(history.state,"",location.pathname+location.search);
+  window.scrollTo({top:0,left:0,behavior:"instant"});
+});
+</script>
 </body>
 </html>
