@@ -66,24 +66,14 @@
   update();
 })();
 
-// Keep incoming links valid while presenting one destination at a time.
+// Keep the full homepage visible and preserve native anchor navigation.
 (() => {
-  const sections = [...document.querySelectorAll("#main > section")];
-  const home = sections[0];
-  function visit() {
-    const target = document.getElementById(location.hash.slice(1));
-    const current = target?.closest("#main > section") || home;
-    sections.forEach((section) => {
-      section.hidden = section !== current;
+  document.querySelectorAll("#main > section").forEach(section => {
+    section.hidden = false;
+  });
+  addEventListener("hashchange", () => {
+    document.querySelectorAll(".site-nav-more").forEach(menu => {
+      menu.open = false;
     });
-    document
-      .querySelectorAll(".site-nav-more")
-      .forEach((menu) => (menu.open = false));
-    if (target && current.contains(target) && current !== target)
-      target.scrollIntoView({ block: "start" });
-    else window.scrollTo(0, 0);
-    window.dispatchEvent(new Event("resize"));
-  }
-  addEventListener("hashchange", visit);
-  visit();
+  });
 })();
