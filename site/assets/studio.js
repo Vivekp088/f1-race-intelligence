@@ -1673,8 +1673,8 @@
         start = performance.now();
       draw = (u) => {
         center = mid(u);
-        const d2=Math.PI/180, a=from[1]*d2,b=pt[1]*d2,dl=(pt[0]-from[0])*d2;
-        const bearing=(Math.atan2(Math.sin(dl)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(dl))/d2+360)%360;
+        const d2=Math.PI/180, a=from[1]*d2,b=pt[1]*d2,headingDelta=(pt[0]-from[0])*d2;
+        const bearing=(Math.atan2(Math.sin(headingDelta)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(headingDelta))/d2+360)%360;
         nav.textContent=(u<1?"IN TRANSIT":"ARRIVED")+" · "+Math.abs(center[1]).toFixed(5)+"° "+(center[1]>=0?"N":"S")+" / "+Math.abs(center[0]).toFixed(5)+"° "+(center[0]>=0?"E":"W")+" · "+km(geoDistance(center,pt))+" remaining"+(u<1?" · initial heading "+Math.round(bearing)+"°":"");
         proj.rotate([-center[0], -center[1]]);
         ctx.clearRect(0, 0, 850, 850);
