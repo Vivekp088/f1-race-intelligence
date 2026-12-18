@@ -145,6 +145,7 @@
   }
   const filters = {
     director: ["cam", "speed", "labels", "tail"],
+    globe: ["seasonTour", "stopTour"],
     map: ["venue", "camera", "layer", "travel"],
     heat: ["metric"],
     title: ["year", "slide", "kind", "sprint", "swap"],
@@ -256,6 +257,8 @@
     stop();
     out.innerHTML = "";
     mark();
+    for (const el of [$("race").parentElement, $("bookmark")])
+      el.hidden = ["globe", "map"].includes(view);
     $("race").value = race.id;
     $("ghost").href = "replay.html?session=" + race.id + "&mode=ghost";
     for (const id in views)
@@ -324,7 +327,8 @@
         for (const id of filters[view] || []) {
           const el = $(id),
             value = query.get(id);
-          if (!el || value === null || view === "map") continue;
+          if (!el || value === null || view === "map" || view === "globe")
+            continue;
           if (el.type === "checkbox") el.checked = value === "1";
           else if (el.tagName === "SELECT") {
             if (!Array.from(el.options).some((o) => o.value === value))
@@ -1373,150 +1377,392 @@
   }
 
   async function globe(gen) {
-    const cal = (await read("data/calendar_2027.json")).races;
+    const [cal, places, flags, logs] = await Promise.all(
+      [
+        "data/calendar_2027.json",
+        "assets/places.json",
+        "assets/flags.json",
+        "assets/notices.json",
+      ].map(read),
+    );
     if (gen !== generation) return;
-    const extra = [
-      [11.717, 44.343, "Europe/Rome"],
-      [2.261, 41.57, "Europe/Madrid"],
-      [4.541, 52.389, "Europe/Amsterdam"],
-      [101.738, 2.76, "Asia/Kuala_Lumpur"],
+    const {
+      geoDistance,
+      geoOrthographic,
+      geoGraticule10,
+      geoInterpolate,
+      geoPath,
+      land,
+    } = RaceGeo;
+    const years = [
+      2027,
+      ...new Set(Archive.races.map((r) => r.year).sort((a, b) => b - a)),
     ];
-    const where = (r) =>
-      pos(r) < 24 ? venues[pos(r)].slice(0, 2) : extra[pos(r) - 24].slice(0, 2);
-    const tz = cal[ci]?.venue_timezone || extra[ci - 24][2],
-      local = new Intl.DateTimeFormat("en", {
-        timeZone: tz,
-        timeStyle: "short",
-        dateStyle: "medium",
-      }).format(new Date(race.start));
-    const season = Archive.races.filter((r) => r.year === race.year),
-      places = season.map(where),
-      n = season.indexOf(race),
-      {
-        geoOrthographic,
-        geoPath,
-        geoGraticule10,
-        geoDistance,
-        land,
-        geoInterpolate,
-      } = RaceGeo,
-      route = { type: "LineString", coordinates: places };
-    const km = places.slice(1).map((p, i) => geoDistance(places[i], p) * 6371),
-      winner = race.drivers.find((d) => d[2] === "1");
     out.innerHTML =
-      '<div class=split><div class=screen><canvas id=globe width=850 height=850 aria-label="Historical calendar globe"></canvas></div><div class=box><div class=call>Round ' +
-      race.round +
-      " / " +
-      season.length +
-      "</div><h2>" +
-      esc(race.city) +
-      "</h2><p>" +
-      esc(local) +
-      " local start</p><p>Winner · " +
-      esc(driver(winner?.[0])) +
-      "</p><div id=preview></div>" +
-      stats([
-        [
-          "From last race",
-          n ? Math.round(km[n - 1]).toLocaleString() + " km" : "Opener",
-        ],
-        [
-          "Season route",
-          Math.round(km.reduce((a, b) => a + b, 0)).toLocaleString() + " km",
-        ],
-      ]) +
-      "<div class=controls>" +
+      '<div class="controls tourbar">' +
+      select(
+        "seasonTour",
+        "Season",
+        years.map((y) => [y, y]),
+        (initial && query.get("seasonTour")) ||
+          (initial && query.has("session") ? race.year : 2027),
+      ) +
+      select("stopTour", "Grand Prix", []) +
       button("back", "← Previous") +
       button("forth", "Next →") +
-      link("map", "Fly to the circuit") +
-      "</div></div></div><p class=muted>Pick a pin or a race below. The route follows great-circle distances between venues. Day and night shading uses the scheduled start.</p><div id=airports class=controls></div>";
-    drawRacingLine($("preview"), layout);
-    $("preview").firstChild.style.cssText = "width:100%;max-height:210px";
-    action("back", () =>
-      go("globe", season[(n + season.length - 1) % season.length]),
-    );
-    action("forth", () => go("globe", season[(n + 1) % season.length]));
-    season.forEach((r, i) => {
-      const b = document.createElement("button");
-      b.textContent = r.round + " · " + r.city + (r.sprint ? " · Sprint" : "");
-      b.setAttribute("aria-pressed", n === i);
-      b.onclick = () => go("globe", r);
-      $("airports").append(b);
-    });
+      button("tourPlay", "Play tour") +
+      '</div><div class="split tour"><div class=screen><canvas width=850 height=850 id=globe aria-label="Race destinations. Select a race with the Grand Prix menu or click a marker."></canvas><div id=miles></div></div><article id=arrival class=box></article></div>';
     const canvas = $("globe"),
       ctx = canvas.getContext("2d"),
       proj = geoOrthographic().translate([425, 425]).scale(392),
       path = geoPath(proj, ctx),
       grid = geoGraticule10();
-    const date = new Date(race.start),
-      sun = [
-        180 - 15 * (date.getUTCHours() + date.getUTCMinutes() / 60),
-        -23.44 *
-          Math.cos(
-            (2 *
-              Math.PI *
-              ((date - Date.UTC(race.year, 0, 1)) / 86400000 + 10)) /
-              365.25,
-          ),
-      ];
-    const mid = geoInterpolate(
-      places[(n + season.length - 1) % season.length],
-      places[n],
-    );
-    let pins = [],
-      raf;
-    function paint(u) {
-      const center = mid(u);
-      proj.rotate([-center[0], -center[1]]);
-      ctx.clearRect(0, 0, 850, 850);
-      function layer(shape, fill, line, width) {
-        ctx.beginPath();
-        path(shape);
-        if (fill) {
-          ctx.fillStyle = fill;
-          ctx.fill();
-        }
-        ctx.strokeStyle = line;
-        ctx.lineWidth = width;
-        ctx.stroke();
+    let stops,
+      coords,
+      n,
+      center,
+      pins = [],
+      raf,
+      interval,
+      auto,
+      abort,
+      tick,
+      draw;
+    const km = (d) => Math.round(6371 * d).toLocaleString() + " km";
+    const name = (i) => (i === 18 ? "Austin, Texas" : places[i][3]);
+    let follow = false;
+    const ends = new Map();
+    function nextRound() {
+      return stops.findIndex(
+        (r) =>
+          Date.now() < (ends.get(r.round) || Date.parse(r.start) + 10800000),
+      );
+    }
+    async function sync() {
+      if (!follow || document.hidden) return;
+      const recent = stops.find(
+        (r) =>
+          Date.now() >= Date.parse(r.start) &&
+          Date.now() - Date.parse(r.start) < 21600000,
+      );
+      if (recent && !ends.has(recent.round)) {
+        try {
+          const response = await fetch(
+            "https://api.openf1.org/v1/sessions?year=2027&session_name=Race",
+            { signal: AbortSignal.timeout(7000) },
+          );
+          const session = (await response.json()).find(
+            (row) =>
+              Math.abs(Date.parse(row.date_start) - Date.parse(recent.start)) <
+              21600000,
+          );
+          if (
+            session &&
+            Date.parse(session.date_end) > Date.parse(session.date_start)
+          )
+            ends.set(recent.round, Date.parse(session.date_end));
+        } catch {}
       }
-      layer({ type: "Sphere" }, "#090b11", "#66555e", 2);
-      layer(grid, null, "#272932", 1);
-      layer(land, "#46444c", "#626069", 1);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(425, 425, 391, 0, 7);
-      ctx.clip();
-      const [x, y] = proj(sun),
-        g = ctx.createRadialGradient(x, y, 0, x, y, 680);
-      g.addColorStop(0, "#ffce8e30");
-      g.addColorStop(1, "#050612be");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 850, 850);
-      ctx.restore();
-      layer(route, null, "#ff5047", 2.5);
-      pins = [];
-      places.forEach((p, i) => {
-        if (geoDistance(p, center) > Math.PI / 2) return;
-        const [x, y] = proj(p);
-        pins.push([x, y, i]);
-        ctx.beginPath();
-        ctx.arc(x, y, i === n ? 12 : 6, 0, 7);
-        ctx.fillStyle = i === n ? "#ff382a" : "white";
-        ctx.fill();
-        ctx.strokeStyle = "#100d12";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+      if (follow && gen === generation) {
+        const next = nextRound();
+        if (next >= 0 && n !== next) visit(next, true);
+      }
+    }
+    function loadSeason(prefer) {
+      const y = +$("seasonTour").value;
+      stops =
+        y === 2027
+          ? cal.races.map((r, i) => ({ ...r, i, start: r.race_start_utc }))
+          : Archive.races
+              .filter((r) => r.year === y)
+              .map((r) => ({ ...r, i: pos(r) }));
+      coords = stops.map((r) => places[r.i].slice(0, 2));
+      $("stopTour").innerHTML = options(
+        stops.map((r, j) => [
+          j,
+          r.round + " · " + name(r.i) + (r.sprint ? " · Sprint" : ""),
+        ]),
+      );
+      const next = nextRound();
+      visit(
+        prefer >= 0 && prefer < stops.length
+          ? prefer
+          : next < 0
+            ? stops.length - 1
+            : next,
+        y === 2027 && prefer === undefined,
+      );
+      sync();
+    }
+    function visit(index, tracking = false) {
+      follow = tracking;
+      cancelAnimationFrame(raf);
+      abort?.abort();
+      n = index;
+      const r = stops[n],
+        i = r.i,
+        pt = coords[n],
+        last = coords[n - 1],
+        l = layouts[i],
+        tz =
+          cal.races[i]?.venue_timezone ||
+          [
+            "Europe/Rome",
+            "Europe/Madrid",
+            "Europe/Amsterdam",
+            "Asia/Kuala_Lumpur",
+          ][i - 24],
+        winner = r.drivers?.find((d) => String(d[2]) === "1"),
+        w = logs[r.id]?.[1];
+      if (r.id) race = Archive.races.find((a) => a.id === r.id);
+      $("stopTour").value = n;
+      history.replaceState(null, "", url());
+      $("status").textContent =
+        "World Tour  /  " +
+        stops.length +
+        " rounds  ·  " +
+        km(
+          coords.slice(1).reduce((a, p, j) => a + geoDistance(coords[j], p), 0),
+        ) +
+        " between circuits";
+      $("miles").textContent = last
+        ? name(stops[n - 1].i) +
+          " → " +
+          name(i) +
+          "   ·   " +
+          km(geoDistance(last, pt))
+        : "Season opener";
+      $("arrival").innerHTML =
+        "<div class=call>Round " +
+        r.round +
+        (r.sprint ? " · Sprint" : "") +
+        '</div><h2><img width=36 height=27 alt="' +
+        esc(places[i][2].toUpperCase()) +
+        '" src="' +
+        flags[places[i][2]] +
+        '"> ' +
+        esc(name(i)) +
+        "</h2><p>" +
+        new Intl.DateTimeFormat("en", {
+          timeZone: tz,
+          dateStyle: "medium",
+          timeStyle: "short",
+        }).format(new Date(r.start)) +
+        ' local start</p><a id=descend href="studio.html?view=map&camera=fly&venue=' +
+        i +
+        (r.id ? "&session=" + r.id : "") +
+        '"><svg viewBox="0 0 1000 620" aria-hidden="true">' +
+        l.s
+          .map(
+            (s, j) =>
+              '<path d="' +
+              s +
+              '" fill="none" stroke="' +
+              ["#ff4135", "white", "#ffbe46"][j] +
+              '" stroke-width="16" stroke-linecap="round"/>',
+          )
+          .join("") +
+        "</svg>Fly into Circuit 3D ↗</a><div class=call id=when></div><p id=local></p><small id=weather></small>" +
+        (r.id
+          ? "<p>" + link("director", "Replay the race") + "</p>"
+          : '<p><a href="https://open-meteo.com/">Weather by Open-Meteo</a></p>');
+      $("ghost").href = r.id
+        ? "replay.html?session=" + r.id + "&mode=ghost"
+        : "replay.html";
+      $("descend").onclick = (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || reduced) return;
+        e.preventDefault();
+        pause();
+        const href = e.currentTarget.href;
+        canvas
+          .animate(
+            [
+              { transform: "scale(1)" },
+              { transform: "scale(4)", opacity: 0.1 },
+            ],
+            400,
+          )
+          .finished.then(() => {
+            if (gen === generation) location.href = href;
+          });
+      };
+      const clockLocal = new Intl.DateTimeFormat("en", {
+        timeZone: tz,
+        timeStyle: "medium",
       });
+      tick = () => {
+        const left = Math.floor((Date.parse(r.start) - Date.now()) / 1000);
+        $("when").textContent = winner
+          ? "Winner · " + driver(winner[0])
+          : left > 0
+            ? "Lights out in " + Math.floor(left / 86400) + "d " + clock(left)
+            : "Result pending";
+        $("local").textContent =
+          "Local time · " + clockLocal.format(Date.now());
+      };
+      tick();
+      const label = $("weather");
+      label.textContent = w
+        ? "At the start · " +
+          w[0] +
+          "°C air · " +
+          w[1] +
+          "°C track" +
+          (w[2] ? " · Rain" : "")
+        : r.id
+          ? "No archived weather"
+          : "Checking current weather…";
+      if (!r.id) {
+        const controller = (abort = new AbortController());
+        const timeout = setTimeout(() => controller.abort(), 7000);
+        fetch(
+          "https://api.open-meteo.com/v1/forecast?latitude=" +
+            pt[1] +
+            "&longitude=" +
+            pt[0] +
+            "&current=temperature_2m,weather_code",
+          { signal: controller.signal },
+        )
+          .then((a) => a.json())
+          .then(({ current: c }) => {
+            if (!Number.isFinite(c.temperature_2m)) throw Error();
+            const code = c.weather_code;
+            label.textContent =
+              "Now · " +
+              c.temperature_2m +
+              "°C · " +
+              (code === 0
+                ? "Clear"
+                : code <= 3
+                  ? "Clouds"
+                  : code < 50
+                    ? "Fog"
+                    : code >= 95
+                      ? "Thunderstorms"
+                      : (code >= 71 && code <= 77) || code >= 85
+                        ? "Snow"
+                        : "Rain");
+          })
+          .catch(() => (label.textContent = "Current weather unavailable"))
+          .finally(() => clearTimeout(timeout));
+      }
+      const from = center || last || pt,
+        mid = geoInterpolate(from, pt),
+        start = performance.now();
+      draw = (u) => {
+        center = mid(u);
+        proj.rotate([-center[0], -center[1]]);
+        ctx.clearRect(0, 0, 850, 850);
+        function layer(shape, fill, line, width) {
+          ctx.beginPath();
+          path(shape);
+          if (fill) {
+            ctx.fillStyle = fill;
+            ctx.fill();
+          }
+          ctx.strokeStyle = line;
+          ctx.lineWidth = width;
+          ctx.stroke();
+        }
+        layer({ type: "Sphere" }, "#142237", "#738594", 2);
+        layer(land, "#757c86", "#909dae", 1);
+        layer(grid, null, "#ffffff24", 1);
+        // Project the solar vector onto the visible hemisphere. Its z component distinguishes noon from midnight.
+        const now = Date.now(),
+          d = Math.PI / 180,
+          lat = center[1] * d,
+          dl = (180 - (now % 86400000) / 240000 - center[0]) * d,
+          dec =
+            -23.44 *
+            d *
+            Math.cos(
+              (2 *
+                Math.PI *
+                ((now - Date.UTC(new Date(now).getUTCFullYear(), 0, 1)) /
+                  86400000 +
+                  10)) /
+                365.25,
+            );
+        const sx = Math.cos(dec) * Math.sin(dl),
+          sy =
+            Math.cos(lat) * Math.sin(dec) -
+            Math.sin(lat) * Math.cos(dec) * Math.cos(dl),
+          sz =
+            Math.sin(lat) * Math.sin(dec) +
+            Math.cos(lat) * Math.cos(dec) * Math.cos(dl);
+        const angle = Math.atan2(-sy, sx);
+        ctx.save();
+        ctx.translate(425, 425);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.arc(0, 0, 392, Math.PI / 2, Math.PI * 1.5);
+        for (let k = -90; k <= 90; k++)
+          ctx.lineTo(-392 * sz * Math.cos(k * d), 392 * Math.sin(k * d));
+        ctx.closePath();
+        ctx.fillStyle = "#010512ab";
+        ctx.fill();
+        ctx.restore();
+        layer(
+          { type: "LineString", coordinates: coords },
+          null,
+          "#ff8376af",
+          2.2,
+        );
+        if (u < 1 || last) {
+          const fly = u < 1 ? mid : geoInterpolate(last, pt);
+          layer(
+            {
+              type: "LineString",
+              coordinates: Array.from({ length: 31 }, (_, j) =>
+                fly((j * u) / 30),
+              ),
+            },
+            null,
+            "#fff",
+            4,
+          );
+        }
+        pins = [];
+        coords.forEach((p, j) => {
+          if (geoDistance(p, center) > Math.PI / 2) return;
+          const [x, y] = proj(p);
+          pins.push([x, y, j]);
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, 7);
+          ctx.fillStyle = j < n ? "#fe4d40" : "#fff";
+          ctx.fill();
+        });
+        ctx.beginPath();
+        ctx.arc(425, 425, 13, 0, 7);
+        ctx.fillStyle = "#e2261b";
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      };
+      function animate(now) {
+        const u = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / 1250));
+        draw(u * u * (3 - 2 * u));
+        if (u < 1) raf = requestAnimationFrame(animate);
+      }
+      animate(start);
     }
-    const start = performance.now();
-    function fly(now) {
-      const u = reduced ? 1 : Math.min(1, (now - start) / 950);
-      paint(u * u * (3 - 2 * u));
-      if (u < 1) raf = requestAnimationFrame(fly);
+    function pause() {
+      clearInterval(auto);
+      auto = null;
+      $("tourPlay").textContent = "Play tour";
     }
-    fly(start);
-    dispose = () => cancelAnimationFrame(raf);
+    $("seasonTour").onchange = () => loadSeason();
+    $("stopTour").onchange = (e) => visit(+e.target.value);
+    action("back", () => visit((n + stops.length - 1) % stops.length));
+    action("forth", () => visit((n + 1) % stops.length));
+    action("tourPlay", () => {
+      if (auto) return pause();
+      $("tourPlay").textContent = "Pause tour";
+      auto = setInterval(() => {
+        if (!document.hidden) $("forth").click();
+      }, 5800);
+    });
     canvas.onclick = (e) => {
       const b = canvas.getBoundingClientRect(),
         s = 850 / Math.min(b.width, b.height),
@@ -1525,8 +1771,170 @@
       const p = pins
         .map(([a, b, i]) => [Math.hypot(x - a, y - b), i])
         .sort((a, b) => a[0] - b[0])[0];
-      if (p?.[0] < 30) go("globe", season[p[1]]);
+      if (p?.[0] < 32) visit(p[1]);
     };
+    loadSeason(
+      initial &&
+        query.has("stopTour") &&
+        Number.isInteger(+query.get("stopTour"))
+        ? +query.get("stopTour")
+        : initial && query.has("session") && !query.has("seasonTour")
+          ? Archive.races.filter((r) => r.year === race.year).indexOf(race)
+          : undefined,
+    );
+    let seconds = 0;
+    interval = setInterval(() => {
+      tick();
+      if (++seconds % 60 === 0 && !document.hidden) {
+        draw(1);
+        sync();
+      }
+    }, 1000);
+    dispose = () => {
+      clearInterval(interval);
+      clearInterval(auto);
+      cancelAnimationFrame(raf);
+      abort?.abort();
+    };
+  }
+  const buffers = new Map();
+  function unpack(file) {
+    if (!buffers.has(file))
+      buffers.set(
+        file,
+        (async () => {
+          const response = await fetch("assets/" + file + ".b64");
+          if (!response.ok) throw Error("Missing " + file);
+          const bytes = Uint8Array.from(atob(await response.text()), (c) =>
+            c.charCodeAt(0),
+          );
+          return new Response(
+            new Blob([bytes])
+              .stream()
+              .pipeThrough(new DecompressionStream("gzip")),
+          ).json();
+        })().catch((e) => {
+          buffers.delete(file);
+          throw e;
+        }),
+      );
+    return buffers.get(file);
+  }
+  // One batch for terrain and roofs, another for the street network.
+  function landscape(T, add, features) {
+    const vertices = [],
+      colors = [],
+      roads = [];
+    function tri(a, b, c, color) {
+      vertices.push(...a, ...b, ...c);
+      for (let k = 0; k < 3; k++) colors.push(color.r, color.g, color.b);
+    }
+    for (const [type, height, ...xy] of features) {
+      const ring = [];
+      for (let j = 0; j < xy.length; j += 2)
+        ring.push(new T.Vector2(xy[j] / 10 - 500, xy[j + 1] / 10 - 310));
+      const top = type === 1 ? height : type === 2 ? -6 : -7;
+      const xyz = (v, h = top) => [v.x, h, v.y];
+      if (type === 4) {
+        for (let j = 1; j < ring.length; j++)
+          roads.push(...xyz(ring[j - 1], -5), ...xyz(ring[j], -5));
+        continue;
+      }
+      const ink = new T.Color(["", "#eeeeea", "#5297ba", "#83ae82"][type]);
+      for (const f of T.ShapeUtils.triangulateShape(ring, []))
+        tri(...f.map((j) => xyz(ring[j])), ink);
+      if (type === 1)
+        ring.forEach((a, j) => {
+          const b = ring[(j + 1) % ring.length],
+            shade = new T.Color(
+              Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? 0x9ca6ac : 0x717880,
+            );
+          tri(xyz(a), xyz(b), xyz(a, -8), shade);
+          tri(xyz(b, -8), xyz(a, -8), xyz(b), shade);
+        });
+    }
+    const surface = new T.BufferGeometry();
+    surface.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+    surface.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    const blocks = add(
+      new T.Mesh(
+        surface,
+        new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
+      ),
+    );
+    const bed = add(
+      new T.Mesh(new T.PlaneGeometry(6200, 6200), new T.MeshBasicMaterial()),
+    );
+    bed.rotation.x = -Math.PI / 2;
+    bed.position.y = -8;
+    const lines = new T.BufferGeometry();
+    lines.setAttribute("position", new T.Float32BufferAttribute(roads, 3));
+    const streets = add(new T.LineSegments(lines, new T.LineBasicMaterial()));
+    return (night) => {
+      bed.material.color.set(night ? 0x0c1220 : 0xc4c6b1);
+      blocks.material.color.set(night ? 0x475274 : 0xffffff);
+      streets.material.color.set(night ? 0xae8151 : 0x8c8e8b);
+    };
+  }
+  function racer(T, add, mat) {
+    const car = add(new T.Group());
+    function part(x, y, z, w, h, d, color) {
+      const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(color));
+      m.position.set(x, y, z);
+      car.add(m);
+    }
+    part(0, 1, 0, 2, 1.2, 9, 0xff3926);
+    part(0, 1, -1, 4, 1, 4, 0xc41610);
+    part(0, 1.9, -1, 1.7, 1.3, 2.1, 0x161620);
+    part(0, 2.6, -0.4, 1, 1, 1, 0xffcf40);
+    part(0, 2, -4.3, 5, 0.45, 1.3, 0xffffff);
+    part(0, 0.6, 4.5, 5, 0.35, 1.2, 0x18181c);
+    for (const x of [-2.1, 2.1])
+      for (const z of [-3, 3]) {
+        const tire = new T.Mesh(
+          new T.CylinderGeometry(1.1, 1.1, 1.1, 14),
+          mat(0x17171b),
+        );
+        tire.rotation.z = Math.PI / 2;
+        tire.position.set(x, 1, z);
+        car.add(tire);
+      }
+    return car;
+  }
+  // Integrate speed separately in each timed sector. Propagate gaps to the HUD.
+  function fromCar(samples, splits) {
+    const boundaries = [
+      0,
+      splits[0],
+      splits[0] + splits[1],
+      splits.reduce((a, b) => a + b, 0),
+    ];
+    const output = [];
+    for (let j = 0; j < 3; j++) {
+      const start = boundaries[j],
+        end = boundaries[j + 1],
+        chunk = samples.filter((s) => s.t >= start && s.t < end);
+      if (
+        chunk.length < 2 ||
+        chunk[0].t - start > 2 ||
+        end - chunk.at(-1).t > 2
+      )
+        throw Error("Incomplete sector");
+      let d = 0;
+      const rows = chunk.map((s, k) => {
+        const prev = chunk[k - 1] || { ...s, t: start };
+        if (s.t - prev.t > 2) throw Error("Missing samples");
+        d += ((s.speed + prev.speed) * (s.t - prev.t)) / 2;
+        return [s.t * 1000, s.speed, s.brake > 0, s.throttle, s.n_gear, d];
+      });
+      d += (end - chunk.at(-1).t) * chunk.at(-1).speed;
+      if (!d) throw Error("No distance");
+      for (const row of rows) {
+        row[5] = 10000 * (j + row[5] / d);
+        output.push(row);
+      }
+    }
+    return output;
   }
   async function map(gen) {
     const cal = (await read("data/calendar_2027.json")).races;
@@ -1551,6 +1959,9 @@
         ["orbit", "Orbit"],
         ["fly", "Flyover"],
         ["on", "Onboard"],
+        ["chase", "Chase"],
+        ["above", "Overhead"],
+        ["trackside", "Trackside"],
         ["2d", "2D guide"],
       ]) +
       select("layer", "Surface", [
@@ -1558,9 +1969,26 @@
         ["speed", "Speed"],
         ["brake", "Braking"],
       ]) +
+      select(
+        "rate",
+        "Speed",
+        [
+          [0.5, "0.5×"],
+          [1, "1×"],
+          [2, "2×"],
+          [4, "4×"],
+        ],
+        1,
+      ) +
       button("rotate", reduced ? "Play" : "Pause") +
       button("light", "Night") +
-      '<input aria-label="Lap position" type=range id=travel min=0 max=1000 value=0 class=wide></div><div id=stage class=screen></div><div id=caption></div></div>';
+      "</div><details id=pickLap><summary>Choose a race lap</summary><div class=controls>" +
+      select("sourceRace", "Recorded race", []) +
+      select("pilot3", "Driver", []) +
+      "<label>Lap<input id=lap3 type=number min=1 value=24></label>" +
+      button("loadTrace", "Load lap") +
+      button("reference", "Restore reference") +
+      '</div><small id=readout role=status></small></details><div id=stage class=screen></div><input aria-label="Lap position" type=range id=travel min=0 max=1000 value=0 class=wide><div id=caption></div></div>';
     if (initial)
       for (const id of filters.map) {
         const el = $(id),
@@ -1575,8 +2003,107 @@
       }
     let cleanup = () => {},
       serial = 0;
+    let custom,
+      worker,
+      request = 0;
+    function cancel() {
+      request++;
+      worker?.terminate();
+      worker = null;
+      $("loadTrace").disabled = false;
+      $("readout").textContent = "";
+    }
+    function driversFor() {
+      cancel();
+      const r = Archive.races.find((r) => r.id === +$("sourceRace").value);
+      $("pilot3").innerHTML = options(
+        r?.drivers.map(([c, num]) => [num, driver(c)]) || [],
+      );
+      $("lap3").max = r?.laps || 1;
+      $("lap3").value = Math.min(24, r?.laps || 1);
+    }
+    function sessions() {
+      const races = Archive.races
+        .filter((r) => pos(r) === +$("venue").value)
+        .reverse();
+      $("pickLap").hidden = !races.length;
+      $("sourceRace").innerHTML = options(
+        races.map((r) => [r.id, shown(r)]),
+        race.id,
+      );
+      driversFor();
+    }
+    sessions();
+    $("sourceRace").onchange = driversFor;
+    $("pilot3").onchange = $("lap3").oninput = cancel;
+    action("reference", () => {
+      cancel();
+      custom = null;
+      $("readout").textContent = "";
+      build();
+    });
+    action("loadTrace", async () => {
+      cancel();
+      const id = request,
+        r = Archive.races.find((r) => r.id === +$("sourceRace").value),
+        lap = +$("lap3").value,
+        num = +$("pilot3").value,
+        code = r.drivers.find((d) => +d[1] === num)[0];
+      $("loadTrace").disabled = true;
+      $("readout").textContent = "Reading OpenF1…";
+      function failed() {
+        if (id !== request) return;
+        cancel();
+        $("readout").textContent =
+          "No complete trace for this lap. Current replay kept. Try another timed lap.";
+      }
+      try {
+        const data = await Archive.snapshot(r);
+        if (id !== request) return;
+        const rec = data.laps.find(
+          (s) => +s.driver_number === num && +s.lap_number === lap,
+        );
+        const splits = [1, 2, 3].map((j) =>
+          Number(rec["duration_sector_" + j]),
+        );
+        if (
+          !splits.every((v) => v > 0) ||
+          Math.abs(splits.reduce((a, b) => a + b) - rec.lap_duration) > 0.12 ||
+          rec.is_pit_out_lap
+        )
+          throw Error();
+        worker = new Worker("telemetry.js");
+        worker.onerror = failed;
+        worker.onmessage = ({ data }) => {
+          if (id !== request || data.progress) return;
+          try {
+            const trace = fromCar(data.result[0].samples, splits);
+            custom = { trace, driver: code, year: r.year, lap, splits };
+            cancel();
+            $("travel").value = 0;
+            $("readout").textContent = "";
+            $("pickLap").open = false;
+            $("ghost").href = "replay.html?session=" + r.id + "&lap=" + lap;
+            build();
+          } catch {
+            failed();
+          }
+        };
+        worker.postMessage({
+          session_key: r.id,
+          lap,
+          cars: [[code, num]],
+          laps: data.laps,
+          stints: data.stints,
+          skipLocations: true,
+        });
+      } catch {
+        failed();
+      }
+    });
     async function build() {
       const token = ++serial;
+      history.replaceState(null, "", url());
       cleanup();
       const i = +$("venue").value,
         l = layouts[i],
@@ -1597,16 +2124,14 @@
         $("venue").selectedOptions[0].text +
         " · Independent of the archive race";
       for (const id of ["layer", "light", "rotate", "travel"])
-        $(id).disabled = $("camera").value === "2d" || i >= 24;
+        $(id).disabled = $("camera").value === "2d";
+      $("rate").disabled = $("camera").value === "2d";
       if ($("camera").value === "2d") return;
-      if (i >= 24) {
-        caption.textContent += " This historic layout has a 2D guide only.";
-        return;
-      }
       try {
-        const [T, profiles] = await Promise.all([
+        const [T, series, area] = await Promise.all([
           import("./three.module.min.js"),
-          read("assets/profiles.json"),
+          unpack("laps3d"),
+          unpack("scenery-" + Math.floor(i / 4)).catch(() => null),
         ]);
         if (gen !== generation || token !== serial) return;
         const renderer = new T.WebGLRenderer({ antialias: true }),
@@ -1616,11 +2141,17 @@
         canvas.id = "three";
         renderer.setPixelRatio(Math.min(2, devicePixelRatio));
         stage.replaceChildren(canvas);
-        const data = profiles[i],
-          z = data.flatMap((d) => d[0]),
+        const meta = custom || l,
+          reference = series[i],
+          trace = custom?.trace || reference,
+          splits = meta.splits,
+          duration = splits.reduce((a, b) => a + b, 0),
+          z = reference.map((s) => s[6]),
           low = Math.min(...z),
           high = Math.max(...z),
-          distance = venues[i][2] * 1000;
+          distance =
+            (venues[i]?.[2] || [4.909, 4.657, 4.259, 5.543][i - 24]) * 1000;
+        const lightScene = landscape(T, add, area?.[i] || []);
         const pts = l.s.map(points),
           scale =
             pts.reduce(
@@ -1635,20 +2166,24 @@
               0,
             ) / distance;
         const height = (v) =>
-          ((v - low) / Math.max(1, high - low)) * venues[i][4] * scale * 2.6;
+          ((v - low) / Math.max(1, high - low)) *
+          (venues[i]?.[4] ?? (high - low) / 10) *
+          scale;
         const line = [],
           speeds = [],
           brakes = [],
           sec = [];
-        data.forEach(([alt, sp, br], j) =>
-          alt.slice(0, -1).forEach((v, k) => {
-            let [x, y] = at(pts[j], k / 80);
-            line.push(new T.Vector3(x - 500, height(v), y - 310));
-            speeds.push(sp[k]);
-            brakes.push(br[k]);
-            sec.push(j);
-          }),
-        );
+        for (let k = 0; k < 240; k++) {
+          const j = Math.floor(k / 80),
+            [x, y] = at(pts[j], (k % 80) / 80),
+            q = k * 125;
+          const row = trace.find((d) => d[5] >= q) || trace.at(-1),
+            ref = reference.find((d) => d[5] >= q) || reference.at(-1);
+          line.push(new T.Vector3(x - 500, height(ref[6]), y - 310));
+          speeds.push(row[1]);
+          brakes.push(row[2]);
+          sec.push(j);
+        }
         const curve = new T.CatmullRomCurve3(line, true);
         function add(obj) {
           scene.add(obj);
@@ -1706,6 +2241,8 @@
           );
         tube(new T.CatmullRomCurve3(pit), 1.8, 0x4be7de);
         function badge(text, v, c) {
+          if (!["orbit", "above"].includes($("camera").value)) return;
+
           const img = document.createElement("canvas");
           img.width = 192;
           img.height = 96;
@@ -1721,7 +2258,8 @@
               new T.SpriteMaterial({ map: new T.CanvasTexture(img) }),
             ),
           );
-          s.scale.set(text.length > 2 ? 63 : 39, 21, 1);
+          const size = $("camera").value === "orbit" ? 1 : 0.56;
+          s.scale.set((text.length > 2 ? 56 : 33) * size, 18 * size, 1);
           s.position.copy(v);
           s.position.y += 26;
         }
@@ -1755,33 +2293,43 @@
           stand.position.y += j * 4;
           stand.rotation.y = Math.atan2(-tan.z, tan.x);
         }
-        const marker = add(
-          new T.Mesh(new T.SphereGeometry(4, 16, 8), mat(0xff4940)),
+        const marker = racer(T, add, mat);
+        const halo = add(
+          new T.Mesh(
+            new T.RingGeometry(9, 12, 30),
+            new T.MeshBasicMaterial({ color: 0xff3024, side: T.DoubleSide }),
+          ),
         );
-        const grid = add(new T.GridHelper(1800, 45, 0x383840, 0x25252c));
-        grid.position.y = -12;
+        halo.rotation.x = -Math.PI / 2;
         const lamps = [];
         for (let j = 0; j < 240; j += 6) {
           const lamp = add(
             new T.Mesh(new T.SphereGeometry(1.4), mat(0xffdf94)),
           );
           lamp.position.copy(line[j]);
+          const dir = curve.getTangent(j / 240);
+          lamp.position.addScaledVector(new T.Vector3(dir.z, 0, -dir.x), 10);
           lamp.position.y += 14;
           lamps.push(lamp);
         }
         let raf,
           angle = 0.6,
           tilt = 0.87,
-          radius = 920,
+          radius = 830,
           drag,
           prev = performance.now(),
           p = +$("travel").value / 1000,
           night = $("light").textContent === "Day",
           playing = $("rotate").textContent === "Pause";
         const controls = () => {
-          scene.background = new T.Color(night ? 0x03040a : 0x20232c);
+          scene.background = new T.Color(night ? 0x050817 : 0xbde2f8);
           lamps.forEach((x) => (x.visible = night));
-          grid.visible = !night;
+          lightScene(night);
+          scene.fog = new T.Fog(
+            scene.background,
+            $("camera").value === "orbit" ? 2600 : 450,
+            4100,
+          );
         };
         controls();
         const resize = new ResizeObserver(() => {
@@ -1831,59 +2379,130 @@
           controls();
         });
         caption.innerHTML =
-          "<p id=sample></p><small>Drag to orbit. Scroll to zoom. " +
+          "<div class=hud><b id=driver3></b><b id=sample></b><label>Throttle <meter id=gas max=100></meter> <span id=gasValue></span></label><b id=braking></b><b id=timer3></b></div><div id=splits3>" +
+          splits
+            .map(
+              (s, j) => "<span>S" + (j + 1) + " · " + s.toFixed(3) + "</span>",
+            )
+            .join("") +
+          "</div><small>Recorded lap · Modeled position on the " +
           l.year +
+          " reference line. " +
+          (area
+            ? 'Map data <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
+            : "Surroundings unavailable.") +
+          ' · <a href="assets/scenery-license.txt">Sources</a></small>';
+        $("driver3").textContent =
+          driver(meta.driver) + " · " + meta.year + " L" + meta.lap;
+        $("status").textContent =
+          $("venue").selectedOptions[0].text +
+          " reference · " +
+          (custom ? "OpenF1 race lap" : "Saved replay") +
           " · " +
-          l.driver +
-          " L" +
-          l.lap +
-          " · Recorded speed and brake samples. Height follows telemetry scaled to " +
-          venues[i][4] +
-          " m of relief and exaggerated 2.6×. Camera pace, pit height and stands are illustrative.</small>";
+          fmt(duration);
+        let lastUpdate = -Infinity,
+          previousFrame;
         function animate(now) {
-          const dt = Math.min(0.08, (now - prev) / 1000);
+          const dt = Math.min(2, (now - prev) / 1000);
           prev = now;
           if (playing && !document.hidden) {
-            p = (p + dt / 44) % 1;
+            p = (p + (dt * +$("rate").value) / duration) % 1;
             angle += dt * 0.11;
             $("travel").value = Math.round(p * 1000);
           }
-          const v = curve.getPoint(p),
-            ahead = curve.getPoint((p + 0.016) % 1),
+          const frame = [
+            angle,
+            tilt,
+            radius,
+            night,
+            p,
+            canvas.width,
+            canvas.height,
+          ].join("/");
+          if (!playing && frame === previousFrame) {
+            raf = requestAnimationFrame(animate);
+            return;
+          }
+          previousFrame = frame;
+          const t = p * duration,
+            ms = t * 1000;
+          let lo = 0,
+            hi = trace.length - 1;
+          while (lo + 1 < hi) {
+            const k = (lo + hi) >> 1;
+            if (trace[k][0] <= ms) lo = k;
+            else hi = k;
+          }
+          const a = trace[lo],
+            b = trace[hi],
+            row = ms >= b[0] ? b : a;
+          const f = Math.max(
+            0,
+            Math.min(1, (ms - a[0]) / Math.max(1, b[0] - a[0])),
+          );
+          const q = p === 1 ? 1 : (a[5] + (b[5] - a[5]) * f) / 30000;
+          const v = curve.getPoint(q),
+            ahead = curve.getPoint((q + 0.012) % 1),
             cam = $("camera").value;
           marker.position.copy(v);
-          marker.position.y += 10;
+          marker.position.y += 7.3;
+          const front = curve.getPoint((q + 0.002) % 1);
+          front.y += 7.3;
+          marker.lookAt(front);
           marker.visible = cam !== "on";
+          halo.visible = cam === "orbit" || cam === "above";
+          halo.position.copy(marker.position);
+          halo.position.y += 2;
+          marker.scale.setScalar(halo.visible ? 1.8 : 1);
           if (cam === "orbit") {
-            const r = radius / Math.min(1, camera.aspect / 1.38);
+            const r = radius / Math.min(1, camera.aspect / 1.12);
             camera.position.set(
               r * Math.cos(tilt) * Math.sin(angle),
               r * Math.sin(tilt),
               r * Math.cos(tilt) * Math.cos(angle),
             );
             camera.lookAt(0, 12, 0);
+          } else if (cam === "above") {
+            camera.position.copy(v);
+            camera.position.y += 320;
+            camera.position.z += 0.1;
+            camera.lookAt(v);
+          } else if (cam === "trackside") {
+            const station = ((Math.floor(q * 24) + 0.5) / 24) % 1,
+              tan = curve.getTangent(station);
+            camera.position
+              .copy(curve.getPoint(station))
+              .addScaledVector(new T.Vector3(tan.z, 0, -tan.x), 31);
+            camera.position.y += 24;
+            camera.lookAt(marker.position);
           } else {
             camera.position.copy(
-              cam === "fly" ? curve.getPoint((p + 0.974) % 1) : v,
+              cam === "fly"
+                ? curve.getPoint((q + 0.974) % 1)
+                : cam === "chase"
+                  ? curve.getPoint((q + 0.991) % 1)
+                  : v,
             );
-            camera.position.y += cam === "fly" ? 85 : 11;
+            camera.position.y += cam === "fly" ? 85 : cam === "chase" ? 18 : 11;
             ahead.y += 8;
-            camera.lookAt(ahead);
+            camera.lookAt(cam === "chase" ? marker.position : ahead);
           }
-          const j = Math.floor(p * 240) % 240;
-          $("sample").textContent =
-            "S" +
-            (sec[j] + 1) +
-            "   /   " +
-            speeds[j] +
-            " km/h   /   " +
-            (brakes[j] ? "Brake on" : "Brake off") +
-            "   ·   " +
-            (mode === "sector"
-              ? "Sector colors"
-              : mode === "brake"
-                ? "Red marks braking"
-                : "Red to green · slow to fast");
+          if (!playing || now - lastUpdate > 45) {
+            lastUpdate = now;
+            const sector =
+              t < splits[0] ? 0 : t < splits[0] + splits[1] ? 1 : 2;
+            $("sample").textContent = row[1] + " km/h · G" + (row[4] ?? "—");
+            $("gas").value = row[3] || 0;
+            $("gasValue").textContent = row[3] == null ? "—" : row[3] + "%";
+            $("braking").textContent =
+              row[2] == null ? "Brake —" : row[2] ? "Brake on" : "Brake off";
+            $("braking").classList.toggle("hot", !!row[2]);
+            $("timer3").textContent =
+              (t > 0 ? fmt(t) : "0:00.000") + " / " + fmt(duration);
+            Array.from($("splits3").children).forEach((el, k) =>
+              el.classList.toggle("active", sector === k),
+            );
+          }
           renderer.render(scene, camera);
           raf = requestAnimationFrame(animate);
         }
@@ -1911,8 +2530,17 @@
         console.warn(e);
       }
     }
-    for (const id of ["venue", "camera", "layer"]) $(id).onchange = build;
+    $("venue").onchange = () => {
+      custom = null;
+      sessions();
+      $("travel").value = 0;
+      $("readout").textContent = "";
+      build();
+    };
+    for (const id of ["camera", "layer"]) $(id).onchange = build;
     dispose = () => {
+      request++;
+      worker?.terminate();
       serial++;
       cleanup();
     };

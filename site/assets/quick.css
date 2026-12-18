@@ -356,3 +356,43 @@ body .hero .eyebrow {
   flex-wrap: wrap;
   line-height: 1.65;
 }
+
+#main > section[hidden],
+#main > .signal-band,
+.hero .hero-footnote {
+  display: none !important;
+}
+#main > section:not(.hero) {
+  min-height: 65vh;
+  padding-block: clamp(28px, 5vw, 78px);
+}
+.footer details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 14px;
+}
+.footer details:not([open]) > .footer-main {
+  display: none;
+}
+.footer details > .footer-main {
+  width: 100%;
+  margin: 0;
+}
+.footer {
+  padding-top: 8px !important;
+}
+#main .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 650px) {
+  #main .hero-actions a {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero-intel-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

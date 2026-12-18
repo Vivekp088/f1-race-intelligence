@@ -56,7 +56,7 @@
         <span></span><span></span><span></span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-        <a href="#resources">Resources</a>
+        <a href="studio.html?view=globe">World Tour</a>
         <a href="#season">Calendar</a>
         <a href="circuits/">Circuits</a>
         <a href="grid/">Grid</a>
@@ -65,8 +65,8 @@
         <details class="site-nav-more">
           <summary>Explore <span aria-hidden="true">⌄</span></summary>
           <div class="site-nav-popover">
-            <a href="grid/">Driver passports</a><a href="grid/?view=teams">Team passports</a><a href="#race-files">Race stories</a>
-            <a href="#atlas">Globe</a><a href="#features">Features</a>
+            <a href="grid/">Driver passports</a><a href="grid/?view=teams">Team passports</a><a href="#race-files">Compare finishes</a>
+            <a href="#resources">Resources</a><a href="#features">Features</a><a href="#community">Community</a>
             <a href="#architecture">How it works</a>
             <a href="#getting-started">Get started</a>
           </div>
@@ -85,8 +85,8 @@
         <h1 id="hero-title">THE RACE,<br><em>DECODED.</em></h1>
         <p class="hero-intro">Compare drivers, explore strategy and find the laps that shaped a Grand Prix.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="app/">Launch Race Workspace <span aria-hidden="true">→</span></a><a class="button button-secondary" href="replay.html">Telemetry replay ↗</a>
-          <a class="button button-secondary" href="studio.html">Race Studio ↗</a><a class="button button-outline" href="#race-files">Compare finishes <span aria-hidden="true">↓</span></a>
+          <a class="button button-primary" href="app/">Analyze a race <span aria-hidden="true">→</span></a><a class="button button-secondary" href="replay.html">Telemetry replay ↗</a>
+          <a class="button button-secondary" href="studio.html">Race Studio ↗</a>
         </div>
         <div class="hero-footnote"><span class="rule-line" aria-hidden="true"></span> PYTHON · STREAMLIT · FASTF1 · OPENF1</div>
       </div>
@@ -180,7 +180,7 @@
 <div class="planet">
 <div class="sky"><canvas width="540" height="540" id="earth" aria-label="2027 world route. Choose a venue with the round selector."></canvas>
 <div class="maptools"><button id="zoomOut" aria-label="Zoom globe out">−</button><button id="focusEarth">Recenter</button><button id="zoomIn" aria-label="Zoom globe in">+</button></div><div class="switches"><button id="backStop" aria-label="Previous circuit">←</button><select id="stop" aria-label="Choose circuit"></select><button aria-label="Next circuit" id="nextStop">→</button></div></div>
-<div class="brief"><div class="section-label">2027 &nbsp; / &nbsp; WORLD TOUR</div>
+<div class="brief"><a href="studio.html?view=globe">Open World Tour · 2023–2027 ↗</a>
 <div aria-live="polite"><h2 id="place"></h2><strong id="country"></strong></div>
 <button class="track-zoom-launch" id="atlasMap"><img src="assets/tracks/bahrain-1.svg" alt="" width="160" height="140"><span>Enlarge circuit ↗</span></button>
 <div id="flight"></div><div id="heritage"></div><dl><div><dt>Lap length</dt><dd id="distance"></dd></div><div><dt>Turns</dt><dd id="bends"></dd></div><div><dt>Elevation change</dt><dd id="relief"></dd></div><div><dt>First GP at venue</dt><dd id="debut"></dd></div></dl>
@@ -604,11 +604,11 @@ bash scripts/setup/setup_mac.sh
   </main>
 
   <footer class="footer">
-    <div class="shell footer-main">
+    <details class="shell"><summary>Project links and credits</summary><div class="shell footer-main">
       <div class="footer-brand"><img src="assets/mark.svg" width="36" height="36" alt=""><strong>RACE INTELLIGENCE</strong><p>Understand the race.<br>Explore the data.</p></div>
       <div class="footer-links"><div><strong>PROJECT</strong><a href="#atlas">Globe</a><a href="#features">Features</a><a href="#season">2027 Calendar</a><a href="#architecture">Architecture</a><a href="#getting-started">Install</a></div><div><strong>RESOURCES</strong><a href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">GitHub Repository</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki" target="_blank" rel="noopener noreferrer">Documentation Wiki</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official F1 Calendar</a></div></div>
     </div>
-    <div class="shell footer-bottom"><span>© <span id="year">2026</span> F1 Race Intelligence · Independent community project.
+    </details><div class="shell footer-bottom"><span>© <span id="year">2026</span> F1 Race Intelligence · Independent community project.
       <a class="developer-credit" rel="author" href="https://github.com/Vivekp088">Built by <strong>Vivek Patel</strong> · GitHub</a></span><span>Not affiliated with Formula 1, Formula One Management or the FIA. All trademarks belong to their respective owners.</span><a href="#top">Back to top ↑</a></div>
     <p class="shell" style="font-size:10px;line-height:1.7;color:#99aebc;padding-bottom:22px">
       This website is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.

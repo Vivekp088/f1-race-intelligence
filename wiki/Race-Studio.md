@@ -16,11 +16,11 @@ Pick a race from 2023–26. The director opens on lap three so you can see the f
 | View | What to look for |
 | --- | --- |
 | Director | Archived lap and sector times drive the clock. The tower orders cars by modeled progress. Intervals use the last shared timing line. The display can differ from classification after penalties, retirements and missing data. |
-| Circuit 3D | Choose from 24 reference laps or four additional historic 2D guides. Drag to orbit, pick a flyover or follow the line from track level. WebGL falls back to the numbered guide. |
+| Circuit 3D | Choose from 28 reference laps. Orbit, follow the car, watch from trackside or switch to a top-down view. WebGL falls back to the numbered guide. |
 | Lap heatmap | Color ranks comparable times within one lap. Crossing order counts recorded crossings. A flag applies to the lap, even if the driver passed elsewhere. CSV includes times, sectors, order, tyres and flag types. |
 | Driver DNA | Compare median pace and median absolute deviation with a teammate. In and out laps and intervals of five minutes or more are excluded. Season bars follow finish positions. Brake-on sample share is available for the five recorded Yas Marina 2026 lap 24 traces. |
 | Championship | Replay published driver or constructor points from 2016–26. Remove recorded Sprint points to date or swap two drivers’ Grand Prix points in the selected round. Ties keep published order. |
-| World tour | Pick a season through the archive selector. Great-circle distances join consecutive venues. The weather snapshot is the closest saved reading to scheduled lights out. |
+| World tour | [Choose a season](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=globe) from 2023 to 2027. Distances join consecutive circuits along great circles. Local clocks and sunlight reflect the present. Archived weather is near race start. Future stops show current conditions when available. |
 | Race detective | Use offsets and lap times to solve a close crossing. Replay the evidence before trying another race. |
 | My passport | Save races, record visits and picks, or export your notes. Import only your own files. Browser storage can be cleared. |
 
@@ -28,7 +28,9 @@ Pick a race from 2023–26. The director opens on lap three so you can see the f
 
 The director uses OpenF1 timing, supplementary opening laps and a reference lap speed profile between sector lines. Cars follow the main line on pit laps. Missing timing stays blank. Safety-car and flag messages are timestamped observations. The director shows the latest message, which may concern a single track sector. For car telemetry use [single-lap replay](https://vivekp088.github.io/f1-race-intelligence/replay.html). For a custom lap window use [Ghost race](https://vivekp088.github.io/f1-race-intelligence/replay.html?mode=ghost).
 
-Three.js draws a recorded track path and a simplified pit trace. Reference laps can be from a different season. The elevation profile uses recorded vertical samples scaled to published circuit relief and exaggerated 2.6 times for visibility. The camera travels at a demonstration pace. Stands, lights and camera position are illustrative.
+**Fly into Circuit 3D** opens the selected track. The car follows a recorded reference lap at 1× by default. Pause or scrub to compare throttle, braking, speed and sector splits. Select **Choose a race lap** to load another driver's timed lap from OpenF1. If a lap is incomplete or the provider is unavailable, the current replay stays in place. Shared views open the saved reference.
+
+The 3D model uses simplified OpenStreetMap surroundings aligned with a reference line. Elevation, pit height, grandstands, car and lighting are illustrative. For additional laps, distance comes from integrating speed between recorded sector crossings. Cars follow the reference line even on pit entry. This is historical playback. [Map sources and licenses](https://vivekp088.github.io/f1-race-intelligence/assets/scenery-license.txt)
 
 Strategy runs 500 reproducible trials. Each driver starts on mediums at their recorded median pace. The selected pit lap determines the age of each stint. Wear varies by ±25% per stint. Each lap adds up to ±0.6 seconds of independent variation. A stop on the specified safety car lap costs 55% of a green stop. The model excludes traffic, field bunching, fuel burn and retirements. Treat the results as a sensitivity check.
 
