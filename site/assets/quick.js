@@ -43,14 +43,16 @@
               " s off the fastest of these five.");
     $("labReplay").href =
       "replay.html?session=11436&drivers=" +
-      driver +
+      encodeURIComponent(driver) +
       "," +
       (driver === "VER" ? "PIA" : "VER") +
       "&lap=24";
   }
   for (const b of $("labCars").children)
     b.onclick = () => {
-      driver = b.textContent;
+      const code = b.textContent.trim();
+      if (!Object.hasOwn(sample, code)) return;
+      driver = code;
       update();
     };
   for (let i = 0; i < 3; i++) {
