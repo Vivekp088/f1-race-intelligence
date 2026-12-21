@@ -41,11 +41,11 @@
       </style>
       <button id="settings" aria-label="Privacy settings" title="Privacy settings" hidden>Privacy settings</button>
       <section aria-label="Privacy preferences" hidden>
-        <strong>Optional analytics</strong>
-        <p>Allow Google Analytics and Microsoft Clarity on Race Intelligence? Everything works either way.</p>
-        <div><button id="no">No thanks</button><button id="yes">Allow</button></div>
+        <strong>Help improve this website</strong>
+        <p>Allow optional analytics to help me understand how this site is used. You can use every feature without accepting.</p>
+        <div><button id="no">Decline</button><button id="yes">Accept</button></div>
         <details><summary>Privacy details</summary>
-          <p>Analytics measure visits, approximate location and engagement. Clarity provides heatmaps. Change your choice anytime in Privacy settings.</p>
+          <p>Google Analytics measures visits, approximate location and engagement. Microsoft Clarity provides heatmaps to help improve the site. You can change your choice anytime in Privacy settings.</p>
         </details>
         <span role="status"></span>
       </section>`;
@@ -76,7 +76,7 @@
         localStorage.setItem(key, value);
       } catch {
         if (window.__vpAnalyticsStarted) stop();
-        status.textContent = "Can’t save preferences. Analytics are off on this page.";
+        status.textContent = "Your preference couldn’t be saved. Analytics are disabled for this page.";
         return;
       }
       choice = value;
@@ -91,7 +91,7 @@
     settings.onclick = () => {
       panel.hidden = false;
       settings.hidden = true;
-      status.textContent = choice === "yes" ? "Analytics are on." : "Analytics are off.";
+      status.textContent = choice === "yes" ? "Current preference: Analytics accepted." : "Current preference: Analytics declined.";
       root.getElementById("no").focus();
     };
     panel.onkeydown = event => { if (event.key === "Escape") render(true); };
