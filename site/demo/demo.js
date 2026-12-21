@@ -82,16 +82,18 @@
   }
 
   let usedArchive=false;
+  const savedFeeds = new Set();
   async function request(endpoint,params){
+    savedFeeds.delete(endpoint);
     if(!window.Archive)return network(endpoint,params);
     const local=await window.Archive.saved(endpoint,params);
-    if(local&&!$("force-refresh").checked){usedArchive=true;return local}
+    if(local&&!$("force-refresh").checked){usedArchive=true;savedFeeds.add(endpoint);return local}
     try{
       let data=await network(endpoint,params);
-      if(!data.length&&local){usedArchive=true;return local}
+      if(!data.length&&local){usedArchive=true;savedFeeds.add(endpoint);return local}
       return data;
     }catch(error){
-      if(local){usedArchive=true;return local}
+      if(local){usedArchive=true;savedFeeds.add(endpoint);return local}
       if(error.retryMs || error.message.includes("timed out")){
         await new Promise(resolve => setTimeout(resolve, error.retryMs || 2200));
         return network(endpoint,params);
@@ -243,7 +245,8 @@
       tbody.append(tr);
       count += 1;
     }
-    $("stint-empty").textContent = count ? "" : "Stint data is unavailable for the selected drivers.";
+    $("stint-empty").textContent = count ? "" : !state.detailsLoaded && !state.stints.length
+      ? "Load race events to see stints." : "Stint data is unavailable for the selected drivers.";
   }
 
   function renderEvents() {
@@ -258,7 +261,10 @@
       li.append(date, element("span", "", String(item.message).slice(0, 350)));
       list.append(li);
     }
-    $("events-empty").textContent = events.length ? "" : "Race-control messages were not published for this session.";
+    $("events-empty").textContent = events.length ? "" : state.detailsLoaded === false
+      ? "Load race events to see race control."
+      : state.warnings.includes("Race control unavailable") ? "Race control unavailable. Retry missing race data."
+      : "No race-control messages returned.";
   }
 
   async function fetchDetails(sessionKey) {
@@ -275,6 +281,8 @@
         details.warnings.push(label + " unavailable");
       }
     }
+    details.stintSource = details.stints.length
+      ? (savedFeeds.has("stints") ? "Saved OpenF1" : "OpenF1") : "";
     return details;
   }
 
@@ -288,7 +296,6 @@
     try {
       const details = await fetchDetails(snapshot.session.session_key);
       Object.assign(snapshot, details, {detailsLoaded: true});
-      $("metric-events").textContent = String(details.events.length + details.pits.length);
       $("details-status").textContent = details.warnings.length
         ? details.warnings.join(" · ") + ". Retry to check for missing records."
         : "Optional race data loaded. Coverage varies by session.";
@@ -382,7 +389,9 @@
       const details = detailsButton
         ? {stints: cachedStints||[], events: [], pits: [], warnings: []}
         : await fetchDetails(key);
-      state = {raceValue: chosenValue, session, drivers, laps, ...details, detailsLoaded: !detailsButton};
+      state = {raceValue: chosenValue, session, drivers, laps, ...details, detailsLoaded: !detailsButton,
+        lapSource: savedFeeds.has("laps") ? "Saved OpenF1" : "OpenF1",
+        stintSource: detailsButton && cachedStints?.length ? "Saved OpenF1" : details.stintSource};
       if (detailsButton) {
         detailsButton.disabled = false;
         detailsButton.textContent = "Load race events and stints";
@@ -391,11 +400,10 @@
       const meetingName = selectedOption && selectedOption.dataset &&
         selectedOption.dataset.meetingName ? selectedOption.dataset.meetingName : country + " Grand Prix";
       $("session-name").textContent = year + " " + meetingName;
-      $("session-date").textContent = "Race session started " + (session.date_start || "Unknown") + " · Published historical timing";
+      $("session-date").textContent = "Race session started " + (Number.isFinite(Date.parse(session.date_start)) ? new Date(session.date_start).toLocaleString(undefined, {dateStyle:"medium", timeStyle:"long"}) : "Unknown") + " · Published historical timing";
       $("metric-drivers").textContent = String(drivers.length);
       $("metric-laps").textContent = String(laps.length);
       $("metric-fastest").textContent = timeValue(Math.min(...laps.map(x=>x.seconds)));
-      $("metric-events").textContent = state.detailsLoaded ? String(details.events.length + details.pits.length) : "—";
       resetSelectors(drivers);
       renderComparison();
       renderEvents();
@@ -450,13 +458,20 @@
  const download=$('lapExport')
  download.disabled=false
  download.onclick=()=>{
- const rows=[['Session','Driver','Lap','Seconds','Sector1','Sector2','Sector3','SpeedTrap','PitOut','Compound']]
- for(const v of state.laps){
- const num=state.drivers.find(x=>x.code===v.driver)?.number
- const compound=state.stints.find(s=>+s.driver_number===num&&s.lap_start<=v.lap&&s.lap_end>=v.lap)?.compound
- rows.push([Number(state.session.session_key),v.driver,v.lap,v.seconds,v.s1,v.s2,v.s3,v.trap,v.pitOut,/^[A-Z]+$/.test(compound)?compound:''])
- }
- const anchor=document.createElement('a');anchor.href=URL.createObjectURL(new Blob([rows.map(v=>v.join(',')).join('\r\n')],{type:'text/csv'}));anchor.download='laps-'+Number(state.session.session_key)+'.csv';anchor.click();setTimeout(()=>URL.revokeObjectURL(anchor.href),3000)
+   const meta = window.F1DemoV03.provenance(state);
+   const rows = state.laps.map(v => {
+     const num = state.drivers.find(x => x.code === v.driver)?.number;
+     const stint = state.stints.find(s => +s.driver_number === num && s.lap_start <= v.lap && s.lap_end >= v.lap);
+     return {Session: Number(state.session.session_key), Driver: v.driver, Lap: v.lap,
+       Seconds: v.seconds, Sector1: v.s1, Sector2: v.s2, Sector3: v.s3, SpeedTrap: v.trap,
+       PitOut: v.pitOut, Compound: /^[A-Z]+$/.test(stint?.compound) ? stint.compound : "", ...meta};
+   });
+   const anchor = document.createElement("a");
+   const data = window.F1DemoV03.csv(rows, Object.keys(rows[0]));
+   anchor.href = URL.createObjectURL(new Blob([data], {type:"text/csv"}));
+   anchor.download = "laps-" + Number(state.session.session_key) + ".csv";
+   anchor.click();
+   setTimeout(() => URL.revokeObjectURL(anchor.href), 3000);
  }
  }
   $("load-race").addEventListener("click", loadRace);

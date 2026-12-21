@@ -1,0 +1,71 @@
+// Serve dist/pages locally on 8927. No external provider or account needed.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const origin = "http://127.0.0.1:8927/";
+(async () => {
+  const b = await chromium.launch({executablePath:process.env.LOCAL_CHROME || undefined});
+  try {
+    for (const width of [390,1280]) {
+      const p = await b.newPage({viewport:{width,height:850},serviceWorkers:"block",reducedMotion:"reduce"});
+      const errors = [];
+      p.on("pageerror", e => { console.error(e.message); errors.push(e.message); });
+      p.setDefaultTimeout(8000);
+      await p.route("**/*",route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
+      const fits = async () => assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.url());
+      await p.goto(origin+"grid/");
+      await p.waitForSelector("#passport h1, #passport h2");
+      for (const id of ["drivers","teams"]) {
+        await p.click("#"+id);
+        const before = await p.innerText("#passport h2");
+        await p.fill("#filter","no-such-profile");
+        assert.match(await p.innerText("#count"),/^0 /);
+        assert(!await p.isVisible("#passport"));
+        await p.click(".clearFilter");
+        assert.equal(await p.innerText("#passport h2"), before);
+        assert(await p.isVisible("#passport"));
+        await fits();
+      }
+      await p.goto(origin+"app/");
+      await p.click("#load-race");
+      await p.waitForSelector("#pace-screening");
+      assert.match(await p.innerText("#pace-screening"),/Provisional/);
+      assert.equal(await p.innerText("#metric-events"),"Not loaded");
+      await p.click("#power-report summary");
+      for (const id of ["lapExport","export-download"]) {
+        const [download] = await Promise.all([p.waitForEvent("download"),p.click("#"+id)]);
+        const data = fs.readFileSync(await download.path(),"utf8");
+        for (const re of [/Provisional/,/Saved OpenF1/,/Inferred from stint boundaries/]) assert.match(data.slice(0,1200),re);
+      }
+      await fits();
+      let release;
+      const delay = new Promise(resolve => {release = resolve;});
+      let fail = true;
+      await p.route("**/data/calendar_2027.json*", async route => {
+        await delay;
+        if (fail) return route.fulfill({status:503,body:"unavailable"});
+        return route.continue();
+      });
+      await p.goto(origin+"studio.html?view=map");
+      await p.waitForSelector("#out[aria-busy=true]");
+      assert.match(await p.innerText("#out"),/Loading Circuit 3D/);
+      await p.click("#tab-globe");
+      assert.match(await p.innerText("#out"),/Loading World tour/);
+      release();
+      await p.waitForSelector("#retry");
+      assert.match(await p.innerText("#status"),/World tour could not load/);
+      fail = false;
+      await p.click("#retry");
+      await p.waitForSelector("#seasonTour");
+      await p.click("#tab-map");
+      await p.waitForSelector("#venue");
+      await p.click("#tab-globe");
+      await p.waitForSelector("#out[aria-busy=false] #seasonTour");
+      assert(!await p.isVisible("#venue"));
+      assert.deepEqual(errors,[]);
+      await fits();
+      console.log(width,"grid filter, saved timing, CSV, map/globe switching and retry passed");
+      await p.close();
+    }
+  } finally {await b.close();}
+})();
