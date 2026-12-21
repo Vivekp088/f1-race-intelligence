@@ -76,6 +76,18 @@
       " " +
       mode +
       " · Championship order";
+    // Keep the intentional selection while filtering, without showing a different profile.
+    $("passport").hidden = !rows.includes(current);
+    if (term) {
+      const reset = el("button", "clearFilter", "Clear search");
+      reset.type = "button";
+      reset.onclick = () => {
+        $("filter").value = "";
+        list();
+        $("filter").focus();
+      };
+      $("count").append(" ", reset);
+    }
     if (!rows.length)
       parent.append(
         el("p", "empty", "No matches. Clear your search to see the full grid."),

@@ -120,8 +120,36 @@
     };
     return [headers.map(safe).join(","), ...rows.map(row => headers.map(k => safe(row[k])).join(","))].join("\r\n") + "\r\n";
   }
+  // A successful empty response is different from a failed or deferred request.
+  function coverage(state) {
+    const pending = state.detailsLoaded === false;
+    const feed = (label, rows) => state.warnings.includes(label + " unavailable")
+      ? "Unavailable" : pending && !rows.length ? "Not loaded" : String(rows.length);
+    const control = feed("Race control", state.events);
+    const pits = feed("Pit records", state.pits);
+    const stints = feed("Stints", state.stints);
+    const provisional = !(Number(control) > 0);
+    const reason = control === "0" ? "no messages returned" : control.toLowerCase();
+    const screening = provisional ? "Provisional · Race control: " + reason
+      : "Screened against published lap flags";
+    const eventCount = pending ? "Not loaded"
+      : [control,pits].every(n => Number.isFinite(Number(n))) ? String(+control + +pits)
+      : control === pits ? "Unavailable" : "Partial";
+    return {screening, provisional, control, pits, stints, eventCount};
+  }
+  function provenance(state) {
+    const c = coverage(state);
+    return {
+      sessionKey: state.session.session_key,
+      lapSource: state.lapSource || "OpenF1",
+      screening: c.screening,
+      raceControl: c.control, pitRecords: c.pits, stintRecords: c.stints,
+      stintSource: state.stintSource || c.stints,
+      transitions: "Inferred from stint boundaries"
+    };
+  }
   // The pure transformations are tested under Node without DOM or network.
-  const api = {median, stdev, cleanLaps, paceSummary, sectorSummary, normalizedStints, stintPace, storyRows, csv};
+  const api = {coverage, provenance, median, stdev, cleanLaps, paceSummary, sectorSummary, normalizedStints, stintPace, storyRows, csv};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
   const $ = id => document.getElementById(id);
@@ -269,9 +297,14 @@
     if (root.F1DemoMoments) {
       root.F1DemoMoments.render(state, first, second, cleanLaps(state.laps, state.events));
     }
-    const cautionNote = state.detailsLoaded === false
-      ? "Race control is unloaded, so flagged laps may be included. "
-      : state.warnings.includes("Race control unavailable") ? "Race control is unavailable, so flagged laps may be included. " : "";
+    const c = coverage(state);
+    $("metric-events").textContent = c.eventCount;
+    for (const id of ["pace","sector","tyre","insights","quality"]) {
+      const note = $(id + "-screening");
+      note.textContent = c.screening + (id === "tyre" ? " · Stint transitions inferred" : "");
+      note.dataset.provisional = String(c.provisional);
+    }
+    const cautionNote = c.provisional ? "Flagged laps may be included. " : "";
     $("pace-note").textContent = cautionNote + "Clean laps: excludes published pit-out laps, laps >115% of that driver's median, " +
       "and explicitly lap-numbered flagged events. Still affected by traffic, fuel and other missing conditions.";
     $("tyre-note").textContent = "Estimated stint trend is a simple line fit to recorded clean laps (minimum five). " +
@@ -299,13 +332,12 @@
     }
     const completeSectors = state.laps.filter(x => [x.s1,x.s2,x.s3].every(Number.isFinite)).length;
     const trapSpeeds = state.laps.filter(x => Number.isFinite(x.trap)).length;
-    const pitCount = (state.pits || []).length;
-    $("quality-summary").textContent = "OpenF1 historical · " + state.laps.length + " valid recorded laps · "
-      + completeSectors + " with all sectors · " + trapSpeeds + " with published speed-trap values · "
-      + state.stints.length + " stints · " + state.events.length + " race-control messages · "
-      + pitCount + " pit records.";
+    $("quality-summary").textContent = (state.lapSource || "OpenF1") + " · " + state.laps.length
+      + " valid recorded laps · " + completeSectors + " with all sectors · " + trapSpeeds
+      + " with speed traps · Stints: " + c.stints + (state.stintSource ? " (" + state.stintSource + ")" : "")
+      + " · Race control: " + c.control + " · Pit records: " + c.pits;
     $("quality-warning").textContent = state.detailsLoaded === false
-      ? "Optional race events and stints are unloaded. Pace summaries have not been screened against race-control flags."
+      ? "Race control and pit records are unloaded. Load events to check for flagged laps."
       : state.warnings.length
       ? "Provider warnings: " + state.warnings.join("; ")
       : "Optional resources requested successfully; individual fields may still be missing.";
@@ -341,7 +373,9 @@
     $("story-note").textContent = filtered.length
       ? filtered.length + " matching events" + (filtered.length > cap ? " · first " + cap + " shown" : "")
       + ". Ordered by recorded lap where available; undated stint changes are estimates."
-      : "No events in this category were published.";
+      : state.detailsLoaded === false ? "Load race control and pit records to see more events."
+      : state.warnings.length ? "Some feeds are unavailable. Retry missing race data."
+      : "No events returned for this category.";
     renderFavorites(state.drivers.map(d => d.code));
     shareUrl();
     $("export-download").disabled = false;
@@ -401,7 +435,11 @@
       const codes = [first, second];
       if (mode === "chart") {
         const chart = $("lap-chart");
-        const xml = new XMLSerializer().serializeToString(chart);
+        const copy = chart.cloneNode(true);
+        const desc = document.createElementNS("http://www.w3.org/2000/svg", "desc");
+        desc.textContent = JSON.stringify(provenance(current));
+        copy.append(desc);
+        const xml = new XMLSerializer().serializeToString(copy);
         download(xml, "f1-lap-comparison.svg", "image/svg+xml;charset=utf-8");
         return;
       }
@@ -410,8 +448,9 @@
           .map(({rows, ...rest}) => rest)
         : mode === "story" ? storyRows(current)
         : cleanLaps(current.laps, current.events).filter(x => codes.includes(x.driver));
-      const keys = data.length ? Object.keys(data[0]) : ["No rows"];
-      download(csv(data, keys), "f1-" + mode + ".csv", "text/csv;charset=utf-8");
+      const meta = provenance(current);
+      const rows = data.length ? data.map(row => ({...row, ...meta})) : [{status: "No rows", ...meta}];
+      download(csv(rows, Object.keys(rows[0])), "f1-" + mode + ".csv", "text/csv;charset=utf-8");
     });
   }
   Object.assign(api, {init, render, recordRace, applyPreferredDrivers, shareUrl});

@@ -349,3 +349,30 @@ test("a workspace bookmark resolves a unique meeting before loading its lap", as
 
 // Verify the shipped datasets and replay worker during the Pages runtime checks.
 require("./season_archive.js");
+
+test("optional race control changes provisional pace, coverage and the screened count", async () => {
+  const env = environment({workspace:true}), get = id => env.nodes.get(id);
+  await get("load-race").trigger("click");
+  assert.equal(get("metric-events").textContent, "Not loaded");
+  assert.equal(get("pace-body").children[0].children[1].textContent, "8");
+  for (const name of ["pace","sector","tyre","insights","quality"])
+    assert.match(get(name+"-screening").textContent, /Provisional/);
+  env.failEndpoints.add("race_control");
+  await get("load-details").trigger("click");
+  assert.equal(get("metric-events").textContent, "Partial");
+  assert.match(get("pace-screening").textContent, /unavailable/);
+  env.failEndpoints.clear();
+  await get("load-details").trigger("click");
+  assert.match(get("pace-screening").textContent, /Screened/);
+  assert.equal(get("pace-body").children[0].children[1].textContent, "7");
+  assert.equal(get("metric-events").textContent, "2");
+});
+
+test("empty feeds show zero, but do not imply race-control screening", async () => {
+  const env = environment(), get = id => env.nodes.get(id);
+  env.records.race_control = [];
+  env.records.pit = [];
+  await get("load-race").trigger("click");
+  assert.equal(get("metric-events").textContent, "0");
+  assert.match(get("pace-screening").textContent, /Provisional.*no messages/);
+});

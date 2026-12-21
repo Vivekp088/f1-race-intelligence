@@ -126,16 +126,19 @@
       <div class="v03-grid">
         <section class="detail-panel" aria-labelledby="pace-heading">
           <div class="panel-head"><div><span class="kicker">02 / CLEAN-LAP PACE</span><h2 id="pace-heading">Race Pace Analyzer</h2></div></div>
+          <p class="screening" id="pace-screening" role="status"></p>
           <div class="table-scroll"><table aria-label="Clean-lap driver comparison"><thead><tr><th scope="col">Driver</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Fastest</th><th scope="col">Consistency SD</th></tr></thead><tbody id="pace-body"></tbody></table></div>
           <p class="chart-note" id="pace-note"></p>
         </section>
         <section class="detail-panel" aria-labelledby="sector-heading">
           <div class="panel-head"><div><span class="kicker">03 / DRIVER COMPARISON 2.0</span><h2 id="sector-heading">Sector &amp; speed trap comparison</h2></div></div>
+          <p class="screening" id="sector-screening"></p>
           <div class="table-scroll"><table aria-label="Published median sector times and speed-trap values"><thead><tr><th scope="col">Driver</th><th scope="col">Sector 1</th><th scope="col">Sector 2</th><th scope="col">Sector 3</th><th scope="col">Speed trap</th></tr></thead><tbody id="sector-body"></tbody></table></div>
           <p class="chart-note">Medians of recorded clean laps. Speed trap is published lap data, not a full telemetry speed trace. Missing values stay unavailable.</p>
         </section>
         <section class="detail-panel" aria-labelledby="tyre-heading">
           <div class="panel-head"><div><span class="kicker">04 / STINT PERFORMANCE</span><h2 id="tyre-heading">Tyre Degradation Explorer</h2></div></div>
+          <p class="screening" id="tyre-screening"></p>
           <div class="table-scroll"><table aria-label="Recorded stint pace and estimated trends"><thead><tr><th scope="col">Driver</th><th scope="col">Tyre</th><th scope="col">Stint laps</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Trend</th></tr></thead><tbody id="tyre-body"></tbody></table></div>
           <svg id="tyre-chart" viewBox="0 0 580 175" role="img" aria-label="Recorded clean lap times by lap within stint" preserveAspectRatio="xMidYMid meet"></svg>
           <p class="chart-note" id="tyre-note"></p>
@@ -161,6 +164,7 @@
         </section>
         <section class="detail-panel" aria-labelledby="insights-heading">
           <div class="panel-head"><div><span class="kicker">07 / EXPLAINABLE AUTOMATION</span><h2 id="insights-heading">Automatic Race Insights</h2></div></div>
+          <p class="screening" id="insights-screening"></p>
           <ol id="insights-list" class="insights-list" aria-label="Calculated driver pace highlights"></ol>
           <p id="insights-note" class="chart-note"></p>
           <p class="chart-note">No AI-generated race facts: these figures come from the published lap records selected above. Results are not fuel, tyre or weather corrected.</p>
@@ -172,6 +176,7 @@
         </section>
         <section class="detail-panel" aria-labelledby="quality-heading">
           <div class="panel-head"><div><span class="kicker">09 / SOURCES &amp; REUSE</span><h2 id="quality-heading">Data quality &amp; exports</h2></div></div>
+          <p class="screening" id="quality-screening"></p>
           <p id="quality-summary" class="data-quality-text" role="status">Load a race to review coverage.</p>
           <p id="quality-warning" class="chart-note"></p>
           <div class="utility-row"><button type="button" id="favorite-driver" class="mini-button">☆ Save favorite driver</button><span id="favorite-status" class="utility-note"></span></div>

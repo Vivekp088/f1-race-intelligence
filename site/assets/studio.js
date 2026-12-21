@@ -273,7 +273,11 @@
   async function render() {
     const gen = ++generation;
     stop();
-    out.innerHTML = "";
+    const loading = document.createElement("div");
+    loading.className = "box";
+    loading.textContent = "Loading " + views[view] + "…";
+    out.setAttribute("aria-busy", "true");
+    out.replaceChildren(loading);
     mark();
     for (const el of [$("race").parentElement, $("bookmark")])
       el.hidden = ["globe", "map"].includes(view);
@@ -284,7 +288,8 @@
     const tab = $("tab-" + view);
     $("tabs").scrollLeft = tab.offsetLeft - $("tabs").clientWidth / 2;
     history.replaceState(null, "", url());
-    $("status").textContent = "Opening " + shown(race) + "…";
+    $("status").textContent = loading.textContent;
+    const venueView = ["globe", "map"].includes(view);
     try {
       ci = pos(race);
       layout = layouts[ci];
@@ -314,7 +319,7 @@
         throw Error("Timing could not be loaded.");
       passport.seen = Date.now();
       save();
-      $("status").textContent =
+      if (!venueView) $("status").textContent =
         shown(race) +
         "  /  " +
         race.laps +
@@ -367,6 +372,7 @@
     } catch (e) {
       if (gen === generation) {
         stop();
+        $("status").textContent = views[view] + " could not load.";
         out.innerHTML =
           "<div class=box>This view needs saved race data. Check your connection. " +
           button("retry", "Try again") +
@@ -374,6 +380,8 @@
         action("retry", render);
         console.warn(e);
       }
+    } finally {
+      if (gen === generation) out.setAttribute("aria-busy", "false");
     }
   }
   function points(s) {
