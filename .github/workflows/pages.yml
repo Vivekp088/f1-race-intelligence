@@ -104,6 +104,13 @@ jobs:
                      for year, team, mark in originals)
           print(f'Validated {len(expected)} verified original-derived team logo files.')
           PY
+      - name: Test analytics choices in the built site
+        timeout-minutes: 3
+        run: |
+          npm install --prefix "$RUNNER_TEMP/privacy-check" --ignore-scripts --no-fund --no-audit --no-save playwright@1.66.0
+          export NODE_PATH="$RUNNER_TEMP/privacy-check/node_modules"
+          export LOCAL_CHROME="$(command -v google-chrome)"
+          node tests/site_privacy.cjs
       - name: Check JavaScript syntax
         run: |
           node --check site/assets/season-utils.js
