@@ -46,3 +46,6 @@ __MACOSX/
 # Block secret files in local configuration folders too.
 secrets.toml
 f1auth_token.json
+
+# Local configuration and generated development files
+node_modules/
