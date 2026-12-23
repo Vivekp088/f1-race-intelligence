@@ -34,10 +34,10 @@
         details[open] { max-width:440px }
         button { min-height:44px; padding:8px 14px; font-weight:600; cursor:pointer;
           border:1px solid #888; background:#26262b; border-radius:7px }
-        #settings { margin:6px 12px; font-size:13px }
+        #settings { margin:6px 12px; font-size:13px; min-width:44px; width:auto;
+          max-width:calc(100% - 24px); border-radius:7px; white-space:nowrap }
         span:empty { display:none }
         button:focus-visible,summary:focus-visible { outline:2px solid white; outline-offset:2px }
-        #settings { width:44px; border-radius:50%; font-size:20px }
       </style>
       <button id="settings" aria-label="Privacy settings" title="Privacy settings" hidden>Privacy settings</button>
       <section aria-label="Privacy preferences" hidden>
