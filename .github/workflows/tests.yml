@@ -67,7 +67,27 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build Linux image
-        run: docker build --build-arg PYTHON_IMAGE=public.ecr.aws/docker/library/python:3.11-slim --tag f1-race-intelligence:ci .
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Both sources publish the official Python base image. Retry only image pulls;
+          # once a base is available, real build or health-check failures must still fail CI.
+          base=""
+          for image in public.ecr.aws/docker/library/python:3.11-slim docker.io/library/python:3.11-slim; do
+            for attempt in 1 2; do
+              if docker pull "$image"; then
+                base="$image"
+                break 2
+              fi
+              if [[ "$attempt" == 1 ]]; then sleep 5; fi
+            done
+          done
+          if [[ -z "$base" ]]; then
+            echo "Neither official Python image registry was reachable." >&2
+            exit 1
+          fi
+          echo "Building with $base"
+          docker build --pull=false --build-arg "PYTHON_IMAGE=$base" --tag f1-race-intelligence:ci .
       - name: Run container and check HTTP health
         shell: bash
         run: |
