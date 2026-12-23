@@ -33,7 +33,18 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       await p.goto(base+"app/");
       assert.equal(hits.length,0);
       assert.equal(await control("Accept").count(),0);
-      await control("Privacy settings").click();
+      const settings = control("Privacy settings");
+      assert(await settings.isVisible());
+      assert(await settings.evaluate(button => {
+        const box = button.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        const text = range.getBoundingClientRect();
+        return box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth
+          && text.left >= box.left && text.right <= box.right && text.top >= box.top && text.bottom <= box.bottom
+          && range.getClientRects().length === 1;
+      }), "Privacy settings label must fit on one line inside the button");
+      await settings.click();
       await control("Accept").click();
       await p.waitForLoadState("networkidle");
       assert.equal(hits.length,1);
