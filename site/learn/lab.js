@@ -214,83 +214,6 @@ async function start() {
   const box = div("bench"),
     out = status();
   main.replaceChildren();
-  if (!chapter || chapter === "glossary") {
-    const hero = div(
-      "intro",
-      div(
-        "",
-        div("eyebrow", "THE RACE, DECODED."),
-        el("h1", chapter ? "Race glossary" : "F1 Explained"),
-        p(
-          chapter
-            ? "Print this guide or choose a term to try it."
-            : "Read the gap. Call a stop. See how the race played out.",
-        ),
-      ),
-    );
-    if (!chapter) {
-      const next =
-        course.find(
-          (x) => x.slug === progress.last && !progress.done.includes(x.slug),
-        ) || course.find((x) => !progress.done.includes(x.slug));
-      hero.append(
-        div(
-          "start",
-          div("eyebrow", progress.done.length + " / 11 REVIEWED"),
-          link(
-            (next?.slug || "first-race") + "/",
-            next?.title || "Revisit the start",
-            " →",
-          ),
-          link("watch-along/", icon("replay"), "Watch along"),
-        ),
-      );
-    }
-    main.append(hero);
-    const list = div("list"),
-      rows = [];
-    if (chapter) {
-      for (const [name, [description, slug]] of Object.entries(terms).sort()) {
-        const item = link(slug + "/", b(name), el("span", description));
-        list.append(item);
-        rows.push([item, name + " " + description]);
-      }
-    } else
-      course.forEach((l, i) => {
-        const item = link(
-          l.slug + "/",
-          div("num", String(i + 1).padStart(2, "0"), icon(l.icon)),
-          div("", b(l.title), div("sub", l.hook)),
-          div(
-            "eta",
-            progress.done.includes(l.slug)
-              ? "Reviewed"
-              : l.level + " · " + l.estimatedMinutes + " min",
-          ),
-        );
-        list.append(item);
-        rows.push([
-          item,
-          [l.title, l.hook, l.summary, ...l.relatedTerms].join(" "),
-        ]);
-      });
-    const input = Object.assign(el("input"), {
-        type: "search",
-        placeholder: "Search by topic or term",
-      }),
-      empty = p("No matches. Try “gap” or “tyres”.");
-    empty.hidden = true;
-    input.oninput = () => {
-      let n = 0;
-      for (const [item, text] of rows) {
-        item.hidden = !matches(input.value, text);
-        if (!item.hidden) n++;
-      }
-      empty.hidden = n !== 0;
-    };
-    main.append(field("Search", input), empty, list);
-    return;
-  }
   const sources = {
     sport: [
       "Championship scoring",
@@ -317,23 +240,6 @@ async function start() {
       "terms",
       ...lesson.relatedTerms.map((t) => fold(t, p(terms[t][0]))),
     );
-    const quiz = status();
-    const check = el(
-      "section",
-      div("eyebrow", "QUICK CHECK"),
-      el("h2", lesson.objectives[0]),
-      div(
-        "controls",
-        ...["Yes", "No"].map((opt) =>
-          btn(opt, () => {
-            quiz.textContent =
-              (opt === lesson.check[0] ? "Exactly. " : "Think again. ") +
-              lesson.check[1];
-          }),
-        ),
-      ),
-      quiz,
-    );
     const done = btn(
       progress.done.includes(chapter) ? "Reviewed" : "Mark reviewed",
       () => {
@@ -355,7 +261,7 @@ async function start() {
       help,
       box,
       fold("Engineering notes", p(lesson.blocks[0])),
-      check,
+      link(chapter + "/", "Read the article"),
       div(
         "controls",
         done,
@@ -562,7 +468,7 @@ async function start() {
         const [x, y, text] = parts[pick.value];
         dot.setAttribute("cx", x);
         dot.setAttribute("cy", y);
-        out.replaceChildren(b(pick.value), p(text), p(rules[year.value][2]));
+        out.replaceChildren(b(pick.value), p(text), p(pick.value.includes("wing") ? rules[year.value][2] : "Illustrative location · select a wing to compare the rules."));
       },
       pick,
       year,
@@ -1009,7 +915,7 @@ async function start() {
                 "Compare lap " + lap,
               ),
               link(
-                (chapter === "engineer" ? "watch-along" : "engineer") +
+                (chapter === "engineer" ? "watch-along" : "practice/engineer") +
                   "/?session=" +
                   r.id,
                 chapter === "engineer" ? "Watch along" : "Make a pit call",

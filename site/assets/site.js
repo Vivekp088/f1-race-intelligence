@@ -88,7 +88,7 @@
     });
   });
 
-  copyButton.addEventListener("click", async function () {
+  copyButton?.addEventListener("click", async function () {
     if (!navigator.clipboard || !navigator.clipboard.writeText) {
       copyButton.textContent = "SELECT TEXT";
       copyButton.setAttribute("aria-label", "Select commands above to copy");
@@ -105,6 +105,7 @@
   });
 
   const grid = query("#race-grid");
+  if (!grid) return;
   const status = query("#calendar-status");
   const search = query("#race-search");
   const month = query("#month-filter");
@@ -239,7 +240,7 @@
         " " + parts.abbreviation);
       const button = makeNode("button","world-calendar-button","Add to calendar ↧");
       button.type = "button";
-      button.setAttribute("aria-label","Download " + race.name + " " +
+      button.setAttribute("aria-label","Add to calendar ↧ " + race.name + " " +
         session.label + " start reminder");
       button.addEventListener("click",function(){ downloadCalendar(race,session.key); });
       row.append(title,when,button);
@@ -297,7 +298,7 @@
 
     const expand = makeNode("button", "race-expand", "View sessions");
     expand.type = "button";
-    expand.setAttribute("aria-label", "See official race, Sprint and qualifying times for " + race.name);
+    expand.setAttribute("aria-label", "View sessions for " + race.name);
     expand.addEventListener("click", function () {
       selectedRound = race.round;
       renderWorldTimes();
@@ -307,7 +308,7 @@
     const zoom = makeNode("button", "track-zoom-launch race-zoom-button", "Enlarge circuit");
     zoom.type = "button";
     zoom.setAttribute("data-round",String(race.round));
-    zoom.setAttribute("aria-label","Open zoomable circuit map for " + race.name + " Grand Prix");
+    zoom.setAttribute("aria-label","Enlarge circuit for " + race.name + " Grand Prix");
     const actions = makeNode("div","race-card-actions");
     actions.append(expand,zoom);
     card.append(actions);
@@ -419,6 +420,15 @@
   }
 
   setUpCityPicker();
+  if (typeof location !== "undefined") {
+    const values = new URLSearchParams(location.search);
+    const zone = values.get("city") || values.get("zone");
+    if (zone === "venue" || season?.CITIES?.some(c=>c.id===zone)) zoneSelect.value=zone;
+    selectedRound = Math.min(24,Math.max(1,parseInt(values.get("round"),10)||1));
+    if(values.has("month")) month.value = values.get("month").padStart(2,"0");
+    if(values.has("sprint")) sprint.checked = ["1","true"].includes(values.get("sprint"));
+    if(values.has("q")) search.value=values.get("q").slice(0,100);
+  }
   // Compact countdown changes automatically without rebuilding the race cards.
   setInterval(renderCountdown,1000);
   document.addEventListener("visibilitychange", function () {

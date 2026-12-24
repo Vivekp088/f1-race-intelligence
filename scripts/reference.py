@@ -1,0 +1,344 @@
+"""Publish the editorial routes and reuse the verified widgets in their own destinations."""
+
+from html import escape as esc
+from pathlib import Path
+import json
+import re
+from hashlib import sha256
+
+HOST = "https://vivekp088.github.io/f1-race-intelligence/"
+NAV = [("Learn", "learn/"), ("Calendar", "calendar.html"), ("Explore", "explore.html"), ("Analyze", "analyze.html")]
+GROUPS = {
+    "explore.html": [
+        ("World Tour", "explore.html#atlas"),
+        ("Circuits", "circuits/"),
+        ("Drivers", "grid/"),
+        ("Teams", "grid/?view=teams"),
+        ("Standings", "standings/"),
+        ("Race archive", "app/"),
+        ("Archived demo", "demo/"),
+    ],
+    "analyze.html": [
+        ("Race Studio", "studio.html"),
+        ("Replay and telemetry", "replay.html"),
+        ("Compare drivers", "app/"),
+        ("Compare finishes", "analyze.html#race-files"),
+        ("Strategy", "studio.html?view=strategy"),
+    ],
+}
+
+
+def build(out, data):
+    original = (out / "index.html").read_text()
+    course = json.loads((out / "learn/course.json").read_text())
+    articles = json.loads((out / "learn/articles.json").read_text())
+    topics = {l["slug"]: l for l in course}
+    terms = articles.pop("terms")
+    sources = articles.pop("sources")
+    urls = []
+
+    def part(begin, end):
+        return original[original.index(begin) : original.index(end, original.index(begin))].strip()
+
+    def publish(route, title, body, *, legacy=False, scripts=(), desc="", payload="", attrs=""):
+        root = "../" * route.count("/")
+        rel = route.removesuffix("index.html")
+        canonical = HOST + rel
+        urls.append(canonical)
+
+        def version(path):
+            digest = sha256((out / path).read_bytes()).hexdigest()[:12]
+            return f"{root}{path}?v={digest}"
+
+        def anchor(text, url):
+            return f'<a href="{root}{url}">{esc(text)}</a>'
+
+        nav = "".join(anchor(*pair) for pair in NAV)
+        footer = " ".join(
+            anchor(*pair)
+            for pair in [
+                ("About", "resources.html#about"),
+                ("Resources", "resources.html"),
+                ("Privacy", "resources.html#privacy"),
+                ("Sources and credits", "credits.html"),
+            ]
+        )
+        css = (
+            [
+                "site.css",
+                "v04.css",
+                "polish.css",
+                "hero-v041.css",
+                "race-finishes.css",
+                "grid.css",
+                "fonts.css",
+                "race.css",
+            ]
+            if legacy
+            else []
+        )
+        styles = "".join(
+            f'<link rel="stylesheet" href="{version("assets/" + n)}">'
+            for n in [*css, "theme.css", "evolution/base.css", "evolution/editorial.css"]
+        )
+        tags = "".join(
+            f'<script defer src="{version("assets/" + n + ".js")}"></script>'
+            for n in [*scripts, "evolution/navigation"]
+        )
+        doc = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)} · F1 Race Intelligence</title><meta name="description" content="{esc(desc or title)}">
+<link rel="canonical" href="{canonical}"><meta property="og:title" content="{esc(title)}">
+<meta property="og:image" content="{HOST}assets/evolution/icon-512.png"><link rel="icon" href="{root}assets/mark.svg">
+<script src="{version("assets/theme.js")}"></script>{styles}{payload}{tags}</head>
+<body id="top" class="publication"><a class="jumpContent" href="#main">Skip to content</a>
+<header class="mast"><a href="{root or "./"}" aria-label="F1 Race Intelligence home"><img src="{root}assets/mark.svg" width="42" height="42" alt="">F1 Race Intelligence</a>
+<nav class="demo-nav" id="site-nav" aria-label="Main">{nav}</nav>
+<button id="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav">Menu</button></header>
+<main id="main">{body}</main>
+<footer class="endnote">{footer}<a href="https://github.com/Vivekp088/f1-race-intelligence">GitHub</a><a href="https://vivekp088.github.io/">Portfolio</a>
+<p>© <span id="year">2026</span> F1 Race Intelligence. Independent project. Not affiliated with Formula 1 or the FIA.</p></footer>
+</body></html>"""
+        path = out / route
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_text(doc, encoding="utf-8")
+
+    # Old bookmarks use fragment IDs. Route them before drawing calendar or chart controls.
+    sections = {
+        "explore.html": part('<section class="shell" id="atlas"', '<section class="section shell" id="features"'),
+        "calendar.html": part('<section class="section section-season"', '<section class="finish-section"'),
+        "analyze.html": part('<section class="finish-section"', '<section id="resources"'),
+        "resources.html": part('<section id="resources"', '<section class="section shell standings-promo"'),
+    }
+    sections["analyze.html"] += (
+        '<details class="rest"><summary>Weekend, pace and championship snapshots</summary>'
+        + part('<div class="hero-visual hero-intelligence"', '</div>\n    </section>\n\n    <div class="signal-band"')
+        + "</div></details>"
+    )
+    fragments = {i: path for path, section in sections.items() for i in re.findall(r'\bid="([\w-]+)"', section)}
+    fragments.update({"features": "analyze.html", "hero-title": "index.html", "standing-promo-title": "standings/"})
+    compact = [
+        {k: r[k] for k in ("name", "venue", "track_id", "race_start_utc", "venue_timezone", "round", "sprint")}
+        for r in data["races"]
+    ]
+
+    def blob(key, obj):
+        encoded = json.dumps(obj, separators=(",", ":")).replace("<", r"\u003c")
+        return f'<script type="application/json" id="{key}">{encoded}</script>'
+
+    paths = [
+        ("Learn", "Understand Formula 1", "learn/", "learn"),
+        ("Explore", "Meet the grid and tour the circuits", "explore.html", "world-tour"),
+        ("Analyze", "Compare laps, tyres and strategy", "analyze.html", "telemetry"),
+    ]
+    discovery = "".join(
+        f'<a href="{target}"><img src="assets/evolution/{icon}.svg" alt="" width="48" height="48"><span><b>{label}</b>{text}</span></a>'
+        for label, text, target, icon in paths
+    )
+    home = f"""<section class="front">
+<div><h1 id="hero-title">The Race,<br>Decoded.</h1><p>Follow a Grand Prix from the starting grid to the pit calls that shaped the finish.</p>
+<div class="actions"><a class="go" href="analyze.html">Explore race data</a><a href="learn/">Learn Formula 1</a></div></div>
+<figure><img id="outline" alt="" width="440" height="300" src="assets/tracks/bahrain-1.svg"><figcaption id="trace">Bahrain</figcaption></figure></section>
+<section class="nextRace" aria-label="Upcoming race"><div><small>Next Grand Prix</small><h2 id="grandPrix">2027 season</h2><span id="venue"></span></div>
+<div><label for="city">Race start</label><select id="city"><option value="local">My time zone</option><option value="venue">Circuit time</option></select>
+<time id="lights" aria-live="polite"></time></div><a href="calendar.html" id="full">Full calendar</a></section>
+<nav class="paths" aria-label="Discover">{discovery}</nav>"""
+    publish(
+        "index.html",
+        "The Race, Decoded.",
+        home,
+        scripts=["season-utils"],
+        payload=blob("stops", compact) + blob("bookmarks", fragments),
+        desc="Explore historical race data, follow the next Grand Prix and learn how Formula 1 works.",
+    )
+    timings = part('<script id="calendar-data"', "</script>") + "</script>"
+    for route, title, widgets in [
+        ("calendar.html", "Race calendar", ["season-utils", "site", "circuits", "layouts", "guide", "track-zoom"]),
+        ("explore.html", "Explore", ["season-utils", "circuits", "layouts", "guide", "track-zoom", "earth", "atlas"]),
+        (
+            "analyze.html",
+            "Analyze",
+            [
+                "catalogue",
+                "archive",
+                "snapshots",
+                "season-utils",
+                "hero-v041",
+                "circuits",
+                "layouts",
+                "guide",
+                "track-zoom",
+                "finishes",
+            ],
+        ),
+        ("resources.html", "Resources", ["site", "catalogue", "layouts", "guide", "quick"]),
+    ]:
+        items = GROUPS.get(route, [])
+        intro = (
+            '<nav class="topicLinks" aria-label="Tools">'
+            + "".join(f'<a href="{url}">{name}</a>' for name, url in items)
+            + "</nav>"
+            if items
+            else ""
+        )
+        if route == "resources.html":
+            intro = """<section id="about" class="reader"><p>F1 Race Intelligence is an independent open-source project for studying historical races. It does not stream live video.</p>
+<a href="credits.html">Sources and credits</a> · <a href="#getting-started">Installation and FAQ</a>
+<h2 id="privacy">Privacy</h2><p>Analytics are optional. Use Privacy settings to review your choice. Saved preferences and practice progress are specific to this browser.</p></section>"""
+        if route == "calendar.html":
+            intro = '<a href="app/">Browse historical seasons</a>'
+        panel = sections[route].replace("<pre>", '<pre tabindex="0">')
+        if route == "calendar.html":
+            panel = panel.replace('The 2027<br><span class="muted-head">race calendar.</span>', "2027 season")
+        panel = re.sub(
+            r'href="#([\w-]+)"',
+            lambda m: 'href="' + (fragments.get(m[1], "") if fragments.get(m[1]) != route else "") + "#" + m[1] + '"',
+            panel,
+        )
+        if route == "analyze.html":
+            intro = intro.replace("<nav ", '<nav id="features" ')
+            panel = (
+                '<p class="reader">Use replay to follow cars through a lap. Open the <a href="app/">workspace</a> for pace, stints and race control. This is not a live race stream.</p>'
+                + panel
+            )
+        publish(
+            route,
+            title,
+            f'<div class="chapterBand"><h1>{title}</h1>{intro}</div>' + panel,
+            legacy=True,
+            scripts=widgets,
+            payload=timings if route != "resources.html" else "",
+        )
+    credits = part('<details style="margin:0;padding:0"><summary', "</details>") + "</details>"
+    publish(
+        "credits.html",
+        "Sources and credits",
+        """<article class="reader"><a href="resources.html">Resources</a><h1>Sources and credits</h1>
+<h2>Timing and classification</h2><p><a href="https://openf1.org/docs/">OpenF1</a> supplies session timing, laps, stints and sampled car data. The browser matches saved coverage by session ID. A gap in the feed does not mean a car stopped. Replay interpolates between recorded timings.</p>
+<p>Classifications and grids adapt <a href="https://github.com/f1db/f1db">F1DB v2026.23.0</a>. Circuit outlines adapt <a href="https://github.com/f1db/f1-circuits-svg">Roy Jules’ circuit vectors</a>. Both use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<h2>Schedule and engineering</h2><p>The <a href="https://www.formula1.com/en/racing/2027">published calendar</a> uses local circuit times converted to UTC and checked at build time. Check the organizer before travelling. Each article links to the rules and source data it uses.</p>
+<h2>Software and artwork</h2><p>See the <a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE">project license</a>, <a href="assets/evolution/LICENSES.txt">font notices</a> and <a href="https://github.com/Vivekp088/f1-race-intelligence">repository</a> for source code and dependencies. Third-party rights remain with their owners. The car diagram and assembly model are independent teaching illustrations.</p>"""
+        + credits
+        + "</article>",
+    )
+    library(out, articles, topics, terms, sources, publish)
+    sitemap = out / "sitemap.xml"
+    xml = sitemap.read_text()
+    extra = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls if u not in xml)
+    sitemap.write_text(xml.replace("</urlset>", extra + "</urlset>"))
+
+
+def library(out, articles, topics, terms, sources, publish):
+    groups = {}
+    investigations = []
+
+    def browse(title, content):
+        return f'<section class="reading"><h1>{title}</h1>{content}<label for="find">Search topics and terms</label><input id="find" type="search" placeholder="Try brakes, DRS or pit loss"><span id="matches" role="status"></span>'
+
+    def entry(label, text, url, keywords):
+        return f'<a href="{url}" data-find="{esc((label + " " + text + " " + keywords).lower())}"><b>{esc(label)}</b><span>{esc(text)}</span></a>'
+
+    sessions = {
+        10014: ("PIA,RUS", 13, 57),
+        9693: ("NOR,VER", 43, 57),
+        10006: ("VER,NOR", 21, 53),
+        11436: ("VER,PIA", 24, 24),
+    }
+    for slug, a in articles.items():
+        title, lead = a["title"], a["answer"]
+        content = f'<article class="reader"><a href="../">F1 Explained</a> / {esc(a["group"])}<h1>{esc(title)}</h1><p class="lead">{esc(lead)}</p>'
+        for heading, *paras in a["sections"]:
+            content += f"<h2>{esc(heading)}</h2>" + "".join("<p>" + esc(x) + "</p>" for x in paras)
+        if slug == "car":
+            content += (out / "assets/evolution/assembly.html").read_text()
+        race = a["race"]
+        drivers, start, end = sessions[race]
+        mode = "&amp;mode=ghost&amp;to=" + str(end) if end != start else ""
+        url = f"../../replay.html?session={race}&amp;drivers={drivers}&amp;lap={start}" + mode
+        content += f"<aside><h2>From the race archive</h2><p>{esc(a['example'])}</p>"
+        if slug in ("strategy", "telemetry"):
+            rows = (
+                [
+                    ["Driver", "Lap 13", "Lap 14", "Lap 15"],
+                    ["Russell", "101.867", "117.315", "97.828"],
+                    ["Piastri", "98.763", "101.297", "118.856"],
+                ]
+                if slug == "strategy"
+                else [
+                    ["Driver", "S1", "S2", "S3"],
+                    ["Verstappen", "18.351", "37.667", "33.651"],
+                    ["Piastri", "18.350", "37.869", "34.045"],
+                ]
+            )
+            content += "<table><caption>Recorded times in seconds</caption>"
+            for i, row in enumerate(rows):
+                content += (
+                    "<tr>"
+                    + "".join(
+                        (
+                            '<th scope="col">' + v + "</th>"
+                            if not i
+                            else '<th scope="row">' + v + "</th>"
+                            if not j
+                            else "<td>" + v + "</td>"
+                        )
+                        for j, v in enumerate(row)
+                    )
+                    + "</tr>"
+                )
+            content += "</table>"
+        content += f'<p>{esc(a["limit"])}</p><a href="{url}">Open the recorded comparison</a><p><small>OpenF1 session {race} · results adapted from F1DB v2026.23.0, CC BY 4.0</small></p></aside>'
+        content += (
+            "<h2>Read next</h2><ul>"
+            + "".join(f'<li><a href="../{key}/">{esc(articles[key]["title"])}</a></li>' for key in a["related"])
+            + "</ul>"
+        )
+        if slug in topics:
+            related = topics[slug]["relatedTerms"]
+            content += '<p><a href="../glossary/">Glossary</a> · ' + esc(" · ".join(related)) + "</p>"
+            investigations.append(
+                f'<li><a href="{slug}/">{esc(topics[slug]["title"])}</a> · {esc(topics[slug]["hook"])}</li>'
+            )
+            content += f'<a href="../practice/{slug}/">Optional investigation</a>'
+        content += (
+            "<details><summary>References and coverage</summary><ul>"
+            + "".join(f'<li><a href="{sources[key][1]}">{esc(sources[key][0])}</a></li>' for key in a["sources"])
+            + f"</ul><p>Reviewed 24 December 2026. Check the event’s applicable rules and amendments.</p></details></article>"
+        )
+        publish(f"learn/{slug}/index.html", title, content, desc=lead)
+        keywords = " ".join(" ".join(block) for block in a["sections"])
+        groups.setdefault(a["group"], []).append(entry(title, lead, slug + "/", keywords))
+    head = browse(
+        "F1 Explained",
+        '<p class="lead">From the first lap to the engineering behind a pit call.</p><nav class="topicLinks"><a href="first-race/">Start here</a><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>',
+    )
+    entries = "".join(
+        f"<section><h2>{esc(group)}</h2>" + "".join(cards) + "</section>" for group, cards in groups.items()
+    )
+    publish("learn/index.html", "F1 Explained", head + '<div class="catalogue">' + entries + "</div></section>")
+    definitions = "".join(
+        entry(
+            k,
+            v,
+            "../"
+            + next((slug for slug, a in articles.items() if k.lower() in str(a["sections"]).lower()), "first-race")
+            + "/",
+            "",
+        )
+        for k, v in terms.items()
+    )
+    publish(
+        "learn/glossary/index.html",
+        "Race glossary",
+        browse("Race glossary", '<a href="../">All topics</a>')
+        + '<div class="catalogue">'
+        + definitions
+        + "</div></section>",
+    )
+    publish(
+        "learn/practice/index.html",
+        "Practical investigations",
+        '<article class="reader"><a href="../">F1 Explained</a><h1>Practical investigations</h1><p>Use the controls with a saved race or an illustrative model. Each activity stands alone and uses JavaScript.</p><ul>'
+        + "".join(investigations)
+        + "</ul></article>",
+    )

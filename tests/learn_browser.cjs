@@ -11,6 +11,25 @@ const course = require("../site/learn/course.json");
       engine === "chromium" ? process.env.LOCAL_CHROME || undefined : undefined,
   });
   try {
+    const reader = await browser.newPage({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 720 },
+    });
+    for (const slug of Object.keys(
+      require("../site/learn/articles.json"),
+    ).filter((s) => !["terms", "sources"].includes(s))) {
+      await reader.goto(
+        require("node:url").pathToFileURL(
+          path.join(root, "learn", slug, "index.html"),
+        ).href,
+      );
+      assert.ok(
+        (await reader.locator("article").innerText()).length > 500,
+        slug,
+      );
+      assert.ok(await reader.locator("article details a").count(), slug);
+    }
+    await reader.close();
     for (const width of [320, 390, 768, 1024, 1440]) {
       const page = await browser.newPage({
         viewport: { width, height: 830 },
@@ -61,11 +80,21 @@ const course = require("../site/learn/course.json");
         }
       }
       await page.goto(base + "learn/");
-      await page.waitForSelector(".list a");
+      await page.waitForSelector(".catalogue a");
       await fit("learn");
-      assert.equal(await page.locator(".list a").count(), 11);
-      await page.fill("input[type=search]", "pit wall");
-      assert.equal(await page.locator(".list a:visible").count(), 1);
+      assert.equal(await page.locator(".catalogue a").count(), 12);
+      await page.fill("input[type=search]", "undercut");
+      assert.ok((await page.locator(".catalogue a:visible").count()) >= 1);
+      await page.goto(base + "?city=chicago&round=3#world-times");
+      await page.waitForSelector(".race-card");
+      assert.equal(await page.inputValue("#race-zone"), "chicago");
+      await fit("calendar");
+      for (const dest of ["analyze.html", "explore.html", "resources.html"]) {
+        await page.goto(base + dest);
+        await fit(dest);
+      }
+      await page.goto(base + "learn/practice/first-race/");
+      await page.waitForSelector(".bench");
       await page.click("#mode");
       for (const slug of [
         "glossary",
@@ -73,7 +102,12 @@ const course = require("../site/learn/course.json");
         "watch-along",
       ]) {
         await page.goto(base + "learn/" + slug + "/");
-        if (slug === "glossary") await page.waitForSelector(".list");
+        if (slug !== "glossary" && slug !== "watch-along") {
+          await page.waitForSelector("article aside");
+          await fit("article-" + slug);
+          await page.goto(base + "learn/practice/" + slug + "/");
+        }
+        if (slug === "glossary") await page.waitForSelector(".catalogue");
         else {
           await page.waitForSelector(".bench select,.bench input");
           assert.equal(
@@ -121,8 +155,14 @@ const course = require("../site/learn/course.json");
         }
       }
       await page.goto(base + "learn/");
-      await page.waitForSelector(".list");
-      assert.match(await page.innerText(".start"), /1 \/ 11/);
+      await page.waitForSelector(".catalogue");
+      assert.ok(
+        await page.evaluate(() =>
+          JSON.parse(localStorage.getItem("ri-course")).done.includes(
+            "first-race",
+          ),
+        ),
+      );
       assert.deepEqual(errors, []);
       console.log(engine, width, "passed");
       await page.close();

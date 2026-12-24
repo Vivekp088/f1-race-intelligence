@@ -16,26 +16,57 @@
   font-weight: 500;
   font-display: swap;
 }
+@font-face {
+  font-family: Barlow;
+  src: url(barlow-condensed700.woff2) format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url(ibm-plex-mono400.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
   --race: #e10600;
   --carbon: #15151e;
-  --paper: #101216;
-  --panel: #1c2028;
+  --white: #ffffff;
+  --paper: var(--carbon);
+  --panel: #20212b;
   --ink: #f5f5f7;
-  --dim: #bec2cd;
-  --edge: #414650;
-  --accent: #ff746e;
-  --ring: #64d8e5;
+  --dim: #b6b8c4;
+  --edge: #484954;
+  --accent: #ff625d;
+  --on-action: var(--carbon);
+  --telemetry: #64d8e5;
+  --strategy: #a99af5;
+  --learning: #83b5ff;
+  --engineering: #b6c3d4;
   --signal: #a8e879;
+  --amber: #ffb94c;
+  --success: #79d99b;
+  --warning: #ffd078;
+  --ring: var(--learning);
 }
 :root[data-theme="light"] {
   --paper: #f5f5f7;
-  --panel: white;
-  --ink: #15151e;
-  --dim: #505465;
-  --edge: #bfc1ca;
-  --accent: #b80000;
-  --ring: #00638c;
+  --panel: var(--white);
+  --ink: var(--carbon);
+  --dim: #565967;
+  --edge: #c9c9d3;
+  --accent: #c00000;
+  --on-action: var(--white);
+  --telemetry: #006c79;
+  --strategy: #5943a8;
+  --learning: #2459a8;
+  --engineering: #384c67;
+  --success: #176b3a;
+  --warning: #855400;
+}
+code {
+  font-family: Plex, monospace;
+  font-weight: 400;
 }
 .site-header .brand-label,
 .word {

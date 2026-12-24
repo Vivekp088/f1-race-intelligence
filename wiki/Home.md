@@ -44,4 +44,4 @@ The source code is published at [Vivekp088/f1-race-intelligence](https://github.
 
 ## F1 Explained
 
-[Start with a race](https://vivekp088.github.io/f1-race-intelligence/learn/) or [follow a pit window](https://vivekp088.github.io/f1-race-intelligence/learn/watch-along/). Try the timing tower, make a call before revealing the result and compare the recorded stints in replay. The glossary doubles as a printable race-day guide. Lessons run in the browser and progress stays on this device.
+[Read F1 Explained](https://vivekp088.github.io/f1-race-intelligence/learn/) to see how a start, a tyre change or a slower sector affects the result. Each article links to its sources. [Follow the pit stops](https://vivekp088.github.io/f1-race-intelligence/learn/watch-along/) or [try an investigation](https://vivekp088.github.io/f1-race-intelligence/learn/practice/) in your browser.

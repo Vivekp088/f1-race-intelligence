@@ -90,7 +90,7 @@ function createEnvironment(calendarOverride = null) {
     body:new MockElement("body"),
     hidden:false
   };
-  const html = fs.readFileSync(path.join(root,"dist/pages/index.html"),"utf8");
+  const html = fs.readFileSync(path.join(root,"dist/pages/calendar.html"),"utf8");
   const result = html.match(/<script id="calendar-data" type="application\/json">([^<]+)<\/script>/);
   assert.ok(result,"The built HTML must contain verified calendar JSON.");
   const expected = JSON.parse(result[1]);
@@ -176,7 +176,7 @@ test("deployed calendar renders every circuit, session and city without fetching
 
 
 test("tampered calendar track identifiers cannot introduce an image URL", () => {
-  const html = fs.readFileSync(path.join(root,"dist/pages/index.html"),"utf8");
+  const html = fs.readFileSync(path.join(root,"dist/pages/calendar.html"),"utf8");
   const match = html.match(/<script id="calendar-data" type="application\/json">([^<]+)<\/script>/);
   assert.ok(match);
   const tampered = JSON.parse(match[1]);
