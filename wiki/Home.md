@@ -41,3 +41,7 @@ flowchart LR
 ## Open source
 
 The source code is published at [Vivekp088/f1-race-intelligence](https://github.com/Vivekp088/f1-race-intelligence). See the repository's [README](https://github.com/Vivekp088/f1-race-intelligence#readme) and [Contributing Guide](https://github.com/Vivekp088/f1-race-intelligence/blob/main/.github/CONTRIBUTING.md).
+
+## F1 Explained
+
+[Start with a race](https://vivekp088.github.io/f1-race-intelligence/learn/) or [follow a pit window](https://vivekp088.github.io/f1-race-intelligence/learn/watch-along/). Try the timing tower, make a call before revealing the result and compare the recorded stints in replay. The glossary doubles as a printable race-day guide. Lessons run in the browser and progress stays on this device.

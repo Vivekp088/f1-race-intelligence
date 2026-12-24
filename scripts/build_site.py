@@ -16,6 +16,35 @@ import json
 import shutil
 
 
+def build_lessons() -> None:
+    directory = OUTPUT / "learn"
+    course = json.loads((directory / "course.json").read_text(encoding="utf-8"))
+    routes = {"": "F1 Explained", "glossary": "Race glossary", "watch-along": "Watch along"}
+    for lesson in course:
+        slug = lesson["slug"]
+        if not slug.replace("-", "").isalpha() or slug in routes:
+            raise ValueError(f"Invalid or duplicate lesson {slug}")
+        if not lesson["sources"] or not lesson["objectives"] or not lesson["reviewedAt"]:
+            raise ValueError(f"Missing lesson information for {slug}")
+        if not (OUTPUT / "assets/evolution/icons" / (lesson["icon"] + ".svg")).is_file():
+            raise ValueError(f"Missing icon for {slug}")
+        routes[slug] = lesson["title"]
+    template = (directory / "index.html").read_text(encoding="utf-8")
+    sitemap = OUTPUT / "sitemap.xml"
+    urls = []
+    for slug, title in routes.items():
+        path = directory / slug
+        path.mkdir(exist_ok=True)
+        url = "https://vivekp088.github.io/f1-race-intelligence/learn/" + (slug + "/" if slug else "")
+        urls.append(f"  <url><loc>{url}</loc></url>")
+        content = (template.replace("@@BASE@@", "../" if slug else "./")
+                   .replace("@@TITLE@@", escape(title)).replace("@@URL@@", url)
+                   .replace("@@SLUG@@", slug))
+        (path / "index.html").write_text(content, encoding="utf-8")
+    xml = sitemap.read_text(encoding="utf-8")
+    sitemap.write_text(xml.replace("</urlset>", "\n".join(urls) + "\n</urlset>"), encoding="utf-8")
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "site"
 OUTPUT = ROOT / "dist" / "pages"
@@ -232,10 +261,11 @@ def build() -> Path:
             for asset in ("passports.css", "passports.js"):
                 version = hashlib.sha256((document.parent / asset).read_bytes()).hexdigest()[:12]
                 content = content.replace(f'"{asset}"', f'"{asset}?v={version}"')
-        for name in ("studio.js", "studio.css", "quick.css", "quick.js", "replay.css", "ghost.js", "openings.js", "reference.js", "layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js"):
+        for name in ("studio.js", "studio.css", "quick.css", "quick.js", "replay.css", "ghost.js", "openings.js", "reference.js", "layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js", "evolution/base.css", "evolution/context.js"):
             digest = hashlib.sha256((OUTPUT / "assets" / name).read_bytes()).hexdigest()[:12]
             content = content.replace(f'assets/{name}"', f'assets/{name}?v={digest}"')
         document.write_text(content, encoding="utf-8")
+    build_lessons()
     # Optional analytics on public pages only; retain restrictive CSP pages unchanged.
     consent = (ROOT / "scripts" / "site_privacy.js").read_text(encoding="utf-8")
     analytics = f"<script>\n{consent}</script>"

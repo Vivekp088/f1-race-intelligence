@@ -4,7 +4,9 @@
 
 **Explore race timing, telemetry, strategy, and replay in one open-source dashboard.**
 
-Understand the race. Explore the data.
+The Race, Decoded.
+
+[Start F1 Explained](https://vivekp088.github.io/f1-race-intelligence/learn/) · [Watch along](https://vivekp088.github.io/f1-race-intelligence/learn/watch-along/) · [Learning data and reproduction](docs/learning.md)
 
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)

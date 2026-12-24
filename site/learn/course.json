@@ -1,0 +1,430 @@
+[
+  {
+    "slug": "first-race",
+    "interactionId": "first-race",
+    "icon": "standings",
+    "title": "Your first race",
+    "hook": "Can the quickest car lose?",
+    "summary": "A Grand Prix is a race over a set number of laps. One brilliant lap helps, but every slow lap and pit stop counts too. Pass the car ahead to gain a position. Drivers collect points for themselves and their teams, called constructors.",
+    "blocks": [
+      "A Grand Prix usually covers the fewest complete laps needed to exceed 305 km. Monaco has a shorter target. Time limits and stoppages can shorten races. Our calculator covers normal full points only. Each team adds the scores of both cars toward a separate season title."
+    ],
+    "level": "Start",
+    "prerequisites": [],
+    "estimatedMinutes": 4,
+    "objectives": [
+      "Does a single fastest lap add a point in 2025 or 2026?"
+    ],
+    "check": [
+      "No",
+      "The bonus ended after 2024. A fast lap can still help a driver close a gap."
+    ],
+    "relatedTerms": [
+      "Lap",
+      "Grid",
+      "Stint"
+    ],
+    "relatedTools": [
+      [
+        "../standings/",
+        "Championship standings"
+      ]
+    ],
+    "seasonApplicability": "2025 and 2026",
+    "sources": [
+      "sport",
+      "weekend"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "Local diagram or model"
+  },
+  {
+    "slug": "weekend",
+    "interactionId": "weekend",
+    "icon": "calendar",
+    "title": "Race weekend",
+    "hook": "Who gets the first spot?",
+    "summary": "Practice lets teams test settings. In qualifying, drivers chase one clean, fast lap. At each cut the slowest cars drop out. The fastest driver in the last session earns pole, subject to penalties.",
+    "blocks": [
+      "Parc fermé limits setup changes during defined periods. A grid penalty can put a fast qualifier further back. The formation lap brings the field to the grid before a standing start. The chequered flag signals the finish."
+    ],
+    "level": "Start",
+    "prerequisites": [],
+    "estimatedMinutes": 4,
+    "objectives": [
+      "Does winning the Sprint automatically put you on pole for the Grand Prix?"
+    ],
+    "check": [
+      "No",
+      "The two races have separate qualifying sessions in these formats."
+    ],
+    "relatedTerms": [
+      "Grid",
+      "Lap"
+    ],
+    "relatedTools": [
+      [
+        "../#season",
+        "Weekend calendar"
+      ]
+    ],
+    "seasonApplicability": "2025 and 2026",
+    "sources": [
+      "sport",
+      "weekend"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "Local diagram or model"
+  },
+  {
+    "slug": "car",
+    "interactionId": "car",
+    "icon": "engineering",
+    "title": "Meet the machine",
+    "hook": "Why add resistance to a racing car?",
+    "summary": "A wing pushes the car against the road. That extra load helps the tyres grip through a bend. It also costs speed on a straight. Explore the parts, then change the era.",
+    "blocks": [
+      "The force from a fixed wing grows roughly with the square of air speed. Twice the speed can mean four times the load, at the same angle and air density. Ride height and disturbed air can change that relationship."
+    ],
+    "level": "Start",
+    "prerequisites": [],
+    "estimatedMinutes": 7,
+    "objectives": [
+      "Would extra wing always make a lap quicker?"
+    ],
+    "check": [
+      "No",
+      "A short, twisty circuit rewards grip. A circuit with long straights can reward lower drag."
+    ],
+    "relatedTerms": [
+      "DRS",
+      "Recharge",
+      "Apex"
+    ],
+    "relatedTools": [
+      [
+        "../studio.html",
+        "Race Studio"
+      ]
+    ],
+    "seasonApplicability": "2025 and 2026",
+    "sources": [
+      "tech",
+      "fia"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "Local diagram or model"
+  },
+  {
+    "slug": "track",
+    "interactionId": "track",
+    "icon": "circuit",
+    "title": "Read a circuit",
+    "hook": "Where would you start slowing down?",
+    "summary": "A straight rewards speed. Before a tight hairpin the driver brakes, turns toward the inside apex and opens the steering on exit. A chicane joins opposite bends. On a map, trace where the car needs room for the second turn.",
+    "blocks": [
+      "The racing line links entry, apex and exit within track limits. Camber, elevation and grip change the best path. A flat outline gives no surveyed height. Street circuits reuse roads. Permanent circuits can also change layouts between seasons."
+    ],
+    "level": "Start",
+    "prerequisites": [],
+    "estimatedMinutes": 4,
+    "objectives": [
+      "If the first bend leads into another, should you always take the widest exit?"
+    ],
+    "check": [
+      "No",
+      "A wide exit can put you on the wrong side for the next turn."
+    ],
+    "relatedTerms": [
+      "Apex",
+      "Sector",
+      "Pit lane"
+    ],
+    "relatedTools": [
+      [
+        "../circuits/",
+        "Circuit Passport"
+      ]
+    ],
+    "seasonApplicability": "See the selected example",
+    "sources": [
+      "fia",
+      "data"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "Local diagram or model"
+  },
+  {
+    "slug": "flags",
+    "interactionId": "flags",
+    "icon": "flags",
+    "title": "Race control",
+    "hook": "Why has everyone slowed down?",
+    "summary": "Marshals signal conditions along the track. Look for where a restriction starts and ends. The safety car gathers the field. A virtual safety car sets a minimum travel time in monitored sections.",
+    "blocks": [
+      "A restart can be standing or rolling. Penalties can add time or require a trip through pit lane. Passing off track for a lasting advantage can draw a penalty. Check event notes for track limits and restart instructions."
+    ],
+    "level": "Start",
+    "prerequisites": [],
+    "estimatedMinutes": 5,
+    "objectives": [
+      "Can you race past another car under a waved yellow?"
+    ],
+    "check": [
+      "No",
+      "Slow down and hold position. Follow marshal instructions and the specific exceptions in the sporting rules."
+    ],
+    "relatedTerms": [
+      "VSC",
+      "Pit lane",
+      "Sector"
+    ],
+    "relatedTools": [
+      [
+        "../app/",
+        "Race messages"
+      ]
+    ],
+    "seasonApplicability": "See the selected example",
+    "sources": [
+      "fia",
+      "data"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "Local diagram or model"
+  },
+  {
+    "slug": "tyres",
+    "interactionId": "tyres",
+    "icon": "tyres",
+    "title": "Tyre life",
+    "hook": "When does a softer tyre become slower?",
+    "summary": "Soft, medium and hard describe the dry choices for a weekend. Soft can start quicker. Heat, sliding and wear can change the advantage. A stint is a run on one set. Compare equal tyre ages below.",
+    "blocks": [
+      "Intermediates clear some water. Full wets have deeper channels. A normal dry Grand Prix generally requires at least two dry specifications. Check special event rules and wet running. Fuel burn, traffic, weather and neutralised laps can all change the slope of a pace chart."
+    ],
+    "level": "Practice",
+    "prerequisites": [],
+    "estimatedMinutes": 6,
+    "objectives": [
+      "Does a rising lap time prove the rubber is wearing out?"
+    ],
+    "check": [
+      "No",
+      "Traffic alone can cost seconds. Compare similar conditions before attributing a change to the tyres."
+    ],
+    "relatedTerms": [
+      "Stint",
+      "Degradation",
+      "Undercut"
+    ],
+    "relatedTools": [
+      [
+        "../app/",
+        "Tyre and pace analysis"
+      ]
+    ],
+    "seasonApplicability": "See the selected example",
+    "sources": [
+      "fia",
+      "data"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "Local diagram or model"
+  },
+  {
+    "slug": "strategy",
+    "interactionId": "strategy",
+    "icon": "strategy",
+    "title": "The pit window",
+    "hook": "Should you stop before your rival?",
+    "summary": "An undercut means stopping first to gain time on fresh tyres. An overcut means staying out while the rival warms up a new set or meets traffic. Test how much time you need to recover.",
+    "blocks": [
+      "Pit loss includes the slower route through the lane. Under a safety car it may shrink as the field slows. Another stop needs enough remaining laps to recover the extra loss. Rain can close a dry tyre window altogether."
+    ],
+    "level": "Practice",
+    "prerequisites": [],
+    "estimatedMinutes": 6,
+    "objectives": [
+      "Can staying out work even on older tyres?"
+    ],
+    "check": [
+      "Yes",
+      "Clear air and slower warm-up for the rival can buy time. Recheck the gap as conditions change."
+    ],
+    "relatedTerms": [
+      "Undercut",
+      "Overcut",
+      "VSC"
+    ],
+    "relatedTools": [
+      [
+        "watch-along/",
+        "Study a pit window"
+      ]
+    ],
+    "seasonApplicability": "See the selected example",
+    "sources": [
+      "fia",
+      "data"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "Local diagram or model"
+  },
+  {
+    "slug": "timing",
+    "interactionId": "timing",
+    "icon": "compare",
+    "title": "Read the timing tower",
+    "hook": "Who is close enough to attack?",
+    "summary": "Position tells you the order. Gap tells you how far a car trails the leader. Interval measures the distance in time to the car immediately ahead. Change the interval and watch the two readings move.",
+    "blocks": [
+      "A sector is one timed part of a lap. Purple often marks the best of the session and green a personal best. Compare like-for-like laps. A lapped car may be shown in laps instead of seconds."
+    ],
+    "level": "Practice",
+    "prerequisites": [],
+    "estimatedMinutes": 5,
+    "objectives": [
+      "P2 trails by 3 seconds and P3 by 4. Is P3 one second behind P2?"
+    ],
+    "check": [
+      "Yes",
+      "Subtract two gaps measured at the same point. Four minus three gives one second."
+    ],
+    "relatedTerms": [
+      "Gap",
+      "Interval",
+      "Sector"
+    ],
+    "relatedTools": [
+      [
+        "watch-along/",
+        "Follow the timing"
+      ]
+    ],
+    "seasonApplicability": "See the selected example",
+    "sources": [
+      "fia",
+      "data"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "Local diagram or model"
+  },
+  {
+    "slug": "telemetry",
+    "interactionId": "telemetry",
+    "icon": "telemetry",
+    "title": "Telemetry school",
+    "hook": "Where did the driver lift?",
+    "summary": "Telemetry records what the car is doing. Follow the speed trace, then look at throttle and brake together. Lifting the accelerator and braking are separate actions.",
+    "blocks": [
+      "Time aligns elapsed seconds. A distance axis aligns locations on a lap. Integrating speed gives a distance estimate with drift, especially across missing samples. Compare sector times to check whether a faster entry also produced a faster exit."
+    ],
+    "level": "Engineering",
+    "prerequisites": [],
+    "estimatedMinutes": 7,
+    "objectives": [
+      "Does a closed throttle prove the brake is on?"
+    ],
+    "check": [
+      "No",
+      "The driver can coast. The recorded brake switch gives no pedal pressure or battery state."
+    ],
+    "relatedTerms": [
+      "RPM",
+      "Sector",
+      "Recharge"
+    ],
+    "relatedTools": [
+      [
+        "../replay.html?session=11436&drivers=VER,PIA&lap=24",
+        "Compare lap 24"
+      ]
+    ],
+    "seasonApplicability": "See the selected example",
+    "sources": [
+      "fia",
+      "data"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "OpenF1 11436, lap 24"
+  },
+  {
+    "slug": "history",
+    "interactionId": "history",
+    "icon": "history",
+    "title": "People and eras",
+    "hook": "What changes when the rules change?",
+    "summary": "A driver races the whole field, including a teammate with similar equipment. Compare winners and finishing gaps across recent seasons. A season winner depends on points over many weekends.",
+    "blocks": [
+      "The halo became mandatory in 2018 to help protect the cockpit. Ground-effect floors shaped the 2022 era. In 2026 active wings and greater electrical deployment changed the trade between speed and energy. Compare within an era before comparing raw times across it."
+    ],
+    "level": "Engineering",
+    "prerequisites": [],
+    "estimatedMinutes": 5,
+    "objectives": [
+      "Does a single race win establish who won the title?"
+    ],
+    "check": [
+      "No",
+      "Season standings include every scoring event. The archive here covers selected recent seasons."
+    ],
+    "relatedTerms": [
+      "Grid",
+      "DRS",
+      "Recharge"
+    ],
+    "relatedTools": [
+      [
+        "../grid/",
+        "Driver and team passports"
+      ]
+    ],
+    "seasonApplicability": "See the selected example",
+    "sources": [
+      "tech",
+      "fia"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "F1DB results"
+  },
+  {
+    "slug": "engineer",
+    "interactionId": "engineer",
+    "icon": "pit-stop",
+    "title": "The pit wall",
+    "hook": "What would you tell the driver?",
+    "summary": "Choose a race. Check the starting positions and compare the laps leading into a tyre change. Write a call before opening the result. Give the one observation that would change your mind.",
+    "blocks": [
+      "Compare laps with traffic and pit effects in mind. A gap smaller than the normal pit loss can put the car into traffic. Ask for the weather and race-control feed before making a final call. Missing evidence limits confidence."
+    ],
+    "level": "Engineering",
+    "prerequisites": [],
+    "estimatedMinutes": 10,
+    "objectives": [
+      "Does the winner’s actual strategy prove all other calls were worse?"
+    ],
+    "check": [
+      "No",
+      "Only one path was observed. The field could have reacted differently to a different stop."
+    ],
+    "relatedTerms": [
+      "Gap",
+      "Stint",
+      "Undercut"
+    ],
+    "relatedTools": [
+      [
+        "../app/",
+        "Open the race workspace"
+      ]
+    ],
+    "seasonApplicability": "See the selected example",
+    "sources": [
+      "fia",
+      "data"
+    ],
+    "reviewedAt": "2026-12-24",
+    "dataRequirements": "OpenF1 laps and stints"
+  }
+]
