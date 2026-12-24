@@ -29,9 +29,9 @@ GROUPS = {
 
 
 def build(out, data):
-    original = (out / "index.html").read_text()
-    course = json.loads((out / "learn/course.json").read_text())
-    articles = json.loads((out / "learn/articles.json").read_text())
+    original = (out / "index.html").read_text(encoding="utf-8")
+    course = json.loads((out / "learn/course.json").read_text(encoding="utf-8"))
+    articles = json.loads((out / "learn/articles.json").read_text(encoding="utf-8"))
     topics = {l["slug"]: l for l in course}
     terms = articles.pop("terms")
     sources = articles.pop("sources")
@@ -223,9 +223,9 @@ def build(out, data):
     )
     library(out, articles, topics, terms, sources, publish)
     sitemap = out / "sitemap.xml"
-    xml = sitemap.read_text()
+    xml = sitemap.read_text(encoding="utf-8")
     extra = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls if u not in xml)
-    sitemap.write_text(xml.replace("</urlset>", extra + "</urlset>"))
+    sitemap.write_text(xml.replace("</urlset>", extra + "</urlset>"), encoding="utf-8")
 
 
 def library(out, articles, topics, terms, sources, publish):
@@ -250,7 +250,7 @@ def library(out, articles, topics, terms, sources, publish):
         for heading, *paras in a["sections"]:
             content += f"<h2>{esc(heading)}</h2>" + "".join("<p>" + esc(x) + "</p>" for x in paras)
         if slug == "car":
-            content += (out / "assets/evolution/assembly.html").read_text()
+            content += (out / "assets/evolution/assembly.html").read_text(encoding="utf-8")
         race = a["race"]
         drivers, start, end = sessions[race]
         mode = "&amp;mode=ghost&amp;to=" + str(end) if end != start else ""
