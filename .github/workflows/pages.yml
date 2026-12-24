@@ -111,6 +111,16 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/privacy-check/node_modules"
           export LOCAL_CHROME="$(command -v google-chrome)"
           node tests/site_privacy.cjs
+          node --test tests/learn.test.cjs
+          node tests/learn_browser.cjs
+      - name: Check learning and replay in Firefox and WebKit
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 8
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/privacy-check/node_modules"
+          "$NODE_PATH/.bin/playwright" install --with-deps firefox webkit
+          LEARN_BROWSER=firefox node tests/learn_browser.cjs
+          LEARN_BROWSER=webkit node tests/learn_browser.cjs
       - name: Check JavaScript syntax
         run: |
           node --check site/assets/season-utils.js

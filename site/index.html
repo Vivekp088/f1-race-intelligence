@@ -42,7 +42,9 @@
   <script src="assets/track-zoom.js" defer></script>
   <script src="assets/finishes.js" defer></script>
   <title>F1 Race Intelligence — The Race, Decoded</title>
-<link rel="stylesheet" href="assets/grid.css"><script defer src="assets/circuits.js"></script><script defer src="assets/layouts.js"></script><script defer src="assets/guide.js"></script><script defer src="assets/earth.js"></script><script defer src="assets/atlas.js"></script><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/race.css"><link rel="stylesheet" href="assets/quick.css"><script defer src="assets/quick.js"></script></head>
+<link rel="stylesheet" href="assets/grid.css"><script defer src="assets/circuits.js"></script><script defer src="assets/layouts.js"></script><script defer src="assets/guide.js"></script><script defer src="assets/earth.js"></script><script defer src="assets/atlas.js"></script><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/race.css"><link rel="stylesheet" href="assets/quick.css"><script defer src="assets/quick.js"></script><link rel="stylesheet" href="assets/evolution/base.css">
+  <script defer src="assets/evolution/context.js"></script>
+</head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -56,10 +58,10 @@
         <span></span><span></span><span></span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a class="courseLink" href="learn/">Learn</a>
         <a href="studio.html?view=globe">World Tour</a>
         <a href="#season">Calendar</a>
         <a href="circuits/">Circuits</a>
-        <a href="grid/">Grid</a>
         <a href="standings/">Standings</a>
         <a href="app/">Analyze</a>
         <details class="site-nav-more">
@@ -88,7 +90,7 @@
           <a class="button button-primary" href="app/">Analyze a race <span aria-hidden="true">→</span></a><a class="button button-secondary" href="replay.html">Telemetry replay ↗</a>
           <a class="button button-secondary" href="studio.html">Race Studio ↗</a>
         </div>
-        <div class="hero-footnote"><span class="rule-line" aria-hidden="true"></span> PYTHON · STREAMLIT · FASTF1 · OPENF1</div>
+        <div class="hero-footnote"><span class="rule-line" aria-hidden="true"></span> <a href="learn/first-race/">New to racing? Start with F1 Explained →</a></div>
       </div>
       <div class="hero-visual hero-intelligence" id="hero-intelligence" aria-label="Interactive 2027 circuit and historical analytics preview">
         <div class="visual-grid" aria-hidden="true"></div>
@@ -605,7 +607,7 @@ bash scripts/setup/setup_mac.sh
 
   <footer class="footer">
     <div class="shell footer-main">
-      <div class="footer-brand"><img src="assets/mark.svg" width="36" height="36" alt=""><strong>RACE INTELLIGENCE</strong><p>Understand the race.<br>Explore the data.</p></div>
+      <div class="footer-brand"><img src="assets/mark.svg" width="36" height="36" alt=""><strong>RACE INTELLIGENCE</strong><p>The Race, Decoded.</p></div>
       <div class="footer-links"><div><strong>PROJECT</strong><a href="#atlas">Globe</a><a href="#features">Features</a><a href="#season">2027 Calendar</a><a href="#architecture">Architecture</a><a href="#getting-started">Install</a></div><div><strong>RESOURCES</strong><a href="https://github.com/Vivekp088/f1-race-intelligence" target="_blank" rel="noopener noreferrer">F1 GitHub Repository</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki" target="_blank" rel="noopener noreferrer">Documentation Wiki</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a><a href="https://www.formula1.com/en/racing/2027" target="_blank" rel="noopener noreferrer">Official F1 Calendar</a></div><div><strong>MORE</strong><a href="https://vivekp088.github.io/">Personal Portfolio</a></div></div>
     </div>
     <div class="shell" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:12px;font-size:12px;line-height:1.5;border-top:1px solid #80808040">

@@ -217,7 +217,7 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("not a live race stream", self.html)
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
         expected = ("theme", "catalogue", "archive", "snapshots", "season-utils", "site",
-                    "hero-v041", "track-zoom", "finishes", "circuits", "layouts", "guide", "earth", "atlas", "quick")
+                    "hero-v041", "track-zoom", "finishes", "circuits", "layouts", "guide", "earth", "atlas", "quick", "evolution/context")
         self.assertEqual(len(scripts), len(expected))
         for src, name in zip(scripts, expected):
             self.assertRegex(src, rf"^assets/{name}\.js\?v=[0-9a-f]{{12}}$")

@@ -1,0 +1,97 @@
+@font-face {
+  font-family: Manrope;
+  src: url(manrope.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Grotesk;
+  src: url(space-grotesk.woff2) format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url(ibm-plex-mono.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  --race: #e10600;
+  --carbon: #15151e;
+  --paper: #101216;
+  --panel: #1c2028;
+  --ink: #f5f5f7;
+  --dim: #bec2cd;
+  --edge: #414650;
+  --accent: #ff746e;
+  --ring: #64d8e5;
+  --signal: #a8e879;
+}
+:root[data-theme="light"] {
+  --paper: #f5f5f7;
+  --panel: white;
+  --ink: #15151e;
+  --dim: #505465;
+  --edge: #bfc1ca;
+  --accent: #b80000;
+  --ring: #00638c;
+}
+.site-header .brand-label,
+.word {
+  font:
+    700 1rem Grotesk,
+    system-ui,
+    sans-serif;
+}
+.courseLink:before,
+.guideBand a:before {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.15em;
+  height: 1.15em;
+  content: "";
+  margin-right: 0.4em;
+  background: currentColor;
+  mask: url(icons/learn.svg) center/contain no-repeat;
+}
+.site-header nav:has(.courseLink),
+body > header:has(#command),
+body > header:has(.courseLink) nav {
+  flex-wrap: wrap;
+}
+.guideBand:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  background: var(--panel);
+  color: var(--ink);
+  font:
+    500 1rem/1.55 Manrope,
+    sans-serif;
+  grid-column: 1/-1;
+}
+.guideBand a,
+.guideBand button {
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+}
+.guideBand span {
+  flex: 1 1 26rem;
+}
+.hero-footnote a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 600px) {
+  body > header:has(#command),
+  body > header:has(.courseLink) {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

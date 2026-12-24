@@ -157,6 +157,7 @@
       args.set("mode", "ghost");
       args.set("to", $("to").value);
     }
+    if (q.get("guide") === "1") args.set("guide", "1");
     if (t > 0) args.set("t", t.toFixed(2));
     return "?" + args + location.hash;
   }
@@ -660,6 +661,18 @@
       $("next").disabled = m === model.marks.length - 1;
       $("prev").onclick = () => go(model.marks[m - 1].t);
       $("next").onclick = () => go(model.marks[m + 1].t);
+    }
+    const watchNote = $("watchNote");
+    if (watchNote) {
+      const lap = mode ? model.marks[Math.max(0, m)].n : 0;
+      if (watchNote.dataset.frame !== race.id + "/" + lap) {
+        watchNote.dataset.frame = race.id + "/" + lap;
+        const back = watchNote.nextElementSibling;
+        back.search = window.RaceGuide.windows[race.id] ? "?session=" + race.id : "";
+        watchNote.textContent = mode
+          ? window.RaceGuide.caption(race, lap)
+          : "Single lap · Compare brake and throttle at the same elapsed time.";
+      }
     }
     $("position").textContent =
       "LAP " +
