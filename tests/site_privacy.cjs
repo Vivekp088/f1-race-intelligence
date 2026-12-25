@@ -88,6 +88,17 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       );
       assert(await host.evaluate((h) => h.scrollWidth <= innerWidth));
       assert.equal(hits.length, 0);
+      const shield = control("Privacy settings");
+      await control("Minimize privacy options").click();
+      assert(await shield.isVisible());
+      assert.equal(await p.evaluate(() => localStorage.getItem("vp-analytics-consent-f1-v3")), null);
+      await shield.focus();
+      await p.keyboard.press("Enter");
+      assert(await control("Decline").evaluate(b => b.matches(":focus")));
+      await p.keyboard.press("Escape");
+      assert(await shield.evaluate(b => b.matches(":focus")));
+      assert.equal(hits.length, 0);
+      await shield.click();
       await control("Decline").click();
       await p.goto(base + "app/");
       assert.equal(hits.length, 0);
@@ -97,22 +108,13 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       assert(
         await settings.evaluate((button) => {
           const box = button.getBoundingClientRect();
-          const range = document.createRange();
-          range.selectNodeContents(button);
-          const text = range.getBoundingClientRect();
-          return (
-            box.width >= 44 &&
-            box.height >= 44 &&
-            box.left >= 0 &&
-            box.right <= innerWidth &&
-            text.left >= box.left &&
-            text.right <= box.right &&
-            text.top >= box.top &&
-            text.bottom <= box.bottom &&
-            range.getClientRects().length === 1
-          );
+          const icon = button.querySelector("svg").getBoundingClientRect();
+          return box.width === 44 && box.height === 44 &&
+            box.left >= 0 && box.right <= innerWidth &&
+            icon.width === 20 && icon.height === 20 &&
+            Math.abs(icon.x - box.x - 12) < 1 && Math.abs(icon.y - box.y - 12) < 1;
         }),
-        "Privacy settings label must fit on one line inside the button",
+        "Center the small shield in a full touch target",
       );
       await settings.click();
       await control("Accept").click();

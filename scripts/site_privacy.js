@@ -27,29 +27,49 @@
     const root = host.attachShadow({mode:"open"});
     root.innerHTML = `
       <style>
-        :host { all:initial; display:block; width:100%; background:#131316; color:white; }
-        section,button { color:white; font:14px/1.45 system-ui,sans-serif; box-sizing:border-box }
-        section:not([hidden]) { display:flex; align-items:center; justify-content:center;
-          flex-wrap:wrap; gap:6px 20px; padding:10px 16px; border-bottom:1px solid #414148 }
-        p { margin:0; color:#eee }
-        div { display:flex; flex-wrap:wrap; justify-content:center; gap:8px }
-        summary { cursor:pointer; padding:12px 0 }
-        details[open] { max-width:440px }
-        button { min-height:44px; padding:8px 14px; font-weight:600; cursor:pointer;
-          border:1px solid #888; background:#26262b; border-radius:7px }
-        #settings { margin:6px 12px; font-size:13px; min-width:44px; width:auto;
-          max-width:calc(100% - 24px); border-radius:7px; white-space:nowrap }
+        :host { all:initial; display:block; width:100%; color:var(--ink,#f2f4f7);
+          background:var(--paper,#0b0d10); font:14px/1.45 system-ui,sans-serif }
+        [hidden] { display:none!important }
+        section { display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+          gap:0 20px; padding:4px 16px; border-block:1px solid var(--edge,#555) }
+        p { margin:0 }
+        details { max-width:440px }
+        summary,button { cursor:pointer; font:inherit; color:inherit; box-sizing:border-box; min-height:44px }
+        summary { padding:12px 0; font-weight:600 }
+        details p { padding-bottom:12px }
+        div { display:flex; gap:8px; align-items:center }
+        button { padding:8px 14px; font-weight:600; border:1px solid currentColor;
+          border-radius:10px; background:transparent }
+        button:hover,summary:hover { background:color-mix(in srgb,currentColor 9%,transparent) }
+        .compact { width:44px; height:44px; display:grid; place-items:center; border:0; padding:0; border-radius:50% }
+        #settings { margin:4px 16px 4px auto; background:color-mix(in srgb,currentColor 7%,transparent) }
+        #settings:hover { box-shadow:inset 0 0 0 1px }
         span:empty { display:none }
-        button:focus-visible,summary:focus-visible { outline:2px solid white; outline-offset:2px }
+        button:focus-visible,summary:focus-visible { outline:2px solid currentColor; outline-offset:2px }
+        @media (max-width:540px) {
+          section { justify-content:space-between; gap:0 4px; padding:4px 12px; font-size:13px }
+          div { gap:4px }
+          div button { padding:6px 10px }
+          details[open] { flex:1 0 100% }
+          summary { padding:12px 0 }
+        }
       </style>
-      <button id="settings" aria-label="Privacy settings" title="Privacy settings" hidden>Privacy settings</button>
+      <button class="compact" id="settings" aria-label="Privacy settings" title="Privacy settings" hidden>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+          <path d="M12 2 3.5 5.5V11c0 5 4.2 9 8.5 11 4.3-2 8.5-6 8.5-11V5.5Z"/>
+          <path d="M12 6v11.5c2.8-1.7 5-4 5-7v-3Z" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
       <section aria-label="Privacy preferences" hidden>
-        <strong>Help improve this website</strong>
-        <p>Allow optional analytics to help me understand how this site is used. You can use every feature without accepting.</p>
-        <div><button id="no">Decline</button><button id="yes">Accept</button></div>
-        <details><summary>Privacy details</summary>
-          <p>Google Analytics measures visits, approximate location and engagement. Microsoft Clarity provides heatmaps to help improve the site. You can change your choice anytime in Privacy settings.</p>
+        <details><summary>Optional analytics</summary>
+          <p>Google Analytics measures visits, approximate location and engagement. Microsoft Clarity provides heatmaps. All features work without analytics. Use the shield at the foot of the page to change your choice.</p>
         </details>
+        <div>
+          <button id="no">Decline</button><button id="yes">Accept</button>
+          <button class="compact" id="minimize" aria-label="Minimize privacy options" title="Minimize privacy options">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+          </button>
+        </div>
         <span role="status"></span>
       </section>`;
 
@@ -57,17 +77,27 @@
     const status = root.querySelector("span");
     const settings = root.getElementById("settings");
     let choice = read();
-    function render(focus = false) {
+    function render(focus = false, minimized = false) {
       const known = choice === "yes" || choice === "no";
       if (!host.isConnected) {
         const skip = document.querySelector("body > .skip-link, body > .jumpContent");
-        if (known) document.body.append(host);
+        if (known) { host.dataset.footer = "true"; document.body.append(host); }
         else if (skip) skip.after(host);
         else document.body.prepend(host);
       }
-      panel.hidden = known;
-      settings.hidden = !known;
-      if (focus) (known ? settings : root.getElementById("no")).focus();
+      const collapse = known || minimized;
+      const atTop = host.nextElementSibling !== null && !host.dataset.footer;
+      panel.hidden = collapse;
+      settings.hidden = !collapse;
+      if (collapse) {
+        root.querySelector("details").open = false;
+        if (atTop) { host.dataset.footer = "true"; document.body.append(host); }
+      }
+      if (focus) {
+        // Continue from the masthead after dismissing the first visit notice.
+        const next = atTop && document.querySelector("header a[href]");
+        (next || settings).focus({preventScroll:true});
+      }
     }
     function stop() {
       window["ga-disable-G-QLDVV8LLSF"] = true;
@@ -94,10 +124,13 @@
     settings.onclick = () => {
       panel.hidden = false;
       settings.hidden = true;
-      status.textContent = choice === "yes" ? "Current preference: Analytics accepted." : "Current preference: Analytics declined.";
+      status.textContent = choice === "yes" ? "Analytics on" : choice === "no" ? "Analytics off" : "No choice saved";
       root.getElementById("no").focus();
     };
-    panel.onkeydown = event => { if (event.key === "Escape") render(true); };
+    root.getElementById("minimize").onclick = () => render(true, true);
+    panel.onkeydown = event => {
+      if (event.key === "Escape") render(true, true);
+    };
     for (const value of ["yes","no"]) root.getElementById(value).onclick = () => choose(value);
     function sync() {
       choice = read();
