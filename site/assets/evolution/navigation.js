@@ -133,3 +133,28 @@
     if (!document.hidden) display();
   });
 })();
+
+{
+  const boot = document.getElementById("bootCar");
+  const moduleUrl = new URL("car.js", document.currentScript.src);
+  if (boot) {
+    boot.hidden = false;
+    boot.onclick = async () => {
+      const status = document.getElementById("carMessage");
+      boot.disabled = true;
+      status.textContent = "Loading the assembly…";
+      try {
+        const { mount } = await import(moduleUrl);
+        mount();
+        boot.hidden = true;
+        status.textContent = "";
+        document.getElementById("machine").focus();
+      } catch {
+        boot.disabled = false;
+        document.getElementById("benchCar").hidden = true;
+        status.textContent =
+          "The 3D view needs WebGL 2 and local model files. All eleven system guides are available below.";
+      }
+    };
+  }
+}

@@ -521,3 +521,56 @@ a {
     display: none;
   }
 }
+#assembly button,
+#assembly label,
+#assembly select {
+  min-height: 44px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font:
+    600 15px Manrope,
+    sans-serif;
+  cursor: pointer;
+}
+#assembly label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#assembly input {
+  accent-color: var(--accent);
+  max-width: 100%;
+}
+#assembly .poses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+#machine {
+  display: block;
+  width: 100%;
+  height: clamp(225px, 50vw, 440px);
+  touch-action: none;
+  cursor: grab;
+  background: radial-gradient(ellipse, #414453, #15151e);
+  border-radius: 14px;
+}
+#machine:active {
+  cursor: grabbing;
+}
+#assembly details {
+  margin: 0;
+  padding: 6px 0;
+}
+#assembly details summary {
+  font-size: 17px;
+}
+#assembly #inspectPart {
+  padding: 12px 0;
+  font-size: 16px;
+}

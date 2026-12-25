@@ -1435,6 +1435,34 @@
       abort,
       tick,
       draw;
+    const dial=RaceInstrument(canvas,proj);
+    let free=false, progress=0, pointer, dragged=false;
+    function orbit(origin,dx,dy){
+      pause();follow=false;cancelAnimationFrame(raf);
+      free=true;
+      center=dial.shift(origin,dx,dy);draw(1)
+    }
+    function magnify(step){
+      proj.scale(Math.max(392,Math.min(980,proj.scale()+step*147)));draw(progress)
+    }
+    function reset(){pause();proj.scale(392);visit(n)}
+    dial.wire((dx,dy)=>orbit(center,dx,dy),magnify,reset,()=>draw(progress));
+    for(const [name,handler] of [["Zoom out",()=>magnify(-1)],["Recenter",reset],["Zoom in",()=>magnify(1)]]){
+      const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=handler;b.style.minHeight="44px";dial.controls.append(b)
+    }
+    canvas.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      dragged=false;pointer=[e.clientX,e.clientY,center,e.pointerId];canvas.setPointerCapture(e.pointerId)
+    };
+    canvas.onlostpointercapture=()=>{pointer=null};
+    canvas.onpointermove=e=>{
+      if(!pointer||pointer[3]!==e.pointerId)return;
+      const dx=e.clientX-pointer[0],dy=e.clientY-pointer[1];
+      if(Math.hypot(dx,dy)<5&&!dragged)return;
+      dragged=true;
+      const factor=850/Math.min(canvas.clientWidth,canvas.clientHeight)*180/Math.PI/proj.scale();
+      orbit(pointer[2],-dx*factor,dy*factor)
+    };
     const km = (d) => Math.round(6371 * d).toLocaleString() + " km";
     const name = (i) => (i === 18 ? "Austin, Texas" : places[i][3]);
     let follow = false;
@@ -1502,7 +1530,7 @@
       sync();
     }
     function visit(index, tracking = false) {
-      follow = tracking;
+      free=false;pointer=null;follow = tracking;
       cancelAnimationFrame(raf);
       abort?.abort();
       n = index;
@@ -1575,6 +1603,16 @@
           : '<p><a href="https://open-meteo.com/">Weather by Open-Meteo</a></p>');
       const geography = document.createElement("div");
       $("descend").before(geography);
+      const venue=document.createElement("p");
+      const region=new Intl.DisplayNames(["en"],{type:"region"}).of(places[i][2].toUpperCase());
+      venue.textContent=region;
+      if(i<24 && window.venues[i]){
+        const link=document.createElement("a");
+        link.href="circuits/?round="+(i+1);
+        link.textContent="2027 layout · "+window.venues[i][2].toFixed(3)+" km · "+window.venues[i][3]+" turns";
+        venue.append(document.createElement("br"),link)
+      }
+      geography.before(venue);
       circuitGeography(geography, pt);
       $("ghost").href = r.id
         ? "replay.html?session=" + r.id + "&mode=ghost"
@@ -1661,10 +1699,10 @@
         mid = geoInterpolate(from, pt),
         start = performance.now();
       draw = (u) => {
-        center = mid(u);
+        progress=u;if(!free)center = u===1?pt:mid(u);
         const d2=Math.PI/180, a=from[1]*d2,b=pt[1]*d2,headingDelta=(pt[0]-from[0])*d2;
         const bearing=(Math.atan2(Math.sin(headingDelta)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(headingDelta))/d2+360)%360;
-        nav.textContent=(u<1?"IN TRANSIT":"ARRIVED")+" · "+Math.abs(center[1]).toFixed(5)+"° "+(center[1]>=0?"N":"S")+" / "+Math.abs(center[0]).toFixed(5)+"° "+(center[0]>=0?"E":"W")+" · "+km(geoDistance(center,pt))+" remaining"+(u<1?" · initial heading "+Math.round(bearing)+"°":"");
+        nav.textContent=free?"Free orbit":u<1?km(geoDistance(center,pt))+" remaining · initial bearing "+Math.round(bearing)%360+"°":"Centered on "+name(i);
         proj.rotate([-center[0], -center[1]]);
         ctx.clearRect(0, 0, 850, 850);
         function layer(shape, fill, line, width) {
@@ -1709,20 +1747,20 @@
         ctx.translate(425, 425);
         ctx.rotate(angle);
         ctx.beginPath();
-        ctx.arc(0, 0, 392, Math.PI / 2, Math.PI * 1.5);
+        ctx.arc(0, 0, proj.scale(), Math.PI / 2, Math.PI * 1.5);
         for (let k = -90; k <= 90; k++)
-          ctx.lineTo(-392 * sz * Math.cos(k * d), 392 * Math.sin(k * d));
+          ctx.lineTo(-proj.scale() * sz * Math.cos(k * d), proj.scale() * Math.sin(k * d));
         ctx.closePath();
         ctx.fillStyle = "#010512ab";
         ctx.fill();
         ctx.restore();
-        layer(
+        if(dial.routes.checked)layer(
           { type: "LineString", coordinates: coords },
           null,
           "#ff8376af",
           2.2,
         );
-        if (u < 1 || last) {
+        if (dial.routes.checked && (u < 1 || last)) {
           const fly = u < 1 ? mid : geoInterpolate(last, pt);
           layer(
             {
@@ -1746,8 +1784,10 @@
           ctx.fillStyle = j < n ? "#fe4d40" : "#fff";
           ctx.fill();
         });
+        dial.render(center);
+        if(geoDistance(center,pt)>Math.PI/2)return;
         ctx.beginPath();
-        ctx.arc(425, 425, 13, 0, 7);
+        ctx.arc(...proj(pt), 13, 0, 7);
         ctx.fillStyle = "#e2261b";
         ctx.fill();
         ctx.strokeStyle = "#fff";
@@ -1759,15 +1799,17 @@
         draw(u * u * (3 - 2 * u));
         if (u < 1) raf = requestAnimationFrame(animate);
       }
-      animate(start);
+      // Collapse successive selections before rasterizing the coastlines.
+      if (reduced || !center) animate(start);
+      else raf=requestAnimationFrame(animate);
     }
     function pause() {
       clearInterval(auto);
       auto = null;
       $("tourPlay").textContent = "Play tour";
     }
-    $("seasonTour").onchange = () => loadSeason();
-    $("stopTour").onchange = (e) => visit(+e.target.value);
+    $("seasonTour").onchange = () => {pause();loadSeason()};
+    $("stopTour").onchange = (e) => {pause();visit(+e.target.value)};
     action("back", () => visit((n + stops.length - 1) % stops.length));
     action("forth", () => visit((n + 1) % stops.length));
     action("tourPlay", () => {
@@ -1778,6 +1820,7 @@
       }, 5800);
     });
     canvas.onclick = (e) => {
+      if(dragged)return;
       const b = canvas.getBoundingClientRect(),
         s = 850 / Math.min(b.width, b.height),
         x = (e.clientX - b.x - b.width / 2) * s + 425,
@@ -1800,7 +1843,7 @@
     interval = setInterval(() => {
       tick();
       if (++seconds % 60 === 0 && !document.hidden) {
-        draw(1);
+        draw(progress);
         sync();
       }
     }, 1000);

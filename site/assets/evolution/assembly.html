@@ -1,1 +1,33 @@
-<section id="assembly"><h2>Inside the car</h2><p>Explore a 2022–25 style open-wheel layout. Internal shapes and positions illustrate how systems connect. They are not measurements of a constructor’s design.</p></section>
+<section id="assembly">
+<h2>Car engineering atlas</h2>
+<p>Start at a wheel and follow the loads into the chassis. This original model illustrates the 2022–25 era. The internals show relationships between systems. Their shapes, clearances and positions are schematic.</p>
+<button id="bootCar" hidden type="button">Explore in 3D</button>
+<p id="carMessage" role="status"></p>
+<div id="benchCar" hidden>
+<div class="poses" role="group" aria-label="Camera">
+<button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Rear</button><button data-angle="top">Overhead</button><button id="homeCar">Reset</button>
+</div>
+<canvas id="machine" tabindex="0" aria-label="Race car. Arrow keys orbit. Plus and minus zoom. Select a system below."></canvas>
+<div class="poses">
+<label>Assembly <input type="range" id="spread" min="0" max="100" value="0"></label>
+<label>Zoom <input type="range" id="sizeCar" min="70" max="240" value="100"></label>
+<label><input type="checkbox" id="openCar"> Cutaway</label>
+<label><input type="checkbox" id="isolate"> Isolate</label>
+</div>
+<label for="pickPart">Component</label> <select id="pickPart"><option value="">Whole car</option></select>
+<p id="inspectPart" aria-live="polite"></p>
+</div>
+<h3>Follow the systems</h3>
+<details id="aero"><summary>Aerodynamics</summary><p>The front wing directs air around the front wheels and towards the floor. Under the car, shaped tunnels accelerate flow. The diffuser lets it expand again. The rear wing adds rear load, but more wing can cost straight-line speed. Ride height affects the floor, so an aggressive setup can lose grip over bumps. See Article 3.</p></details>
+<details id="engine"><summary>Power unit</summary><p>The turbocharged V6 behind the driver turns the crankshaft. Exhaust gas drives a turbine connected to a compressor. Packing this assembly tightly helps the body taper towards the rear, but makes heat harder to remove. Trackside speed alone cannot identify engine output. See Article 5.</p></details>
+<details id="arms"><summary>Suspension and steering</summary><p>Upper and lower wishbones locate each upright. A separate link turns the front wheel. Spring and damper motion controls ride height as load builds. A stiff platform can help the floor work consistently while making a kerb harder to ride. See Article 10.</p></details>
+<details id="brakes"><summary>Brakes</summary><p>A caliper clamps a carbon disc inside each wheel, converting motion to heat. Air ducts cool the brakes. Too little airflow risks overheating, too much can leave the brakes cold on the next approach. A public brake flag cannot tell you disc temperature or pedal force. See Article 11.</p></details>
+<details id="rubber"><summary>Wheels and tyres</summary><p>The four contact patches transmit braking, cornering and acceleration forces. A tyre working hard in a long corner has less grip left for acceleration. Wheel loads and slip also heat the rubber, so a rapid opening lap can compromise a stint. See Article 10.</p></details>
+<details id="energy"><summary>Energy recovery</summary><p>The motor-generator coupled to the crankshaft can recover energy on deceleration. The energy store inside the survival cell can supply it for acceleration later. Spending more on one straight leaves less for the next. The 2025 turbo-linked MGU-H was removed for 2026. See Articles 5 and 8.</p></details>
+<details id="cell"><summary>Chassis</summary><p>The carbon composite survival cell surrounds the driver and takes suspension loads. Layers oriented in different directions carry different loads. Designers balance stiffness and mass while satisfying impact requirements. A light panel and a load-bearing cell have different jobs. See Articles 12 and 15.</p></details>
+<details id="electronics"><summary>Electronics</summary><p>Near the cockpit, control units process signals from sensors and the steering wheel. Engineers compare time-aligned channels to diagnose an unexpected speed change. A low sample rate can hide short events. A driver’s switch settings cannot be recovered from a speed trace alone. See Article 8.</p></details>
+<details id="cooling"><summary>Cooling</summary><p>Radiator cores in the sidepods transfer heat into passing air. Opening the outlets can help in traffic, but changes the wake. Teams choose a cooling package for expected temperatures and time spent following rivals. See Articles 3 and 7.</p></details>
+<details id="drive"><summary>Transmission</summary><p>The gearbox sits behind the engine. Gear pairs trade rotational speed for torque, and the differential allows the rear wheels to turn at different speeds in corners. Short gearing helps acceleration but reaches the engine speed limit sooner. See Article 9.</p></details>
+<details id="safety"><summary>Safety structures</summary><p>The halo transfers impact loads through mounting points into the survival cell. The front crash structure absorbs energy by deforming. These parts constrain cockpit access, visibility and packaging. The illustration cannot predict crash behaviour. See Articles 12 and 13.</p></details>
+<p><a href="https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf">FIA technical regulations · 2025 issue 3</a> · <a href="../telemetry/">Read the traces</a></p>
+</section>

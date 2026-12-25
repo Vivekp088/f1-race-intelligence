@@ -154,7 +154,11 @@ def build(out, data):
     timings = part('<script id="calendar-data"', "</script>") + "</script>"
     for route, title, widgets in [
         ("calendar.html", "Race calendar", ["season-utils", "site", "circuits", "layouts", "guide", "track-zoom"]),
-        ("explore.html", "Explore", ["season-utils", "circuits", "layouts", "guide", "track-zoom", "earth", "atlas"]),
+        (
+            "explore.html",
+            "Explore",
+            ["season-utils", "circuits", "layouts", "guide", "track-zoom", "earth", "bearing", "atlas"],
+        ),
         (
             "analyze.html",
             "Analyze",
@@ -187,6 +191,9 @@ def build(out, data):
 <h2 id="privacy">Privacy</h2><p>Analytics are optional. Use Privacy settings to review your choice. Saved preferences and practice progress are specific to this browser.</p></section>"""
         if route == "calendar.html":
             intro = '<a href="app/">Browse historical seasons</a>'
+        if route == "explore.html":
+            locations = json.loads((out / "assets/places.json").read_text(encoding="utf-8"))
+            intro += blob("locations", locations[: len(compact)])
         panel = sections[route].replace("<pre>", '<pre tabindex="0">')
         if route == "calendar.html":
             panel = panel.replace('The 2027<br><span class="muted-head">race calendar.</span>', "2027 season")

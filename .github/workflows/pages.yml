@@ -115,6 +115,17 @@ jobs:
           node tests/site_privacy.cjs
           node --test tests/learn.test.cjs
           node tests/learn_browser.cjs
+      - name: Check car assembly and globe interaction
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 5
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/privacy-check/node_modules"
+          export LOCAL_CHROME="$(command -v google-chrome)"
+          python -m http.server 8927 --bind 127.0.0.1 --directory dist/pages > "$RUNNER_TEMP/atlas.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8927/learn/car/ -o /dev/null
+          node tests/atlas_browser.cjs
       - name: Check learning and replay in Firefox and WebKit
         if: github.event_name == 'pull_request'
         timeout-minutes: 8
