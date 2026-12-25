@@ -17,7 +17,7 @@ const base = "http://127.0.0.1:8927/";
       const errors = [],
         assets = [];
       p.setDefaultTimeout(7000);
-      p.on("pageerror", (e) => errors.push(e.message));
+      p.on("pageerror", (e) => errors.push(e.message)&&console.log(e.message));
       p.on("request", (r) => assets.push(r.url()));
       await p.route("**/*", (r) =>
         r.request().url().startsWith(base) ? r.continue() : r.abort(),
@@ -46,6 +46,29 @@ const base = "http://127.0.0.1:8927/";
       await p.waitForSelector("#machine:visible");
       await p.waitForTimeout(270);
       await shot("car", "#benchCar");
+      assert(await p.locator("#posterCar").isHidden());
+      for (const mode of [
+        "exploded",
+        "cutaway",
+        "systems",
+        "blueprint",
+        "showroom",
+      ]) {
+        await p.selectOption("#carView", mode);
+        if (mode === "exploded")
+          assert.equal(await p.inputValue("#spread"), "90");
+        if (mode === "cutaway") assert(await p.isChecked("#openCar"));
+        if (mode === "systems") assert(await p.inputValue("#pickPart"));
+        if (mode === "blueprint") {
+          await p.waitForSelector("#drawing circle", { state: "attached" });
+          assert(await p.isVisible("#dimension"));
+          assert((await p.locator("#drawing text").count()) >= 5);
+        }
+        if (["blueprint", "exploded"].includes(mode)) {
+          await p.waitForTimeout(450);
+          await shot(mode, ".car-frame");
+        }
+      }
       for (const angle of ["90", "180", "top", "0"])
         await p.click('[data-angle="' + angle + '"]');
       await p.click("#homeCar");
@@ -104,6 +127,14 @@ const base = "http://127.0.0.1:8927/";
         assert.match(await center.innerText(), /90.000°N/);
         for (let n = 0; n < 75; n++) await p.keyboard.press("ArrowRight");
         assert.doesNotMatch(await center.innerText(), /NaN/);
+        await p.route("**/formula.glb", (r) => r.abort());
+        await p.goto(base + "learn/car/");
+        await p.click("#bootCar");
+        await p.waitForFunction(() =>
+          document.querySelector("#carMessage").textContent.includes("WebGL"),
+        );
+        assert(await p.isVisible("#posterCar"));
+        await p.unroute("**/formula.glb");
         await p.route("**/three.module.min.js", (route) => route.abort());
         await p.goto(base + "learn/car/");
         await p.click("#bootCar");

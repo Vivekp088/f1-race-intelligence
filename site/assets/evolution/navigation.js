@@ -144,12 +144,13 @@
       status.textContent = "Loading the assembly…";
       try {
         const { mount } = await import(moduleUrl);
-        mount();
+        await mount();
         boot.hidden = true;
         status.textContent = "";
         document.getElementById("machine").focus();
       } catch {
         boot.disabled = false;
+        document.getElementById("posterCar").hidden=false;
         document.getElementById("benchCar").hidden = true;
         status.textContent =
           "The 3D view needs WebGL 2 and local model files. All eleven system guides are available below.";

@@ -4,7 +4,9 @@ The [car guide](https://vivekp088.github.io/f1-race-intelligence/learn/car/#asse
 
 ## What the model represents
 
-The geometry in `site/assets/evolution/car.js` is original. Parametric surfaces describe the body envelope. Component groups separate along mechanical axes. This approach keeps selectable groups independent of external assets and reuses the local [Three.js distribution and license](../site/assets/three-license.txt). No manufacturer geometry, dimensional claims, simulated airflow or impact predictions are included. The simplified mechanical connections illustrate the 2022–25 generation. Regulatory references use the [2025 technical regulations, issue 3](https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf).
+The exterior is adapted from [Tevy’s Open-Wheel Formula Car v1](https://tevy.dev/models/formula-car) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The atlas uses the model geometry with new paint materials. The driver, cockpit, halo and wings come from the generic source. The internal engine, brake, radiator, electronics, transmission and suspension illustrations show relationships. They do not document a team design. Blueprint labels project mesh vertices and assign separate rows at the edges. Quoted wheelbase limits come from the linked FIA articles. No dimensions are inferred from screen pixels.
+
+The source SHA-256 is `2ab5f663afa09effe72e049c60f00f3e06d488f0007ba628f53d06c56ea98722`. With Three.js 0.180.0 installed for the build, run `node scripts/prepare_formula.mjs lod0.glb site/assets/evolution/formula.glb`. This decodes meshopt, retains quantized positions and normals, and strips external texture and decoder requirements. The runtime reader supports only this checked geometry. Run `blender -b -t 4 --python scripts/atlas_still.py` to regenerate the no-WebGL illustration. No external model request runs in a visitor’s browser.
 
 ## Reading the globe
 

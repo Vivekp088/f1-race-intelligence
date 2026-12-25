@@ -1,0 +1,191 @@
+// Reader specific to the offline-validated, quantized formula.glb. No external buffers.
+import * as T from "../three.module.min.js";
+export async function bodywork() {
+  const response = await fetch(new URL("formula.glb", import.meta.url));
+  if (!response.ok) throw Error("Missing assembly");
+  const bytes = await response.arrayBuffer(),
+    view = new DataView(bytes);
+  if (
+    view.getUint32(0, true) !== 0x46546c67 ||
+    view.getUint32(8, true) !== bytes.byteLength
+  )
+    throw Error("Invalid assembly");
+  const length = view.getUint32(12, true),
+    offset = 28 + length;
+  const g = JSON.parse(
+    new TextDecoder().decode(new Uint8Array(bytes, 20, length)),
+  );
+  const parts = [];
+  function attribute(index) {
+    const a = g.accessors[index],
+      v = g.bufferViews[a.bufferView],
+      start = offset + v.byteOffset + (a.byteOffset || 0);
+    if (a.type === "SCALAR")
+      return new T.BufferAttribute(new Uint16Array(bytes, start, a.count), 1);
+    const width = a.componentType === 5122 ? 2 : 1;
+    const vector = new Float32Array(3 * a.count);
+    for (let i = 0; i < a.count; i++)
+      for (let j = 0; j < 3; j++) {
+        const pos = start + i * v.byteStride + j * width;
+        vector[i * 3 + j] = Math.max(
+          -1,
+          width === 2
+            ? view.getInt16(pos, true) / 32767
+            : view.getInt8(pos) / 127,
+        );
+      }
+    return new T.BufferAttribute(vector, 3);
+  }
+  function walk(id, parent) {
+    const n = g.nodes[id],
+      matrix = parent
+        .clone()
+        .multiply(
+          new T.Matrix4().compose(
+            new T.Vector3(...(n.translation || [0, 0, 0])),
+            new T.Quaternion(...(n.rotation || [0, 0, 0, 1])),
+            new T.Vector3(...(n.scale || [1, 1, 1])),
+          ),
+        );
+    for (const child of n.children || []) walk(child, matrix);
+    if (n.mesh == null) return;
+    for (const p of g.meshes[n.mesh].primitives) {
+      const src = g.materials[p.material],
+        name = src.name;
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", attribute(p.attributes.POSITION));
+      geo.setAttribute("normal", attribute(p.attributes.NORMAL));
+      geo.setIndex(attribute(p.indices));
+      geo.applyMatrix4(matrix);
+      const color = new T.Color().fromArray(
+        src.pbrMetallicRoughness.baseColorFactor || [1, 1, 1],
+      );
+      if (name.includes("primary")) color.setHex(0xea221c);
+      if (name.includes("accent")) color.setHex(0x252831);
+      const mat = new T.MeshStandardMaterial({
+        color,
+        side: T.DoubleSide,
+        metalness: /rim|titanium|exhaust/.test(name) ? 0.55 : 0.08,
+        roughness: /paint|visor/.test(name) ? 0.26 : 0.6,
+      });
+      const m = new T.Mesh(geo, mat);
+      m.name = n.name + " / " + name;
+      let key = "cell",
+        axis = [0, 0, 0],
+        cover = false;
+      if (n.name.startsWith("wheel_")) {
+        key = name === "brake_duct" ? "brakes" : "rubber";
+        axis = [
+          0,
+          0,
+          (n.name.includes("L_") ? 1 : -1) * (key === "rubber" ? 0.76 : 0.34),
+        ];
+      } else if (n.name.includes("wing") || n.name.includes("flap")) {
+        key = "aero";
+        axis = n.name.includes("front")
+          ? [-0.8, 0.08, 0]
+          : [0.68, n.name.includes("flap") ? 0.76 : 0.42, 0];
+      } else if (n.name.includes("steering")) {
+        key = "electronics";
+        axis = [-0.12, 0.54, 0];
+      } else if (name.includes("paint")) {
+        key = "aero";
+        cover = true;
+        axis = [0, 0.95, 0];
+      } else if (name.includes("titanium")) {
+        key = "safety";
+        axis = [0, 0.65, 0];
+      } else if (name.includes("plank")) {
+        key = "aero";
+        axis = [0, -0.42, 0];
+      } else if (name.includes("exhaust")) {
+        key = "engine";
+        axis = [0, 0.26, 0];
+      } else if (name.includes("carbon")) {
+        key = "cell";
+        cover = true;
+        axis = [0, -0.41, 0];
+      }
+      m.userData = {
+        key,
+        home: new T.Vector3(),
+        axis: new T.Vector3(...axis),
+        cover,
+        external: true,
+      };
+      parts.push(m);
+    }
+  }
+  walk(g.scenes[g.scene].nodes[0], new T.Matrix4().makeRotationY(-Math.PI / 2));
+  return parts;
+}
+
+// Anchor each leader on a real projected mesh vertex. Sort along each margin
+// and assign disjoint rows, even when the projected geometry overlaps.
+export function annotate(svg, parts, camera, selected) {
+  const w = svg.clientWidth,
+    h = svg.clientHeight;
+  svg.replaceChildren();
+  function add(tag, props) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(props)) el.setAttribute(k, v);
+    svg.append(el);
+    return el;
+  }
+  add("path", {
+    d: "M0 " + h / 2 + "h" + w + " M" + w / 2 + " 0v" + h,
+    stroke: "#7399b7",
+    "stroke-dasharray": "8 5",
+  });
+  const points = new Map(),
+    p = new T.Vector3();
+  for (const m of parts) {
+    const k = m.userData.key;
+    if (!m.visible || points.has(k)) continue;
+    const a = m.geometry.getAttribute("position");
+    p.fromBufferAttribute(a, Math.floor(a.count / 2))
+      .applyMatrix4(m.matrixWorld)
+      .project(camera);
+    const x = (w * (1 + p.x)) / 2,
+      y = (h * (1 - p.y)) / 2;
+    if (x > 0 && x < w && y > 0 && y < h) points.set(k, { x, y, k });
+  }
+  const names = {
+    rubber: "Tyre",
+    arms: "Arms",
+    brakes: "Brake",
+    safety: "Halo",
+    drive: "Drive",
+    energy: "ERS",
+    aero: "Aero",
+    cell: "Cell",
+    cooling: "Cooling",
+    engine: "Engine",
+    electronics: "Control",
+  };
+  for (const left of [true, false]) {
+    const items = [...points.values()]
+      .filter((p) => p.x < w / 2 === left)
+      .sort((a, b) => a.y - b.y);
+    items.forEach(({ x, y, k }, i) => {
+      const color = k === selected ? "#ffb547" : "#cbebff";
+      const line = ((i + 1) * h) / (items.length + 1),
+        tx = left ? 5 : w - 5,
+        ex = left ? 55 : w - 55;
+      add("polyline", {
+        points: [x, y, ex, line, tx, line].join(" "),
+        stroke: color,
+        fill: "none",
+      });
+      add("circle", { cx: x, cy: y, r: 2.6, fill: color });
+      add("text", {
+        x: tx,
+        y: line - 4,
+        fill: color,
+        "text-anchor": left ? "start" : "end",
+        "font-size": 11,
+        "font-family": "monospace",
+      }).textContent = names[k];
+    });
+  }
+}

@@ -286,10 +286,10 @@ def library(out, articles, topics, terms, sources, publish):
     for slug, a in articles.items():
         title, lead = a["title"], a["answer"]
         content = f'<article class="reader"><a href="../">F1 Explained</a> / {esc(a["group"])}<h1>{esc(title)}</h1><p class="lead">{esc(lead)}</p>'
-        for heading, *paras in a["sections"]:
-            content += f"<h2>{esc(heading)}</h2>" + "".join("<p>" + esc(x) + "</p>" for x in paras)
         if slug == "car":
             content += (out / "assets/evolution/assembly.html").read_text(encoding="utf-8")
+        for heading, *paras in a["sections"]:
+            content += f"<h2>{esc(heading)}</h2>" + "".join("<p>" + esc(x) + "</p>" for x in paras)
         race = a["race"]
         drivers, start, end = sessions[race]
         mode = "&amp;mode=ghost&amp;to=" + str(end) if end != start else ""

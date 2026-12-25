@@ -377,3 +377,9 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Engineering atlas exterior and static illustration
+Open-Wheel Formula Car v1 by Tevy, CC0-1.0
+https://tevy.dev/models/formula-car
+https://creativecommons.org/publicdomain/zero/1.0/
+Adapted geometry and materials. Build and provenance in docs/atlas.md.
