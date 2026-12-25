@@ -118,6 +118,7 @@ const course = require("../site/learn/course.json");
         await fit(dest);
       }
       await page.goto(base + "learn/practice/first-race/");
+      assert.equal(await page.locator("footer a[href^=\"../resources.html\"]").first().getAttribute("href"), "../resources.html#resources");
       await page.waitForSelector(".bench");
       await page.click("#mode");
       for (const slug of [
