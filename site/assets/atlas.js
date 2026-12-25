@@ -164,13 +164,19 @@
     function move(now) {
       let t = matchMedia("(prefers-reduced-motion:reduce)").matches
         ? 1
-        : Math.min(1, Math.max(0, (now - start) / 1050));
+        : Math.min(1, Math.max(0, (now - start) / Number(motion.value)));
       center = travel(t * t * (3 - 2 * t));
       draw();
       if (t < 1) frame = requestAnimationFrame(move);
     }
     move(start);
   }
+  const motion = document.createElement("select");
+  const label = document.createElement("label");
+  label.textContent="Camera speed ";
+  for(const [name,ms] of [["Normal",1050],["Gentle",2100],["Fast",550]])motion.add(new Option(name,ms));
+  label.append(motion);
+  $("tour").after(label);
   function manual(i) {
     follow = false;
     clearInterval(timer);

@@ -772,3 +772,14 @@ select:disabled {
     grid-template-columns: repeat(auto-fit, minmax(139px, 1fr));
   }
 }
+
+.race-context[hidden]{display:none}
+.race-context{padding-block:12px;border-bottom:1px solid var(--edge)}
+.race-context a{display:inline-flex;align-items:center;min-height:44px}
+.gap-window{width:100%;display:grid;grid-template-columns:48px 1fr 92px;align-items:center;gap:8px;min-height:44px;font-variant-numeric:tabular-nums}
+.gap-window span{position:relative;height:16px;background:linear-gradient(90deg,transparent 49.7%,#aaa 50%,transparent 50.3%)}
+.gap-window i{position:absolute;height:100%;background:#48bfe3}
+.gap-window[aria-pressed=true] i{background:#ffb547}
+#answer meter{min-width:24%;height:24px;vertical-align:middle}
+#rowFilter{max-width:100%}
+#out summary,#answer > a{display:list-item;min-height:44px;line-height:1.5;padding-block:11px;cursor:pointer}#answer > a{display:inline-block}

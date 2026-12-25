@@ -123,7 +123,11 @@
             <div class="heading">
               <strong id="chart"></strong><small id="unit"></small>
             </div>
-            <canvas id="pace" width="1000" height="370"></canvas>
+            <div id="traceControls">
+<label>Channel <select id="signal"><option value="speed">Speed · km/h</option><option value="throttle">Throttle · %</option><option value="brake">Brake · on/off</option><option value="n_gear">Gear</option></select></label>
+<label>Zoom <select id="traceZoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+</div><canvas id="pace" width="1000" height="370" aria-label="Lap comparison. Use the playback slider to inspect the values."></canvas>
+<small id="cuts"></small><div><a id="toDirector">Race Director</a> · <a id="toStrategy">Strategy</a></div>
             <div id="delta"></div>
           </aside>
         </div>

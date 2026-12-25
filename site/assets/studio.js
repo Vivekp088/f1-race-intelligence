@@ -170,9 +170,29 @@
     strategy: ["car", "rival", "compound", "pit", "other", "loss", "sc"],
     dna: ["pilot", "compare"],
   };
+  // Session IDs are unique across seasons. Share only choices valid for this race.
+  let chosenLap = 1;
+  let lineup = (query.get("drivers") || "").split(",");
+  const context = document.createElement("div");
+  context.className = "controls race-context";
+  $("tabs").after(context);
+  const contextLabel=document.createElement("small");
+  const toLap=document.createElement("a"), toRace=document.createElement("a");
+  toLap.textContent="Telemetry";toRace.textContent="Replay";
+  context.append(contextLabel,toLap,toRace);
+  function syncContext(codes,lap){
+    if (codes) lineup=[...new Set(codes.filter(k=>race.drivers.some(([c])=>k===c)))].slice(0,5);
+    for(const [key] of race.drivers)if(lineup.length<2&&!lineup.includes(key))lineup.push(key);
+    if(Number.isInteger(lap)&&lap>0&&lap<=race.laps)chosenLap=lap;
+    const params=new URLSearchParams({session:race.id,drivers:lineup.join(","),lap:chosenLap});
+    toLap.href="replay.html?"+params;
+    toRace.href=toLap.href+"&mode=ghost";
+    contextLabel.textContent=shown(race)+" · Race · "+lineup.join(" / ")+" · Lap "+chosenLap+" · "+(pack?"Saved timing":"Results");
+  }
+  syncContext(lineup, Number(query.get("lap")));
   let initial = true;
   function url() {
-    const q = new URLSearchParams({ session: race.id, view });
+    const q = new URLSearchParams({ session: race.id, view, drivers: lineup.join(","), lap: chosenLap });
     if (view === "director") {
       q.set("t", cursor.toFixed(1));
       if (focus) q.set("driver", focus);
@@ -189,6 +209,7 @@
     t = r === race ? cursor : 0,
     d = r === race ? focus : null,
   ) {
+    if(r.id!==race.id){chosenLap=1;lineup=r.drivers.slice(0,2).map(d=>d[0]);}
     view = v;
     race = r;
     cursor = t;
@@ -290,18 +311,22 @@
     history.replaceState(null, "", url());
     $("status").textContent = loading.textContent;
     const venueView = ["globe", "map"].includes(view);
+    context.hidden=venueView;
+    contextLabel.textContent="Loading race context…";
     try {
       ci = pos(race);
       layout = layouts[ci];
       const [records, timing] = await Promise.all([
-        read("assets/notices.json"),
+        venueView ? {} : read("assets/notices.json"),
         ["director", "heat", "strategy", "dna", "detective"].includes(view)
           ? Archive.snapshot(race)
           : null,
       ]);
       if (gen !== generation) return;
-      [events, weather] = records[race.id];
+      [events, weather] = records[race.id] || [[],null];
       pack = timing;
+      syncContext(lineup,chosenLap);
+
       if (pack)
         model = Ghost.build(
           race,
@@ -317,6 +342,12 @@
         ["director", "heat", "strategy", "dna", "detective"].includes(view)
       )
         throw Error("Timing could not be loaded.");
+      if (initial && query.has("drivers") && !focus) focus=lineup[0];
+      if (view==="director" && !cursor && chosenLap>1 && !(initial && query.has("t"))){
+        const crossing=model.cars.find(c=>c.code===focus)?.byLap.get(chosenLap) ||
+          model.cars.find(c=>c.byLap.has(chosenLap))?.byLap.get(chosenLap);
+        if(crossing)cursor=Math.max(0,crossing.start-model.start);
+      }
       passport.seen = Date.now();
       save();
       if (!venueView) $("status").textContent =
@@ -371,6 +402,7 @@
       history.replaceState(null, "", url());
     } catch (e) {
       if (gen === generation) {
+        context.hidden=true;
         stop();
         $("status").textContent = views[view] + " could not load.";
         out.innerHTML =
@@ -403,7 +435,7 @@
     const m = model,
       paths = layout.s.map(points),
       curves = sectorCurves[ci + 1];
-    if (initial && !query.has("t"))
+    if (initial && !query.has("t") && !query.has("lap"))
       cursor = m.marks.find((x) => x.n === 3)?.t || 0;
     cursor = Math.min(cursor, m.span);
     if (!m.cars.some((c) => c.code === focus)) focus = m.cars[0].code;
@@ -671,6 +703,8 @@
             tyre(selected.car.num, selected.l.n) +
             (selected.l.into ? " · Pit lap" : "")
           : selected.s.label);
+      if(focus!==lineup[0] || (selected.l && selected.l.n!==chosenLap))
+        syncContext([focus,...lineup],selected.l?.n);
       $("seek").value = cursor;
       $("timer").textContent = clock(cursor);
       const message = flags.findLast((e) => e[0] <= now);
@@ -757,6 +791,22 @@
         auto = -100;
         draw();
       };
+    const eventSelect=document.createElement("select");
+    eventSelect.setAttribute("aria-label","Seek to event");
+    eventSelect.add(new Option("Jump to an event",""));
+    for(const [title,items] of [
+      ["Pit laps",jumps.filter(([,n])=>n.endsWith("pit lap"))],
+      ["Battles",jumps.filter(([,n])=>!n.endsWith("pit lap"))],
+      ["Incidents",flags.filter(e=>/incident|collision|spun|investigat/i.test(e[3])).map(e=>[e[0]-m.start,e[3]])],
+      ["Race control",flags.map(e=>[e[0]-m.start,e[3]])]
+    ]){
+      if(!items.length)continue;
+      const group=document.createElement("optgroup");group.label=title;
+      for(const [time,label] of items.sort((a,b)=>a[0]-b[0]))group.append(new Option(clock(time)+" · "+label,time));
+      eventSelect.append(group);
+    }
+    eventSelect.onchange=()=>{if(eventSelect.value!==""){toggle(false);seek(+eventSelect.value)}};
+    $("highlights").before(eventSelect);
     for (const [t, name] of jumps) {
       const b = document.createElement("button");
       b.textContent = name;
@@ -790,7 +840,7 @@
         ["tyre", "Compound"],
       ]) +
       button("csv", "CSV ↓") +
-      "</div><p class=muted>Green is fastest, red is slowest within the same lap. Bottom lines show tyres. P marks a pit lap, ⚑ a recorded flag. Pick a cell to join the race.</p><div id=grid class=scroll></div></div>";
+      "</div><p class=muted>Green to red compares faster to slower within each column. With 10 or more observations the extremes share the next shade. A dash means missing timing. Bottom lines show tyres. P marks a pit lap, ⚑ a recorded flag. Pick a cell to join the race.</p><div id=grid class=scroll></div></div>";
     const cols = Array.from({ length: race.laps }, (_, i) => i + 1);
     const all = model.cars.map((c) =>
       cols.map((n) => {
@@ -829,7 +879,8 @@
         ),
       );
       const limits = cols.map((n, j) => {
-        const a = vals.map((v) => v[j]).filter((v) => v > 0);
+        const a = vals.map((v) => v[j]).filter((v) => v > 0).sort((a,b)=>a-b);
+        if(a.length>=10)return [a[1],a.at(-2)];
         return [Math.min(...a), Math.max(...a)];
       });
       $("grid").innerHTML =
@@ -876,7 +927,7 @@
                     ";background:" +
                     (v
                       ? "hsl(" +
-                        135 * (1 - (v - lo) / (hi - lo || 1)) +
+                        135 * (1 - Math.max(0,Math.min(1,(v-lo)/(hi-lo||1)))) +
                         " 50% 22%)"
                       : "#29292c") +
                     '">' +
@@ -891,7 +942,14 @@
           )
           .join("") +
         "</tbody></table>";
+      for(const b of $("grid").querySelectorAll("button[data-i]"))b.setAttribute("aria-label",b.title+" · "+b.textContent);
+      const filter=$("rowFilter");
+      if(filter)filter.oninput();
     }
+    const rowFilter=document.createElement("input");rowFilter.id="rowFilter";
+    rowFilter.placeholder="Filter driver code";rowFilter.setAttribute("aria-label","Filter driver code");
+    rowFilter.oninput=()=>{for(const row of $("grid").querySelectorAll("tbody tr"))row.hidden=!row.cells[0].textContent.includes(rowFilter.value.trim().toUpperCase())};
+    $("metric").parentElement.after(rowFilter);
     $("grid").onclick = (e) => {
       const d = e.target.closest("button")?.dataset;
       if (d)
@@ -935,10 +993,11 @@
   function strategy() {
     const cars = model.cars.filter((c) => c.laps.length >= 5),
       list = cars.map((c) => [c.code, driver(c.code)]);
+    if(list.length<2){out.textContent="Two drivers with at least five recorded laps are needed.";return}
     out.innerHTML =
       "<div class=box><div class=call>What if · one-stop simulation</div><h2>Box now or go long?</h2><div class=controls>" +
-      select("car", "Your driver", list) +
-      select("rival", "Rival", list, list[1][0]) +
+      select("car", "Your driver", list,lineup[0]) +
+      select("rival", "Rival", list, lineup[1]) +
       select(
         "compound",
         "New set",
@@ -965,6 +1024,9 @@
         q = +$("other").value,
         s = +$("sc").value;
       if (
+        !cars.some(c => c.code === a) ||
+        !cars.some(c => c.code === b) ||
+        !["SOFT", "MEDIUM", "HARD"].includes($("compound").value) ||
         a === b ||
         [...out.querySelectorAll("input")].some(
           (i) => !i.value || !i.validity.valid,
@@ -985,6 +1047,7 @@
         $("answer").textContent = "Too few timed laps.";
         return;
       }
+      syncContext([a,b]);
       let seed = 42;
       const rnd = () =>
         (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
@@ -1020,8 +1083,44 @@
       bar.style.cssText="background:#555;height:16px";fill.style.cssText="background:#ff4138;height:100%";fill.style.width=win+"%";bar.append(fill);
       const explanation=document.createElement("p");
       explanation.textContent=a+" "+(p<q?"tries the undercut":p===q?"covers the rival":"stays out longer")+". "+a+" starts from "+fmt(base(a))+" pace, "+b+" from "+fmt(base(b))+". Negative gaps favor "+a+".";
-      const anchor=document.createElement("a");anchor.href="studio.html?view=heat";anchor.textContent="See the recorded stints";
-      answer.replaceChildren(metrics,bar,explanation,anchor);
+      const anchor = document.createElement("a");
+      const target = new URL("studio.html", location.href);
+      target.searchParams.set("view", "heat");
+      target.searchParams.set("session", race.id);
+      target.searchParams.set("drivers", lineup.join(","));
+      target.searchParams.set("lap", p);
+      anchor.href = target.href;
+      anchor.textContent = "See the recorded stints";
+      const chart=document.createElement("div");
+      const heading=document.createElement("h3");
+      heading.textContent="Pit window · expected gap in seconds";
+      const desc=document.createElement("p");
+      desc.textContent="Mean wear, zero noise. Both drivers pay pit loss. Compare nearby stop laps. Trial shares describe this model only, not a forecast.";
+      const mean=(n,c)=>n*wear[c][0]+n*(n-1)*wear[c][1]/2;
+      const expectation=(n,c)=>mean(n,"MEDIUM")+mean(race.laps-n,c)+loss*(s===n?.55:1);
+      const values=[];
+      for(let n=Math.max(1,p-4);n<=Math.min(race.laps-1,p+4);n++)
+        values.push([n,diff+expectation(n,$("compound").value)-expectation(q,"HARD")]);
+      const scale=Math.max(.01,...values.map(v=>Math.abs(v[1])));
+      for(const [n,value] of values){
+        const row=document.createElement("button");row.className="gap-window";row.setAttribute("aria-pressed",n===p);
+        const track=document.createElement("span"),mark=document.createElement("i");
+        mark.style.left=50+Math.min(0,value/scale*50)+"%";
+        mark.style.width=Math.abs(value)/scale*50+"%";
+        track.append(mark);row.append("L"+n,track,value.toFixed(2)+" s");
+        row.onclick=()=>{$("pit").value=n;run();answer.querySelector('[aria-pressed=true]').focus()};
+        chart.append(row)
+      }
+      const bins=Array(10).fill(0),width=(sims[499]-sims[0])/10||1;
+      for(const v of sims)bins[Math.min(9,Math.floor((v-sims[0])/width))]++;
+      const distribution=document.createElement("details"),summary=document.createElement("summary");
+      summary.textContent="Finish gaps across 500 seeded trials";distribution.append(summary);
+      bins.forEach((count,i)=>{
+        const row=document.createElement("div"),meter=document.createElement("meter");meter.max=Math.max(...bins);meter.value=count;
+        meter.setAttribute("aria-label","Trial count");row.append(meter," "+(sims[0]+i*width).toFixed(1)+" to "+(sims[0]+(i+1)*width).toFixed(1)+" s · "+count);
+        distribution.append(row)
+      });
+      answer.replaceChildren(metrics,bar,explanation,heading,desc,chart,distribution,anchor);
     }
     out.oninput = run;
     dispose = () => (out.oninput = null);
@@ -1154,7 +1253,7 @@
       "<div class=box><div class=call>Driver DNA · pace and consistency</div><div class=controls>" +
       select("pilot", "Driver", choices(), focus || race.drivers[0][0]) +
       select("compare", "Compare", choices()) +
-      "</div><div class=split id=profiles></div><p class=muted>Race pace uses timed laps excluding pit entry and exit. Spread is median absolute deviation. Smaller values indicate steadier laps. Season form follows classified Grand Prix finishes through this round. Brake data are only shown for saved Yas Marina 2026 lap 24 samples.</p></div>";
+      "</div><div class=split id=profiles></div><p class=muted>Car setup, tyres, traffic and driver inputs all affect these results. Race pace uses timed laps excluding pit entry and exit. Spread is median absolute deviation. Smaller values indicate steadier laps. Season form follows classified Grand Prix finishes through this round. Brake data are only shown for saved Yas Marina 2026 lap 24 samples.</p></div>";
     const traces =
       race.id === 11436 ? await read("assets/yas-11436-24.json") : {};
     if (gen !== generation) return;
@@ -1219,6 +1318,7 @@
     function show() {
       const a = $("pilot").value,
         b = $("compare").value;
+      if(a!==b)syncContext([a,b]);
       $("profiles").innerHTML =
         a === b ? "Select another driver." : statsFor(a) + statsFor(b);
     }
@@ -1230,7 +1330,8 @@
         race.drivers.find((d) => d[0] !== a)[0];
       show();
     };
-    $("pilot").onchange();
+    $("compare").value=lineup.find(v=>v!==$("pilot").value)||"";
+    if($("compare").value)show();else $("pilot").onchange();
   }
   function detective() {
     const close = model.battles.filter(
@@ -2108,6 +2209,7 @@
     action("reference", () => {
       cancel();
       custom = null;
+      $("ghost").href="replay.html?session="+race.id;
       $("readout").textContent = "";
       build();
     });
@@ -2191,7 +2293,7 @@
       $("status").textContent =
         "Circuit reference · " +
         $("venue").selectedOptions[0].text +
-        " · Independent of the archive race";
+        " · Independent of the archive race" + (custom?" · Selected "+custom.year+" "+custom.driver+" lap "+custom.lap:" · Reference trace");
       for (const id of ["layer", "light", "rotate", "travel"])
         $(id).disabled = $("camera").value === "2d";
       $("rate").disabled = $("camera").value === "2d";
@@ -2210,7 +2312,14 @@
         canvas.id = "three";
         const quality=$("quality3").value;
         renderer.setPixelRatio(Math.min(devicePixelRatio,quality==="low"?.75:quality==="high"?2:quality==="medium"?1:1.25));
-        stage.replaceChildren(canvas);
+        stage.append(canvas);
+        canvas.setAttribute("aria-label","Circuit reference in 3D");
+        canvas.addEventListener("webglcontextlost", event=>{
+          event.preventDefault();
+          if(gen!==generation||token!==serial)return;
+          $("camera").value="2d";
+          build().then(()=>{if(gen===generation&&$("camera").value==="2d")caption.textContent="Graphics context lost. Numbered 2D guide active. Choose Orbit to retry."});
+        },{once:true});
         const meta = custom || l,
           reference = series[i],
           trace = custom?.trace || reference,
@@ -2425,14 +2534,17 @@
           );
         };
         controls();
-        const resize = new ResizeObserver(() => {
+        stage.replaceChildren(canvas);
+        const sizeScene = () => {
           const width = canvas.clientWidth,
             h = canvas.clientHeight;
-          if (!h) return;
+          if (!width || !h) return;
           camera.aspect = width / h;
           camera.updateProjectionMatrix();
           renderer.setSize(width, h, false);
-        });
+        };
+        sizeScene();
+        const resize = new ResizeObserver(sizeScene);
         resize.observe(canvas);
         const pause = () => {
           playing = false;
@@ -2638,6 +2750,10 @@
         animate(prev);
       } catch (e) {
         if (gen !== generation || token !== serial) return;
+        cleanup();
+        cleanup=()=>{};
+        $("camera").value="2d";
+        $("rate").disabled=true;
         stage.replaceChildren();
         for (const id of ["layer", "light", "rotate", "travel"])
           $(id).disabled = true;
@@ -2648,7 +2764,7 @@
       }
     }
     $("venue").onchange = () => {
-      custom = null;
+      cancel();custom = null;
       sessions();
       $("travel").value = 0;
       $("readout").textContent = "";
