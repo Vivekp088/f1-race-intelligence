@@ -4,6 +4,10 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+### Navigation and resources
+
+- Put season information, race analysis, exploration, engineering, learning and documentation in a shared directory. Preserve old tutorial bookmarks and reserve consent space before first paint. See [review evidence](experience/README.md).
+
 ### Added
 - Grouped city-based time-zone dropdown with 30 major world cities, including US, Indian and Australian cities.
 - Official 2027 qualifying and Sprint start times, a next-race countdown, and individual timed `.ics` calendar reminders.

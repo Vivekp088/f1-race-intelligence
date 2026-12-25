@@ -30,27 +30,27 @@
 }
 :root {
   --race: #e10600;
-  --carbon: #15151e;
+  --carbon: #0b0d10;
   --white: #ffffff;
   --paper: var(--carbon);
-  --panel: #20212b;
-  --ink: #f5f5f7;
+  --panel: #171b21;
+  --ink: #f2f4f7;
   --dim: #b6b8c4;
   --edge: #484954;
   --accent: #ff625d;
   --on-action: var(--carbon);
-  --telemetry: #64d8e5;
-  --strategy: #a99af5;
+  --telemetry: #48bfe3;
+  --strategy: #a78bfa;
   --learning: #83b5ff;
   --engineering: #b6c3d4;
   --signal: #a8e879;
-  --amber: #ffb94c;
-  --success: #79d99b;
-  --warning: #ffd078;
+  --amber: #ffb547;
+  --success: #34c98a;
+  --warning: #ffb547;
   --ring: var(--learning);
 }
 :root[data-theme="light"] {
-  --paper: #f5f5f7;
+  --paper: #f2f4f7;
   --panel: var(--white);
   --ink: var(--carbon);
   --dim: #565967;

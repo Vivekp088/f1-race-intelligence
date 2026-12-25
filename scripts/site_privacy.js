@@ -17,7 +17,10 @@
     document.head.appendChild(tag);
   }
 
-  document.addEventListener("DOMContentLoaded", mount, {once:true});
+  // An undecided visitor needs the in-flow panel before the header paints.
+  // Saved choices keep their footer control and existing analytics timing.
+  if (document.body && !["yes", "no"].includes(read())) mount();
+  else document.addEventListener("DOMContentLoaded", mount, {once:true});
   function mount() {
     const host = document.createElement("div");
     host.id = "vp-privacy-host";
@@ -57,7 +60,7 @@
     function render(focus = false) {
       const known = choice === "yes" || choice === "no";
       if (!host.isConnected) {
-        const skip = document.querySelector("body > .skip-link");
+        const skip = document.querySelector("body > .skip-link, body > .jumpContent");
         if (known) document.body.append(host);
         else if (skip) skip.after(host);
         else document.body.prepend(host);

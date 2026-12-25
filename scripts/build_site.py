@@ -275,13 +275,23 @@ def build() -> Path:
     else:
         import reference
     reference.build(OUTPUT, data)
+    if __package__:
+        from .wayfinding import install
+    else:
+        from wayfinding import install
+    install(OUTPUT)
     # Optional analytics on public pages only; retain restrictive CSP pages unchanged.
     consent = (ROOT / "scripts" / "site_privacy.js").read_text(encoding="utf-8")
     analytics = f"<script>\n{consent}</script>"
     for document in OUTPUT.rglob("*.html"):
         content = document.read_text(encoding="utf-8")
         if "content-security-policy" not in content.lower() and "</head>" in content and "vp-analytics-consent" not in content:
-            document.write_text(content.replace("</head>", analytics + "\n</head>", 1), encoding="utf-8")
+            # Editorial pages reserve a slot after the skip link, before the first visible row.
+            if "<!--privacy-slot-->" in content:
+                content = content.replace("<!--privacy-slot-->", analytics, 1)
+            else:
+                content = content.replace("</head>", analytics + "\n</head>", 1)
+            document.write_text(content, encoding="utf-8")
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",
         "assets/v04.css", "assets/theme.js", "assets/theme.css",

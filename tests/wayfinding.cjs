@@ -1,0 +1,99 @@
+const { chromium } = require("playwright");
+const path = require("node:path"),
+  fs = require("node:fs"),
+  assert = require("node:assert/strict");
+const base = "https://vivekp088.github.io/f1-race-intelligence/";
+(async () => {
+  const b = await chromium.launch({
+    executablePath: process.env.LOCAL_CHROME || undefined,
+  });
+  try {
+    for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
+      const p = await b.newPage({
+        viewport: { width, height: 850 },
+        reducedMotion: "reduce",
+        colorScheme: width === 390 || width === 1280 ? "light" : "dark",
+        hasTouch: width < 1100,
+        serviceWorkers: "block",
+      });
+      const errors = [];
+      p.setDefaultTimeout(4500);
+      p.on("pageerror", (e) => errors.push(e.stack));
+      await p.route("**/*", (r) => {
+        const u = r.request().url();
+        if (!u.startsWith(base)) return r.abort();
+        const f = new URL(u).pathname.slice(new URL(base).pathname.length);
+        const file = path.join(
+          __dirname,
+          "../dist/pages",
+          f,
+          !f || f.endsWith("/") ? "index.html" : "",
+        );
+        return fs.existsSync(file) ? r.fulfill({ path: file }) : r.abort();
+      });
+      const fit = async () => {
+        await p.evaluate(() => document.fonts.ready);
+        assert.equal(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          ),
+          0,
+          width + " " + p.url(),
+        );
+      };
+      const menu = async () => {
+        if (width < 1161) await p.tap("#nav-toggle");
+        else await p.click('summary[aria-label="Race Studio destinations"]');
+      };
+      await p.goto(base);
+      await fit();
+      assert.deepEqual(await p.locator(".ri-group > a").allTextContents(), [
+        "Season",
+        "Race Studio",
+        "Explore",
+        "Car Engineering",
+        "Learn",
+        "Resources",
+      ]);
+      await menu();
+      await fit();
+      assert(
+        await p.locator('#site-nav a[href="replay.html"]:visible').count(),
+      );
+      await p.keyboard.press("Escape");
+      await p.click("#ri-open");
+      await p.fill("#ri-search", "undercut");
+      await p.click("#ri-results a");
+      await p.waitForURL("**/learn/strategy/");
+      await fit();
+      for (const dest of [
+        "calendar.html",
+        "resources.html#getting-started",
+        "walkthrough.html",
+        "learn/car/",
+        "studio.html?view=strategy",
+        "replay.html",
+        "grid/",
+        "circuits/",
+        "standings/",
+        "app/",
+        "learn/practice/car/",
+      ]) {
+        await p.goto(base + dest);
+        await fit();
+        assert.equal(await p.locator("#ri-top").count(), 1);
+        if (dest.startsWith("resources"))
+          assert(await p.locator("#tab-mac").isVisible());
+        if (dest === "walkthrough.html")
+          assert.equal(await p.locator("#labCuts button").count(), 3);
+      }
+      await p.goto(base + "resources.html#architecture");
+      await p.waitForURL("**/walkthrough.html#architecture");
+      assert.deepEqual(errors, []);
+      console.log(width, "routes, keyboard, search, layout OK");
+      await p.close();
+    }
+  } finally {
+    await b.close();
+  }
+})();

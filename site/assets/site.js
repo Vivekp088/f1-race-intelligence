@@ -12,13 +12,13 @@
   function closeMenu() {
     nav.classList.remove("is-open");
     navToggle.setAttribute("aria-expanded", "false");
-    navToggle.setAttribute("aria-label", "Open navigation");
+    navToggle.setAttribute("aria-label", "Open navigation menu");
   }
 
   navToggle.addEventListener("click", function () {
     const opened = nav.classList.toggle("is-open");
     navToggle.setAttribute("aria-expanded", String(opened));
-    navToggle.setAttribute("aria-label", opened ? "Close navigation" : "Open navigation");
+    navToggle.setAttribute("aria-label", opened ? "Close navigation menu" : "Open navigation menu");
   });
   queryAll('a[href^="#"]', nav).forEach(function (link) {
     link.addEventListener("click", closeMenu);
