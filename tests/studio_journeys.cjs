@@ -48,6 +48,21 @@ const { chromium } = require("playwright"),
       await p.fill("#pit", pit);
       assert.equal(await p.innerText("#answer"), first);
       assert.equal(await p.locator("#answer meter").count(), 10);
+      const link = new URL(await p.locator("#answer a").getAttribute("href"));
+      assert.equal(link.origin + link.pathname, origin + "studio.html");
+      assert.deepEqual(Object.fromEntries(link.searchParams), {
+        view: "heat",
+        session: "10014",
+        drivers: [await p.inputValue("#car"), await p.inputValue("#rival")].join(","),
+        lap: pit,
+      });
+      await p.evaluate(() => {
+        const car = document.querySelector("#car");
+        car.append(new Option("Unknown", "UNK", true, true));
+        car.dispatchEvent(new Event("input", {bubbles:true}));
+      });
+      assert.equal(await p.locator("#answer a").count(), 0);
+      assert.match(await p.innerText("#answer"), /valid whole/);
       await p.click("#tab-heat");
       await p.fill("#rowFilter", "RUS");
       assert.equal(await p.locator("#grid tbody tr:visible").count(), 1);

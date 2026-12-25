@@ -1024,6 +1024,9 @@
         q = +$("other").value,
         s = +$("sc").value;
       if (
+        !cars.some(c => c.code === a) ||
+        !cars.some(c => c.code === b) ||
+        !["SOFT", "MEDIUM", "HARD"].includes($("compound").value) ||
         a === b ||
         [...out.querySelectorAll("input")].some(
           (i) => !i.value || !i.validity.valid,
@@ -1080,7 +1083,14 @@
       bar.style.cssText="background:#555;height:16px";fill.style.cssText="background:#ff4138;height:100%";fill.style.width=win+"%";bar.append(fill);
       const explanation=document.createElement("p");
       explanation.textContent=a+" "+(p<q?"tries the undercut":p===q?"covers the rival":"stays out longer")+". "+a+" starts from "+fmt(base(a))+" pace, "+b+" from "+fmt(base(b))+". Negative gaps favor "+a+".";
-      const anchor=document.createElement("a");anchor.href="studio.html?view=heat&session="+race.id+"&drivers="+a+","+b+"&lap="+p;anchor.textContent="See the recorded stints";
+      const anchor = document.createElement("a");
+      const target = new URL("studio.html", location.href);
+      target.searchParams.set("view", "heat");
+      target.searchParams.set("session", race.id);
+      target.searchParams.set("drivers", lineup.join(","));
+      target.searchParams.set("lap", p);
+      anchor.href = target.href;
+      anchor.textContent = "See the recorded stints";
       const chart=document.createElement("div");
       const heading=document.createElement("h3");
       heading.textContent="Pit window · expected gap in seconds";
