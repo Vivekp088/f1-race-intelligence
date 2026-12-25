@@ -1,6 +1,6 @@
 {
   "first-race": {
-    "group": "Start here",
+    "group": "Fundamentals",
     "title": "How does Formula 1 work?",
     "answer": "Teams design cars to the same technical rulebook. Drivers race them over a season of Grands Prix, scoring points for themselves and their constructors.",
     "sections": [
@@ -25,12 +25,14 @@
     "sources": [
       "points",
       "sport",
-      "results"
+      "results",
+      "suzuka"
     ],
     "related": [
       "weekend",
       "timing",
-      "engineer"
+      "engineer",
+      "teams"
     ]
   },
   "weekend": {
@@ -68,7 +70,7 @@
     ]
   },
   "flags": {
-    "group": "Race weekend and rules",
+    "group": "Race control",
     "title": "What does race control change?",
     "answer": "Signals tell drivers when they may race, when to slow and when they must be prepared to stop. Their location matters as much as their colour.",
     "sections": [
@@ -101,10 +103,14 @@
     ]
   },
   "track": {
-    "group": "Cars and engineering",
+    "group": "Race craft",
     "title": "How do drivers read a circuit?",
     "answer": "Work backwards from the exit. A corner leading onto a long straight rewards an early return to power. A corner before another bend may reward positioning instead.",
     "sections": [
+      [
+        "Which corner matters most?",
+        "A driver defending the inside may arrive first at the apex yet lose speed on the way out. When a long straight follows, the other driver can leave a gap on entry, turn later and accelerate sooner. Follow both cars through the exit before deciding who won the corner."
+      ],
       [
         "The approach",
         "A driver chooses a braking reference, reduces speed while the car is relatively straight, then releases brake pressure as steering demands more grip. The apex is the inside point the driver aims to meet. On exit, unwinding the steering frees up grip for acceleration.",
@@ -281,7 +287,8 @@
     "limit": "A final classification includes the official outcome. It need not equal an earlier timing screen.",
     "sources": [
       "timing",
-      "results"
+      "results",
+      "suzuka"
     ],
     "related": [
       "telemetry",
@@ -346,7 +353,7 @@
     ]
   },
   "history": {
-    "group": "Teams, drivers and history",
+    "group": "Technical history",
     "title": "Why compare cars within an era?",
     "answer": "A rule change can alter where cars make lap time. A faster lap years later is weak evidence about the relative skill of two drivers.",
     "sections": [
@@ -359,6 +366,10 @@
         "Making a fair comparison",
         "Start with teammates at the same race. They share much of the design, yet can have different setups, upgrades, traffic and tyre ages. Compare a run of laps in similar conditions. Then look at qualifying and race results separately.",
         "Across seasons, check the track layout, weather, surfaces and race procedures. Comparing standings can show how consistently a team scored, while a single fastest lap may say more about the available tyres."
+      ],
+      [
+        "What does a shorter wheelbase change?",
+        "Wheelbase measures the distance between the front and rear axles. A shorter limit reduces the space available for the cockpit, battery, fuel and cooling systems. It can change how readily a car rotates, but it tells you very little about lap time without the tyres, aerodynamic load and setup."
       ]
     ],
     "race": 10006,
@@ -367,7 +378,9 @@
     "sources": [
       "rules",
       "technical",
-      "results"
+      "results",
+      "length25",
+      "length26"
     ],
     "related": [
       "first-race",
@@ -432,6 +445,50 @@
     "results": [
       "F1DB · classified results and starting grids",
       "https://github.com/f1db/f1db"
+    ],
+    "suzuka": [
+      "Japanese Grand Prix 2025 · race result",
+      "https://www.formula1.com/en/racing/2025/japan"
+    ],
+    "length25": [
+      "FIA 2025 technical regulations §3.4.2",
+      "https://www.fia.com/system/files/documents/fia_2025_formula_1_technical_regulations_-_issue_02_-_2025-02-26.pdf#page=15"
+    ],
+    "length26": [
+      "FIA 2026 section C §2.3.3",
+      "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_19_-_2026-06-25.pdf#page=12"
+    ]
+  },
+  "teams": {
+    "title": "How do two drivers score for one team?",
+    "answer": "A driver keeps the points for their own finish. The constructor earns points from both cars. Teammates can fight for position while sharing a championship goal.",
+    "group": "Teams and drivers",
+    "race": 10006,
+    "sections": [
+      [
+        "Two standings from one result",
+        "Start with the official classification. Find both cars from one constructor and add their points for that event. Repeat across the season, counting Sprint points separately where they apply. A later change to the classification can change both tables."
+      ],
+      [
+        "Why split a pit strategy?",
+        "Two cars usually share one pit crew. Bringing them in together can leave the second car waiting. Stopping one early and leaving the other on track can protect the team against a rival’s undercut. That can put the two teammates on different tyre ages, so the raw lap times need context."
+      ],
+      [
+        "What can the times tell us?",
+        "Compare laps on similar compounds away from pit entry and exit. Look for traffic and changes in track conditions. A faster lap on newer tyres alone tells you little about the drivers’ relative skill."
+      ]
+    ],
+    "example": "At Suzuka in 2025, Lando Norris finished second for 18 points. Oscar Piastri finished third for 15. McLaren collected 33 from the two cars. Max Verstappen won the race and took 25 individual points.",
+    "limit": "These are Grand Prix points only. The winning driver’s score alone does not give the total for his team.",
+    "related": [
+      "strategy",
+      "timing",
+      "first-race"
+    ],
+    "sources": [
+      "suzuka",
+      "points",
+      "sport"
     ]
   }
 }
