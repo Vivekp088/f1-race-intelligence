@@ -1,14 +1,15 @@
 <section id="assembly">
 <h2>Car engineering atlas</h2>
-<p>Start at a wheel and follow the loads into the chassis. This original model illustrates the 2022–25 era. The internals show relationships between systems. Their shapes, clearances and positions are schematic.</p>
-<button id="bootCar" hidden type="button">Explore in 3D</button>
+<img id="posterCar" width="1440" height="720" alt="Front three-quarter view of a generic open-wheel car with exposed slick tyres, front and rear wings and a halo." src="../../assets/evolution/assembly.webp">
+<button id="bootCar" hidden type="button">Open interactive model</button>
 <p id="carMessage" role="status"></p>
 <div id="benchCar" hidden>
+<label>View <select id="carView"><option value="showroom">Showroom</option><option value="exploded">Exploded assembly</option><option value="cutaway">Cutaway</option><option value="blueprint">Blueprint</option><option value="systems">System focus</option></select></label>
 <div class="poses" role="group" aria-label="Camera">
 <button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Rear</button><button data-angle="top">Overhead</button><button id="homeCar">Reset</button>
 </div>
-<canvas id="machine" tabindex="0" aria-label="Race car. Arrow keys orbit. Plus and minus zoom. Select a system below."></canvas>
-<div class="poses">
+<div class="car-frame"><canvas id="machine" tabindex="0" aria-label="Race car. Arrow keys orbit. Plus and minus zoom. Select a system below."></canvas><svg id="drawing" hidden aria-hidden="true"></svg></div>
+<p id="dimension" hidden>Wheelbase limits · <a href="https://www.fia.com/system/files/documents/fia_2025_formula_1_technical_regulations_-_issue_02_-_2025-02-26.pdf#page=15">2025 §3.4.2</a> 3,600 mm · 2026 §C2.3.3 3,400 mm. Axle to axle, not overall length.</p><div class="poses">
 <label>Assembly <input type="range" id="spread" min="0" max="100" value="0"></label>
 <label>Zoom <input type="range" id="sizeCar" min="70" max="240" value="100"></label>
 <label><input type="checkbox" id="openCar"> Cutaway</label>
@@ -17,6 +18,8 @@
 <label for="pickPart">Component</label> <select id="pickPart"><option value="">Whole car</option></select>
 <p id="inspectPart" aria-live="polite"></p>
 </div>
+<p>2022–25 reference era · Generic exterior by <a href="https://tevy.dev/models/formula-car">Tevy</a> (CC0). The internals and separation paths illustrate how systems fit together. No team CAD or measured clearances are shown.</p>
+<p>The 2026 rules cap wheelbase at 3,400 mm at legality setup. This model retains the earlier proportions. See <a href="https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_19_-_2026-06-25.pdf#page=12">FIA C2.3.3</a> and <a href="../power/">changes to the power unit</a>.</p>
 <h3>Follow the systems</h3>
 <details id="aero"><summary>Aerodynamics</summary><p>The front wing directs air around the front wheels and towards the floor. Under the car, shaped tunnels accelerate flow. The diffuser lets it expand again. The rear wing adds rear load, but more wing can cost straight-line speed. Ride height affects the floor, so an aggressive setup can lose grip over bumps. See Article 3.</p></details>
 <details id="engine"><summary>Power unit</summary><p>The turbocharged V6 behind the driver turns the crankshaft. Exhaust gas drives a turbine connected to a compressor. Packing this assembly tightly helps the body taper towards the rear, but makes heat harder to remove. Trackside speed alone cannot identify engine output. See Article 5.</p></details>

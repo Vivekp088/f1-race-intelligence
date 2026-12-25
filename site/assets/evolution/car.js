@@ -1,4 +1,5 @@
-// Original illustrative geometry. X runs from nose to tail. Y is up, Z across the axles.
+// Licensed exterior and independent illustrative internal systems.
+import { bodywork, annotate } from "./bodywork.js";
 import * as T from "../three.module.min.js";
 
 function build(root) {
@@ -50,163 +51,7 @@ function build(root) {
     );
     m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
   }
-  // Elliptical cross sections preserve the taper and undercut of each body volume.
-  function shell(k, a, c, sections, z = 0, cover = false) {
-    const v = [],
-      indices = [],
-      N = 24;
-    sections.forEach(([x, y, h, w], i) => {
-      for (let j = 0; j < N; j++) {
-        const t = (j * Math.PI * 2) / N;
-        v.push(x, y + Math.sin(t) * h, Math.cos(t) * w);
-        const n = i * N + j,
-          l = i * N + ((j + 1) % N);
-        if (i) indices.push(n - N, l - N, n, l - N, l, n);
-      }
-    });
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(v, 3));
-    g.setIndex(indices);
-    g.computeVertexNormals();
-    add(k, a, g, c, 0, 0, z, cover);
-  }
-  const floor = [0, -0.38, 0],
-    nose = [-0.7, 0, 0],
-    tail = [0.7, 0.25, 0],
-    up = [0, 0.7, 0];
-  box("aero", floor, carbon, 0.4, 0.1, 0, 3.08, 0.045, 1.54);
   for (const s of [-1, 1]) {
-    box(
-      "aero",
-      floor,
-      wing,
-      1.86,
-      0.166,
-      s * 0.41,
-      0.84,
-      0.038,
-      0.56,
-    ).rotation.z = 0.19;
-    for (let j = 0; j < 4; j++)
-      box(
-        "aero",
-        floor,
-        carbon,
-        1.91,
-        0.15,
-        s * (0.22 + 0.15 * j),
-        0.79,
-        0.14,
-        0.016,
-      ).rotation.z = 0.17;
-    for (let i = 0; i < 4; i++)
-      box(
-        "aero",
-        nose,
-        i === 3 ? paint : wing,
-        -2.53 + 0.107 * i,
-        0.135 + 0.045 * i,
-        s * 0.536,
-        0.16,
-        0.024,
-        0.861,
-      ).rotation.z = 0.12 + i * 0.09;
-    box("aero", nose, paint, -2.365, 0.223, 0.96 * s, 0.48, 0.255, 0.024);
-    box("aero", tail, paint, 2.27, 0.717, 0.52 * s, 0.45, 0.44, 0.034);
-    link(
-      "aero",
-      tail,
-      carbon,
-      [1.98, 0.27, s * 0.12],
-      [2.28, 0.798, s * 0.12],
-      0.024,
-    );
-    const out = [0, 0.3, s * 0.55];
-    // Raised floor edges and tunnel fences sit below the sidepod undercut.
-    link(
-      "aero",
-      floor,
-      wing,
-      [-1.12, 0.132, s * 0.746],
-      [1.34, 0.132, s * 0.746],
-      0.033,
-    );
-    for (let j = 0; j < 3; j++)
-      box(
-        "aero",
-        floor,
-        carbon,
-        -0.91,
-        0.15,
-        s * (0.52 + 0.106 * j),
-        0.49,
-        0.105,
-        0.016,
-      ).rotation.y = s * 0.16;
-    link(
-      "aero",
-      out,
-      carbon,
-      [-0.43, 0.22, s * 0.571],
-      [1.36, 0.16, s * 0.461],
-      0.04,
-    );
-    link(
-      "aero",
-      nose,
-      carbon,
-      [-2.54, 0.24, s * 0.069],
-      [-2.52, 0.142, s * 0.069],
-    );
-    link(
-      "arms",
-      [0, 0, s * 0.21],
-      graphite,
-      [-1.69, 0.478, 0.67 * s],
-      [-1.14, 0.482, s * 0.173],
-      0.018,
-    );
-    link(
-      "safety",
-      up,
-      graphite,
-      [0.117, 0.63, 0.134 * s],
-      [0.167, 0.943, s * 0.061],
-      0.038,
-    );
-    link(
-      "safety",
-      up,
-      graphite,
-      [0.167, 0.943, s * 0.061],
-      [0.167, 0.943, 0],
-      0.038,
-    );
-    shell(
-      "aero",
-      out,
-      paint,
-      [
-        [-0.63, 0.43, 0.075, 0.14],
-        [-0.43, 0.398, 0.168, 0.23],
-        [0.11, 0.386, 0.193, 0.244],
-        [0.89, 0.31, 0.128, 0.18],
-        [1.53, 0.25, 0.011, 0.029],
-      ],
-      s * 0.477,
-      true,
-    );
-    box(
-      "cooling",
-      [0, 0.15, 0.34 * s],
-      graphite,
-      -0.635,
-      0.428,
-      0.478 * s,
-      0.024,
-      0.112,
-      0.253,
-    );
     box(
       "cooling",
       [0, 0.15, s * 0.34],
@@ -254,11 +99,11 @@ function build(root) {
       "drive",
       [0.38, 0.02, 0],
       alloy,
-      [1.76, 0.32, 0],
-      [1.76, 0.36, s * 0.8],
+      [1.8, 0.32, 0],
+      [1.8, 0.36, s * 0.8],
       0.027,
     );
-    for (const x of [-1.68, 1.76]) {
+    for (const x of [-1.8, 1.8]) {
       const front = x < 0,
         w = front ? 0.3 : 0.39,
         z = s * (1 - w / 2),
@@ -276,20 +121,6 @@ function build(root) {
           z + d * s,
         ).rotation.x = Math.PI / 2;
       }
-      disc("rubber", axle, graphite, 0.36, w, 0);
-      disc("rubber", axle, carbon, 0.24, 0.016, w / 2);
-      disc("rubber", axle, alloy, 0.071, 0.028, w / 2);
-      disc("rubber", axle, paint, 0.042, 0.04, w / 2);
-      for (const edge of [-1, 1])
-        add(
-          "rubber",
-          axle,
-          new T.TorusGeometry(0.298, 0.008, 6, 48),
-          pearl,
-          x,
-          0.36,
-          z + (w * edge) / 2,
-        );
       disc("brakes", brakes, alloy, 0.16, 0.055, -w / 2);
       box(
         "brakes",
@@ -329,83 +160,7 @@ function build(root) {
           [x - 0.112, 0.369, s * 0.675],
         );
     }
-    link(
-      "safety",
-      up,
-      graphite,
-      [-0.61, 0.737, 0],
-      [-0.48, 0.764, s * 0.243],
-      0.029,
-    );
-    link(
-      "safety",
-      up,
-      graphite,
-      [-0.48, 0.764, s * 0.243],
-      [0.033, 0.756, s * 0.258],
-      0.029,
-    );
-    link(
-      "safety",
-      up,
-      graphite,
-      [0.033, 0.756, s * 0.258],
-      [0.11, 0.577, s * 0.277],
-      0.033,
-    );
-    link(
-      "cell",
-      [0, 0, 0],
-      paint,
-      [-0.26, 0.546, s * 0.269],
-      [-0.4, 0.608, s * 0.596],
-      0.013,
-    );
-    box("cell", [0, 0, 0], pearl, -0.4, 0.647, s * 0.604, 0.059, 0.058, 0.145);
   }
-  box("aero", tail, wing, 2.22, 0.746, 0, 0.33, 0.055, 1.02).rotation.z = 0.19;
-  box("aero", tail, pearl, 2.326, 0.866, 0, 0.18, 0.044, 1.03).rotation.z =
-    0.44;
-  shell("safety", nose, paint, [
-    [-2.57, 0.185, 0.021, 0.065],
-    [-2.33, 0.246, 0.07, 0.105],
-    [-1.78, 0.393, 0.102, 0.165],
-    [-1.19, 0.43, 0.159, 0.216],
-  ]);
-  shell(
-    "cell",
-    [0, 0, 0],
-    pearl,
-    [
-      [-1.51, 0.41, 0.136, 0.18],
-      [-0.64, 0.392, 0.206, 0.263],
-      [0.03, 0.37, 0.244, 0.3],
-      [0.496, 0.355, 0.19, 0.265],
-    ],
-    0,
-    true,
-  );
-  shell("cell", [0, 0, 0], graphite, [
-    [-0.599, 0.571, 0.013, 0.073],
-    [-0.31, 0.581, 0.041, 0.192],
-    [0.061, 0.561, 0.088, 0.186],
-  ]);
-  link("safety", up, carbon, [-0.63, 0.54, 0], [-0.61, 0.737, 0], 0.026);
-  shell(
-    "aero",
-    up,
-    paint,
-    [
-      [0.071, 0.617, 0.289, 0.173],
-      [0.259, 0.608, 0.331, 0.211],
-      [0.63, 0.53, 0.304, 0.192],
-      [1.69, 0.39, 0.125, 0.087],
-      [2.02, 0.36, 0.025, 0.034],
-    ],
-    0,
-    true,
-  );
-  box("aero", up, graphite, 0.063, 0.788, 0, 0.029, 0.14, 0.18, true);
   box("energy", [0, -0.19, 0], copper, 0.047, 0.195, 0, 0.59, 0.108, 0.351);
   link(
     "energy",
@@ -426,18 +181,6 @@ function build(root) {
     0.134,
     0.264,
   );
-  box(
-    "aero",
-    up,
-    paint,
-    0.685,
-    0.745,
-    0,
-    0.884,
-    0.116,
-    0.033,
-    true,
-  ).rotation.z = -0.34;
   box("cell", [0, 0, 0], graphite, -0.46, 0.592, 0, 0.038, 0.128, 0.268);
   for (let j = 0; j < 4; j++)
     box(
@@ -464,7 +207,8 @@ function build(root) {
   return chunks;
 }
 
-export function mount() {
+export async function mount() {
+  const outer = await bodywork();
   const el = (id) => document.getElementById(id);
   const canvas = el("machine"),
     panel = el("benchCar"),
@@ -488,7 +232,8 @@ export function mount() {
   const rim = new T.DirectionalLight(0x85c4ff, 2);
   rim.position.set(4, 3, -4);
   scene.add(rim);
-  const parts = build(root),
+  root.add(...outer);
+  const parts = [...outer, ...build(root)],
     ray = new T.Raycaster();
   let az = 0.935,
     elevation = 0.44,
@@ -496,7 +241,15 @@ export function mount() {
     raf = 0,
     visible = true,
     drag = null;
-  const help = el("inspectPart");
+  const help = el("inspectPart"),
+    mode = el("carView"),
+    overlay = el("drawing");
+  let destination;
+  const pointTo = (a, e) => {
+    destination = [a, e];
+    redraw();
+  };
+
   for (const item of el("assembly").querySelectorAll("details"))
     select.add(new Option(item.querySelector("summary").textContent, item.id));
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
@@ -506,6 +259,20 @@ export function mount() {
   function draw() {
     raf = 0;
     if (!visible || document.hidden) return;
+    const blue = mode.value === "blueprint";
+    const systems = mode.value === "systems";
+    if (destination) {
+      const [a, e] = destination;
+      const da = Math.atan2(Math.sin(a - az), Math.cos(a - az));
+      if (reduced.matches || Math.abs(da) + Math.abs(e - elevation) < 0.003) {
+        az = a;
+        elevation = e;
+        destination = null;
+      } else {
+        az += da * 0.18;
+        elevation += (e - elevation) * 0.18;
+      }
+    }
     const target = amount.valueAsNumber / 100;
     spread =
       reduced.matches || Math.abs(target - spread) < 0.002
@@ -517,7 +284,15 @@ export function mount() {
       radius * (0.32 + Math.abs(Math.sin(elevation)) * 0.77),
       radius / a,
     );
-    Object.assign(camera, { left: -h * a, right: h * a, top: h, bottom: -h });
+    const field = blue
+      ? Math.max(1.35, 3.05 / a) * (canvas.clientWidth < 550 ? 1.58 : 1.22) * (100/zoom.valueAsNumber) * (1+spread*.35)
+      : h;
+    Object.assign(camera, {
+      left: -field * a,
+      right: field * a,
+      top: field,
+      bottom: -field,
+    });
     camera.position.set(
       -10 * Math.cos(az) * Math.cos(elevation),
       0.4 + 10 * Math.sin(elevation),
@@ -527,14 +302,32 @@ export function mount() {
     camera.updateProjectionMatrix();
     for (const m of parts) {
       const { key, cover, home, axis } = m.userData;
+      const internal = !m.userData.external;
       m.visible = isolate.checked
         ? key === select.value
-        : !cut.checked || !cover;
+        : internal
+          ? cut.checked ||
+            systems ||
+            spread > 0.01 ||
+            key === select.value ||
+            blue
+          : !cut.checked || !cover;
+      m.material.wireframe = blue;
+      m.material.transparent = systems && key !== select.value;
+      m.material.opacity = m.material.transparent ? 0.14 : 1;
+      m.material.depthWrite = !m.material.transparent;
       m.position.copy(home).addScaledVector(axis, spread);
-      m.material.emissive.set(key === select.value ? 0x753800 : 0);
+      m.material.emissive.set(
+        key === select.value ? 0x964504 : blue ? 0x315570 : 0,
+      );
+      if (blue) m.material.emissiveIntensity = 1.6;
+      else m.material.emissiveIntensity = 1;
     }
     renderer.render(scene, camera);
-    if (spread !== target) redraw();
+    overlay.toggleAttribute("hidden", !blue);
+    el("dimension").hidden = !blue;
+    if (blue) annotate(overlay, parts, camera, select.value);
+    if (spread !== target || destination) redraw();
   }
 
   function update() {
@@ -562,8 +355,24 @@ export function mount() {
   panel.addEventListener(
     "input",
     (e) => {
+      if (e.target === mode) {
+        amount.value = mode.value === "exploded" ? 90 : 0;
+        cut.checked = mode.value === "cutaway";
+        isolate.checked = false;
+        if (mode.value === "systems" && !select.value) select.value = "engine";
+        if (mode.value === "showroom") select.value = "";
+        if (mode.value === "blueprint") pointTo(Math.PI / 2, 1.57);
+        if (mode.value === "showroom") pointTo(0.935, 0.44);
+        update();
+        return;
+      }
+      if (e.target === amount && mode.value !== "blueprint")
+        mode.value = "exploded";
+      if (e.target === cut) mode.value = cut.checked ? "cutaway" : "showroom";
       if (
         e.target === select &&
+        mode.value !== "systems" &&
+        mode.value !== "blueprint" &&
         [
           "energy",
           "engine",
@@ -584,11 +393,13 @@ export function mount() {
     (e) => {
       const angle = e.target.dataset.angle;
       if (angle) {
-        az = angle === "top" ? Math.PI / 2 : (Number(angle) * Math.PI) / 180;
-        elevation = angle === "top" ? 1.57 : 0.015;
+        pointTo(
+          angle === "top" ? Math.PI / 2 : (Number(angle) * Math.PI) / 180,
+          angle === "top" ? Math.PI / 2 : 0,
+        );
       } else if (e.target.id === "homeCar") {
-        az = 0.935;
-        elevation = 0.44;
+        pointTo(0.935, 0.44);
+        mode.value = "showroom";
         amount.value = 0;
         zoom.value = 100;
         select.value = "";
@@ -601,6 +412,7 @@ export function mount() {
   );
   canvas.onkeydown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    destination = null;
     switch (e.key) {
       case "ArrowLeft":
         az -= 0.16;
@@ -630,6 +442,7 @@ export function mount() {
   };
   canvas.onpointerdown = (e) => {
     if (e.isPrimary) {
+      destination = null;
       drag = [e.clientX, e.clientY, az, elevation];
       canvas.setPointerCapture(e.pointerId);
     }
@@ -673,6 +486,8 @@ export function mount() {
     "webglcontextlost",
     (e) => {
       e.preventDefault();
+      el("posterCar").hidden = false;
+      panel.hidden = true;
       el("carMessage").textContent =
         "The renderer paused. The component guides remain available below.";
     },
@@ -681,12 +496,15 @@ export function mount() {
   canvas.addEventListener(
     "webglcontextrestored",
     () => {
+      panel.hidden = false;
+      el("posterCar").hidden = true;
       el("carMessage").textContent = "";
       resize();
     },
     opts,
   );
   panel.hidden = false;
+  el("posterCar").hidden = true;
   ro.observe(canvas);
   io.observe(canvas);
   update();
