@@ -782,3 +782,4 @@ select:disabled {
 .gap-window[aria-pressed=true] i{background:#ffb547}
 #answer meter{min-width:24%;height:24px;vertical-align:middle}
 #rowFilter{max-width:100%}
+#out summary,#answer > a{display:list-item;min-height:44px;line-height:1.5;padding-block:11px;cursor:pointer}#answer > a{display:inline-block}
