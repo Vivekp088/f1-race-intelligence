@@ -30,14 +30,18 @@ def build_lessons() -> None:
             raise ValueError(f"Missing icon for {slug}")
         routes[slug] = lesson["title"]
     template = (directory / "index.html").read_text(encoding="utf-8")
+    (directory / "index.html").unlink()
     sitemap = OUTPUT / "sitemap.xml"
     urls = []
     for slug, title in routes.items():
-        path = directory / slug
-        path.mkdir(exist_ok=True)
-        url = "https://vivekp088.github.io/f1-race-intelligence/learn/" + (slug + "/" if slug else "")
+        if slug in ("", "glossary"):
+            continue
+        practice = slug != "watch-along"
+        path = directory / ("practice" if practice else "") / slug
+        path.mkdir(parents=True,exist_ok=True)
+        url = "https://vivekp088.github.io/f1-race-intelligence/learn/" + ("practice/" if practice else "") + (slug + "/" if slug else "")
         urls.append(f"  <url><loc>{url}</loc></url>")
-        content = (template.replace("@@BASE@@", "../" if slug else "./")
+        content = (template.replace("@@BASE@@", "../../" if practice else "../")
                    .replace("@@TITLE@@", escape(title)).replace("@@URL@@", url)
                    .replace("@@SLUG@@", slug))
         (path / "index.html").write_text(content, encoding="utf-8")
@@ -266,6 +270,11 @@ def build() -> Path:
             content = content.replace(f'assets/{name}"', f'assets/{name}?v={digest}"')
         document.write_text(content, encoding="utf-8")
     build_lessons()
+    if __package__:
+        from . import reference
+    else:
+        import reference
+    reference.build(OUTPUT, data)
     # Optional analytics on public pages only; retain restrictive CSP pages unchanged.
     consent = (ROOT / "scripts" / "site_privacy.js").read_text(encoding="utf-8")
     analytics = f"<script>\n{consent}</script>"

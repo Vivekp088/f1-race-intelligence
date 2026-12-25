@@ -1,0 +1,437 @@
+{
+  "first-race": {
+    "group": "Start here",
+    "title": "How does Formula 1 work?",
+    "answer": "Teams design cars to the same technical rulebook. Drivers race them over a season of Grands Prix, scoring points for themselves and their constructors.",
+    "sections": [
+      [
+        "What decides a Grand Prix?",
+        "Start with the order on the road. The aim is to cover the race distance first, subject to penalties and the final classification. A race normally runs for the smallest whole number of laps beyond 305 km, with a shorter distance at Monaco. A time limit or stoppage can change the finish.",
+        "A driver may set the fastest lap and still lose. Consider a car that stops for fresh tyres near the end. It has light fuel and good grip, yet could have spent more time in the pit lane than it can recover."
+      ],
+      [
+        "Two titles from one result",
+        "On the normal full 2025 and 2026 Grand Prix scales, the first ten earn 25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 points. A full Sprint awards eight to the winner and counts down to one for eighth. The fastest-lap bonus ended after 2024.",
+        "The driver carries their points through the season. A constructor adds the scores its two cars earned for it. First and tenth bring 26. Second and third bring 33. A team can leave a weekend with the best combined result even when neither car won."
+      ],
+      [
+        "Why the cars differ",
+        "In a one-make series competitors start with the same basic car. In F1 the constructor develops important parts of its own design. The season tests that design on different surfaces, corner speeds and climates. Compared with endurance racing, a Grand Prix puts one driver in each car for the race rather than rotating crews through it."
+      ]
+    ],
+    "race": 10006,
+    "example": "At Suzuka in 2025, Max Verstappen started first and Lando Norris second. They finished the 53 laps in that order, separated by 1.423 seconds. Their race points differed by seven.",
+    "limit": "Shortened races can use reduced points. Use final results when penalties are pending.",
+    "sources": [
+      "points",
+      "sport",
+      "results"
+    ],
+    "related": [
+      "weekend",
+      "timing",
+      "engineer"
+    ]
+  },
+  "weekend": {
+    "group": "Race weekend and rules",
+    "title": "From first practice to the grid",
+    "answer": "Practice tells the team how the car behaves. Qualifying rewards one fast lap. The race asks whether that performance lasts.",
+    "sections": [
+      [
+        "What practice is for",
+        "A team might send one driver out on a long run and the other on low fuel. On a long run, the engineer watches how balance changes as the tyres age. A short run tests whether the car can deliver peak grip on the first timed lap. A headline practice time combines all those choices.",
+        "A conventional weekend has three practice sessions before Grand Prix qualifying. A 2025 or 2026 Sprint weekend replaces two practice slots with Sprint qualifying and a short race. Grand Prix qualifying still sets its own order."
+      ],
+      [
+        "Why the order changes",
+        "Qualifying runs in three stages. With a normal 20-car field in 2025, 15 advanced from Q1 and 10 from Q2. The regular 22-car format in 2026 advances 16 and then 10. Each cut resets the contest. A deleted time can move a driver below the cutoff.",
+        "Parc fermé restricts changes to the car during designated periods. A team cannot freely swap a qualifying setup for a race setup. Penalties and work outside the permitted changes can alter a starting place or require a pit-lane start."
+      ],
+      [
+        "Starts and classification",
+        "After the formation lap the cars line up for a standing start unless conditions require another procedure. At lights out, launch grip and the approach to the first corner can change the order. The chequered flag ends the contest on track. Cars then face technical checks and the stewards may still review incidents."
+      ]
+    ],
+    "race": 10014,
+    "example": "At Bahrain in 2025 George Russell started third and was classified second. Starting order and finishing order answer different questions.",
+    "limit": "An event timetable and official starting grid take precedence over this standard sequence.",
+    "sources": [
+      "weekend",
+      "sport",
+      "results"
+    ],
+    "related": [
+      "flags",
+      "first-race",
+      "engineer"
+    ]
+  },
+  "flags": {
+    "group": "Race weekend and rules",
+    "title": "What does race control change?",
+    "answer": "Signals tell drivers when they may race, when to slow and when they must be prepared to stop. Their location matters as much as their colour.",
+    "sections": [
+      [
+        "Read the trackside signal",
+        "A single waved yellow means slow down, do not overtake and be ready to change direction. Double waved yellows require a significant reduction and readiness to stop. A green signal marks the end of the local restriction. Red suspends the session. Follow the instructions for the particular session.",
+        "In a race, a waved blue flag can instruct a driver to let a lapping car through. A black flag identifies a car to report to the pits. Black with an orange disc indicates a mechanical concern. The diagonal black-and-white flag warns about conduct. The chequered flag signals the finish."
+      ],
+      [
+        "Two ways to slow a field",
+        "Under the Virtual Safety Car, drivers must stay above minimum times in monitored sections. Under a physical Safety Car, the field can gather behind it. A ten-second lead can shrink without the chasing driver setting a quicker racing lap.",
+        "Watch the restart point, the lights and the event instructions. A driver cannot assume that the first sight of green anywhere makes a pass legal. A restart after a suspension can also use a new standing start."
+      ],
+      [
+        "Who decides a penalty?",
+        "Race control manages the session. Stewards rule on incidents. Leaving the track and gaining a lasting advantage may require returning a place or bring a penalty. Qualifying lap deletions and race time penalties have different consequences."
+      ]
+    ],
+    "race": 9693,
+    "example": "The 2025 Melbourne classification puts the first two cars 0.895 seconds apart. A five-second penalty would be larger than that gap. This comparison illustrates scale only.",
+    "limit": "Use event notes, flag locations and steward decisions to reconstruct an incident. Lap times alone cannot identify a breach.",
+    "sources": [
+      "rules",
+      "sport",
+      "results"
+    ],
+    "related": [
+      "weekend",
+      "strategy"
+    ]
+  },
+  "track": {
+    "group": "Cars and engineering",
+    "title": "How do drivers read a circuit?",
+    "answer": "Work backwards from the exit. A corner leading onto a long straight rewards an early return to power. A corner before another bend may reward positioning instead.",
+    "sections": [
+      [
+        "The approach",
+        "A driver chooses a braking reference, reduces speed while the car is relatively straight, then releases brake pressure as steering demands more grip. The apex is the inside point the driver aims to meet. On exit, unwinding the steering frees up grip for acceleration.",
+        "A hairpin reverses the direction of travel. In a chicane the next bend turns the opposite way. A fast first apex can leave a poor angle for the second. Time gained on entry can disappear before the next timing line."
+      ],
+      [
+        "What a map hides",
+        "A permanent circuit can offer a smooth, wide exit. On a temporary street layout a wall, a bump or a painted strip can change the available line. Elevation and banking alter tyre load. The legal edge depends on track limits, even where the paved surface continues.",
+        "Three timing sectors split a lap into measurable pieces. The pit lane follows a separate controlled route. Entry and exit can distort two consecutive lap times. Compare the same configuration and the same type of lap."
+      ]
+    ],
+    "race": 10014,
+    "example": "Russell’s Bahrain lap 14 included an opening sector of 51.291 s. His next opening sector was 30.826 s. Lap 14 was a pit-out lap, so treating that change as better cornering would be misleading.",
+    "limit": "Terrain estimates describe surrounding land. A circuit outline cannot establish the height or banking of a racing surface.",
+    "sources": [
+      "sport",
+      "timing"
+    ],
+    "related": [
+      "car",
+      "telemetry"
+    ]
+  },
+  "car": {
+    "group": "Cars and engineering",
+    "title": "How does the car turn air into grip?",
+    "answer": "Pressure differences across the wings and floor load the tyres. The driver can carry more speed through a bend, at the cost of drag and a car that is sensitive to airflow.",
+    "sections": [
+      [
+        "From nose to diffuser",
+        "The front wing changes the load on the front axle and the air reaching the rest of the car. The floor and track form a passage. Changes in cross-section and ride height influence air speed and pressure beneath the car. The expanding diffuser helps recover pressure toward the rear. This interaction with the road is ground effect.",
+        "The rear wing adds rear load and usually costs speed on the straight. If the front loses grip first the car turns less than requested. If the rear lets go first the car rotates more. The balance of load between axles matters alongside the total."
+      ],
+      [
+        "Why suspension changes aerodynamics",
+        "Springs and dampers control how the chassis moves over bumps, under braking and through corners. A stable platform keeps the floor in its design range. Too little compliance can unload a tyre over a kerb. Steering inputs, pressure and suspension geometry all affect how much of the contact patch works usefully."
+      ],
+      [
+        "What changed in 2026?",
+        "Through 2025 the drag reduction system opened a rear-wing flap under defined conditions. The 2026 rules use active front and rear wing configurations for straights and corners. Overtake Mode is an electrical deployment opportunity for eligible cars. It is separate from the wing setting."
+      ],
+      [
+        "A protected structure",
+        "Carbon-fibre layers can be oriented to resist expected loads with low mass. The survival cell surrounds the driver. The halo protects the cockpit opening. Front and rear impact structures absorb energy. FIA technical regulations set geometry and safety tests, while sporting rules govern use during sessions."
+      ]
+    ],
+    "race": 11436,
+    "example": "On Yas Marina lap 24 in 2026, Verstappen’s recorded speed-trap reading was 310 km/h and Piastri’s was 307 km/h. Neither number measures wing angle.",
+    "limit": "A slipstream, deployment, wind and exit speed all affect a speed trap. The assembly drawing explains relationships only.",
+    "sources": [
+      "technical",
+      "energy",
+      "timing"
+    ],
+    "related": [
+      "power",
+      "track",
+      "telemetry"
+    ]
+  },
+  "power": {
+    "group": "Cars and engineering",
+    "title": "Where does the energy go?",
+    "answer": "A hybrid power unit turns fuel and stored electrical energy into motion. Braking recovers part of that motion for another part of the lap.",
+    "sections": [
+      [
+        "From pedal to rear wheel",
+        "A turbocharged combustion engine and a motor-generator deliver torque through the transmission. The gearbox lets the engine operate in a useful speed range as road speed changes. A differential allows the rear wheels to rotate at different speeds in corners. A lower gear can help acceleration but may overwhelm rear grip."
+      ],
+      [
+        "Braking and recharge",
+        "At the end of a straight the driver asks for deceleration. Friction brakes turn kinetic energy into heat. The rear motor-generator can also resist rotation and return energy to storage. Brake control must manage the blend as recovery changes. Heat and battery limits constrain how much can be recovered.",
+        "In the 2026 vocabulary, Recharge restores energy and Boost allows the driver to use available deployment. Overtake Mode is subject to eligibility. Spending energy early may leave less for a later straight. The 2026 power unit removed the older MGU-H, which had been associated with the turbocharger."
+      ],
+      [
+        "Cooling and control",
+        "Sidepod inlets feed heat exchangers. More cooling air can increase drag and disturb flow toward the rear. Sensors report temperatures and pressures to the control electronics and the garage. A team may ask the driver to lift before braking to reduce heat or fuel demand."
+      ]
+    ],
+    "race": 11436,
+    "example": "Scrub lap 24 at Yas Marina. Look for a drop in throttle before a change in the brake switch. That sequence separates lifting from braking.",
+    "limit": "A switch records brake activation. It cannot reveal pressure, the energy split or the battery state.",
+    "sources": [
+      "technical",
+      "energy",
+      "timing"
+    ],
+    "related": [
+      "car",
+      "telemetry"
+    ]
+  },
+  "strategy": {
+    "group": "Strategy and tyres",
+    "title": "Why do drivers pit before their rivals?",
+    "answer": "A trailing car can gain a place by stopping first. The fresh tyres must buy back the gap before the other driver completes a stop. That is the undercut.",
+    "sections": [
+      [
+        "Count the whole stop",
+        "Pit loss is the time spent entering, slowing, taking service and rejoining, less the time a car on the racing surface takes to pass the same points. The stationary time shown on television covers only one part. When both drivers will make a similar stop, much of the pit loss cancels. The difference between the stops still matters.",
+        "Compare the gap just before the first car turns in with the gap once both cars are back at racing speed. The intervening laps include the approach to the pits, the stop and the exit. Comparing a pit-out lap with a normal lap answers the wrong question."
+      ],
+      [
+        "The break-even calculation",
+        "Imagine trailing by 1.5 seconds. Three laps at a gain of 0.8 seconds per lap buy 2.4 seconds. Losing a second behind traffic leaves 1.4 seconds. With equal pit losses, the original leader still has a tenth in hand. That arithmetic is an illustration, not a prediction.",
+        "Now change one assumption. A tyre that needs a long warm-up can leave the early stopper vulnerable while the rival still has clear air. Staying out longer to gain time is the overcut. The lap on which a car can stop and rejoin with space is part of its pit window."
+      ],
+      [
+        "When the calculation changes",
+        "Under a Safety Car the field travels more slowly, so the relative cost of using the pit lane may fall. A queue behind a teammate can consume the saving. Rain can make a new set of dry tyres obsolete before it recovers the loss. An extra stop only works if enough laps remain to pay for it."
+      ]
+    ],
+    "race": 10014,
+    "example": "At Bahrain in 2025 Russell began his medium stint on lap 14 and Piastri on lap 15. Russell’s lap 14 took 117.315 s, including the pit exit. His lap 15 took 97.828 s. Compare both cars across laps 13–15 before judging the earlier stop.",
+    "limit": "The sequence establishes who stopped first. It does not establish what would have happened if their calls were reversed.",
+    "sources": [
+      "strategy",
+      "timing",
+      "sport"
+    ],
+    "related": [
+      "tyres",
+      "timing",
+      "engineer"
+    ]
+  },
+  "tyres": {
+    "group": "Strategy and tyres",
+    "title": "Why does a faster tyre fade?",
+    "answer": "A tyre works best in a temperature range. A soft compound can give grip quickly, then lose performance as the surface heats, slides or wears.",
+    "sections": [
+      [
+        "The first lap on a set",
+        "Cornering loads flex the tyre. Braking heats the wheel assembly. The surface can warm much faster than the structure below it. Push before the tyre is ready and sliding can damage the surface. Go too gently and the compound may take longer to reach a useful temperature.",
+        "Soft, medium and hard are relative labels for a weekend’s dry selection. Intermediates use grooves to clear water. Full wets move more water. Running a wet-weather tyre on a drying track can cause it to overheat."
+      ],
+      [
+        "Reading a stint",
+        "A stint is a continuous run on one set. A used set may already have laps on it when fitted. To compare pace, separate ordinary laps from pit entries, exits, track interruptions and passes through traffic. Compare several laps rather than the fastest outlier.",
+        "Fuel burns away as the stint continues. The car can get lighter and quicker while grip gets worse. A fitted trend mixes these effects. The standard dry Grand Prix obligation to use more than one specification has weather and event exceptions."
+      ]
+    ],
+    "race": 9693,
+    "example": "At Melbourne in 2025 Norris began his final intermediate stint on lap 44. Verstappen began his on lap 46. That two-lap difference is a useful window for inspecting a tyre decision.",
+    "limit": "The compound field alone cannot tell you how wet each corner was.",
+    "sources": [
+      "rules",
+      "timing",
+      "strategy"
+    ],
+    "related": [
+      "strategy",
+      "track"
+    ]
+  },
+  "timing": {
+    "group": "Timing and telemetry",
+    "title": "How far behind is the next car?",
+    "answer": "Gap usually measures the deficit to the leader. Interval measures the deficit to the car immediately ahead. Compare values at the same timing point.",
+    "sections": [
+      [
+        "Read the column heading first",
+        "If the leader crosses the line at zero, second at three seconds and third at four, third is four seconds behind the leader and one behind second. On a different display the gap may refer to a selected car. Check the reference before subtracting.",
+        "A car shown one lap down needs a different comparison. A stopped car, a penalty or a delayed update can also make the displayed order change abruptly. A driver’s lap time describes the last circuit, while a gap accumulates the consequences of many laps."
+      ],
+      [
+        "Follow a change",
+        "If the interval shrinks from two seconds to one and a half over a clean lap, the following car gained half a second. A faster lap need not produce a pass. The following driver still needs a place to brake, room for the corner and enough grip to leave it.",
+        "A timing tower may highlight a driver’s personal best and the fastest sector in the session. Use the chart legend. Different feeds use different colours and a personal best may still be slower than the leader."
+      ]
+    ],
+    "race": 10006,
+    "example": "Verstappen and Norris both began a hard stint on lap 22 at Suzuka in 2025. Their final gap was 1.423 s. Because they were first and second, their final interval and gap to the lead were the same.",
+    "limit": "A final classification includes the official outcome. It need not equal an earlier timing screen.",
+    "sources": [
+      "timing",
+      "results"
+    ],
+    "related": [
+      "telemetry",
+      "strategy"
+    ]
+  },
+  "telemetry": {
+    "group": "Timing and telemetry",
+    "title": "Where did one driver gain time?",
+    "answer": "Start with the sector times. Then use the speed, pedal and gear traces to find a plausible explanation for the difference.",
+    "sections": [
+      [
+        "Choose an alignment",
+        "An elapsed-time plot answers what each car was doing the same number of seconds into a lap. A distance plot compares cars at similar points on the circuit. A faster car reaches the braking zone earlier in time, so a leftward shift alone does not prove earlier braking on the road.",
+        "A lap delta is the cumulative time difference at successive positions. Define the sign first. If you subtract the reference time from the comparison time, a rising positive delta means the comparison car is losing time. Integrating sampled speed to estimate distance can introduce drift."
+      ],
+      [
+        "Read the channels together",
+        "A throttle drop can come before the brake switch changes. Speed may still rise briefly after a gear change. Compare minimum speed, the return to power and the following straight, then check the time at the sector line. The quickest entry can compromise exit speed.",
+        "Engine speed is measured in revolutions per minute. A downshift can raise RPM while road speed falls. Treat gaps as missing samples. Never fill an absent reading with zero to make a cleaner chart."
+      ]
+    ],
+    "race": 11436,
+    "example": "Yas Marina, 2026 race, lap 24. Piastri gained 0.001 s in sector one. Verstappen gained 0.202 s in sector two and 0.394 s in sector three. The net difference was 0.595 s.",
+    "limit": "Sector times tell you where the difference accumulated. They cannot isolate a setup choice or a driver input as the cause.",
+    "sources": [
+      "timing",
+      "results"
+    ],
+    "related": [
+      "power",
+      "timing",
+      "track"
+    ]
+  },
+  "engineer": {
+    "group": "Inside a team",
+    "title": "Who makes the pit call?",
+    "answer": "Strategists assess where a car will rejoin. The race engineer combines that recommendation with the driver’s feedback and communicates the call. Mechanics have seconds to prepare.",
+    "sections": [
+      [
+        "Before the trucks arrive",
+        "Logistics teams sequence freight so the garage, spares and support equipment are ready for practice. At the factory, computational fluid dynamics models airflow. A wind tunnel tests a physical model under controlled conditions. Engineers compare both with pressure and load measurements from the track.",
+        "A simulator lets a driver test balance and gear choices before arriving. Performance engineers use practice to find discrepancies between the simulated car and its behaviour over kerbs, in wind and on worn tyres."
+      ],
+      [
+        "A decision in one straight",
+        "The strategy group tracks gaps, likely pit loss and rivals’ tyre ages. The race engineer needs a short instruction the driver can act on before pit entry. If both cars need tyres at once, the second car may have to wait. The pit crew needs the correct set ready for the correct car.",
+        "Afterwards the team separates the original forecast, what was known at the time and what changed. A good debrief explains the evidence that would have justified changing the decision."
+      ]
+    ],
+    "race": 10014,
+    "example": "Look at the first tyre change at Bahrain in 2025. Russell started a medium stint a lap before Piastri. Put yourself on the pit wall before lap 14, using only the earlier laps.",
+    "limit": "The saved laps do not establish what the engineers said or what their forecasts showed.",
+    "sources": [
+      "team",
+      "timing"
+    ],
+    "related": [
+      "strategy",
+      "tyres"
+    ]
+  },
+  "history": {
+    "group": "Teams, drivers and history",
+    "title": "Why compare cars within an era?",
+    "answer": "A rule change can alter where cars make lap time. A faster lap years later is weak evidence about the relative skill of two drivers.",
+    "sections": [
+      [
+        "Why the design changes",
+        "The drivers’ world championship began in 1950. A separate constructors’ competition followed in 1958. Designers moved engines behind drivers, learned to use wings for downforce and developed composite survival cells. The problems changed as the rules limited materials, geometry and testing.",
+        "The halo became compulsory in F1 in 2018. The 2022 generation made extensive use of shaped floors for ground effect. The 2026 generation introduced active wing configurations alongside a larger role for electrical power."
+      ],
+      [
+        "Making a fair comparison",
+        "Start with teammates at the same race. They share much of the design, yet can have different setups, upgrades, traffic and tyre ages. Compare a run of laps in similar conditions. Then look at qualifying and race results separately.",
+        "Across seasons, check the track layout, weather, surfaces and race procedures. Comparing standings can show how consistently a team scored, while a single fastest lap may say more about the available tyres."
+      ]
+    ],
+    "race": 10006,
+    "example": "Both front-row starters at the 2025 Japanese Grand Prix finished in their starting positions. Check another year at the same venue before treating this as a characteristic of the circuit.",
+    "limit": "The browser race archive covers selected recent seasons. Championship standings extend further back and have different coverage.",
+    "sources": [
+      "rules",
+      "technical",
+      "results"
+    ],
+    "related": [
+      "first-race",
+      "power"
+    ]
+  },
+  "terms": {
+    "Apex": "The point near the inside of a corner targeted by the driver.",
+    "CFD": "Computational fluid dynamics. A numerical model of flow around a car.",
+    "Delta": "A difference from a stated reference, often in seconds.",
+    "DRS": "Drag Reduction System. Rear flap used through the 2025 era.",
+    "Gap": "Time to the leader unless the display names another reference.",
+    "Grid": "Starting positions after penalties and other adjustments.",
+    "Interval": "Time to the car directly ahead.",
+    "MGU-K": "Motor-generator connected to the drivetrain for propulsion and energy recovery.",
+    "Overcut": "Staying out longer to gain time relative to a rival who stopped first.",
+    "Parc fermé": "Restrictions on changes to a car during specified periods.",
+    "Pit loss": "Extra time taken through the pit lane relative to staying on track.",
+    "RPM": "Engine revolutions per minute.",
+    "Sector": "One of three timed sections of a lap.",
+    "Stint": "A continuous run on one set of tyres.",
+    "Undercut": "Stopping before a rival in an attempt to gain track position.",
+    "VSC": "Virtual Safety Car. Drivers must meet prescribed minimum times."
+  },
+  "sources": {
+    "rules": [
+      "FIA · Formula 1 regulations by year and section",
+      "https://www.fia.com/regulation/category/110"
+    ],
+    "technical": [
+      "FIA · 2026 technical regulations, Section C, issue 16",
+      "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_16_-_2026-02-27.pdf"
+    ],
+    "sport": [
+      "FIA · 2026 sporting regulations, Section B, issue 6",
+      "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_b_sporting_-_iss_06_-_2026-04-28.pdf"
+    ],
+    "weekend": [
+      "Formula 1 · race weekend guide",
+      "https://www.formula1.com/en/latest/article/the-beginners-guide-to-the-formula-1-weekend.5RFZzGXNhEi9AEuMXwo987"
+    ],
+    "points": [
+      "Formula 1 · championship scoring",
+      "https://www.formula1.com/en/latest/article/the-beginners-guide-to-the-f1-drivers-championship.53MjXJzTDxQnfxfoCLnxNZ"
+    ],
+    "energy": [
+      "Formula 1 · 2026 terminology",
+      "https://corp.formula1.com/f1-2026-regulations-terminology-update/"
+    ],
+    "team": [
+      "Formula 1 · preparing a car in practice",
+      "https://www.formula1.com/en/latest/article/the-insiders-guide-to-preparing-a-car-through-practice.5xWpgp8nsTh6PCowm7bDEE"
+    ],
+    "strategy": [
+      "Formula 1 · undercut and overcut at Monaco",
+      "https://www.formula1.com/en/latest/article/undercut-vs-overcut-why-tyre-strategy-was-so-finely-poised-in-monaco-and-why.1YYMDkEBnFols8bDWtSXiz"
+    ],
+    "timing": [
+      "OpenF1 · timing and car data fields",
+      "https://openf1.org/docs/"
+    ],
+    "results": [
+      "F1DB · classified results and starting grids",
+      "https://github.com/f1db/f1db"
+    ]
+  }
+}

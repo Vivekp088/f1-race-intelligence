@@ -31,7 +31,10 @@ class ProjectSiteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         build()
-        cls.html = (OUTPUT / "index.html").read_text(encoding="utf-8")
+        cls.pages = {name: (OUTPUT / (name+".html")).read_text(encoding="utf-8")
+                     for name in ("index","calendar","analyze","explore","resources","credits")}
+        cls.html = "\n".join(cls.pages.values())
+        cls.home = cls.pages["index"]
         cls.markup = Markup()
         cls.markup.feed(cls.html)
 
@@ -130,9 +133,9 @@ class ProjectSiteTests(unittest.TestCase):
 
     def test_shared_track_zoom_and_compact_navigation(self) -> None:
         self.assertIn('id="hero-circuit-zoom"', self.html)
-        self.assertIn('class="site-nav-more"', self.html)
-        self.assertIn('class="site-nav-popover"', self.html)
-        self.assertIn('href="#race-files"', self.html)
+        for route in ("learn/", "calendar.html", "explore.html", "analyze.html"):
+            self.assertIn('href="'+route+'"', self.home)
+        self.assertIn('href="analyze.html#race-files"', self.pages["analyze"])
         self.assertIn('href="standings/"', self.html)
         css = (OUTPUT / "assets/polish.css").read_text(encoding="utf-8")
         for token in (
@@ -151,7 +154,10 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertEqual(self.html.count('id="world-countdown"'), 1)
         self.assertEqual(self.html.count('name="finish-race"'), 5)
         self.assertIn('Seconds behind the winner', self.html)
-        self.assertLess(self.html.index('id="season"'), self.html.index('id="race-files"'))
+        self.assertIn('id="season"', self.pages["calendar"])
+        self.assertIn('id="race-files"', self.pages["analyze"])
+        for widget in ["season", "race-files", "hero-intelligence", "earth", "calendar-data"]:
+            self.assertNotIn('id="'+widget+'"', self.home)
         self.assertIn("Which account unlocks live timing?", self.html)
         published_finishes = [
             ("Australia", "NOR,VER", "57"),
@@ -198,7 +204,7 @@ class ProjectSiteTests(unittest.TestCase):
     def test_accessibility_and_identity(self) -> None:
         for expected in [
             '<html lang="en">', 'name="viewport"',
-            'id="main"', 'class="skip-link"',
+            'id="main"', 'class="jumpContent"',
             'id="nav-toggle"', 'aria-expanded="false"',
             'id="calendar-status"', 'aria-live="polite"',
             'id="race-grid"', 'id="tab-mac"',
@@ -215,14 +221,17 @@ class ProjectSiteTests(unittest.TestCase):
     def test_deployed_site_does_not_claim_live_stream(self) -> None:
         self.assertIn("VERIFIED PUBLIC DATA", self.html)
         self.assertIn("not a live race stream", self.html)
-        scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.html)
-        expected = ("theme", "catalogue", "archive", "snapshots", "season-utils", "site",
-                    "hero-v041", "track-zoom", "finishes", "circuits", "layouts", "guide", "earth", "atlas", "quick", "evolution/context")
-        self.assertEqual(len(scripts), len(expected))
-        for src, name in zip(scripts, expected):
-            self.assertRegex(src, rf"^assets/{name}\.js\?v=[0-9a-f]{{12}}$")
-        self.assertEqual(self.html.count('<a class="feature-card'), 6)
-        self.assertIn('id="earth"', self.html)
+        for name, page in self.pages.items():
+            sources = re.findall(r'<script[^>]+src="([^"]+)"', page)
+            self.assertEqual(len(sources), len(set(sources)))
+            for src in sources:
+                asset, version = src.split("?v=")
+                expected = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
+                self.assertEqual(version, expected, name)
+        self.assertEqual(set(re.findall(r'src="assets/([a-z0-9/-]+)\.js', self.home)),
+                         {"theme", "season-utils", "evolution/navigation"})
+        self.assertEqual(self.home.count('<a class="feature-card'), 0)
+        self.assertIn('id="earth"', self.pages["explore"])
 
     def test_historical_demo_assets_and_launch_link(self) -> None:
         self.assertIn('href="demo/"', self.html)
@@ -337,7 +346,7 @@ class ProjectSiteTests(unittest.TestCase):
                 page=(OUTPUT / name).read_text(encoding="utf-8")
                 self.assertIn("theme.css?v=",page)
                 self.assertIn("theme.js?v=",page)
-                self.assertIn("polish.css?v=",page)
+                self.assertIn("editorial.css?v=" if name == "index.html" else "polish.css?v=",page)
 
     def test_circuit_passport_copy_is_accessible_and_not_technical(self) -> None:
         page = (OUTPUT / "circuits/index.html").read_text(encoding="utf-8")
