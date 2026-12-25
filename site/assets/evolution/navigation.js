@@ -54,7 +54,21 @@
       )
     )
       route = "calendar.html";
-    if (route) location.replace(route + location.search + location.hash);
+    // The fragment map can choose a known page. It never supplies a URL.
+    for (const page of [
+      "calendar.html",
+      "explore.html",
+      "analyze.html",
+      "resources.html",
+      "standings/",
+    ]) {
+      if (page !== route) continue;
+      const target = new URL(page, location.href);
+      target.search = location.search;
+      target.hash = location.hash;
+      location.replace(target.href);
+      return;
+    }
   }
   forward();
   window.addEventListener("hashchange", forward);
@@ -79,7 +93,15 @@
       (r.track_id === "austin-1" ? "Austin, Texas" : r.name) + " Grand Prix";
     by("trace").textContent = by("venue").textContent =
       r.venue + (r.sprint ? " · Sprint weekend" : "");
-    by("outline").src = "assets/tracks/" + r.track_id + ".svg";
+    const track = String(r.track_id);
+    if (
+      !/^[a-z0-9-]+$/i.test(track) ||
+      !Number.isInteger(r.round) ||
+      r.round < 1 ||
+      r.round > races.length
+    )
+      return;
+    by("outline").src = "assets/tracks/" + encodeURIComponent(track) + ".svg";
     document.documentElement.style.setProperty(
       "--track",
       "url(" + by("outline").src + ")",
@@ -101,7 +123,9 @@
         ? "venue"
         : F1Season.CITIES.find((c) => c.tz === tz)?.id);
     by("full").href =
-      "calendar.html?round=" + r.round + (dest ? "&city=" + dest : "");
+      "calendar.html?round=" +
+      Number(r.round) +
+      (dest ? "&city=" + encodeURIComponent(dest) : "");
   }
   zone.onchange = display;
   display();

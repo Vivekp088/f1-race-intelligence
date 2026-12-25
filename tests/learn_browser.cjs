@@ -79,6 +79,28 @@ const course = require("../site/learn/course.json");
             console.log("axe", name, JSON.stringify(violations));
         }
       }
+      await page.goto(base);
+      await page.waitForSelector("#lights");
+      assert.ok(
+        (await page.getAttribute("#full", "href")).startsWith("calendar.html"),
+      );
+      if (width === 390) {
+        const modified = fs
+          .readFileSync(path.join(root, "index.html"), "utf8")
+          .replace(
+            '"features":"analyze.html"',
+            '"features":"https://example.invalid/"',
+          );
+        assert.ok(modified.includes('"features":"https://example.invalid/"'));
+        await page.route(
+          base + "?modified",
+          (r) => r.fulfill({ contentType: "text/html", body: modified }),
+          { times: 1 },
+        );
+        await page.goto(base + "?modified#features");
+        await page.waitForSelector("#lights");
+        assert.equal(page.url(), base + "?modified#features");
+      }
       await page.goto(base + "learn/");
       await page.waitForSelector(".catalogue a");
       await fit("learn");
