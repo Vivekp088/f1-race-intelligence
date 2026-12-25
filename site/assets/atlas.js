@@ -13,10 +13,11 @@
   const calendar = $("calendar-data");
   if (!calendar) return;
   const races = JSON.parse(calendar.textContent).races.map(r=>r.track_id==="austin-1"?{...r,name:"Austin, Texas",venue:"Austin, Texas"}:r),
-    places = venues.map((a) => a.slice(0, 2));
+    places = JSON.parse($("locations").textContent).map((a) => a.slice(0, 2));
   const globe = geoOrthographic().scale(249).translate([270, 270]),
     path = geoPath(globe, ctx),
     grid = geoGraticule10();
+  const instrument=RaceInstrument(canvas,globe);
   const route = { type: "LineString", coordinates: places };
   let center = places[0],
     index = -1,
@@ -46,8 +47,8 @@
     layer({ type: "Sphere" }, ocean, "#68686c", 1);
     layer(land, "#515157", "#858589", 0.6);
     layer(grid, null, "#ffffff20", 0.6);
-    layer(route, null, "#ff5855", 1.6);
-    if (index > 0)
+    if(instrument.routes.checked) layer(route, null, "#ff5855", 1.6);
+    if (instrument.routes.checked && index > 0)
       layer(
         { type: "LineString", coordinates: places.slice(index - 1, index + 1) },
         null,
@@ -72,6 +73,7 @@
         ctx.stroke();
       }
     });
+    instrument.render(center);
   }
   const pick = $("stop");
   races.forEach((race, i) =>
@@ -112,6 +114,7 @@
         " km great-circle distance"
       : "Season opener";
     $("place").textContent = r.venue;
+    if ($("worldTour")) $("worldTour").href="studio.html?view=globe&seasonTour=2027&stopTour="+index;
     let geography = $("atlasGeography");
     if (!geography) { geography = document.createElement("div"); geography.id = "atlasGeography"; $("country").parentElement.after(geography); }
     circuitGeography(geography, places[index]);
@@ -203,6 +206,13 @@
     scale(-900);
     show(index);
   };
+  const tourLink=document.querySelector('.brief a[href*="view=globe"]');
+  if(tourLink)tourLink.id="worldTour";
+  instrument.wire((x,y)=>{
+    const before=center;
+    manual(index);cancelAnimationFrame(frame);
+    center=instrument.shift(before,x,y);draw();
+  }, d=>scale(d*150),()=>$("focusEarth").click(),draw);
   canvas.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     dragged = false;

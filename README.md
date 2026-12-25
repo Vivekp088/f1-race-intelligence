@@ -24,9 +24,9 @@ The Race, Decoded.
 
 ![F1 Race Intelligence architecture: data providers connect through Python services to the dashboard](docs/assets/data-universe.svg)
 
-F1 Race Intelligence brings historical Formula 1 data and available timing information together in a browser-based Python application. Explore a completed Grand Prix, compare drivers, study tyre decisions, and review published race-control and radio data.
+The [public site](https://vivekp088.github.io/f1-race-intelligence/) runs in your browser. Check the [calendar](https://vivekp088.github.io/f1-race-intelligence/calendar.html), [explore the grid](https://vivekp088.github.io/f1-race-intelligence/explore.html) or [analyze a finish](https://vivekp088.github.io/f1-race-intelligence/analyze.html). Historical tools use published data and coverage varies by session. The optional Python dashboard runs separately.
 
-The **[public historical demo](https://vivekp088.github.io/f1-race-intelligence/demo/)** allows visitors to explore actual OpenF1 race timing in their browser. The **[project website](https://vivekp088.github.io/f1-race-intelligence/)** introduces the platform and provides an interactive 2027 calendar. The **Streamlit dashboard** is the application you run locally or on your own server.
+The [engineering atlas](https://vivekp088.github.io/f1-race-intelligence/learn/car/#assembly) opens with eleven system guides. Select Explore in 3D to load the original 2022–25 illustration. It uses the existing Three.js renderer. [Model limits and local tests](docs/atlas.md) · [Sources and credits](https://vivekp088.github.io/f1-race-intelligence/credits.html)
 
 ## Take the director’s seat
 
