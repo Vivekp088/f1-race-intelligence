@@ -15,7 +15,7 @@
     collapse();
     menu.classList.remove("is-open");
     button.setAttribute("aria-expanded", "false");
-    button.setAttribute("aria-label", "Open navigation");
+    button.setAttribute("aria-label", "Open navigation menu");
   }
   for (const d of groups)
     d.addEventListener("toggle", () => {
@@ -27,7 +27,7 @@
       button.setAttribute("aria-expanded", String(show));
       button.setAttribute(
         "aria-label",
-        show ? "Close navigation" : "Open navigation",
+        show ? "Close navigation menu" : "Open navigation menu",
       );
     };
   document.addEventListener("click", (e) => {

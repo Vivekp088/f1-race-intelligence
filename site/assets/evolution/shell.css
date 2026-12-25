@@ -357,3 +357,50 @@
     border-top: 1px solid var(--edge);
   }
 }
+/* Keep data colors on a stable graphite plotting surface in either theme. */
+body:has(#tab-director),
+body:has(#broadcast) {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-theme="light"]
+  body:has(#tab-director)
+  :is(.bar label, #status, .race-context small, main footer),
+:root[data-theme="light"]
+  body:has(#broadcast)
+  :is(.title small, #note, main footer) {
+  color: var(--dim);
+}
+:root[data-theme="light"]
+  :is(.race-context, main footer, .title, #method)
+  :is(a, em),
+:root[data-theme="light"] body:has(#broadcast) #more {
+  color: #b10700;
+}
+body:has(#tab-director) :is(#out, #tabs, #jump),
+body:has(#broadcast) :is(#broadcast, #intro) {
+  --panel: #171b21;
+  --edge: #424854;
+  color-scheme: dark;
+  color: #f2f4f7;
+  background: #0b0d10;
+  border-radius: 10px;
+}
+body:has(#tab-director) :is(#command, main button, main select, main input) {
+  color: #f2f4f7;
+  color-scheme: dark;
+}
+body:has(#tab-director) main :is(button, select, summary),
+body:has(#broadcast) main :is(select, button) {
+  min-height: 44px;
+}
+body:has(#broadcast) #broadcast :is(.panel, aside) {
+  background: #171b21;
+  color: #f2f4f7;
+}
+body:has(#broadcast) #broadcast a {
+  color: #ff938b;
+}
+:root[data-theme="light"] #broadcast #method {
+  color: #cbd1db;
+}

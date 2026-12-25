@@ -82,7 +82,7 @@ def header(path, title, prefix):
         trail += " / " + escape(title) + "</div>"
     return f"""<header class="mast" id="ri-top">
 <a class="ri-word" href="{prefix or "./"}" aria-label="F1 Race Intelligence home"><img src="{prefix}assets/mark.svg" alt="" width="38" height="38">Race Intelligence</a>
-<button id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation">Menu</button>
+<button id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation menu">Menu</button>
 <nav class="demo-nav" id="site-nav" aria-label="Main">{"".join(links)}</nav>
 <button id="ri-open" aria-label="Search site" aria-haspopup="dialog" hidden></button></header>
 <dialog id="ri-dialog" aria-label="Site search"><form method="dialog"><button>Close</button></form>
