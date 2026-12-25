@@ -476,6 +476,9 @@
       $("rubber").append(row);
     }
     if (mode) moments();
+    $("traceControls").hidden=mode;
+    $("signal").onchange=$("traceZoom").onchange=()=>{graph();paint(elapsed||0)};
+    $("traceZoom").value="1";
     graph();
   }
   function moments() {
@@ -531,7 +534,15 @@
     };
     update();
   }
+  let windowStart=0, windowSpan=1;
   function graph() {
+    const channel=$("signal").value;
+    windowSpan=mode?span:span/Number($("traceZoom").value);
+    windowStart=Math.max(0,Math.min(span-windowSpan,(elapsed||0)-windowSpan/2));
+    if(!mode){
+      $("unit").textContent=$("signal").selectedOptions[0].textContent+" / elapsed s";
+      $("chart").textContent="Aligned lap traces";
+    }
     series = el("canvas");
     series.width = 1000;
     series.height = 370;
@@ -544,7 +555,7 @@
     const lo = mode ? Math.floor(durations[0] - 2) : 0;
     const hi = mode
       ? Math.ceil(durations[Math.floor(durations.length * 0.95)] + 3)
-      : 400;
+      : ({speed:400,throttle:100,brake:1,n_gear:8})[channel];
     ctx.font = "25px Inter,sans-serif";
     ctx.fillStyle = "#aaaab4";
     for (let j = 0; j < 5; j++) {
@@ -552,10 +563,11 @@
       ctx.fillStyle = "#35353a";
       ctx.fillRect(80, y, 895, 2);
       ctx.fillStyle = "#c2c2cb";
+      if(!mode&&channel==="brake"&&j%4)continue;
       ctx.fillText(Math.round(lo + ((hi - lo) * j) / 4), 6, y + 7);
     }
-    const start = mode ? model.marks[0].n : 0,
-      last = mode ? model.marks.at(-1).n : span;
+    const start = mode ? model.marks[0].n : windowStart,
+      last = mode ? model.marks.at(-1).n : windowStart+windowSpan;
     const x = (t) => 80 + (895 * (t - start)) / Math.max(1, last - start);
     const y = (v) => 317 - clamp((v - lo) / (hi - lo)) * 284;
     for (let i = 0; i <= 4; i++) {
@@ -567,6 +579,7 @@
         358,
       );
     }
+    ctx.save();ctx.beginPath();ctx.rect(80,18,895,301);ctx.clip();
     for (const d of data) {
       ctx.strokeStyle = ctx.fillStyle = d.color;
       ctx.lineWidth = 4;
@@ -581,27 +594,46 @@
           if (v > hi || d.laps.length === 1)
             ctx.fillRect(x(l.n) - 5, y(v) - 5, 10, 10);
         });
-      } else
-        d.samples.forEach((p, j) =>
-          ctx[j && p.t - d.samples[j - 1].t <= 1 ? "lineTo" : "moveTo"](
-            x(p.t),
-            y(p.speed),
-          ),
-        );
+      } else {
+        let prev;
+        for(const p of d.samples){
+          const raw=p[channel];
+          if(raw==null||!Number.isFinite(+raw)){prev=null;continue}
+          const v=channel==="brake"?Number(+raw>0):+raw;
+          if(v<0||v>hi){prev=null;continue}
+          if(!prev||p.t-prev.t>1)ctx.moveTo(x(p.t),y(v));
+          else{
+            if(channel==="brake"||channel==="n_gear")ctx.lineTo(x(p.t),y(prev.v));
+            ctx.lineTo(x(p.t),y(v));
+          }
+          prev={t:p.t,v};
+        }
+      }
       ctx.stroke();
+      if(!mode){
+        ctx.setLineDash([5,8]);ctx.lineWidth=2;ctx.beginPath();
+        for(const t of d.single.cuts.slice(1,3)){ctx.moveTo(x(t),20);ctx.lineTo(x(t),317)}
+        ctx.stroke();ctx.setLineDash([])
+      }
     }
+    ctx.restore();
+    const fastest=mode?0:Math.min(...data.map(d=>d.duration));
+    $("cuts").textContent=mode?"":"Dashed lines mark S1 and S2 ends in each trace color. Reference splits fill missing sectors. Δ to quickest loaded lap.";
     $("delta").textContent = mode
       ? "Select a lap on the chart to jump there. Squares on the top edge mark long laps above the scale."
       : data
           .slice()
           .sort((a, b) => a.duration - b.duration)
-          .map((d) => d.code + " " + d.duration.toFixed(3) + " s")
+          .map((d) => d.code + " " + d.duration.toFixed(3) + " s (+"+(d.duration-fastest).toFixed(3)+")")
           .join("  ·  ");
+    $("pace").onpointermove=e=>{
+      if(!mode&&!frame&&e.pointerType==="mouse")go(windowStart+windowSpan*clamp((e.offsetX/$("pace").clientWidth*1000-80)/895));
+    };
     $("pace").onclick = (e) => {
       const ratio = clamp(
         ((e.offsetX / $("pace").clientWidth) * 1000 - 80) / 895,
       );
-      if (!mode) return go(span * ratio);
+      if (!mode) return go(windowStart+windowSpan*ratio);
       const n = start + ratio * (last - start);
       go(
         model.marks.reduce((a, b) =>
@@ -679,6 +711,15 @@
       (mode ? model.marks[Math.max(0, m)].n : $("lap").value) +
       " / " +
       race.laps;
+    if(!mode&&(t<windowStart||t>windowStart+windowSpan))graph();
+    const currentLap=mode?model.marks[Math.max(0,m)].n:+$("lap").value;
+    if($("toDirector").dataset.lap!==String(currentLap)||$("toDirector").dataset.seq!==String(seq)){
+      const args=new URLSearchParams({session:race.id,lap:currentLap,drivers:chosen().join(",")});
+      $("toDirector").href="studio.html?view=director&"+args;
+      $("toDirector").dataset.lap=currentLap;
+      $("toDirector").dataset.seq=seq;
+      $("toStrategy").href="studio.html?view=strategy&"+args;
+    }
     const ctx = $("pace").getContext("2d");
     ctx.clearRect(0, 0, 1000, 370);
     ctx.drawImage(series, 0, 0);
@@ -689,7 +730,7 @@
           (mode
             ? (model.marks[Math.max(0, m)].n - model.marks[0].n) /
               Math.max(1, model.marks.at(-1).n - model.marks[0].n)
-            : t / span),
+            : (t-windowStart)/windowSpan),
       20,
       3,
       302,
