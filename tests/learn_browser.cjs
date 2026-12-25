@@ -105,7 +105,7 @@ const course = require("../site/learn/course.json");
       await page.waitForSelector(".catalogue a");
       await fit("learn");
       assert.equal(await page.locator(".catalogue a").count(), 12);
-      await page.fill("input[type=search]", "undercut");
+      await page.fill("#find", "undercut");
       assert.ok((await page.locator(".catalogue a:visible").count()) >= 1);
       await page.goto(base + "?city=chicago&round=3#world-times");
       await page.waitForSelector(".race-card");

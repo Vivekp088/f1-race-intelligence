@@ -32,7 +32,7 @@ class ProjectSiteTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         build()
         cls.pages = {name: (OUTPUT / (name+".html")).read_text(encoding="utf-8")
-                     for name in ("index","calendar","analyze","explore","resources","credits")}
+                     for name in ("index","calendar","analyze","explore","resources","credits","walkthrough")}
         cls.html = "\n".join(cls.pages.values())
         cls.home = cls.pages["index"]
         cls.markup = Markup()
@@ -229,7 +229,7 @@ class ProjectSiteTests(unittest.TestCase):
                 expected = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
                 self.assertEqual(version, expected, name)
         self.assertEqual(set(re.findall(r'src="assets/([a-z0-9/-]+)\.js', self.home)),
-                         {"theme", "season-utils", "evolution/navigation"})
+                         {"theme", "season-utils", "evolution/navigation", "evolution/shell"})
         self.assertEqual(self.home.count('<a class="feature-card'), 0)
         self.assertIn('id="earth"', self.pages["explore"])
 

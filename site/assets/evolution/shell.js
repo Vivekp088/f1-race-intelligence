@@ -1,0 +1,101 @@
+(() => {
+  const bar = document.querySelector("#ri-top"),
+    menu = document.querySelector("#site-nav"),
+    button = document.querySelector("#nav-toggle");
+  const dialog = document.querySelector("#ri-dialog"),
+    open = document.querySelector("#ri-open"),
+    find = document.querySelector("#ri-search"),
+    results = document.querySelector("#ri-results");
+  if (!bar) return;
+  const groups = [...menu.querySelectorAll("details")];
+  function collapse(except) {
+    for (const d of groups) if (d !== except) d.open = false;
+  }
+  function close() {
+    collapse();
+    menu.classList.remove("is-open");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-label", "Open navigation");
+  }
+  for (const d of groups)
+    d.addEventListener("toggle", () => {
+      if (d.open) collapse(d);
+    });
+  if (!document.querySelector('script[src*="assets/site.js"]'))
+    button.onclick = () => {
+      const show = menu.classList.toggle("is-open");
+      button.setAttribute("aria-expanded", String(show));
+      button.setAttribute(
+        "aria-label",
+        show ? "Close navigation" : "Open navigation",
+      );
+    };
+  document.addEventListener("click", (e) => {
+    if (!bar.contains(e.target) || e.target.closest("a")) close();
+  });
+  document.addEventListener("focusin", (e) => {
+    if (!bar.contains(e.target)) close();
+    else collapse(e.target.closest("details"));
+  });
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && !dialog.open) {
+        const d = groups.find((d) => d.open);
+        if (d) {
+          e.stopImmediatePropagation();
+          d.open = false;
+          d.querySelector("summary").focus();
+        } else if (menu.classList.contains("is-open")) {
+          close();
+          button.focus();
+        }
+      }
+    },
+    true,
+  );
+  const pages = new Map(
+    [...menu.querySelectorAll("a")].map((a) => [a.href, a.textContent]),
+  );
+  const base = new URL("../../", document.currentScript.src);
+  let loaded = false;
+  function filter() {
+    const words = find.value.trim().toLowerCase().split(/\s+/);
+    results.replaceChildren();
+    for (const [href, name] of pages)
+      if (words.every((w) => name.toLowerCase().includes(w))) {
+        const a = document.createElement("a");
+        a.href = href;
+        a.textContent = name;
+        a.onclick = () => dialog.close();
+        results.append(a);
+      }
+    if (!results.childElementCount)
+      results.textContent = "No matches. Try strategy or telemetry.";
+  }
+  find.oninput = filter;
+  open.hidden = false;
+  open.onclick = async () => {
+    close();
+    dialog.showModal();
+    find.value = "";
+    filter();
+    find.focus();
+    if (loaded) return;
+    try {
+      const data = await (
+        await fetch(new URL("learn/articles.json", base))
+      ).json();
+      for (const [key, item] of Object.entries(data))
+        if (/^[a-z0-9-]+$/.test(key)) {
+          const url = new URL("learn/" + key + "/", base).href;
+          if (typeof item?.title === "string" && !pages.has(url))
+            pages.set(url, item.title);
+        }
+      loaded = true;
+      filter();
+    } catch {
+      /* Primary destinations are also searchable offline. */
+    }
+  };
+})();

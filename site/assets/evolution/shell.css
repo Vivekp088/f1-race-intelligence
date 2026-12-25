@@ -1,0 +1,359 @@
+#ri-top,
+#ri-top *,
+#ri-dialog * {
+  box-sizing: border-box;
+}
+#ri-top {
+  position: relative;
+  inset: auto;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 0;
+  margin: auto;
+  width: min(1392px, 100% - 40px);
+  height: 68px;
+  background: var(--paper);
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  color: var(--ink);
+  font:
+    600 14px/1.4 Manrope,
+    system-ui;
+}
+#ri-top #site-nav {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: visible;
+  flex-flow: row nowrap;
+  width: auto;
+  background: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+#ri-top .ri-group {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 0;
+  flex-wrap: nowrap;
+}
+#ri-top :is(a, summary, button),
+#ri-dialog :is(a, button, input) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  justify-content: center;
+  margin: 0;
+  padding: 0 8px;
+  font: inherit;
+  line-height: 1.4;
+  background: none;
+  color: var(--ink);
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#ri-top .ri-word {
+  gap: 8px;
+  padding: 0;
+  font:
+    700 18px/1.05 Grotesk,
+    system-ui;
+  letter-spacing: -0.04em;
+}
+#ri-top .ri-word img {
+  width: 38px;
+  height: 38px;
+}
+#ri-top .ri-group:has(details) > a {
+  padding-right: 0;
+}
+#ri-top details {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  position: static;
+  background: none;
+}
+#ri-top summary {
+  list-style: none;
+  width: 44px;
+}
+#ri-top summary::-webkit-details-marker {
+  display: none;
+}
+#ri-top summary:after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  transform: translateY(-2px) rotate(45deg);
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+}
+#ri-top details[open] summary:after {
+  transform: rotate(225deg);
+}
+#ri-top details div {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 208px;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 10px 32px #0003;
+  max-height: 65vh;
+  overflow: auto;
+}
+#ri-top .ri-group:nth-last-of-type(-n + 2) details div {
+  right: 0;
+  left: auto;
+}
+#ri-top details a,
+#ri-dialog a {
+  justify-content: flex-start;
+  padding: 8px 12px;
+  border-radius: 8px;
+  white-space: normal;
+}
+#ri-top :is(summary, a, button):hover,
+#ri-top a[aria-current],
+#ri-dialog a:hover {
+  color: var(--accent);
+}
+#ri-top details a:hover,
+#ri-dialog a:hover {
+  background: var(--paper);
+}
+#ri-top :focus-visible,
+#ri-dialog :focus-visible,
+.ri-trail a:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -2px;
+}
+#ri-top #nav-toggle,
+#ri-top [hidden],
+#ri-top .f1-theme-label,
+#ri-top .f1-theme-state {
+  display: none;
+}
+#ri-top .f1-theme-control {
+  margin: 0;
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+}
+#ri-top #ri-open {
+  min-width: 44px;
+}
+#ri-open:after {
+  content: "";
+  mask: url(icons/search.svg) center/contain no-repeat;
+  background: currentColor;
+  width: 22px;
+  height: 22px;
+}
+.ri-trail,
+.ri-tools {
+  font:
+    500 13px/1.5 Manrope,
+    system-ui;
+  color: var(--dim);
+  width: min(1216px, 100% - 40px);
+  margin: 16px auto 0;
+  overflow-wrap: anywhere;
+}
+.ri-trail a,
+.ri-tools a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.ri-tools {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+#ri-dialog {
+  width: min(540px, 92vw);
+  max-height: 80dvh;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  padding: 24px;
+  border-radius: 16px;
+  font:
+    600 16px/1.5 Manrope,
+    system-ui;
+}
+#ri-dialog::backdrop {
+  background: #040608a8;
+}
+#ri-dialog form {
+  float: right;
+}
+#ri-dialog label {
+  display: block;
+  padding-block: 10px;
+}
+#ri-dialog input {
+  border: 1px solid var(--dim);
+  border-radius: 8px;
+  width: 100%;
+  margin: 8px 0 16px;
+  cursor: text;
+}
+@media (max-width: 1160px) {
+  #ri-top {
+    height: 60px;
+    width: calc(100% - 32px);
+    gap: 4px;
+  }
+  #ri-top .ri-word {
+    font-size: 16px;
+    white-space: normal;
+    max-width: 185px;
+    margin-right: auto;
+  }
+  #ri-top .ri-word img {
+    width: 32px;
+    height: 32px;
+  }
+  #ri-top #nav-toggle {
+    display: flex;
+  }
+  #ri-top #site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    padding: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    max-height: 70dvh;
+    overflow: auto;
+    background: var(--panel);
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 12px 24px #0003;
+  }
+  #ri-top #site-nav.is-open {
+    display: flex;
+  }
+  #ri-top .ri-group {
+    display: block;
+  }
+  #ri-top .ri-group > a {
+    justify-content: flex-start;
+    width: calc(100% - 48px);
+  }
+  #ri-top details summary {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  #ri-top details div {
+    position: static;
+    padding: 0 12px;
+    box-shadow: none;
+    max-height: none;
+  }
+}
+@media (scripting: none) {
+  #ri-top {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  #ri-top #site-nav {
+    position: static;
+    display: flex;
+    max-height: none;
+  }
+  #ri-top #nav-toggle {
+    display: none;
+  }
+}
+@media print {
+  #ri-top,
+  #ri-dialog,
+  .ri-tools {
+    display: none;
+  }
+}
+.ri-directory,
+.revisit {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  margin: 24px auto;
+}
+.ri-directory section,
+.revisit a {
+  border-top: 1px solid var(--edge);
+  padding: 16px 0;
+}
+.ri-directory h2,
+.revisit h2 {
+  font:
+    700 20px/1.35 Manrope,
+    system-ui;
+  letter-spacing: -0.025em;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.ri-directory a,
+.revisit a {
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--dim);
+  font:
+    500 16px/1.4 Manrope,
+    system-ui;
+}
+.ri-directory a:hover,
+.revisit a:hover {
+  color: var(--accent);
+}
+.revisit {
+  width: min(1216px, 100% - clamp(32px, 9vw, 144px));
+  align-items: center;
+  margin-top: 40px;
+}
+.ri-compact {
+  display: none;
+}
+@media (max-width: 1160px) {
+  #ri-top .ri-group details {
+    display: none;
+  }
+  #ri-top .ri-compact {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 0 8px;
+  }
+  #ri-top .ri-compact a {
+    justify-content: flex-start;
+    white-space: normal;
+    color: var(--dim);
+  }
+  #ri-top .ri-group > a {
+    font-size: 16px;
+    width: 100%;
+    border-top: 1px solid var(--edge);
+  }
+}

@@ -1,25 +1,24 @@
 (() => {
   const by = (id) => document.getElementById(id);
-  const nav = by("site-nav"),
-    toggle = by("nav-toggle");
-  if (!document.querySelector('script[src*="assets/site.js"]')) {
-    toggle.onclick = () => {
-      const open = nav.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute(
-        "aria-label",
-        open ? "Close navigation" : "Open navigation",
-      );
+  if (location.pathname.endsWith("/resources.html")) {
+    const resolve = () => {
+      const key = location.hash.slice(1);
+      if (/^(architecture(-title)?|help-title|lab(Cars|Name|Time|Cuts|Text|Replay|Map)|lapStrip)$/.test(key)) {
+        const target = new URL("walkthrough.html", location.href);
+        target.search = location.search;
+        target.hash = key;
+        location.replace(target.href);
+        return;
+      }
+      const el = by(key);
+      if (el?.closest("details.rest")) {
+        el.closest("details.rest").open = true;
+        el.scrollIntoView();
+      }
     };
+    resolve();
+    window.addEventListener("hashchange", resolve);
   }
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && nav.classList.contains("is-open")) {
-      nav.classList.remove("is-open");
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", "Open navigation");
-      toggle.focus();
-    }
-  });
   const search = by("find");
   if (search) {
     const articles = [...document.querySelectorAll(".catalogue a[data-find]")];

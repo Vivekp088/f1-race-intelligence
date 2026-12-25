@@ -7,22 +7,18 @@ import re
 from hashlib import sha256
 
 HOST = "https://vivekp088.github.io/f1-race-intelligence/"
-NAV = [("Learn", "learn/"), ("Calendar", "calendar.html"), ("Explore", "explore.html"), ("Analyze", "analyze.html")]
 GROUPS = {
     "explore.html": [
-        ("World Tour", "explore.html#atlas"),
-        ("Circuits", "circuits/"),
-        ("Drivers", "grid/"),
-        ("Teams", "grid/?view=teams"),
-        ("Standings", "standings/"),
-        ("Race archive", "app/"),
-        ("Archived demo", "demo/"),
+        ("World Tour", "#atlas"),
+        ("Circuit Atlas", "circuits/"),
+        ("Circuit 3D", "studio.html?view=map"),
+        ("Circuit Passport", "studio.html?view=passport"),
     ],
     "analyze.html": [
         ("Race Studio", "studio.html"),
         ("Replay and telemetry", "replay.html"),
         ("Compare drivers", "app/"),
-        ("Compare finishes", "analyze.html#race-files"),
+        ("Compare finishes", "#race-files"),
         ("Strategy", "studio.html?view=strategy"),
     ],
 }
@@ -53,7 +49,6 @@ def build(out, data):
         def anchor(text, url):
             return f'<a href="{root}{url}">{esc(text)}</a>'
 
-        nav = "".join(anchor(*pair) for pair in NAV)
         footer = " ".join(
             anchor(*pair)
             for pair in [
@@ -81,6 +76,11 @@ def build(out, data):
             f'<link rel="stylesheet" href="{version("assets/" + n)}">'
             for n in [*css, "theme.css", "evolution/base.css", "evolution/editorial.css"]
         )
+        if route == "index.html":
+            styles = (
+                '<link rel="preload" as="font" type="font/woff2" href="assets/evolution/barlow-condensed700.woff2" crossorigin>'
+                + styles
+            )
         tags = "".join(
             f'<script defer src="{version("assets/" + n + ".js")}"></script>'
             for n in [*scripts, "evolution/navigation"]
@@ -92,9 +92,8 @@ def build(out, data):
 <meta property="og:image" content="{HOST}assets/evolution/icon-512.png"><link rel="icon" href="{root}assets/mark.svg">
 <script src="{version("assets/theme.js")}"></script>{styles}{payload}{tags}</head>
 <body id="top" class="publication"><a class="jumpContent" href="#main">Skip to content</a>
-<header class="mast"><a href="{root or "./"}" aria-label="F1 Race Intelligence home"><img src="{root}assets/mark.svg" width="42" height="42" alt="">F1 Race Intelligence</a>
-<nav class="demo-nav" id="site-nav" aria-label="Main">{nav}</nav>
-<button id="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav">Menu</button></header>
+<!--privacy-slot-->
+<header></header>
 <main id="main">{body}</main>
 <footer class="endnote">{footer}<a href="https://github.com/Vivekp088/f1-race-intelligence">GitHub</a><a href="https://vivekp088.github.io/">Portfolio</a>
 <p>© <span id="year">2026</span> F1 Race Intelligence. Independent project. Not affiliated with Formula 1 or the FIA.</p></footer>
@@ -117,6 +116,19 @@ def build(out, data):
     )
     fragments = {i: path for path, section in sections.items() for i in re.findall(r'\bid="([\w-]+)"', section)}
     fragments.update({"features": "analyze.html", "hero-title": "index.html", "standing-promo-title": "standings/"})
+    # Keep old fragment targets on the directory. Forward them to the same exercise.
+    tutorial, installation = sections["resources.html"].split('<section class="section section-start"', 1)
+    sections["resources.html"] = '<section class="section section-start"' + installation
+    publish(
+        "walkthrough.html",
+        "Race walkthrough",
+        '<div class="chapterBand"><h1>Race walkthrough</h1></div>'
+        + tutorial.replace('href="#season"', 'href="calendar.html#season"')
+        .replace('href="#race-files"', 'href="analyze.html#race-files"')
+        .replace('href="#getting-started"', 'href="resources.html#getting-started"'),
+        legacy=True,
+        scripts=["catalogue", "layouts", "guide", "quick"],
+    )
     compact = [
         {k: r[k] for k in ("name", "venue", "track_id", "race_start_utc", "venue_timezone", "round", "sprint")}
         for r in data["races"]
@@ -128,8 +140,8 @@ def build(out, data):
 
     paths = [
         ("Learn", "Understand Formula 1", "learn/", "learn"),
-        ("Explore", "Meet the grid and tour the circuits", "explore.html", "world-tour"),
-        ("Analyze", "Compare laps, tyres and strategy", "analyze.html", "telemetry"),
+        ("Explore", "Tour the circuits", "explore.html", "world-tour"),
+        ("Race Studio", "Compare laps, tyres and strategy", "studio.html", "telemetry"),
     ]
     discovery = "".join(
         f'<a href="{target}"><img src="assets/evolution/{icon}.svg" alt="" width="48" height="48"><span><b>{label}</b>{text}</span></a>'
@@ -142,7 +154,10 @@ def build(out, data):
 <section class="nextRace" aria-label="Upcoming race"><div><small>Next Grand Prix</small><h2 id="grandPrix">2027 season</h2><span id="venue"></span></div>
 <div><label for="city">Race start</label><select id="city"><option value="local">My time zone</option><option value="venue">Circuit time</option></select>
 <time id="lights" aria-live="polite"></time></div><a href="calendar.html" id="full">Full calendar</a></section>
-<nav class="paths" aria-label="Discover">{discovery}</nav>"""
+<nav class="paths" aria-label="Discover">{discovery}</nav>
+<section class="revisit"><h2>Decisions that shaped the race</h2>
+<a href="replay.html?session=10014&amp;mode=ghost&amp;drivers=RUS,PIA&amp;lap=13">Bahrain 2025 · Russell pits before Piastri</a>
+<a href="replay.html?session=9693&amp;mode=ghost&amp;lap=43&amp;drivers=NOR,VER">Australia 2025 · When to switch to intermediates</a></section>"""
     publish(
         "index.html",
         "The Race, Decoded.",
@@ -175,7 +190,7 @@ def build(out, data):
                 "finishes",
             ],
         ),
-        ("resources.html", "Resources", ["site", "catalogue", "layouts", "guide", "quick"]),
+        ("resources.html", "Resources", ["site"]),
     ]:
         items = GROUPS.get(route, [])
         intro = (
@@ -186,9 +201,12 @@ def build(out, data):
             else ""
         )
         if route == "resources.html":
-            intro = """<section id="about" class="reader"><p>F1 Race Intelligence is an independent open-source project for studying historical races. It does not stream live video.</p>
-<a href="credits.html">Sources and credits</a> · <a href="#getting-started">Installation and FAQ</a>
-<h2 id="privacy">Privacy</h2><p>Analytics are optional. Use Privacy settings to review your choice. Saved preferences and practice progress are specific to this browser.</p></section>"""
+            intro = """<div id="resources" class="ri-directory">
+<section id="about"><h2>Getting started</h2><a href="walkthrough.html">Follow a race lap</a><a href="demo/">Historical demo</a><a href="#getting-started">Installation</a></section>
+<section><h2>Downloads</h2><a download href="data/f1-2027-weekends.ics">2027 calendar</a><a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a></section>
+<section><h2>Data and methodology</h2><a href="credits.html">Data sources and coverage</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a></section>
+<section><h2>Development</h2><a href="https://github.com/Vivekp088/f1-race-intelligence/tree/main/docs">Developer documentation</a><a href="#community">Contribute</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/CHANGELOG.md">Release notes</a></section>
+<section id="privacy"><h2>Privacy and credits</h2><p>Analytics are optional. Change your choice in Privacy settings.</p><a href="credits.html">Licenses and attribution</a></section></div>"""
         if route == "calendar.html":
             intro = '<a href="app/">Browse historical seasons</a>'
         if route == "explore.html":
@@ -196,12 +214,26 @@ def build(out, data):
             intro += blob("locations", locations[: len(compact)])
         panel = sections[route].replace("<pre>", '<pre tabindex="0">')
         if route == "calendar.html":
+            intro = (
+                '<nav class="topicLinks"><a href="standings/">Standings</a><a href="grid/">Drivers</a><a href="grid/?view=teams">Teams</a>'
+                + intro
+                + "</nav>"
+            )
             panel = panel.replace('The 2027<br><span class="muted-head">race calendar.</span>', "2027 season")
         panel = re.sub(
             r'href="#([\w-]+)"',
             lambda m: 'href="' + (fragments.get(m[1], "") if fragments.get(m[1]) != route else "") + "#" + m[1] + '"',
             panel,
         )
+        if route == "resources.html":
+            panel = (
+                '<details class="rest" id="install"><summary>Install locally</summary>'
+                + panel.replace(
+                    '<section class="section shell community"',
+                    '</details><details class="rest" id="contribute"><summary>Contributing</summary><section class="section shell community"',
+                )
+                + "</details>"
+            )
         if route == "analyze.html":
             intro = intro.replace("<nav ", '<nav id="features" ')
             panel = (
