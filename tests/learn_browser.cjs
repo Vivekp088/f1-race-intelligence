@@ -28,6 +28,8 @@ const course = require("../site/learn/course.json");
         slug,
       );
       assert.ok(await reader.locator("article details a").count(), slug);
+      assert.equal(await reader.locator("article .lesson-plate svg[aria-label]").count(),1,slug);
+      assert.equal(await reader.locator('article a[href*="view=director"]').count(),1,slug);
     }
     await reader.close();
     for (const width of [320, 390, 768, 1024, 1440]) {
@@ -104,7 +106,7 @@ const course = require("../site/learn/course.json");
       await page.goto(base + "learn/");
       await page.waitForSelector(".catalogue a");
       await fit("learn");
-      assert.equal(await page.locator(".catalogue a").count(), 12);
+      assert.equal(await page.locator(".catalogue a").count(), 13);
       await page.fill("#find", "undercut");
       assert.ok((await page.locator(".catalogue a:visible").count()) >= 1);
       await page.goto(base + "?city=chicago&round=3#world-times");

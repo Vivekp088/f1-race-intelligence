@@ -268,6 +268,10 @@ def build(out, data):
 
 
 def library(out, articles, topics, terms, sources, publish):
+    if __package__:
+        from .illustrations import diagram
+    else:
+        from illustrations import diagram
     groups = {}
     investigations = []
 
@@ -292,6 +296,13 @@ def library(out, articles, topics, terms, sources, publish):
             content += (out / "assets/evolution/assembly.html").read_text(encoding="utf-8")
         race = a["race"]
         drivers, start, end = sessions[race]
+        if slug == "teams":
+            drivers = "NOR,PIA"
+        plate = diagram(slug)
+        if slug == "car" and 'id="assembly"' in content:
+            content = content.replace("</section>", "</section>" + plate, 1)
+        else:
+            content = content.replace("</h1>", "</h1>" + plate, 1)
         mode = "&amp;mode=ghost&amp;to=" + str(end) if end != start else ""
         url = f"../../replay.html?session={race}&amp;drivers={drivers}&amp;lap={start}" + mode
         content += f"<aside><h2>From the race archive</h2><p>{esc(a['example'])}</p>"
@@ -326,7 +337,15 @@ def library(out, articles, topics, terms, sources, publish):
                     + "</tr>"
                 )
             content += "</table>"
+            if slug == "strategy":
+                from decimal import Decimal
+                # Compare equal lap windows, never infer a pass from isolated out-laps.
+                totals = [sum(map(Decimal, row[1:])) for row in rows[1:]]
+                content += f"""<details><summary>What if you count only the out-lap?</summary>
+<p>Russell took 117.315 s on lap 14, while Piastri was still circulating on the previous set. Comparing those laps alone charges only one driver for a pit stop.</p>
+<p>Count laps 13 through 15 for both. Russell took {totals[0]} s and Piastri took {totals[1]} s. Russell covered that window {totals[1]-totals[0]} s quicker. To tell whether he emerged in front, check their starting gap too.</p></details>"""
         content += f'<p>{esc(a["limit"])}</p><a href="{url}">Open the recorded comparison</a><p><small>OpenF1 session {race} · results adapted from F1DB v2026.23.0, CC BY 4.0</small></p></aside>'
+        content += f'<p><a href="../../studio.html?view=director&amp;session={race}&amp;drivers={drivers}&amp;lap={start}">Race Director · lap {start}</a></p>'
         content += (
             "<h2>Read next</h2><ul>"
             + "".join(f'<li><a href="../{key}/">{esc(articles[key]["title"])}</a></li>' for key in a["related"])
@@ -346,15 +365,19 @@ def library(out, articles, topics, terms, sources, publish):
         )
         publish(f"learn/{slug}/index.html", title, content, desc=lead)
         keywords = " ".join(" ".join(block) for block in a["sections"])
-        groups.setdefault(a["group"], []).append(entry(title, lead, slug + "/", keywords))
+        card = entry(title, "", slug + "/", keywords + " " + lead + " " + a["group"])
+        preview = f'<div class="preview" aria-hidden="true">{plate}</div>'
+        groups.setdefault(a["group"], []).append(
+            card.replace("<b>", preview + f"<small>{esc(a['group'])}</small><b>", 1).replace("<span></span>", "")
+        )
     head = browse(
         "F1 Explained",
-        '<p class="lead">From the first lap to the engineering behind a pit call.</p><nav class="topicLinks"><a href="first-race/">Start here</a><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>',
+        '<p class="lead">From the first lap to the engineering behind a pit call.</p><nav class="topicLinks"><a href="car/#assembly">Car atlas</a><a href="first-race/">Start here</a><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>',
     )
     entries = "".join(
         f"<section><h2>{esc(group)}</h2>" + "".join(cards) + "</section>" for group, cards in groups.items()
     )
-    publish("learn/index.html", "F1 Explained", head + '<div class="catalogue">' + entries + "</div></section>")
+    publish("learn/index.html", "F1 Explained", head + '<div class="catalogue academy">' + entries + "</div></section>")
     definitions = "".join(
         entry(
             k,

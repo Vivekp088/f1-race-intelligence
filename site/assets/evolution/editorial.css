@@ -370,6 +370,24 @@ a {
   text-decoration: none;
   border-top: 1px solid var(--edge);
 }
+/* Reference diagrams are usable without scripts. */
+.lesson-plate{margin:24px 0}
+.lesson-plate svg{display:block;width:100%;height:auto}
+.lesson-plate figcaption{font:500 15px/1.6 Manrope,system-ui;color:var(--dim);margin-top:12px}
+@media(prefers-reduced-motion:no-preference){
+.reader .flow{stroke-dasharray:16 9;animation:transfer 1.2s linear 3}
+@keyframes transfer{to{stroke-dashoffset:-50}}
+}
+.academy.catalogue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:clamp(20px,3vw,40px)}
+.academy.catalogue section{display:contents}
+.academy.catalogue h2{display:none}
+.academy.catalogue a{display:flex;flex-direction:column;align-items:stretch;border:0;gap:12px;padding:0;min-width:0}
+.academy.catalogue .preview{border-radius:12px;overflow:hidden;background:#101720}
+.preview .lesson-plate{margin:0}
+.preview figcaption{display:none}
+.academy.catalogue a:hover .preview{outline:2px solid var(--learning)}
+.academy.catalogue a b{font-size:20px;line-height:1.4;letter-spacing:-.025em}
+.academy.catalogue a small{color:var(--dim);font-size:14px}
 .catalogue a b {
   display: block;
   margin-bottom: 4px;
