@@ -1,5 +1,37 @@
 (() => {
   const by = (id) => document.getElementById(id);
+  const demo = document.querySelector(".lap-demo");
+  if (demo) {
+    const times = JSON.parse(demo.dataset.times);
+    const [prev, next] = demo.querySelectorAll("button");
+    const slider = by("tour-lap");
+    const show = () => {
+      const i = slider.valueAsNumber - 1;
+      const lap = times.map(t => t[i]);
+      demo.querySelector("output").value = String(i+1);
+      prev.disabled = i === 0;
+      next.disabled = i === times[0].length-1;
+      demo.querySelectorAll(".pair-clock").forEach((row,k) => {
+        const [ms,tyre] = lap[k];
+        row.querySelector("span").textContent = tyre[0]+tyre.slice(1).toLowerCase();
+        const clock = row.querySelector("strong");
+        clock.textContent = Math.floor(ms/60000)+":"+((ms%60000)/1000).toFixed(3).padStart(6,"0");
+        clock.classList.add("flash");
+        clock.onanimationend = () => clock.classList.remove("flash");
+      });
+      const delta = lap[0][0] - lap[1][0];
+      demo.querySelector(".lap-verdict").textContent = delta === 0 ? "Both drivers set the same lap time." :
+        (delta < 0 ? "Verstappen" : "Norris") + " was " + (Math.abs(delta)/1000).toFixed(3) + " s faster on lap " + (i+1) + ".";
+      const link = demo.querySelector("a");
+      link.href = "../../replay.html?session=10006&lap="+(i+1)+"&drivers=VER,NOR";
+      link.textContent = "Watch lap "+(i+1)+" in Replay";
+    };
+    slider.oninput = show;
+    prev.onclick = () => { slider.stepDown(); show(); };
+    next.onclick = () => { slider.stepUp(); show(); };
+    demo.querySelector(".lap-knob").hidden = false;
+    show();
+  }
   if (location.pathname.endsWith("/resources.html")) {
     const resolve = () => {
       const key = location.hash.slice(1);

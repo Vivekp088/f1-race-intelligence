@@ -379,7 +379,16 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 Engineering atlas exterior and static illustration
-Open-Wheel Formula Car v1 by Tevy, CC0-1.0
-https://tevy.dev/models/formula-car
-https://creativecommons.org/publicdomain/zero/1.0/
-Adapted geometry and materials. Build and provenance in docs/atlas.md.
+F1 2025 McLaren MCL39 by shunqi
+https://sketchfab.com/3d-models/f1-2025-mclaren-mcl39-c6194270002b401bb25be7e35ab56e34
+Steering wheel from the Formula car model by DeX https://skfb.ly/pKNCK
+Adaptation by LibreCorsa (LC25 Prototype)
+https://github.com/librecorsa/librecorsa/blob/main/CREDITS.md
+https://librecorsa.org/cars/lc25-r2/model/lc25.glb
+All above model contributions are licensed under Creative Commons Attribution 4.0.
+https://creativecommons.org/licenses/by/4.0/
+LibreCorsa adapted the exterior, removed team textures, rebuilt cockpit and halo
+parts, installed the steering wheel and separated wheels and the DRS flap.
+Race Intelligence simplified and quantized the meshes, changed materials and
+paint, removed textures and rendered the static illustration. Internal teaching
+parts are illustrative. No team endorsement or rights to trademarks are implied.

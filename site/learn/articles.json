@@ -2,12 +2,23 @@
   "first-race": {
     "group": "Fundamentals",
     "title": "How does Formula 1 work?",
-    "answer": "Teams design cars to the same technical rulebook. Drivers race them over a season of Grands Prix, scoring points for themselves and their constructors.",
+    "answer": "Formula 1 is a series of races called Grands Prix. Each team builds a car to the same set of rules and enters two drivers. They race each other as well as the rest of the field.",
     "sections": [
+      [
+        "What should I watch first?",
+        "Pick one car. The list down the side of the screen is the timing tower. NOR means Lando Norris and VER means Max Verstappen. P2 means second place. A lap is one trip around the track.",
+        "Qualifying decides the starting order before penalties. The cars go round once to get ready, stop in their grid slots and wait for the red lights to go out. At the first corner, watch who gets the inside line and who carries more speed out.",
+        "Now follow the number beside your driver. If the tower shows a gap to the leader of +2.0 and then +1.5, your driver gained half a second. If it says interval, the comparison is with the car immediately ahead."
+      ],
       [
         "What decides a Grand Prix?",
         "Start with the order on the road. The aim is to cover the race distance first, subject to penalties and the final classification. A race normally runs for the smallest whole number of laps beyond 305 km, with a shorter distance at Monaco. A time limit or stoppage can change the finish.",
         "A driver may set the fastest lap and still lose. Consider a car that stops for fresh tyres near the end. It has light fuel and good grip, yet could have spent more time in the pit lane than it can recover."
+      ],
+      [
+        "Why did my driver suddenly lose places?",
+        "Look for a pit stop. The driver turns off the track, slows to the pit-lane speed limit and stops while the crew changes four wheels. Other cars keep racing. Count how many of those rivals still need to stop before judging whether the move worked.",
+        "At the end, the chequered flag marks the finish. Check the final results for time penalties. The driver first across the line can still lose a place."
       ],
       [
         "Two titles from one result",
@@ -40,6 +51,10 @@
     "title": "From first practice to the grid",
     "answer": "Practice tells the team how the car behaves. Qualifying rewards one fast lap. The race asks whether that performance lasts.",
     "sections": [
+      [
+        "Why does Saturday matter on Sunday?",
+        "A quick lap in qualifying earns a better starting place. Imagine two equally fast cars. The one ahead can choose its line into the first corner. The driver behind must find room to pass or use a pit stop to change the order."
+      ],
       [
         "What practice is for",
         "A team might send one driver out on a long run and the other on low fuel. On a long run, the engineer watches how balance changes as the tyres age. A short run tests whether the car can deliver peak grip on the first timed lap. A headline practice time combines all those choices.",
@@ -75,6 +90,10 @@
     "answer": "Signals tell drivers when they may race, when to slow and when they must be prepared to stop. Their location matters as much as their colour.",
     "sections": [
       [
+        "What should I look for when a yellow flag appears?",
+        "Find the part of the circuit marked yellow. Watch the driver lift off the throttle before reaching the hazard. A slow sector there might be the safest and only legal response. Look for the green flag beyond the incident before comparing pace again."
+      ],
+      [
         "Read the trackside signal",
         "A single waved yellow means slow down, do not overtake and be ready to change direction. Double waved yellows require a significant reduction and readiness to stop. A green signal marks the end of the local restriction. Red suspends the session. Follow the instructions for the particular session.",
         "In a race, a waved blue flag can instruct a driver to let a lapping car through. A black flag identifies a car to report to the pits. Black with an orange disc indicates a mechanical concern. The diagonal black-and-white flag warns about conduct. The chequered flag signals the finish."
@@ -108,6 +127,10 @@
     "answer": "Work backwards from the exit. A corner leading onto a long straight rewards an early return to power. A corner before another bend may reward positioning instead.",
     "sections": [
       [
+        "What is the apex?",
+        "Imagine drawing a path through a bend. The apex is where that path comes closest to the inside edge. Turn in too soon and you may run out of road on exit. A driver can wait longer to turn if a long straight rewards a clean exit."
+      ],
+      [
         "Which corner matters most?",
         "A driver defending the inside may arrive first at the apex yet lose speed on the way out. When a long straight follows, the other driver can leave a gap on entry, turn later and accelerate sooner. Follow both cars through the exit before deciding who won the corner."
       ],
@@ -139,6 +162,10 @@
     "title": "How does the car turn air into grip?",
     "answer": "Pressure differences across the wings and floor load the tyres. The driver can carry more speed through a bend, at the cost of drag and a car that is sensitive to airflow.",
     "sections": [
+      [
+        "Why do the wings look upside down?",
+        "An aircraft needs lift to leave the ground. A race car needs force pushing it into the road. Its wings turn the airflow so the car is pushed down. Watch the front wing as you rotate the McLaren. It also shapes the air that reaches the tyres and floor."
+      ],
       [
         "From nose to diffuser",
         "The front wing changes the load on the front axle and the air reaching the rest of the car. The floor and track form a passage. Changes in cross-section and ride height influence air speed and pressure beneath the car. The expanding diffuser helps recover pressure toward the rear. This interaction with the road is ground effect.",
@@ -177,6 +204,10 @@
     "answer": "A hybrid power unit turns fuel and stored electrical energy into motion. Braking recovers part of that motion for another part of the lap.",
     "sections": [
       [
+        "Think about one braking zone",
+        "A fast car has energy because it is moving. The brakes normally turn much of it into heat. An electric motor working as a generator can recover some of it for the battery. Later the motor can use that stored energy to help the driver accelerate."
+      ],
+      [
         "From pedal to rear wheel",
         "A turbocharged combustion engine and a motor-generator deliver torque through the transmission. The gearbox lets the engine operate in a useful speed range as road speed changes. A differential allows the rear wheels to rotate at different speeds in corners. A lower gear can help acceleration but may overwhelm rear grip."
       ],
@@ -209,6 +240,10 @@
     "answer": "A trailing car can gain a place by stopping first. The fresh tyres must buy back the gap before the other driver completes a stop. That is the undercut.",
     "sections": [
       [
+        "Why leave the race track on purpose?",
+        "Imagine a stop costs 20 seconds and fresh tyres save one second a lap. At that constant rate you need 20 laps to break even against a car that keeps going. If both cars must stop anyway, compare the laps on either side of their stops instead. That is where an undercut can work."
+      ],
+      [
         "Count the whole stop",
         "Pit loss is the time spent entering, slowing, taking service and rejoining, less the time a car on the racing surface takes to pass the same points. The stationary time shown on television covers only one part. When both drivers will make a similar stop, much of the pit loss cancels. The difference between the stops still matters.",
         "Compare the gap just before the first car turns in with the gap once both cars are back at racing speed. The intervening laps include the approach to the pits, the stop and the exit. Comparing a pit-out lap with a normal lap answers the wrong question."
@@ -239,9 +274,14 @@
   },
   "tyres": {
     "group": "Strategy and tyres",
-    "title": "Why does a faster tyre fade?",
-    "answer": "A tyre works best in a temperature range. A soft compound can give grip quickly, then lose performance as the surface heats, slides or wears.",
+    "title": "How do I read the tyres?",
+    "answer": "The coloured ring tells you which tyre the driver is using. Tyre age tells you how many laps that set has run. Put them together and you can start to predict the next stop.",
     "sections": [
+      [
+        "Why does C3 change colour?",
+        "C3 identifies a rubber compound. Hard, medium and soft rank the three dry options brought to a race. In 2026, C3 sat at the hard end of Melbourne’s selection and the soft end of Suzuka’s. The label changed because its neighbours changed.",
+        "For the 2026 dry range, C1 is the hardest and C5 the softest. In 2025 Pirelli also supplied a softer C6 at selected events. Check the season before comparing a pair of tyres."
+      ],
       [
         "The first lap on a set",
         "Cornering loads flex the tyre. Braking heats the wheel assembly. The surface can warm much faster than the structure below it. Push before the tyre is ready and sliding can damage the surface. Go too gently and the compound may take longer to reach a useful temperature.",
@@ -272,6 +312,10 @@
     "answer": "Gap usually measures the deficit to the leader. Interval measures the deficit to the car immediately ahead. Compare values at the same timing point.",
     "sections": [
       [
+        "Can a quicker driver still be behind?",
+        "Suppose the leader passes the line at 90 seconds and the next driver passes at 93. The gap is three seconds. On the next lap the leader takes 91 seconds and the pursuer takes 90. The pursuer is faster but still trails by two seconds."
+      ],
+      [
         "Read the column heading first",
         "If the leader crosses the line at zero, second at three seconds and third at four, third is four seconds behind the leader and one behind second. On a different display the gap may refer to a selected car. Check the reference before subtracting.",
         "A car shown one lap down needs a different comparison. A stopped car, a penalty or a delayed update can also make the displayed order change abruptly. A driver’s lap time describes the last circuit, while a gap accumulates the consequences of many laps."
@@ -300,6 +344,10 @@
     "title": "Where did one driver gain time?",
     "answer": "Start with the sector times. Then use the speed, pedal and gear traces to find a plausible explanation for the difference.",
     "sections": [
+      [
+        "Read one corner from left to right",
+        "Find a dip in speed. Look back to where throttle fell, then check when the brake signal switched on. Where does throttle return? On a straight after a slow corner, an earlier clean exit can matter more than a later brake application. Compare the same stretch of road before drawing conclusions."
+      ],
       [
         "Choose an alignment",
         "An elapsed-time plot answers what each car was doing the same number of seconds into a lap. A distance plot compares cars at similar points on the circuit. A faster car reaches the braking zone earlier in time, so a leftward shift alone does not prove earlier braking on the road.",
@@ -330,6 +378,10 @@
     "answer": "Strategists assess where a car will rejoin. The race engineer combines that recommendation with the driver’s feedback and communicates the call. Mechanics have seconds to prepare.",
     "sections": [
       [
+        "Who is speaking on the radio?",
+        "Usually you hear the race engineer. If the driver says the front tyres are sliding, the engineer checks whether both cars are losing time in the same corners. A problem shared by both drivers might point to a change in the track."
+      ],
+      [
         "Before the trucks arrive",
         "Logistics teams sequence freight so the garage, spares and support equipment are ready for practice. At the factory, computational fluid dynamics models airflow. A wind tunnel tests a physical model under controlled conditions. Engineers compare both with pressure and load measurements from the track.",
         "A simulator lets a driver test balance and gear choices before arriving. Performance engineers use practice to find discrepancies between the simulated car and its behaviour over kerbs, in wind and on worn tyres."
@@ -357,6 +409,10 @@
     "title": "Why compare cars within an era?",
     "answer": "A rule change can alter where cars make lap time. A faster lap years later is weak evidence about the relative skill of two drivers.",
     "sections": [
+      [
+        "Why not just compare lap records?",
+        "A lap record belongs to a circuit layout, a car and a particular set of rules. Move a corner or change what a wing can do and the same race name can describe a different challenge. Start with two cars in the same event."
+      ],
       [
         "Why the design changes",
         "The drivers’ world championship began in 1950. A separate constructors’ competition followed in 1958. Designers moved engines behind drivers, learned to use wings for downforce and developed composite survival cells. The problems changed as the rules limited materials, geometry and testing.",
@@ -465,6 +521,10 @@
     "group": "Teams and drivers",
     "race": 10006,
     "sections": [
+      [
+        "Are teammates allowed to race?",
+        "Both drivers want the better finish. Their team also wants both cars to score. When a faster teammate catches a slower one, letting the quicker car through can help it attack a rival. A long fight can cost both drivers time."
+      ],
       [
         "Two standings from one result",
         "Start with the official classification. Find both cars from one constructor and add their points for that event. Repeat across the season, counting Sprint points separately where they apply. A later change to the classification can change both tables."
