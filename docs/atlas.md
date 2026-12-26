@@ -4,9 +4,9 @@ The [car guide](https://vivekp088.github.io/f1-race-intelligence/car/) is static
 
 ## What the model represents
 
-The exterior is adapted from [Tevy’s Open-Wheel Formula Car v1](https://tevy.dev/models/formula-car) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The atlas uses the model geometry with new paint materials. The driver, cockpit, halo and wings come from the generic source. The internal engine, brake, radiator, electronics, transmission and suspension illustrations show relationships. They do not document a team design. Blueprint labels project mesh vertices and assign separate rows at the edges. Quoted wheelbase limits come from the linked FIA articles. No dimensions are inferred from screen pixels.
+The viewer uses an independent **2025 McLaren MCL39** reconstruction by shunqi, adapted by LibreCorsa with a steering wheel by DeX. See [credits, changes and CC BY 4.0 terms](../site/assets/evolution/LICENSES.txt). The source metadata and [asset register](https://github.com/librecorsa/librecorsa/blob/main/CREDITS.md) identify the model. No game code, audio or original team paint is included. The atlas groups surfaces by material and movable part. Its power unit, cooling and brake details and the distances parts travel are teaching illustrations. Do not measure dimensions from this mesh.
 
-The source SHA-256 is `2ab5f663afa09effe72e049c60f00f3e06d488f0007ba628f53d06c56ea98722`. With Three.js 0.180.0 installed for the build, run `node scripts/prepare_formula.mjs lod0.glb site/assets/evolution/formula.glb`. This decodes meshopt, retains quantized positions and normals, and strips external texture and decoder requirements. The runtime reader supports only this checked geometry. Run `blender -b -t 4 --python scripts/atlas_still.py` to regenerate the no-WebGL illustration. No external model request runs in a visitor’s browser.
+Download [LC25](https://librecorsa.org/cars/lc25-r2/model/lc25.glb) as `lc25.glb`. The converter verifies SHA-256 `fb4111f4d4e6dff2999654740a600af29b003d86ce6e79626cb42a091c6160a0`. With meshoptimizer 0.24.0 available to Node, run `node scripts/prepare_formula.mjs lc25.glb site/assets/evolution/formula.glb`. Render the poster with `blender -b -t 4 --python scripts/atlas_still.py`. No third-party runtime requests are required.
 
 ## Reading the globe
 
@@ -18,7 +18,7 @@ Use the normal website build to generate `dist/pages`. Run `python -m http.serve
 
 ## Using the viewer
 
-Press Open interactive model or tap the car. The static preview returns if the graphics context drops. The five views share one camera and one assembly. Reset restores the assembled view. The old Learn assembly bookmark still works. The tyre selector uses [Pirelli’s 2026 opening nominations](https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/).
+Press Explore in 3D or tap the car. The static preview returns if the graphics context drops. The five views share one camera and one assembly. Reset restores the assembled view. The old Learn assembly bookmark still works. The tyre selector uses [Pirelli’s 2026 opening nominations](https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/).
 
 ## Reading Driver DNA
 

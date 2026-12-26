@@ -727,3 +727,103 @@ a {
 :root[data-theme="light"] #season :is(.world-session-head h3,.world-session-head p,.race-top .round,.race-next,.calendar-footer span,#calendar-verified,.track-attribution a) {color:#364455}
 :root[data-theme="light"] #season :is(.track-attribution a,.race-next){color:#a21b18}
 #season #world-times-title {font:700 clamp(22px,3vw,32px)/1.25 Manrope,sans-serif;letter-spacing:-.035em;margin:0}
+/* Match the camera, reference pages and lesson grid to the same gutters. */
+.publication .primer h1 {margin:0 0 16px}
+.pit-intro {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:clamp(24px,5vw,96px)}
+.pit-intro .lead {margin:0 0 24px;line-height:1.5;max-width:39ch}
+.pit-intro a.go {display:inline-flex;align-items:center;min-height:46px;border-radius:10px;background:var(--accent);color:var(--on-action);font-weight:700;padding:10px 18px;text-decoration:none}
+.pit-model {background:radial-gradient(ellipse at 60% 56%,#343b46,#111720 86%);border-radius:16px;display:grid;place-items:center;overflow:hidden;text-decoration:none}
+.pit-model img {width:100%;height:auto;max-height:340px;object-fit:contain}
+.pit-model span {color:#f2f4f7;font-weight:650;font-size:clamp(14px,1.1vw,18px);padding:0 12px 16px;text-align:center}
+.pit-search {display:flex;align-items:end;flex-wrap:wrap;gap:16px 32px;margin:clamp(24px,3vw,48px) 0 20px;border-top:1px solid var(--edge);padding-top:24px;justify-content:space-between}
+.pit-search label {font-size:15px;font-weight:650;flex:1 1 340px;min-width:0}
+.pit-search input {font:500 16px Manrope,sans-serif;display:block;width:100%;margin:8px 0 0;padding-inline:14px}
+.pit-search .topicLinks {gap:8px;flex-wrap:wrap;margin:0}
+.publication .pit-search .topicLinks a {margin:0;padding:9px 12px;font-size:15px;min-height:44px}
+.primer .academy {margin-top:16px;gap:32px clamp(20px,2vw,40px)}
+.primer .academy a:not([hidden]) {gap:8px;min-width:0;padding:0;border:0}
+.primer .academy a[hidden],.primer .academy section[hidden] {display:none}
+.primer .academy small {margin-top:6px}
+.primer .academy .preview {width:100%}
+.publication .paired .lead {line-height:1.52;margin:0 0 16px}
+.publication .paired h2 {margin:28px 0 8px}
+.publication .paired p:not(.lead) {font-size:clamp(16px,1.16vw,21px);line-height:1.65;margin:4px 0 14px}
+.publication .paired h1 {margin-bottom:16px;text-wrap:balance}
+.publication .paired summary,.tyre-guide summary {padding-block:12px;min-height:44px;font-weight:700;cursor:pointer}
+.lap-demo {margin-block:18px;background:var(--panel);padding:clamp(14px,2vw,28px);border:1px solid var(--edge);border-radius:14px}
+.publication .lap-demo h2 {margin:0 0 12px}
+.lap-knob:not([hidden]) {display:flex;align-items:center;gap:12px;margin:20px 0}
+.lap-knob label {flex:1;text-align:center;font-size:15px;font-weight:700;min-width:0}
+.lap-knob input {display:block;width:100%;height:32px;margin:0;accent-color:var(--learning)}
+.lap-knob button {font:600 24px Manrope,sans-serif;width:44px;height:44px;border-radius:10px;cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--edge)}
+.lap-knob button:disabled {opacity:.55}
+.pair-clock {display:flex;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap;border-top:1px solid var(--edge);font-size:16px}
+.pair-clock strong {margin-left:auto;font:500 18px Plex,monospace;color:var(--telemetry)}
+.pair-clock span {color:var(--dim);font-size:14px}
+.paired .lap-verdict {font-weight:700}
+.vehicle-title {row-gap:0}
+.vehicle-title h1 {letter-spacing:-.02em}
+#assembly .model-source {font-size:14px;color:var(--dim);margin-block:12px}
+#assembly .turntable {display:flex;flex-direction:column;background:radial-gradient(ellipse,#353e4a,#0f1218);border-radius:16px;overflow:hidden}
+#assembly #posterCar {background:none;max-height:min(54vh,660px);border-radius:0}
+#assembly #bootCar {position:static;transform:none;margin:0 auto 16px;background:#f2f4f7;color:#0b0d10;border:none;padding:11px 18px}
+#assembly .poses {gap:8px;flex-wrap:wrap}
+#assembly :is(select,button) {padding-inline:12px;font:600 15px Manrope,sans-serif}
+#assembly label {gap:8px;padding-inline:10px}
+#assembly summary {padding-block:12px;cursor:pointer}
+#assembly .car-frame {margin-block:12px}
+#compounds,.vehicle>.tyre-guide {border-top:1px solid var(--edge);padding-block:28px;margin:24px 0}
+.vehicle h2 {font-size:clamp(23px,2vw,36px);line-height:1.25;margin:24px 0 12px}
+.vehicle p {max-width:74ch;margin:8px 0 16px}
+.tyre-guide {container-type:inline-size}
+.tyre-guide .run {padding:16px 0;border-top:1px solid var(--edge)}
+.tyre-guide .run ul {list-style:none;margin:0;padding:0;font-size:15px}
+.rubber-SOFT {--compound:#ff665f}
+.rubber-MEDIUM {--compound:#ffd455}
+.rubber-HARD {--compound:#fff}
+.rubber-INTERMEDIATE {--compound:#56dc95}
+.rubber-WET {--compound:#60bafa}
+.tread {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:24px auto;gap:14px 4px;max-width:940px}
+.tread div {text-align:center;display:grid;justify-items:center;align-content:start;gap:5px;font-size:15px}
+.tread small {color:var(--dim);font-size:13px}
+.tread i {position:relative;width:clamp(44px,9cqw,88px);aspect-ratio:.72;border-radius:18%/11%;background:linear-gradient(90deg,#0b0d10,#393e46 20%,#22262c 52%,#343940 80%,#0b0d10);border-inline:4px solid var(--compound);box-shadow:0 3px 7px #0003}
+.tread i:after {content:"";position:absolute;inset:5px 8%;border-radius:8%}
+.tread .rubber-INTERMEDIATE i:after {background:repeating-linear-gradient(150deg,transparent 0 8px,#090b10 9px 12px)}
+.tread .rubber-WET i:after {background:repeating-linear-gradient(90deg,transparent 0 18%,#090b10 18% 26%),repeating-linear-gradient(40deg,transparent 0 6px,#090b10 6px 10px)}
+.stint-band {display:flex;gap:3px;margin:12px 0;border-radius:7px;background:#0b0d10;padding:4px}
+.stint-band i {border-radius:4px;background:var(--compound);color:#0b0d10;text-align:center;font:500 14px/32px Plex,monospace}
+.measure {display:flex;gap:12px;margin:20px 0;max-width:510px}
+.measure div {flex:1;display:grid;text-align:center;font-size:14px}
+.measure i {display:block;width:74.67%;margin:8px auto;height:30px;background:var(--engineering);border-radius:4px}
+.measure div+div i {width:100%}
+@container (max-width:610px) {
+  .tread {grid-template-columns:repeat(6,1fr)}
+  .tread div {grid-column:span 2}
+  .tread div:nth-child(n+4) {grid-column:span 3}
+}
+@media(max-width:999px) {
+  .pit-intro {grid-template-columns:1fr;gap:20px}
+  .publication .paired .lead {order:-1}
+  .publication .paired h1 {order:-2}
+  .paired .lesson-plate {margin:8px 0 4px}
+  .pit-intro .lead {max-width:56ch;margin-bottom:16px}
+}
+@media(max-width:599px){
+  .vehicle-title h1 {flex-basis:100%}
+  .vehicle-title a {padding-block:8px}
+  .primer .academy {grid-template-columns:1fr}
+  #assembly .poses {display:flex;width:100%;gap:4px}
+  #assembly .poses button {flex:1 auto;padding-inline:8px;font-size:14px}
+  .pair-clock span {order:3;flex-basis:100%}
+  .pair-clock {gap:2px 6px}
+  .pair-clock strong {font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .pit-model img {transition:transform .45s ease}
+  .pit-model:hover img,.pit-model:focus-visible img {transform:scale(1.04)}
+  .paired:is([data-topic="first-race"],[data-topic="timing"],[data-topic="strategy"],[data-topic="tyres"]) .lesson-plate svg rect:not(:first-child),.stint-band i {animation:draw-run .68s ease-out;transform-box:fill-box;transform-origin:left}
+  @keyframes draw-run {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .pair-clock strong.flash {animation:lap-flash .32s ease-out}
+  .tyre-choices ~ .tyres small {animation:lap-flash .23s ease-out}
+  @keyframes lap-flash {from{transform:translateY(4px);opacity:.4}to{transform:none;opacity:1}}
+}

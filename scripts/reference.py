@@ -6,6 +6,11 @@ import json
 import re
 from hashlib import sha256
 
+if __package__:
+    from .trackside import lap_demo, tyre_guide
+else:
+    from trackside import lap_demo, tyre_guide
+
 HOST = "https://vivekp088.github.io/f1-race-intelligence/"
 GROUPS = {
     "explore.html": [
@@ -267,15 +272,15 @@ def build(out, data):
 <h2>Timing and classification</h2><p><a href="https://openf1.org/docs/">OpenF1</a> supplies session timing, laps, stints and sampled car data. The browser matches saved coverage by session ID. A gap in the feed does not mean a car stopped. Replay interpolates between recorded timings.</p>
 <p>Classifications and grids adapt <a href="https://github.com/f1db/f1db">F1DB v2026.23.0</a>. Circuit outlines adapt <a href="https://github.com/f1db/f1-circuits-svg">Roy Jules’ circuit vectors</a>. Both use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 <h2>Schedule and engineering</h2><p>The <a href="https://www.formula1.com/en/racing/2027">published calendar</a> uses local circuit times converted to UTC and checked at build time. Check the organizer before travelling. Each article links to the rules and source data it uses.</p>
-<h2>Software and artwork</h2><p>See the <a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE">project license</a>, <a href="assets/evolution/LICENSES.txt">font notices</a> and <a href="https://github.com/Vivekp088/f1-race-intelligence">repository</a> for source code and dependencies. Third-party rights remain with their owners. The car diagram and assembly model are independent teaching illustrations.</p>"""
+<h2>Software and artwork</h2><p>See the <a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE">project license</a>, <a href="assets/evolution/LICENSES.txt">font and model credits</a> and <a href="https://github.com/Vivekp088/f1-race-intelligence">repository</a> for source code and dependencies. Third-party rights remain with their owners. The 2025 McLaren MCL39 model by shunqi was adapted by LibreCorsa and Race Intelligence with a steering wheel by DeX (CC BY 4.0).</p>"""
         + credits
         + "</article>",
     )
     library(out, articles, topics, terms, sources, publish)
     assembly = (out / "assets/evolution/assembly.html").read_text(encoding="utf-8")
     assembly = assembly.replace("../../assets/", "../assets/").replace('href="../power/', 'href="../learn/power/').replace('href="../telemetry/', 'href="../learn/telemetry/')
-    publish("car/index.html", "3D car atlas", '<div class="vehicle">' + assembly + "</div>",
-            desc="Explore the car in five views, isolate eleven systems and compare the 2026 tyre compounds.")
+    publish("car/index.html", "3D car atlas", '<div class="vehicle">' + assembly + tyre_guide(out, "../") + "</div>",
+            desc="Explore the 2025 McLaren MCL39 in five views, isolate eleven systems and compare the 2026 tyre compounds.")
     sitemap = out / "sitemap.xml"
     xml = sitemap.read_text(encoding="utf-8")
     extra = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls if u not in xml)
@@ -308,13 +313,18 @@ def library(out, articles, topics, terms, sources, publish):
         if slug == "car":
             content += '<p id="assembly"><a class="go" href="../../car/">Open the 3D car atlas →</a></p>'
 
-        for heading, *paras in a["sections"]:
+        if slug == "tyres":
+            content += '<p><a href="../../car/#compounds">Try the C1–C5 tyre selector</a></p>' + tyre_guide(out, "../../")
+        for index, (heading, *paras) in enumerate(a["sections"]):
+            if slug == "first-race" and index == 1:
+                content += lap_demo(out)
             content += f"<h2>{esc(heading)}</h2>" + "".join("<p>" + esc(x) + "</p>" for x in paras)
         race = a["race"]
         drivers, start, end = sessions[race]
         if slug == "teams":
             drivers = "NOR,PIA"
         plate = diagram(slug)
+        content = content.replace('class="reader paired"', f'class="reader paired" data-topic="{esc(slug)}"')
         content = content.replace('<div class="story">', plate + '<div class="story">', 1)
         if slug == "strategy":
             content += '<p><a href="../../car/#compounds">Compare C1–C5 tyre nominations</a></p>'
@@ -377,7 +387,7 @@ def library(out, articles, topics, terms, sources, publish):
         content += (
             "<details><summary>References and coverage</summary><ul>"
             + "".join(f'<li><a href="{sources[key][1]}">{esc(sources[key][0])}</a></li>' for key in a["sources"])
-            + f"</ul><p>Reviewed 24 December 2026. Check the event’s applicable rules and amendments.</p></details></div></article>"
+            + f"</ul><p>Reviewed 26 December 2026. Check the event’s applicable rules and amendments.</p></details></div></article>"
         )
         publish(f"learn/{slug}/index.html", title, content, desc=lead)
         keywords = " ".join(" ".join(block) for block in a["sections"])
@@ -386,10 +396,15 @@ def library(out, articles, topics, terms, sources, publish):
         groups.setdefault(a["group"], []).append(
             card.replace("<b>", preview + f"<small>{esc(a['group'])}</small><b>", 1).replace("<span></span>", "")
         )
-    head = browse(
-        "F1 Explained",
-        '<p class="lead">From the first lap to the engineering behind a pit call.</p><nav class="topicLinks"><a href="../car/">Car atlas</a><a href="first-race/">Start here</a><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>',
-    )
+    head = """<section class="reading primer">
+<div class="pit-intro"><div><h1>F1 Explained</h1>
+<p class="lead">Pick one driver. Follow their lap times, watch their tyres and see why a pit stop can win a race.</p>
+<a class="go" href="first-race/">Watch your first race</a></div>
+<a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Papaya and black McLaren racing car">
+<span>Explore the 2025 McLaren MCL39 in 3D →</span></a></div>
+<div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tyres, brakes or pit stops"></label>
+<nav class="topicLinks" aria-label="Reference tools"><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
+</div><span id="matches" role="status"></span>"""
     entries = "".join(
         f"<section><h2>{esc(group)}</h2>" + "".join(cards) + "</section>" for group, cards in groups.items()
     )

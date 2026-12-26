@@ -442,3 +442,7 @@ body:has(#broadcast) #broadcast a {
 @media (scripting:none) and (max-width:1160px) {
   #ri-top #site-nav {width:100%;order:3}
 }
+/* Preserve editorial contrast when historical dashboards supply legacy tokens. */
+:root[data-theme="light"] #ri-top a[aria-current] {color:#ab1714}
+:root[data-theme="light"] body :is(#history-round-label,#history-comparison-context,.notice>span,label[for="recent-select"],.toggle-inline,.demo-footnote) {color:#434955}
+:root[data-theme="light"] body:has(#recent-select) code {background:#e6eaf0;color:#242a35;padding:2px 4px;border-radius:4px}

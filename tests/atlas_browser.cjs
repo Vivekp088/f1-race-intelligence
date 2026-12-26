@@ -48,6 +48,7 @@ const base = "http://127.0.0.1:8927/";
       await p.goto(base + "learn/car/#assembly");
       await p.waitForURL("**/car/#assembly");
       assert(!assets.some((url) => url.includes("three.module")));
+      assert.equal(await p.innerText("#assembly h1"), "2025 McLaren MCL39");
       assert.equal(await p.locator("#assembly details").count(), 11);
       if (width === 390) await p.tap("#posterCar");
       else if (width < 769) await p.tap("#bootCar");

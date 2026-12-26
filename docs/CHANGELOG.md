@@ -4,6 +4,11 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Follow Verstappen and Norris through all 53 laps of the 2025 Japanese Grand Prix. Open any lap in Replay with both drivers selected.
+- Read dry and wet sidewall colours, compare recorded stints and explore the dimensions of 2026 slick tyres.
+- Inspect a licensed reconstruction of the 2025 McLaren MCL39 in the car atlas. The internal systems remain illustrative.
+- Improve spacing across the learning pages and light-theme contrast in the race tools.
+
 - Reserve space for privacy choices before the dashboard header appears. Replay links stay below the opening view as timing files load.
 
 - Telemetry Replay and Circuit 3D now share speed, gear, throttle, brake and sector instruments. Suzuka 2025 lap 24 adds two offline traces, including DRS and RPM. [Reading the instruments](season-browser.md#reading-the-driver-instruments)

@@ -60,8 +60,7 @@ export async function bodywork() {
       const color = new T.Color().fromArray(
         src.pbrMetallicRoughness.baseColorFactor || [1, 1, 1],
       );
-      if (name.includes("primary")) color.setHex(0xea221c);
-      if (name.includes("accent")) color.setHex(0x252831);
+
       const mat = new T.MeshStandardMaterial({
         color,
         side: T.DoubleSide,
@@ -73,38 +72,34 @@ export async function bodywork() {
       let key = "cell",
         axis = [0, 0, 0],
         cover = false;
-      if (n.name.startsWith("wheel_")) {
-        key = name === "brake_duct" ? "brakes" : "rubber";
-        axis = [
-          0,
-          0,
-          (n.name.includes("L_") ? 1 : -1) * (key === "rubber" ? 0.76 : 0.34),
-        ];
-      } else if (n.name.includes("wing") || n.name.includes("flap")) {
+      const wheel = /^WHEEL_([LR])[FR]_/.exec(n.name);
+      if (wheel) {
+        key = "rubber";
+        axis = [0, 0, wheel[1] === "L" ? 0.76 : -0.76];
+      } else if (n.name.startsWith("SUSP_")) {
+        key = "arms";
+        axis = [0, 0, n.name.endsWith("LF") ? 0.32 : -0.32];
+      } else if (n.name === "WING_REAR_DRS") {
         key = "aero";
-        axis = n.name.includes("front")
-          ? [-0.8, 0.08, 0]
-          : [0.68, n.name.includes("flap") ? 0.76 : 0.42, 0];
-      } else if (n.name.includes("steering")) {
+        axis = [0.58, 0.78, 0];
+      } else if (n.name === "HALO_PILLAR") {
+        key = "safety";
+        axis = [0, 0.66, 0];
+      } else if (n.name === "COCKPIT_DETAIL" || name === "int_cockpit") {
+        axis = [0, 0.12, 0];
+      } else if (n.name !== "BODY" || name === "ext_clearled_security") {
         key = "electronics";
         axis = [-0.12, 0.54, 0];
-      } else if (name.includes("paint")) {
-        key = "aero";
-        cover = true;
-        axis = [0, 0.95, 0];
-      } else if (name.includes("titanium")) {
-        key = "safety";
-        axis = [0, 0.65, 0];
-      } else if (name.includes("plank")) {
-        key = "aero";
-        axis = [0, -0.42, 0];
       } else if (name.includes("exhaust")) {
         key = "engine";
         axis = [0, 0.26, 0];
       } else if (name.includes("carbon")) {
-        key = "cell";
         cover = true;
         axis = [0, -0.41, 0];
+      } else {
+        key = "aero";
+        cover = true;
+        axis = [0, 0.95, 0];
       }
       m.userData = {
         key,

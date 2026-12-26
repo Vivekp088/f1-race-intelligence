@@ -103,10 +103,10 @@ function build(root) {
       [1.8, 0.36, s * 0.8],
       0.027,
     );
-    for (const x of [-1.8, 1.8]) {
+    for (const x of [-1.784217, 1.784217]) {
       const front = x < 0,
         w = front ? 0.3 : 0.39,
-        z = s * (1 - w / 2),
+        z = s * (front ? 0.789105 : 0.80055),
         axle = [0, 0, s * 0.56],
         mount = [0, 0, s * 0.21],
         brakes = [0, 0, s * 0.31];
