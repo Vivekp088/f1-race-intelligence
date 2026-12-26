@@ -40,6 +40,35 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       await p.addInitScript(() =>
         localStorage.setItem("vp-analytics-consent-portfolio-v3", "yes"),
       );
+      // The dashboard used to move down by a full row after its scripts loaded.
+      for (const routeName of ["replay.html", "studio.html", "app/"]) {
+        let resume;
+        const pending = new Promise(resolve => { resume = resolve; });
+        const delayShell = async route => {
+          await pending;
+          await route.fallback();
+        };
+        const shell = "**/evolution/shell.js*";
+        await p.route(shell, delayShell);
+        const header = p.locator("#ri-top");
+        let initial;
+        try {
+          await p.goto(base + routeName, { waitUntil: "commit" });
+          await header.waitFor({ state: "attached" });
+          initial = await header.evaluate(el => {
+            const host = document.querySelector("#vp-privacy-host");
+            if (document.readyState === "complete" || !host || host.getBoundingClientRect().bottom > el.getBoundingClientRect().top) return -1;
+            return el.getBoundingClientRect().top;
+          });
+        } finally {
+          resume();
+        }
+        await p.waitForLoadState("load");
+        await p.unroute(shell, delayShell);
+        assert(initial >= 44, routeName + " must reserve the first-visit row");
+        assert.equal(await header.evaluate(el => el.getBoundingClientRect().top), initial);
+        assert.equal(hits.length, 0);
+      }
       // Delay a deferred script. The first-visit panel must precede the masthead
       // even before DOMContentLoaded, with the skip link still first.
       let release;

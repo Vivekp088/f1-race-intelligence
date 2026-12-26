@@ -123,6 +123,10 @@ def install(out):
         if path == "learn/car/index.html":
             title = "How the car works"
         bar = header(path, title, root)
+        # Legacy tools lack the editorial template's early consent slot.
+        # Mount after the skip link, before browsers can paint the masthead.
+        if "<!--privacy-slot-->" not in html:
+            bar = "<!--privacy-slot-->" + bar
         old = re.search(r"<header\b.*?</header>", html, re.S)
         if old:
             controls = ""

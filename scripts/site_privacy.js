@@ -80,7 +80,7 @@
     function render(focus = false, minimized = false) {
       const known = choice === "yes" || choice === "no";
       if (!host.isConnected) {
-        const skip = document.querySelector("body > .skip-link, body > .jumpContent");
+        const skip = document.querySelector("body > .skip-link, body > .jumpContent, body > a.skip");
         if (known) { host.dataset.footer = "true"; document.body.append(host); }
         else if (skip) skip.after(host);
         else document.body.prepend(host);

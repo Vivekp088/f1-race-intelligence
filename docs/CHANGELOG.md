@@ -4,6 +4,8 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Reserve space for privacy choices before the dashboard header appears. Replay links stay below the opening view as timing files load.
+
 - Telemetry Replay and Circuit 3D now share speed, gear, throttle, brake and sector instruments. Suzuka 2025 lap 24 adds two offline traces, including DRS and RPM. [Reading the instruments](season-browser.md#reading-the-driver-instruments)
 
 - The car atlas has its own page with one active display and a 2026 tyre compound guide. Older assembly links redirect with their query and component.
