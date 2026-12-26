@@ -100,7 +100,6 @@
       (s) => s.driver_number === num && s.lap_start <= n && s.lap_end >= n,
     )?.compound || "—";
 
-  const geoCache = new Map();
   function circuitGeography(node, point) {
     const [lon, lat] = point;
     const format = (v, positive, negative) => Math.abs(v).toFixed(4) + "° " + (v < 0 ? negative : positive);
@@ -111,11 +110,7 @@
       caption.textContent = label; caption.style.display = "block"; data.textContent = value; box.append(caption,data); node.append(box); return data;
     }
     field("Latitude", format(lat,"N","S")); field("Longitude",format(lon,"E","W"));
-    const altitude = field("Altitude (above sea level)", "Loading…");
-    const source = document.createElement("small"); source.textContent = "Ground elevation at reference coordinate · Open-Meteo (not track surface)"; node.append(source);
-    const key = lat + "," + lon;
-    if (!geoCache.has(key)) geoCache.set(key, fetch("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{const h=r.elevation?.[0];if(!Number.isFinite(h))throw Error();return h;}).catch(()=>{geoCache.delete(key);return null;}));
-    geoCache.get(key).then(h=>{if(altitude.isConnected) altitude.textContent=h===null?"Unavailable":Math.round(h)+" m · "+Math.round(h*3.28084).toLocaleString()+" ft";});
+
   }
   const stop = () => {
     dispose();
@@ -1595,6 +1590,7 @@
           (initial && query.has("session") ? race.year : 2027),
       ) +
       select("stopTour", "Grand Prix", []) +
+      select("tourSpeed","Camera",[["1250","Normal"],["2250","Gentle"],["650","Fast"]],"1250") +
       button("back", "← Previous") +
       button("forth", "Next →") +
       button("tourPlay", "Play tour") +
@@ -1782,7 +1778,7 @@
           ? "<p>" + link("director", "Replay the race") + "</p>"
           : '<p><a href="https://open-meteo.com/">Weather by Open-Meteo</a></p>');
       const geography = document.createElement("div");
-      $("descend").before(geography);
+      geography.className="venue-pin"; $("descend").before(geography);
       const venue=document.createElement("p");
       const region=new Intl.DisplayNames(["en"],{type:"region"}).of(places[i][2].toUpperCase());
       venue.textContent=region;
@@ -1875,6 +1871,7 @@
           .finally(() => clearTimeout(timeout));
       }
       const nav = document.createElement("div"); nav.className="call"; nav.style.cssText="font-variant-numeric:tabular-nums;letter-spacing:.08em;line-height:1.8"; geography.before(nav);
+      const duration=Number($("tourSpeed").value);
       const from = center || last || pt,
         mid = geoInterpolate(from, pt),
         start = performance.now();
@@ -1965,6 +1962,7 @@
           ctx.fill();
         });
         dial.render(center);
+        dial.journey(center,pt,name(i),mid,u);
         if(geoDistance(center,pt)>Math.PI/2)return;
         ctx.beginPath();
         ctx.arc(...proj(pt), 13, 0, 7);
@@ -1975,7 +1973,7 @@
         ctx.stroke();
       };
       function animate(now) {
-        const u = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / 1250));
+        const u = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / duration));
         draw(u * u * (3 - 2 * u));
         if (u < 1) raf = requestAnimationFrame(animate);
       }

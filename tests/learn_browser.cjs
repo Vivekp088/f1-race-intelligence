@@ -205,6 +205,19 @@ const course = require("../site/learn/course.json");
           ),
         ),
       );
+      if (width === 390) {
+        await page.goto(base + "learn/engineer/#tunnel");
+        assert.equal(await page.locator(".wind-budget tbody tr").count(), 11);
+        await page.goto(base + "learn/strategy/#simulation");
+        const result = page.locator(".pit-math output");
+        assert.match(await result.innerText(), /0.3 s ahead/);
+        const traffic = page.locator(".pit-math input").last();
+        await traffic.press("End");
+        assert.match(await result.innerText(), /4.3 s behind/);
+        await traffic.press("Home");
+        for (let step = 0; step < 7; step++) await traffic.press("ArrowRight");
+        assert.match(await result.innerText(), /level at pit exit/);
+      }
       assert.deepEqual(errors, []);
       console.log(engine, width, "passed");
       await page.close();

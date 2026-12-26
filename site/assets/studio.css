@@ -16,7 +16,7 @@ body {
 header,
 .bar,
 .controls,
-nav,
+#tabs,
 .stats {
   display: flex;
   align-items: center;
@@ -146,7 +146,7 @@ button[aria-pressed="true"],
   color: #fff;
   border-color: #e43728;
 }
-nav {
+#tabs {
   margin-top: 22px;
   gap: 4px;
   padding: 6px;
@@ -154,7 +154,7 @@ nav {
   border: 1px solid #242428;
   border-radius: 10px;
 }
-nav button {
+#tabs button {
   min-width: max-content;
   flex: auto;
   background: transparent;
@@ -495,7 +495,7 @@ select:focus-visible {
   header .brand {
     width: auto;
   }
-  nav {
+  #tabs {
     position: fixed;
     bottom: 0;
     left: 0;
@@ -539,7 +539,7 @@ select:focus-visible {
 }
 @media print {
   header,
-  nav,
+  #tabs,
   button,
   footer,
   .bar label,
@@ -582,10 +582,10 @@ select:disabled {
   overflow-wrap: anywhere;
 }
 @media (max-width: 900px) {
-  nav button {
+  #tabs button {
     flex: 0 0 auto;
   }
-  nav {
+  #tabs {
     scrollbar-width: thin;
   }
   .brand {
@@ -763,3 +763,12 @@ select:disabled {
 .duel th:first-child{text-align:left}
 @media(max-width:1024px){.duel .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.duel .pair{grid-template-columns:1fr}.duel table{font-size:.8rem}.duel .stats b{font-size:1rem}}
+
+.tour .screen {align-content:start;grid-template-columns:minmax(0,1fr);padding-top:16px}
+.tour .screen #globe {width:min(100%,62svh);height:auto;max-height:none;aspect-ratio:1}
+.tour .earth-controls {margin-top:20px}
+#arrival .venue-pin {margin-top:24px;padding-top:18px;border-top:1px solid var(--edge)}
+.tour #arrival {justify-content:flex-start}
+.tour #arrival h2 {margin-block:14px}
+.tour #arrival p {margin:8px 0}
+@media(min-width:980px){.split.tour {grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr)}.tourbar {gap:14px;margin-bottom:20px}}

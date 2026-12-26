@@ -25,7 +25,7 @@
     timer,
     follow = true,
     visible = [];
-  function draw() {
+  function draw(flight, progress=1) {
     globe.rotate([-center[0], -center[1]]);
     ctx.clearRect(0, 0, 540, 540);
     function layer(shape, fill, stroke, width) {
@@ -74,7 +74,17 @@
       }
     });
     instrument.render(center);
+    if(index>=0) instrument.journey(center,places[index],races[index].venue,flight,progress);
   }
+  const codes = JSON.parse($("locations").textContent);
+  const flag = document.createElement("img");
+  flag.alt="";flag.width=32;flag.height=24;flag.style.cssText="vertical-align:middle;margin-right:10px";
+  let flags;
+  function setFlag(){
+    const url=flags?.[codes[index]?.[2]];
+    if(url){flag.src=url;$("place").prepend(flag)}
+  }
+  fetch("assets/flags.json").then(r=>r.json()).then(data=>{flags=data;setFlag()}).catch(()=>{});
   const pick = $("stop");
   races.forEach((race, i) =>
     pick.add(
@@ -82,7 +92,6 @@
     ),
   );
 
-  const geoCache = new Map();
   function circuitGeography(node, point) {
     const [lon, lat] = point;
     const format = (v, positive, negative) => Math.abs(v).toFixed(4) + "° " + (v < 0 ? negative : positive);
@@ -93,11 +102,7 @@
       caption.textContent = label; caption.style.display = "block"; data.textContent = value; box.append(caption,data); node.append(box); return data;
     }
     field("Latitude", format(lat,"N","S")); field("Longitude",format(lon,"E","W"));
-    const altitude = field("Altitude (above sea level)", "Loading…");
-    const source = document.createElement("small"); source.textContent = "Terrain estimate · Open-Meteo"; node.append(source);
-    const key = lat + "," + lon;
-    if (!geoCache.has(key)) geoCache.set(key, fetch("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{const h=r.elevation?.[0];if(!Number.isFinite(h))throw Error();return h;}).catch(()=>{geoCache.delete(key);return null;}));
-    geoCache.get(key).then(h=>{if(altitude.isConnected) altitude.textContent=h===null?"Unavailable":Math.round(h)+" m · "+Math.round(h*3.28084).toLocaleString()+" ft";});
+
   }
   function show(i) {
     index = (i + races.length) % races.length;
@@ -113,7 +118,7 @@
         ).toLocaleString() +
         " km great-circle distance"
       : "Season opener";
-    $("place").textContent = r.venue;
+    $("place").textContent = r.venue; setFlag();
     if ($("worldTour")) $("worldTour").href="studio.html?view=globe&seasonTour=2027&stopTour="+index;
     let geography = $("atlasGeography");
     if (!geography) { geography = document.createElement("div"); geography.id = "atlasGeography"; $("country").parentElement.after(geography); }
@@ -166,7 +171,7 @@
         ? 1
         : Math.min(1, Math.max(0, (now - start) / Number(motion.value)));
       center = travel(t * t * (3 - 2 * t));
-      draw();
+      draw(travel,t*t*(3-2*t));
       if (t < 1) frame = requestAnimationFrame(move);
     }
     move(start);

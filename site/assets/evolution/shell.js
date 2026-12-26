@@ -58,6 +58,13 @@
     [...menu.querySelectorAll("a")].map((a) => [a.href, a.textContent]),
   );
   const base = new URL("../../", document.currentScript.src);
+  for (const [path,name] of [
+    ["learn/engineer/#tunnel","Wind tunnel and CFD allowances"],
+    ["learn/history/#eras","Winning cars • W07 W11 RB19 MCL39 W17"],
+    ["learn/telemetry/#data-link","Sensor data from car to pit wall"],
+    ["learn/strategy/#simulation","Pit window simulation"],
+    ["car/#components","Car anatomy and components"]
+  ]) pages.set(new URL(path,base).href,name);
   let loaded = false;
   function filter() {
     const words = find.value.trim().toLowerCase().split(/\s+/);

@@ -7,8 +7,10 @@ import re
 from hashlib import sha256
 
 if __package__:
+    from .anatomy import anatomy, field_notes
     from .trackside import lap_demo, tyre_guide
 else:
+    from anatomy import anatomy, field_notes
     from trackside import lap_demo, tyre_guide
 
 HOST = "https://vivekp088.github.io/f1-race-intelligence/"
@@ -279,8 +281,8 @@ def build(out, data):
     library(out, articles, topics, terms, sources, publish)
     assembly = (out / "assets/evolution/assembly.html").read_text(encoding="utf-8")
     assembly = assembly.replace("../../assets/", "../assets/").replace('href="../power/', 'href="../learn/power/').replace('href="../telemetry/', 'href="../learn/telemetry/')
-    publish("car/index.html", "3D car atlas", '<div class="vehicle">' + assembly + tyre_guide(out, "../") + "</div>",
-            desc="Explore the 2025 McLaren MCL39 in five views, isolate eleven systems and compare the 2026 tyre compounds.")
+    publish("car/index.html", "3D car atlas", '<div class="vehicle">' + anatomy(assembly) + tyre_guide(out, "../") + "</div>",
+            desc="Compare five seasons, isolate eleven systems and explore the wind tunnel and the 2026 tire compounds.")
     sitemap = out / "sitemap.xml"
     xml = sitemap.read_text(encoding="utf-8")
     extra = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls if u not in xml)
@@ -319,6 +321,7 @@ def library(out, articles, topics, terms, sources, publish):
             if slug == "first-race" and index == 1:
                 content += lap_demo(out)
             content += f"<h2>{esc(heading)}</h2>" + "".join("<p>" + esc(x) + "</p>" for x in paras)
+        content += field_notes(slug)
         race = a["race"]
         drivers, start, end = sessions[race]
         if slug == "teams":
@@ -391,6 +394,7 @@ def library(out, articles, topics, terms, sources, publish):
         )
         publish(f"learn/{slug}/index.html", title, content, desc=lead)
         keywords = " ".join(" ".join(block) for block in a["sections"])
+        keywords += " " + {"engineer":"aerodynamic testing wind tunnel FIA CFD occupancy", "history":"W07 W11 RB19 MCL39 W17 rule changes hybrid 2016 2020 2023 2025 2026", "telemetry":"sensors telemetry radio electronics", "strategy":"simulation box traffic pit wall"}.get(slug,"")
         card = entry(title, "", slug + "/", keywords + " " + lead + " " + a["group"])
         preview = f'<div class="preview" aria-hidden="true">{plate}</div>'
         groups.setdefault(a["group"], []).append(
@@ -401,7 +405,8 @@ def library(out, articles, topics, terms, sources, publish):
 <p class="lead">Pick one driver. Follow their lap times, watch their tyres and see why a pit stop can win a race.</p>
 <a class="go" href="first-race/">Watch your first race</a></div>
 <a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Papaya and black McLaren racing car">
-<span>Explore the 2025 McLaren MCL39 in 3D →</span></a></div>
+<span>Explore five generations of F1 cars →</span></a></div>
+<nav class="lab-links" aria-label="Engineering features"><a href="history/#eras">Winning cars</a><a href="engineer/#tunnel">Wind tunnel</a><a href="telemetry/#data-link">Car to pit wall</a><a href="strategy/#simulation">Strategy simulator</a></nav>
 <div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tyres, brakes or pit stops"></label>
 <nav class="topicLinks" aria-label="Reference tools"><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
 </div><span id="matches" role="status"></span>"""
