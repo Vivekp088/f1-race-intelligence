@@ -371,13 +371,24 @@ export async function mount(year = 2025) {
     if (spread !== target || destination) redraw();
   }
 
+  const signal = new AbortController(),
+    opts = { signal: signal.signal };
+  const study = el("study");
+  const guideLinks = new Map([
+    ["aero", "#aero"], ["engine", "#engine"], ["arms", "#arms"],
+    ["brakes", "#brakes"], ["rubber", "#rubber"], ["energy", "#energy"],
+    ["cell", "#cell"], ["electronics", "#electronics"], ["cooling", "#cooling"],
+    ["drive", "#drive"], ["safety", "#safety"],
+  ]);
+  study.addEventListener("click", () => {
+    const link = guideLinks.get(select.value);
+    if (link) el(link.slice(1)).open = true;
+  }, opts);
   function update() {
-    const study=el("study");
-    study.hidden=!select.value;
-    if(select.value){
-      study.href="#"+select.value;
-      study.onclick=()=>{el(select.value).open=true};
-    }
+    const link = guideLinks.get(select.value);
+    study.hidden = !link;
+    if (link) study.href = link;
+    else study.removeAttribute("href");
     el("dimension").hidden=year!==2025||mode.value!=="blueprint";
     if (!select.value) isolate.checked = false;
     help.textContent = select.value
@@ -398,8 +409,6 @@ export async function mount(year = 2025) {
       visible = e.isIntersecting;
       redraw();
     });
-  const signal = new AbortController(),
-    opts = { signal: signal.signal };
   panel.addEventListener("change", e => {
     if (e.target === mode || e.target === select) e.target.dispatchEvent(new Event("input", {bubbles:true}));
   }, opts);

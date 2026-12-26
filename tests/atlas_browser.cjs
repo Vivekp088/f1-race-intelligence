@@ -113,8 +113,14 @@ const base = "http://127.0.0.1:8927/";
         await p.selectOption("#pickPart", { index: i });
         await p.check("#isolate");
         assert((await p.innerText("#inspectPart")).length > 100);
+        const fragment = "#" + await p.inputValue("#pickPart");
+        assert.equal(await p.getAttribute("#study", "href"), fragment);
+        assert.equal(await p.locator(fragment + " .component-study svg").count(), 1);
       }
+      await p.click("#study");
+      assert(await p.isVisible("#safety .component-study"));
       await p.click("#homeCar");
+      assert.equal(await p.getAttribute("#study", "href"), null);
       await p.focus("#spread");
       await p.keyboard.press("End");
       await p.waitForTimeout(width === 1280 ? 1200 : 160);
