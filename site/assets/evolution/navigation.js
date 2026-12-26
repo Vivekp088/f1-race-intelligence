@@ -235,6 +235,20 @@
   if (boot) {
     boot.hidden = false;
     const preview = document.getElementById("posterCar");
+    const year = Number(new URLSearchParams(location.search).get("car"));
+    const entries = [...document.querySelectorAll("#garage a[data-year]")];
+    const chosen = entries.find(a=>Number(a.dataset.year)===year) || entries.find(a=>a.dataset.year==="2025");
+    const current = Number(chosen.dataset.year);
+    chosen.setAttribute("aria-current","page");
+    const facts = document.getElementById("eraFacts");
+    facts.textContent=chosen.dataset.description;
+    if(current!==2025) {
+      document.querySelector(".vehicle-title h1").textContent=chosen.dataset.title;
+      document.getElementById("mclInfo").hidden=true;
+      preview.src=chosen.dataset.poster;
+      preview.alt=chosen.dataset.title+" · independent schematic";
+      facts.append(" Original 3D study of the era. Proportions and internal parts are illustrative.");
+    }
     preview.style.cursor = "pointer";
     preview.addEventListener("click", () => { if (!boot.hidden) boot.click(); });
     boot.onclick = async () => {
@@ -243,7 +257,11 @@
       status.textContent = "Loading the assembly…";
       try {
         const { mount } = await import(moduleUrl);
-        await mount();
+        await mount(current);
+        if(new URLSearchParams(location.search).get("view")==="tunnel"){
+          const select=document.getElementById("carView");
+          select.value="tunnel";select.dispatchEvent(new Event("input",{bubbles:true}));
+        }
         boot.hidden = true;
         status.textContent = "";
         const canvas = document.getElementById("machine");
@@ -258,5 +276,26 @@
           "The 3D view needs WebGL 2 and local model files. All eleven system guides are available below.";
       }
     };
+    if(year===current) boot.click();
+  }
+}
+
+{
+  const pit=document.querySelector(".pit-math");
+  if(pit){
+    const ranges=[...pit.querySelectorAll("input")];
+    const labels=ranges.map(r=>r.parentElement.appendChild(document.createElement("strong")));
+    function calculate(){
+      const [gap,gain,cost]=ranges.map((r,i)=>{
+        labels[i].textContent=r.valueAsNumber.toFixed(1)+" s";
+        return Math.round(r.valueAsNumber*10);
+      });
+      const lead=gain-gap-cost;
+      pit.querySelector("output").textContent=[gain,gap,cost].map(v=>(v/10).toFixed(1)).join(" − ")+" = "+
+        (lead===0?"level at pit exit":(Math.abs(lead)/10).toFixed(1)+" s "+(lead>0?"ahead":"behind"));
+    }
+    pit.addEventListener("input",calculate);
+    pit.addEventListener("submit",e=>e.preventDefault());
+    calculate();
   }
 }

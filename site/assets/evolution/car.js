@@ -1,4 +1,5 @@
 // Licensed exterior and independent illustrative internal systems.
+import { heritage, tunnel } from "./heritage.js";
 import { bodywork, annotate } from "./bodywork.js";
 import * as T from "../three.module.min.js";
 
@@ -207,8 +208,8 @@ function build(root) {
   return chunks;
 }
 
-export async function mount() {
-  const outer = await bodywork();
+export async function mount(year = 2025) {
+  const outer = year === 2025 ? await bodywork() : heritage(year);
   const el = (id) => document.getElementById(id);
   const canvas = el("machine"),
     panel = el("benchCar"),
@@ -233,8 +234,20 @@ export async function mount() {
   const rim = new T.DirectionalLight(0x85c4ff, 2);
   rim.position.set(4, 3, -4);
   scene.add(rim);
+  const flow = tunnel();
+  flow.visible = false;
+  scene.add(flow);
   root.add(...outer);
-  const parts = [...outer, ...build(root)],
+  const inner = build(root);
+  if(year!==2025) {
+    const axle={2016:1.71,2020:1.84,2023:1.79,2026:1.69}[year];
+    for (const m of inner) {
+      const scale=new T.Vector3(axle/1.784217,year<=2020?.92:1,year===2016?.90:year===2026?.95:1);
+      m.userData.home.multiply(scale);
+      if(m.userData.key==="arms") {root.remove(m);m.geometry.dispose();m.material.dispose()}
+    }
+  }
+  const parts = [...outer, ...inner.filter(m=>m.parent)],
     ray = new T.Raycaster();
   let az = 0.935,
     elevation = 0.44,
@@ -253,6 +266,7 @@ export async function mount() {
 
   for (const item of el("assembly").querySelectorAll("details"))
     select.add(new Option(item.querySelector("summary").textContent, item.id));
+  let windEnd = 0;
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
   function redraw() {
     if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw);
@@ -260,6 +274,19 @@ export async function mount() {
   function draw() {
     raf = 0;
     if (!visible || document.hidden || panel.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
+    flow.visible=mode.value==="tunnel" && !isolate.checked;
+    el("windNote").hidden = !flow.visible;
+    const remaining = windEnd - performance.now();
+    if (flow.visible && !reduced.matches && remaining > 0) {
+      for (const line of flow.children) {
+        if (!line.isLine) continue;
+        const distances = line.geometry.getAttribute("lineDistance");
+        for (let i = 0; i < distances.count; i++)
+          distances.array[i] = line.userData.base[i] + remaining * 0.0008;
+        distances.needsUpdate = true;
+      }
+      redraw();
+    }
     const blue = mode.value === "blueprint";
     const systems = mode.value === "systems";
     if (destination) {
@@ -324,15 +351,34 @@ export async function mount() {
       if (blue) m.material.emissiveIntensity = 1.6;
       else m.material.emissiveIntensity = 1;
     }
+    // Fit an isolated assembly in world space, including exploded offsets.
+    if (isolate.checked) {
+      const bounds=new T.Box3();
+      for(const mesh of parts) if(mesh.visible)bounds.expandByObject(mesh);
+      if (!bounds.isEmpty()) {
+        const sphere=bounds.getBoundingSphere(new T.Sphere());
+        const limit=Math.max(.19,sphere.radius)*1.12/Math.min(1,a)*100/zoom.valueAsNumber;
+        camera.position.add(sphere.center).sub(new T.Vector3(0,.4,0));
+        camera.lookAt(sphere.center);
+        Object.assign(camera,{left:-limit*a,right:limit*a,top:limit,bottom:-limit});
+        camera.updateProjectionMatrix();
+      }
+    }
     renderer.render(scene, camera);
     overlay.toggleAttribute("hidden", !blue);
-    el("dimension").hidden = !blue;
+    el("dimension").hidden = !blue || year!==2025;
     if (blue) annotate(overlay, parts, camera, select.value);
     if (spread !== target || destination) redraw();
   }
 
   function update() {
-    isolate.disabled = !select.value;
+    const study=el("study");
+    study.hidden=!select.value;
+    if(select.value){
+      study.href="#"+select.value;
+      study.onclick=()=>{el(select.value).open=true};
+    }
+    el("dimension").hidden=year!==2025||mode.value!=="blueprint";
     if (!select.value) isolate.checked = false;
     help.textContent = select.value
       ? el(select.value).querySelector("p").textContent
@@ -360,7 +406,14 @@ export async function mount() {
   panel.addEventListener(
     "input",
     (e) => {
+      if (e.target === isolate && isolate.checked && !select.value) select.value="engine";
       if (e.target === mode) {
+        if(mode.value==="tunnel"){
+          windEnd = performance.now() + 3800;
+          select.value = "";
+          zoom.value = 95;
+          pointTo(1.28, 0.2);
+        }
         amount.value = mode.value === "exploded" ? 90 : 0;
         cut.checked = mode.value === "cutaway";
         isolate.checked = false;
@@ -497,6 +550,7 @@ export async function mount() {
       cancelAnimationFrame(raf);
       raf = 0;
       panel.hidden = true;
+      document.querySelectorAll("[data-inspect]").forEach(b=>b.hidden=true);
       el("carMessage").textContent =
         "The renderer paused. The component guides remain available below.";
     },
@@ -509,11 +563,22 @@ export async function mount() {
       visible = true;
       panel.hidden = false;
       el("posterCar").hidden = true;
+      document.querySelectorAll("[data-inspect]").forEach(b=>b.hidden=false);
       el("carMessage").textContent = "";
       resize();
     },
     opts,
   );
+  for(const button of document.querySelectorAll("[data-inspect]")){
+    button.hidden=false;
+    button.addEventListener("click",()=>{
+      mode.value="systems";
+      select.value=button.dataset.inspect;
+      cut.checked=false;isolate.checked=true;amount.value=0;zoom.value=100;
+      pointTo(.935,.44);update();
+      canvas.focus({preventScroll:true});canvas.scrollIntoView({block:"center"});
+    },opts)
+  }
   poster.hidden = true;
   panel.hidden = false;
   el("posterCar").hidden = true;
@@ -532,6 +597,7 @@ export async function mount() {
       cancelAnimationFrame(raf);
       for (const m of parts) m.geometry.dispose();
       for (const mat of new Set(parts.map((m) => m.material))) mat.dispose();
+      flow.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});
       renderer.dispose();
     },
     opts,

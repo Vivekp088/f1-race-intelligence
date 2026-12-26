@@ -8,8 +8,7 @@
       radius = projection.scale();
     const format = (p) => angle(p[1], "NS", 3) + " · " + angle(p[0], "EW", 3);
     const controls = document.createElement("div");
-    controls.style.cssText =
-      "padding:10px 12px;color:#f5f5f7;background:#15151e;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font:500 14px/1.55 system-ui;font-variant-numeric:tabular-nums";
+    controls.className = "earth-controls";
     const readout = document.createElement("span"),
       label = document.createElement("label"),
       routes = document.createElement("input");
@@ -94,7 +93,40 @@
         e.preventDefault();
       };
     }
-    return { render, wire, routes, shift, controls, format };
+    // Draw only on transition frames. The projected tangent supplies the car heading.
+    function journey(center, point, name, interpolate, t) {
+      const {geoDistance} = window.RaceGeo;
+      const side=canvas.width;
+      ctx.save();
+      if (routes.checked && t>0 && t<1 && interpolate && geoDistance(interpolate(0),point)>.002) {
+        const at=interpolate(t);
+        if(geoDistance(center,at)<Math.PI/2){
+          const [x,y]=projection(at),[nx,ny]=projection(interpolate(Math.min(1,t+.005)));
+          ctx.save();
+          ctx.translate(x,y); ctx.rotate(Math.atan2(ny-y,nx-x)); ctx.scale(side/440,side/440);
+          ctx.shadowColor="#000"; ctx.shadowBlur=3;
+          ctx.fillStyle="#07111a";
+          for(const xx of [-10,4]) for(const yy of [-7,3]) ctx.fillRect(xx,yy,6,4);
+          ctx.fillStyle="#fff";ctx.fillRect(-11,-6,2,12);ctx.fillRect(10,-6,2,12);
+          ctx.fillStyle="#ff5545";ctx.beginPath();ctx.moveTo(-9,-4);ctx.lineTo(2,-4);
+          ctx.lineTo(11,-1);ctx.lineTo(11,1);ctx.lineTo(2,4);ctx.lineTo(-9,4);ctx.fill();
+          ctx.fillStyle="#121c2a";ctx.fillRect(-2,-2,5,4);ctx.restore();
+        }
+      }
+      if(t===1 && geoDistance(center,point)<Math.PI/2){
+        const [x,y]=projection(point), unit=side/420;
+        if (x>0 && x<side && y>0 && y<side) {
+          ctx.font="600 "+(13*unit)+"px system-ui";
+          const w=ctx.measureText(name).width+20*unit,h=24*unit;
+          const px=Math.max(4,Math.min(side-w-4,x-w/2)),py=y<58*unit?y+18*unit:y-43*unit;
+          ctx.fillStyle="#0b0d10ef";ctx.fillRect(px,py,w,h);
+          ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";
+          ctx.fillText(name,px+w/2,py+h/2);
+        }
+      }
+      ctx.restore();
+    }
+    return { journey, render, wire, routes, shift, controls, format };
   }
   window.RaceInstrument = instrument;
 })();

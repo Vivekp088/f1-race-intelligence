@@ -4,6 +4,11 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Compare five seasons in the car viewer. Added four independent 3D studies, a wind tunnel, eleven illustrated system guides and a working shortcut to isolate the selected system.
+- Added engineering articles on testing allowances, regulatory changes, sensor data and pit decisions. Try the one-lap undercut calculator.
+- Fixed the clipped Studio menu on phones. Added destination labels and route transitions to the season maps and removed the terrain estimate.
+
+
 - Follow Verstappen and Norris through all 53 laps of the 2025 Japanese Grand Prix. Open any lap in Replay with both drivers selected.
 - Read dry and wet sidewall colours, compare recorded stints and explore the dimensions of 2026 slick tyres.
 - Inspect a licensed reconstruction of the 2025 McLaren MCL39 in the car atlas. The internal systems remain illustrative.

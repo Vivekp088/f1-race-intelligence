@@ -392,3 +392,8 @@ parts, installed the steering wheel and separated wheels and the DRS flap.
 Race Intelligence simplified and quantized the meshes, changed materials and
 paint, removed textures and rendered the static illustration. Internal teaching
 parts are illustrative. No team endorsement or rights to trademarks are implied.
+
+The 2016, 2020, 2023 and 2026 illustrations and preview images are generated
+from original geometry in heritage.js. The air paths, internal parts and
+eleven component diagrams are original schematics. The car names identify
+the seasons discussed. These studies do not use manufacturer CAD.

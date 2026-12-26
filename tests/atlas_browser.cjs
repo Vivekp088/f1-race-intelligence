@@ -103,6 +103,11 @@ const base = "http://127.0.0.1:8927/";
       await p.keyboard.press("ArrowRight");
       await p.keyboard.press("=");
       assert.equal(await p.inputValue("#sizeCar"), "110");
+      await p.check("#isolate");
+      assert.equal(await p.inputValue("#pickPart"), "engine");
+      await p.click("#homeCar");
+      assert(!await p.isChecked("#isolate"));
+      assert.equal(await p.inputValue("#pickPart"), "");
       await p.check("#openCar");
       for (let i = 1; i <= 11; i++) {
         await p.selectOption("#pickPart", { index: i });
@@ -196,6 +201,13 @@ const base = "http://127.0.0.1:8927/";
       await fit();
       await p.goto(base + "studio.html?view=globe&seasonTour=2027&stopTour=0");
       await p.waitForSelector("#arrival h2");
+      if (width <= 768) {
+        await p.tap("#nav-toggle");
+        assert(await p.locator("#site-nav").evaluate(nav => nav.clientHeight > 180));
+        await p.locator("#site-nav .ri-compact a").last().tap({ trial: true });
+        await p.keyboard.press("Escape");
+        assert(await p.isHidden("#site-nav"));
+      }
       const center = p
         .locator(".screen span")
         .filter({ hasText: "View center" });
@@ -226,6 +238,18 @@ const base = "http://127.0.0.1:8927/";
         assert.match(await center.innerText(), /90.000°N/);
         for (let n = 0; n < 75; n++) await p.keyboard.press("ArrowRight");
         assert.doesNotMatch(await center.innerText(), /NaN/);
+        for (const year of [2016, 2020, 2023, 2026]) {
+          await p.goto(base + "car/?car=" + year + "&view=tunnel#assembly");
+          await p.waitForSelector("#machine:visible");
+          await p.waitForSelector("#windNote:visible");
+          assert.equal(await p.getAttribute("#garage [aria-current]", "data-year"), String(year));
+          assert.equal(await p.locator("#assembly details .component-study svg").count(), 11);
+          await p.tap("#brakes summary");
+          await p.tap('[data-inspect="brakes"]');
+          assert.equal(await p.inputValue("#pickPart"), "brakes");
+          assert(await p.isChecked("#isolate"));
+          await fit();
+        }
         await p.route("**/formula.glb", (r) => r.abort());
         await p.goto(base + "car/");
         await p.click("#bootCar");

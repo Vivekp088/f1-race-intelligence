@@ -1,6 +1,6 @@
 # Exploring the car and season
 
-The [car guide](https://vivekp088.github.io/f1-race-intelligence/car/) is static HTML. The 3D viewer loads only on request. Rotate with a pointer or the arrow keys, use plus and minus to zoom, or choose a preset. Try isolating the suspension before moving the assembly slider. Reset restores the initial view. The system descriptions remain available if the renderer cannot start.
+The [car guide](https://vivekp088.github.io/f1-race-intelligence/car/) is static HTML. The default landing page waits for a tap. A year link opens that model directly. Rotate with a pointer or the arrow keys, use plus and minus to zoom, or choose a preset. Try isolating the suspension before moving the assembly slider. Reset restores the initial view. The system descriptions remain available if the renderer cannot start.
 
 ## What the model represents
 
@@ -8,9 +8,17 @@ The viewer uses an independent **2025 McLaren MCL39** reconstruction by shunqi, 
 
 Download [LC25](https://librecorsa.org/cars/lc25-r2/model/lc25.glb) as `lc25.glb`. The converter verifies SHA-256 `fb4111f4d4e6dff2999654740a600af29b003d86ce6e79626cb42a091c6160a0`. With meshoptimizer 0.24.0 available to Node, run `node scripts/prepare_formula.mjs lc25.glb site/assets/evolution/formula.glb`. Render the poster with `blender -b -t 4 --python scripts/atlas_still.py`. No third-party runtime requests are required.
 
+## Studying different seasons
+
+Choose [2016](../site/assets/evolution/2016.jpg), 2020, 2023 or 2026 to load a procedural illustration in `heritage.js`. The illustrations compare wing, cockpit, floor and wheel layouts. They use independent geometry and simplified colors. For instance, the open cockpit predates the halo. Use the 2025 option to inspect the licensed mesh. The internal parts in every view are schematic.
+
+Choose **Isolate** to start at the power unit or open a component guide and select **Isolate in 3D** after starting the viewer. Each of the eleven diagrams also works without WebGL. **Reset** restores the original camera and visibility.
+
+[Wind tunnel](https://vivekp088.github.io/f1-race-intelligence/car/?car=2025&view=tunnel#assembly) illustrates airflow paths over a rolling road. The animation runs briefly, respects reduced motion and has no numerical CFD interpretation. The [testing limits](https://vivekp088.github.io/f1-race-intelligence/learn/engineer/#tunnel) use the first three 2026 testing periods. The [one-lap undercut](https://vivekp088.github.io/f1-race-intelligence/learn/strategy/#simulation) assumes equal pit losses. A positive answer means the modeled gain exceeds the gap and the time lost to traffic and warm-up.
+
 ## Reading the globe
 
-[World Tour](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=globe) and Explore share the circuit points in `places.json`. These are venue references, not vehicle positions. The top and bottom ticks read latitude. The side ticks read longitude. Each value is sampled just inside the visible circular boundary using the inverse of the current projection. When you zoom, the scale describes the visible map, even if the horizon is outside the frame. The center is the camera target. The selected circuit stays marked at its own position. Use Home to recenter. Terrain data, where available, is an Open-Meteo estimate. The 2027 passport is labeled separately because a past layout can differ.
+[World Tour](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=globe) and Explore share the circuit points in `places.json`. These are venue references, not vehicle positions. The top and bottom ticks read latitude. The side ticks read longitude. Each value is sampled just inside the visible circular boundary using the inverse of the current projection. When you zoom, the scale describes the visible map, even if the horizon is outside the frame. The center is the camera target. The selected circuit stays marked at its own position. Use Home to recenter. The flag and label identify the destination. The route car represents the selected journey between venues. Neither map requests a ground elevation estimate. The 2027 passport is labeled separately because a past layout can differ.
 
 ## Reproducing the checks
 
@@ -18,7 +26,7 @@ Use the normal website build to generate `dist/pages`. Run `python -m http.serve
 
 ## Using the viewer
 
-Press Explore in 3D or tap the car. The static preview returns if the graphics context drops. The five views share one camera and one assembly. Reset restores the assembled view. The old Learn assembly bookmark still works. The tyre selector uses [Pirelli’s 2026 opening nominations](https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/).
+Press Explore in 3D or tap the car. The static preview returns if the graphics context drops. The six views share one camera and one assembly. Reset restores the assembled view. The old Learn assembly bookmark still works. The tyre selector uses [Pirelli’s 2026 opening nominations](https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/).
 
 ## Reading Driver DNA
 
