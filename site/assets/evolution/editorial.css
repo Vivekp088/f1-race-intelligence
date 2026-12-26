@@ -628,3 +628,102 @@ a {
 .car-frame:has(#drawing:not([hidden])) #machine{background-color:#071e34;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:20px 20px}
 #assembly select{max-width:100%}
 #assembly #bootCar{background:var(--accent);color:var(--on-action)}
+/* The drawing, legend and linked passport share the selected race. */
+.front {grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:clamp(22px,4vw,96px); padding:clamp(24px,3vw,80px) 0}
+.front h1 {font-size:clamp(60px,7.6vw,168px)}
+.front p {font-size:clamp(17px,1.25vw,26px)}
+.front .circuitPlate {
+ position:relative;display:grid;grid-template-columns:100%; grid-template-rows:auto minmax(0,1fr) auto auto;
+ aspect-ratio:auto; gap:8px;padding:clamp(14px,1.5vw,28px);
+ color:#f2f4f7;background-color:#10151d;
+ background-image:linear-gradient(#ffffff08 1px, transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px),radial-gradient(ellipse at 50% 60%,#222d40,transparent 72%);
+ background-size:28px 28px,28px 28px,auto;
+}
+.circuitPlate figcaption {position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;font:600 clamp(13px,1vw,18px) Manrope,system-ui}
+.circuitPlate a {color:#fff;display:flex;align-items:center;min-height:44px}
+.circuitPlate #circuitLink::after {content:"";position:absolute;inset:0;z-index:1}
+.circuitPlate .circuitPlot {display:flex;align-items:center;position:relative;width:100%;height:clamp(195px,min(21vw,39vh),530px);justify-content:center}
+.circuitPlate #outline[hidden],.circuitPlate .turnLayer {display:none}
+#drawingPreview,#drawingPreview svg {display:block;width:100%;height:100%}
+#drawingPreview .racingLine text {font-family:Plex,monospace}
+#sectorTimes {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:580px}
+#sectorTimes span {border-top:3px solid #ff4942;padding-top:6px;text-align:center;font:500 clamp(11px,.96vw,16px) Plex,monospace}
+#sectorTimes span:nth-child(2){border-color:#fff}
+#sectorTimes span:last-child{border-color:#ffbf46}
+#lapSource {color:#ccd3de;text-align:center;font-size:clamp(12px,.9vw,16px)}
+.publication .chapterBand,.publication .reading,.publication .paired {padding-top:clamp(20px,2.5vw,60px)}
+.publication #season {padding:clamp(20px,2.5vw,64px) 0;border-top:0}
+.publication #season .shell {padding-inline:0}
+#season .season-head {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;margin-bottom:24px}
+#season-title {font:700 clamp(38px,4vw,88px)/1 Barlow,sans-serif;letter-spacing:-.02em;margin:0 0 20px}
+#season .season-metrics {display:flex;gap:24px}
+#season .season-metrics strong {font-size:clamp(32px,3vw,58px)}
+#season .calendar-controls {display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px; width:100%}
+#season #race-search {flex:2 1 230px}
+#season .zone-control {flex:1 1 260px; max-width:none;min-width:0;color:var(--dim)}
+#season #race-zone {width:100%;max-width:none}
+#season .calendar-controls :is(select,input[type=search],.sprint-toggle){min-height:46px}
+#season .topicLinks {flex-wrap:wrap;gap:8px}
+#season .topicLinks a {min-height:44px}
+@media (min-width:1000px) {
+  .publication .paired {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:clamp(36px,5vw,136px)}
+  .paired .lesson-plate {grid-column:2;grid-row:1;position:sticky;top:40px;margin:12px 0}
+  .paired .story {grid-column:1;grid-row:1;min-width:0;max-width:74ch;font-size:clamp(17px,1.1vw,25px)}
+  .publication .paired h1 {font-size:clamp(42px,3.6vw,90px);margin-top:0}
+  .publication .paired .lead {font-size:1.23em}
+  .paired .lesson-plate figcaption {font-size:clamp(15px,1vw,21px)}
+}
+@media(max-width:999px) {
+  .paired {display:flex;flex-direction:column}
+  .paired .story {display:contents}
+  .publication .paired h1 {order:-1;margin-top:0}
+  .paired .lesson-plate {margin-top:0}
+}
+@media(max-width:800px){
+ .front {display:flex; flex-direction:column; align-items:stretch}
+ .front .circuitPlate {margin-top:8px}
+ .nextRace:after {display:none}
+ .nextRace > div:first-child {max-width:none}
+ #season .calendar-controls .zone-control {flex-basis:100%}
+}
+@media(max-width:540px) {
+ .circuitPlate figcaption {font-size:12px}
+ #season .calendar-controls {gap:8px}
+ #season #month-filter {flex:1;min-width:0}
+ #season .calendar-controls .sprint-toggle {width:auto}
+ #season #race-search {flex-basis:100%}
+ #season .season-head {gap:12px}
+ #season .season-metrics strong {font-size:28px}
+ #sectorTimes span {font-size:10px}
+}
+.vehicle {padding-top:20px}
+.vehicle-title,.tyre-choices {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.vehicle-title h1 {font:700 clamp(38px,4.2vw,86px)/1 Barlow,sans-serif;margin:0 auto 0 0}
+.vehicle-title a {padding-block:12px}
+.turntable {position:relative;margin-block:16px}
+#assembly #bootCar {position:absolute;left:50%;transform:translateX(-50%);bottom:16px;width:max-content;max-width:98%;padding:12px 20px;border-radius:12px;font-weight:700;background:#fff;color:#10151d;box-shadow:0 4px 12px #0005}
+#assembly #posterCar {display:block;object-fit:contain;max-height:min(66vh,760px)}
+#benchCar {margin-top:20px}
+#assembly #machine {height:clamp(260px,min(51vw,60vh),820px)}
+#benchCar>.poses:first-of-type {display:inline-flex;vertical-align:middle}
+#assembly :is(button,label,select) {min-height:44px}
+#assembly:has(#benchCar:not([hidden])) .turntable {display:none!important}
+#assembly :is(p,details p),#compounds p {max-width:78ch}
+#assembly #components,#compounds {scroll-margin-top:20px}
+#assembly details {border-bottom:1px solid var(--edge)}
+#compounds {margin-block:48px}
+.tyre-choices:not([hidden]) {gap:4px}
+.tyre-choices button {min-height:44px;border:1px solid var(--edge);color:var(--ink);background:var(--panel);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tyre-choices button[aria-pressed=true] {color:var(--paper);background:var(--ink)}
+.tyres {list-style:none;display:grid;grid-template-columns:repeat(5,1fr);padding:0;max-width:980px;gap:4px}
+.tyres li {display:grid;justify-items:center;gap:6px;font-weight:700}
+.tyres li:before {content:""; width:clamp(40px,10vw,108px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,transparent 39%,#434853 40% 44%,#15171a 45% 52%,var(--stripe,#737984) 53% 57%,#17191d 58% 66%,#434853 67% 70%,transparent 71%)}
+.tyres [data-role="Hard"] {--stripe:white}
+.tyres [data-role="Medium"] {--stripe:#ffcb38}
+.tyres [data-role="Soft"] {--stripe:#f5443c}
+.tyres small {font-size:clamp(11px,1.5vw,16px)}
+
+#season .world-session-head h3 {font:700 1rem/1.45 Manrope,sans-serif;margin:0}
+:root[data-theme="light"] #season :is(.world-session-head h3,.world-session-head p,.race-top .round,.race-next,.calendar-footer span,#calendar-verified,.track-attribution a) {color:#364455}
+:root[data-theme="light"] #season :is(.track-attribution a,.race-next){color:#a21b18}
+#season #world-times-title {font:700 clamp(22px,3vw,32px)/1.25 Manrope,sans-serif;letter-spacing:-.035em;margin:0}

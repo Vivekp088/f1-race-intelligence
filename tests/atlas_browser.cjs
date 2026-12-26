@@ -38,15 +38,32 @@ const base = "http://127.0.0.1:8927/";
             type: "jpeg",
           });
       };
+      if (width === 390) {
+        await p.goto(base);
+        const target = new URL(await p.getAttribute("#circuitLink", "href"), base);
+        assert.equal(target.origin, new URL(base).origin);
+        assert.equal(target.pathname, "/circuits/");
+        assert.match(target.searchParams.get("round"), /^(?:[1-9]|1[0-9]|2[0-4])$/);
+      }
       await p.goto(base + "learn/car/#assembly");
+      await p.waitForURL("**/car/#assembly");
       assert(!assets.some((url) => url.includes("three.module")));
       assert.equal(await p.locator("#assembly details").count(), 11);
-      if (width < 769) await p.tap("#bootCar");
+      if (width === 390) await p.tap("#posterCar");
+      else if (width < 769) await p.tap("#bootCar");
       else await p.click("#bootCar");
       await p.waitForSelector("#machine:visible");
       await p.waitForTimeout(270);
       await shot("car", "#benchCar");
       assert(await p.locator("#posterCar").isHidden());
+      assert(await p.locator(".turntable").isHidden());
+      const frame = async () => {
+        // Use the same focus target so the focus outline is not part of the comparison.
+        await p.focus("#carView");
+        await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+        return p.locator("#machine").screenshot();
+      };
+      const baseline = width === 390 ? await frame() : null;
       for (const mode of [
         "exploded",
         "cutaway",
@@ -67,6 +84,15 @@ const base = "http://127.0.0.1:8927/";
         if (["blueprint", "exploded"].includes(mode)) {
           await p.waitForTimeout(450);
           await shot(mode, ".car-frame");
+          if (baseline && mode === "exploded") {
+            const parts = await frame();
+            assert(!baseline.equals(parts), "Assembly must move the parts");
+            await p.click('[data-angle="90"]');
+            assert(!parts.equals(await frame()), "Camera must change the rendered view");
+            await p.click("#homeCar");
+            assert.equal(await p.inputValue("#spread"), "0");
+            assert(baseline.equals(await frame()), "Reset must restore the assembled car");
+          }
         }
       }
       for (const angle of ["90", "180", "top", "0"])
@@ -87,6 +113,45 @@ const base = "http://127.0.0.1:8927/";
       await p.keyboard.press("End");
       await p.waitForTimeout(width === 1280 ? 1200 : 160);
       await shot("exploded", "#machine");
+      await fit();
+      if (width === 390) {
+        await p.evaluate(() => {
+          const gl = document.getElementById("machine").getContext("webgl2");
+          window.loseTest = gl.getExtension("WEBGL_lose_context");
+          window.loseTest.loseContext();
+        });
+        await p.waitForSelector("#posterCar:visible");
+        assert(await p.isHidden("#benchCar"));
+        await p.evaluate(() => window.loseTest.restoreContext());
+        await p.waitForSelector("#machine:visible");
+        assert(await p.isHidden("#posterCar"));
+        await p.click("#homeCar");
+        assert(baseline.equals(await frame()));
+      }
+      for (const [start, role] of [[1,"Soft"], [2,"Medium"], [3,"Hard"]]) {
+        await p.click('[data-start="' + start + '"]');
+        assert.equal(await p.getAttribute(".tyres li:nth-child(3)", "data-role"), role);
+      }
+      await fit();
+      await p.goto(base + "studio.html?session=11436&view=dna&pilot=VER&compare=BEA");
+      await p.waitForSelector("#pairedChart");
+      const widths = await p.locator(".pair section").evaluateAll(items => items.map(e => e.offsetWidth));
+      assert.equal(widths.length, 2);
+      assert.equal(widths[0], widths[1]);
+      assert(await p.locator(".pair .stats b").evaluateAll(items => items.every(e => e.scrollWidth <= e.clientWidth + 1)));
+      assert.match(await p.innerText("#profiles"), /1:29.282/);
+      assert.equal(await p.locator("#profiles tbody tr").count(), 58);
+      await p.focus("#point");
+      await p.keyboard.press("ArrowRight");
+      assert.match(await p.getAttribute("#openPoint","href"), /lap=2$/);
+      await p.selectOption("#scope", "season");
+      assert.match(await p.innerText("#profiles"), /Grand Prix finishes through round 23/);
+      assert.doesNotMatch(await p.innerText("#profiles"), /Brake on/);
+      assert.equal(await p.locator("#profiles tbody tr").count(), 23);
+      await p.reload();
+      await p.waitForSelector("#pairedChart");
+      assert.equal(await p.inputValue("#scope"), "season");
+      assert.equal(await p.inputValue("#compare"), "BEA");
       await fit();
       await p.goto(base + "explore.html");
       await p.selectOption("#stop", "18");
@@ -128,7 +193,7 @@ const base = "http://127.0.0.1:8927/";
         for (let n = 0; n < 75; n++) await p.keyboard.press("ArrowRight");
         assert.doesNotMatch(await center.innerText(), /NaN/);
         await p.route("**/formula.glb", (r) => r.abort());
-        await p.goto(base + "learn/car/");
+        await p.goto(base + "car/");
         await p.click("#bootCar");
         await p.waitForFunction(() =>
           document.querySelector("#carMessage").textContent.includes("WebGL"),
@@ -136,7 +201,7 @@ const base = "http://127.0.0.1:8927/";
         assert(await p.isVisible("#posterCar"));
         await p.unroute("**/formula.glb");
         await p.route("**/three.module.min.js", (route) => route.abort());
-        await p.goto(base + "learn/car/");
+        await p.goto(base + "car/");
         await p.click("#bootCar");
         await p.waitForFunction(() =>
           document.querySelector("#carMessage").textContent.includes("WebGL"),

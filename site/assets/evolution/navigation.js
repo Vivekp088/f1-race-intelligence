@@ -36,6 +36,41 @@
         : "No matches. Try tyre, engine or gap.";
     };
   }
+  if (by("assembly") && !by("bootCar")) {
+    // Retain shared links to the former inline assembly and individual systems.
+    const forwardModel = () => {
+      if (!/^#(assembly|aero|engine|arms|brakes|rubber|energy|cell|electronics|cooling|drive|safety)$/.test(location.hash)) return;
+      const target = new URL("../../car/", location.href);
+      target.search = location.search;
+      target.hash = location.hash;
+      location.replace(target.href);
+    };
+    forwardModel();
+    window.addEventListener("hashchange", forwardModel);
+  }
+  const choices = document.querySelector(".tyre-choices");
+  if (choices) {
+    choices.hidden = false;
+    const buttons = [...choices.querySelectorAll("button")];
+    const roles = ["Hard", "Medium", "Soft"];
+    function nominate(selected) {
+      const start = Number(selected.dataset.start);
+      for (const button of buttons) button.setAttribute("aria-pressed", String(button === selected));
+      document.querySelectorAll(".tyres li").forEach((item, i) => {
+        const role = roles[i + 1 - start];
+        item.dataset.role = role || "none";
+        const detail = document.createElement("small");
+        detail.textContent = role || "—";
+        if (!role) detail.setAttribute("aria-label", "Not nominated");
+        item.replaceChildren("C" + (i + 1), detail);
+      });
+      by("nomination").textContent = selected.textContent + " 2026 · C3 was the " +
+        roles[3 - start].toLowerCase() + " tyre. The three compounds were C" + start +
+        ", C" + (start + 1) + " and C" + (start + 2) + ".";
+    }
+    for (const button of buttons) button.onclick = () => nominate(button);
+    nominate(buttons[0]);
+  }
   if (!by("stops")) return;
   const fragments = JSON.parse(by("bookmarks").textContent);
   function forward() {
@@ -80,6 +115,7 @@
       by("grandPrix").textContent = "Season complete";
       by("lights").textContent = "";
       by("venue").textContent = "";
+      by("trace").textContent = "Season opener · " + races[0].venue;
       return;
     }
     const city = F1Season.CITIES.find((c) => c.id === zone.value);
@@ -105,6 +141,31 @@
       "--track",
       "url(" + by("outline").src + ")",
     );
+    const preview = by("drawingPreview");
+    const lap = window.lapLayouts?.[r.round - 1];
+    const venue = window.venues?.[r.round - 1];
+    const passport = new URL("circuits/", location.href);
+    passport.searchParams.set("round", String(Number(r.round)));
+    by("circuitLink").href = passport.href;
+    by("circuitLink").setAttribute("aria-label", "Circuit details → " + r.venue);
+    if (preview.dataset.track !== track) {
+      preview.dataset.track = track;
+      preview.replaceChildren();
+      by("sectorTimes").replaceChildren();
+      by("outline").hidden = false;
+      by("lapSource").textContent = "";
+      if (lap && venue && window.drawRacingLine) {
+        window.drawRacingLine(preview, lap);
+        by("outline").hidden = true;
+        lap.splits.forEach((split, index) => {
+          const span = document.createElement("span");
+          span.textContent = "S" + (index + 1) + "  " + split.toFixed(3) + " s";
+          by("sectorTimes").append(span);
+        });
+        by("lapSource").textContent = venue[2].toFixed(3) + " km · " + venue[3] +
+          " turns · " + lap.year + " reference · " + lap.driver + " lap " + lap.lap;
+      }
+    }
     by("lights").dateTime = r.race_start_utc;
     by("lights").textContent = new Intl.DateTimeFormat("en-US", {
       timeZone: tz,
@@ -135,9 +196,15 @@
 
 {
   const boot = document.getElementById("bootCar");
-  const moduleUrl = new URL("car.js", document.currentScript.src);
+  const entry = new URL(document.currentScript.src);
+  const moduleUrl = new URL("car.js", entry);
+  // Invalidate the previous viewer when the versioned entry changes.
+  moduleUrl.search = entry.search;
   if (boot) {
     boot.hidden = false;
+    const preview = document.getElementById("posterCar");
+    preview.style.cursor = "pointer";
+    preview.addEventListener("click", () => { if (!boot.hidden) boot.click(); });
     boot.onclick = async () => {
       const status = document.getElementById("carMessage");
       boot.disabled = true;
@@ -147,8 +214,11 @@
         await mount();
         boot.hidden = true;
         status.textContent = "";
-        document.getElementById("machine").focus();
+        const canvas = document.getElementById("machine");
+        canvas.focus({preventScroll:true});
+        if (canvas.getBoundingClientRect().bottom > innerHeight) canvas.scrollIntoView({block:"center"});
       } catch {
+        boot.closest(".turntable").hidden = false;
         boot.disabled = false;
         document.getElementById("posterCar").hidden=false;
         document.getElementById("benchCar").hidden = true;

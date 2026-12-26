@@ -150,7 +150,11 @@ def build(out, data):
     home = f"""<section class="front">
 <div><h1 id="hero-title">The Race,<br>Decoded.</h1><p>Follow a Grand Prix from the starting grid to the pit calls that shaped the finish.</p>
 <div class="actions"><a class="go" href="analyze.html">Explore race data</a><a href="learn/">Learn Formula 1</a></div></div>
-<figure><img id="outline" alt="" width="440" height="300" src="assets/tracks/bahrain-1.svg"><figcaption id="trace">Bahrain</figcaption></figure></section>
+<figure class="circuitPlate">
+<figcaption><span id="trace">Sakhir</span><a id="circuitLink" href="circuits/?round=1">Circuit details →</a></figcaption>
+<div class="circuitPlot">
+<img id="outline" alt="" width="440" height="300" src="assets/tracks/bahrain-1.svg"><span id="drawingPreview" aria-hidden="true"></span></div>
+<div id="sectorTimes"></div><small id="lapSource"></small></figure></section>
 <section class="nextRace" aria-label="Upcoming race"><div><small>Next Grand Prix</small><h2 id="grandPrix">2027 season</h2><span id="venue"></span></div>
 <div><label for="city">Race start</label><select id="city"><option value="local">My time zone</option><option value="venue">Circuit time</option></select>
 <time id="lights" aria-live="polite"></time></div><a href="calendar.html" id="full">Full calendar</a></section>
@@ -162,7 +166,7 @@ def build(out, data):
         "index.html",
         "The Race, Decoded.",
         home,
-        scripts=["season-utils"],
+        scripts=["season-utils", "circuits", "layouts", "guide"],
         payload=blob("stops", compact) + blob("bookmarks", fragments),
         desc="Explore historical race data, follow the next Grand Prix and learn how Formula 1 works.",
     )
@@ -219,7 +223,14 @@ def build(out, data):
                 + intro
                 + "</nav>"
             )
-            panel = panel.replace('The 2027<br><span class="muted-head">race calendar.</span>', "2027 season")
+            panel = panel.replace('<h3 id="world-times-title">2027 Grand Prix start times</h3>',
+                                  '<h2 id="world-times-title">2027 Grand Prix start times</h2>')
+            panel = panel.replace('<h4>Race weekend sessions</h4>', '<h3>Race weekend sessions</h3>')
+            # Keep the season anchor while giving the calendar one heading and one rail.
+            panel = re.sub(r'<div class="section-label">.*?<div class="season-metrics">',
+                           '<div class="season-head"><div><h1 id="season-title">2027 race calendar</h1>'
+                           + intro + '</div><div class="season-metrics">', panel, count=1, flags=re.S)
+            panel = re.sub(r'<div class="calendar-title">.*?</div>', '', panel, count=1, flags=re.S)
         panel = re.sub(
             r'href="#([\w-]+)"',
             lambda m: 'href="' + (fragments.get(m[1], "") if fragments.get(m[1]) != route else "") + "#" + m[1] + '"',
@@ -243,7 +254,7 @@ def build(out, data):
         publish(
             route,
             title,
-            f'<div class="chapterBand"><h1>{title}</h1>{intro}</div>' + panel,
+            panel if route == "calendar.html" else f'<div class="chapterBand"><h1>{title}</h1>{intro}</div>' + panel,
             legacy=True,
             scripts=widgets,
             payload=timings if route != "resources.html" else "",
@@ -261,6 +272,10 @@ def build(out, data):
         + "</article>",
     )
     library(out, articles, topics, terms, sources, publish)
+    assembly = (out / "assets/evolution/assembly.html").read_text(encoding="utf-8")
+    assembly = assembly.replace("../../assets/", "../assets/").replace('href="../power/', 'href="../learn/power/').replace('href="../telemetry/', 'href="../learn/telemetry/')
+    publish("car/index.html", "3D car atlas", '<div class="vehicle">' + assembly + "</div>",
+            desc="Explore the car in five views, isolate eleven systems and compare the 2026 tyre compounds.")
     sitemap = out / "sitemap.xml"
     xml = sitemap.read_text(encoding="utf-8")
     extra = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls if u not in xml)
@@ -289,9 +304,10 @@ def library(out, articles, topics, terms, sources, publish):
     }
     for slug, a in articles.items():
         title, lead = a["title"], a["answer"]
-        content = f'<article class="reader"><a href="../">F1 Explained</a> / {esc(a["group"])}<h1>{esc(title)}</h1><p class="lead">{esc(lead)}</p>'
+        content = f'<article class="reader paired"><div class="story"><h1>{esc(title)}</h1><p class="lead">{esc(lead)}</p>'
         if slug == "car":
-            content += (out / "assets/evolution/assembly.html").read_text(encoding="utf-8")
+            content += '<p id="assembly"><a class="go" href="../../car/">Open the 3D car atlas →</a></p>'
+
         for heading, *paras in a["sections"]:
             content += f"<h2>{esc(heading)}</h2>" + "".join("<p>" + esc(x) + "</p>" for x in paras)
         race = a["race"]
@@ -299,10 +315,10 @@ def library(out, articles, topics, terms, sources, publish):
         if slug == "teams":
             drivers = "NOR,PIA"
         plate = diagram(slug)
-        if slug == "car" and 'id="assembly"' in content:
-            content = content.replace("</section>", "</section>" + plate, 1)
-        else:
-            content = content.replace("</h1>", "</h1>" + plate, 1)
+        content = content.replace('<div class="story">', plate + '<div class="story">', 1)
+        if slug == "strategy":
+            content += '<p><a href="../../car/#compounds">Compare C1–C5 tyre nominations</a></p>'
+
         mode = "&amp;mode=ghost&amp;to=" + str(end) if end != start else ""
         url = f"../../replay.html?session={race}&amp;drivers={drivers}&amp;lap={start}" + mode
         content += f"<aside><h2>From the race archive</h2><p>{esc(a['example'])}</p>"
@@ -361,7 +377,7 @@ def library(out, articles, topics, terms, sources, publish):
         content += (
             "<details><summary>References and coverage</summary><ul>"
             + "".join(f'<li><a href="{sources[key][1]}">{esc(sources[key][0])}</a></li>' for key in a["sources"])
-            + f"</ul><p>Reviewed 24 December 2026. Check the event’s applicable rules and amendments.</p></details></article>"
+            + f"</ul><p>Reviewed 24 December 2026. Check the event’s applicable rules and amendments.</p></details></div></article>"
         )
         publish(f"learn/{slug}/index.html", title, content, desc=lead)
         keywords = " ".join(" ".join(block) for block in a["sections"])
@@ -372,7 +388,7 @@ def library(out, articles, topics, terms, sources, publish):
         )
     head = browse(
         "F1 Explained",
-        '<p class="lead">From the first lap to the engineering behind a pit call.</p><nav class="topicLinks"><a href="car/#assembly">Car atlas</a><a href="first-race/">Start here</a><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>',
+        '<p class="lead">From the first lap to the engineering behind a pit call.</p><nav class="topicLinks"><a href="../car/">Car atlas</a><a href="first-race/">Start here</a><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>',
     )
     entries = "".join(
         f"<section><h2>{esc(group)}</h2>" + "".join(cards) + "</section>" for group, cards in groups.items()

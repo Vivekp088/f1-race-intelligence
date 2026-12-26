@@ -1,7 +1,7 @@
 <section id="assembly">
-<h2>Car engineering atlas</h2>
-<img id="posterCar" width="1440" height="720" alt="Front three-quarter view of a generic open-wheel car with exposed slick tyres, front and rear wings and a halo." src="../../assets/evolution/assembly.webp">
-<button id="bootCar" hidden type="button">Open interactive model</button>
+<div class="vehicle-title"><h1>3D car atlas</h1><a href="#components">Systems</a><a href="#compounds">Tyres</a></div>
+<div class="turntable"><img id="posterCar" width="1440" height="720" alt="Front three-quarter view of a generic open-wheel car with exposed slick tyres, front and rear wings and a halo." src="../../assets/evolution/assembly.webp">
+<button id="bootCar" hidden type="button">Open interactive model</button></div>
 <p id="carMessage" role="status"></p>
 <div id="benchCar" hidden>
 <label>View <select id="carView"><option value="showroom">Showroom</option><option value="exploded">Exploded assembly</option><option value="cutaway">Cutaway</option><option value="blueprint">Blueprint</option><option value="systems">System focus</option></select></label>
@@ -20,7 +20,7 @@
 </div>
 <p>2022–25 reference era · Generic exterior by <a href="https://tevy.dev/models/formula-car">Tevy</a> (CC0). The internals and separation paths illustrate how systems fit together. No team CAD or measured clearances are shown.</p>
 <p>The 2026 rules cap wheelbase at 3,400 mm at legality setup. This model retains the earlier proportions. See <a href="https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_19_-_2026-06-25.pdf#page=12">FIA C2.3.3</a> and <a href="../power/">changes to the power unit</a>.</p>
-<h3>Follow the systems</h3>
+<h2 id="components">Component guide</h2>
 <details id="aero"><summary>Aerodynamics</summary><p>The front wing directs air around the front wheels and towards the floor. Under the car, shaped tunnels accelerate flow. The diffuser lets it expand again. The rear wing adds rear load, but more wing can cost straight-line speed. Ride height affects the floor, so an aggressive setup can lose grip over bumps. See Article 3.</p></details>
 <details id="engine"><summary>Power unit</summary><p>The turbocharged V6 behind the driver turns the crankshaft. Exhaust gas drives a turbine connected to a compressor. Packing this assembly tightly helps the body taper towards the rear, but makes heat harder to remove. Trackside speed alone cannot identify engine output. See Article 5.</p></details>
 <details id="arms"><summary>Suspension and steering</summary><p>Upper and lower wishbones locate each upright. A separate link turns the front wheel. Spring and damper motion controls ride height as load builds. A stiff platform can help the floor work consistently while making a kerb harder to ride. See Article 10.</p></details>
@@ -33,4 +33,20 @@
 <details id="drive"><summary>Transmission</summary><p>The gearbox sits behind the engine. Gear pairs trade rotational speed for torque, and the differential allows the rear wheels to turn at different speeds in corners. Short gearing helps acceleration but reaches the engine speed limit sooner. See Article 9.</p></details>
 <details id="safety"><summary>Safety structures</summary><p>The halo transfers impact loads through mounting points into the survival cell. The front crash structure absorbs energy by deforming. These parts constrain cockpit access, visibility and packaging. The illustration cannot predict crash behaviour. See Articles 12 and 13.</p></details>
 <p><a href="https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf">FIA technical regulations · 2025 issue 3</a> · <a href="../telemetry/">Read the traces</a></p>
+</section>
+
+<section id="compounds">
+<h2>What does C3 mean?</h2>
+<p>The number identifies the dry compound. The colour tells you its role that weekend. In 2026 the range runs from C1, the hardest, to C5, the softest. Follow C3 across the first three Grands Prix.</p>
+<div class="tyre-choices" role="group" aria-label="2026 tyre nominations" hidden>
+<button data-start="3" aria-pressed="true">Melbourne</button>
+<button data-start="2" aria-pressed="false">Shanghai</button>
+<button data-start="1" aria-pressed="false">Suzuka</button>
+</div>
+<ol class="tyres" aria-label="Slick compounds from hardest to softest">
+<li>C1</li><li>C2</li><li>C3</li><li>C4</li><li>C5</li>
+</ol>
+<p id="nomination" aria-live="polite">C3 was the hard in Melbourne, the medium in Shanghai and the soft in Suzuka.</p>
+<p>A softer compound can give an immediate grip advantage, but heat and wear can erase it. A harder tyre can extend a stint if the driver brings it up to temperature. Wet-weather tyres use a separate scale.</p>
+<a href="../learn/strategy/">Read the strategy guide</a> · <a href="https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/">Pirelli nominations</a>
 </section>
