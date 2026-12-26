@@ -38,6 +38,13 @@ const base = "http://127.0.0.1:8927/";
             type: "jpeg",
           });
       };
+      if (width === 390) {
+        await p.goto(base);
+        const target = new URL(await p.getAttribute("#circuitLink", "href"), base);
+        assert.equal(target.origin, new URL(base).origin);
+        assert.equal(target.pathname, "/circuits/");
+        assert.match(target.searchParams.get("round"), /^(?:[1-9]|1[0-9]|2[0-4])$/);
+      }
       await p.goto(base + "learn/car/#assembly");
       await p.waitForURL("**/car/#assembly");
       assert(!assets.some((url) => url.includes("three.module")));

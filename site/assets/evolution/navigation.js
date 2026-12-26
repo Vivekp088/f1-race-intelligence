@@ -144,7 +144,9 @@
     const preview = by("drawingPreview");
     const lap = window.lapLayouts?.[r.round - 1];
     const venue = window.venues?.[r.round - 1];
-    by("circuitLink").href = "circuits/?round=" + r.round;
+    const passport = new URL("circuits/", location.href);
+    passport.searchParams.set("round", String(Number(r.round)));
+    by("circuitLink").href = passport.href;
     by("circuitLink").setAttribute("aria-label", "Circuit details → " + r.venue);
     if (preview.dataset.track !== track) {
       preview.dataset.track = track;
@@ -194,7 +196,10 @@
 
 {
   const boot = document.getElementById("bootCar");
-  const moduleUrl = new URL("car.js", document.currentScript.src);
+  const entry = new URL(document.currentScript.src);
+  const moduleUrl = new URL("car.js", entry);
+  // Invalidate the previous viewer when the versioned entry changes.
+  moduleUrl.search = entry.search;
   if (boot) {
     boot.hidden = false;
     const preview = document.getElementById("posterCar");
