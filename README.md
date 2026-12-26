@@ -26,7 +26,7 @@ The Race, Decoded.
 
 The [public site](https://vivekp088.github.io/f1-race-intelligence/) runs in your browser. Check the [calendar](https://vivekp088.github.io/f1-race-intelligence/calendar.html), [explore the grid](https://vivekp088.github.io/f1-race-intelligence/explore.html) or [analyze a finish](https://vivekp088.github.io/f1-race-intelligence/analyze.html). Historical tools use published data and coverage varies by session. The optional Python dashboard runs separately.
 
-The [engineering atlas](https://vivekp088.github.io/f1-race-intelligence/learn/car/#assembly) opens with eleven system guides. Select Explore in 3D to load the original 2022–25 illustration. It uses the existing Three.js renderer. [Model limits and local tests](docs/atlas.md) · [Sources and credits](https://vivekp088.github.io/f1-race-intelligence/credits.html)
+The [engineering atlas](https://vivekp088.github.io/f1-race-intelligence/car/) opens with eleven system guides. Select the preview or Open interactive model to inspect the 2022–25 reference car. It uses the existing Three.js renderer. [Model limits and local tests](docs/atlas.md) · [Sources and credits](https://vivekp088.github.io/f1-race-intelligence/credits.html)
 
 ## Take the director’s seat
 

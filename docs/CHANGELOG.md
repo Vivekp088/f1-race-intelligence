@@ -4,6 +4,10 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- The car atlas has its own page with one active display and a 2026 tyre compound guide. Older assembly links redirect with their query and component.
+- Driver DNA compares two drivers over either a race or a season, with a shared chart, exact values and links back to each race.
+- Updated navigation, calendar contrast, wide reading layouts and the homepage circuit preview. The preview identifies the source lap separately from the upcoming weekend.
+
 ### Navigation and resources
 
 - Put season information, race analysis, exploration, engineering, learning and documentation in a shared directory. Preserve old tutorial bookmarks and reserve consent space before first paint. See [review evidence](experience/README.md).

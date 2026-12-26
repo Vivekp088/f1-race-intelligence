@@ -217,6 +217,7 @@ export async function mount() {
     amount = el("spread"),
     isolate = el("isolate"),
     cut = el("openCar");
+  const poster = el("posterCar").closest(".turntable");
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -258,7 +259,7 @@ export async function mount() {
   }
   function draw() {
     raf = 0;
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || panel.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
     const blue = mode.value === "blueprint";
     const systems = mode.value === "systems";
     if (destination) {
@@ -339,6 +340,7 @@ export async function mount() {
     redraw();
   }
   function resize() {
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
     renderer.setPixelRatio(
       Math.min(devicePixelRatio, innerWidth < 700 ? 1.25 : 1.75),
     );
@@ -352,6 +354,9 @@ export async function mount() {
     });
   const signal = new AbortController(),
     opts = { signal: signal.signal };
+  panel.addEventListener("change", e => {
+    if (e.target === mode || e.target === select) e.target.dispatchEvent(new Event("input", {bubbles:true}));
+  }, opts);
   panel.addEventListener(
     "input",
     (e) => {
@@ -486,7 +491,11 @@ export async function mount() {
     "webglcontextlost",
     (e) => {
       e.preventDefault();
+      poster.hidden = false;
       el("posterCar").hidden = false;
+      visible = false;
+      cancelAnimationFrame(raf);
+      raf = 0;
       panel.hidden = true;
       el("carMessage").textContent =
         "The renderer paused. The component guides remain available below.";
@@ -496,6 +505,8 @@ export async function mount() {
   canvas.addEventListener(
     "webglcontextrestored",
     () => {
+      poster.hidden = true;
+      visible = true;
       panel.hidden = false;
       el("posterCar").hidden = true;
       el("carMessage").textContent = "";
@@ -503,11 +514,12 @@ export async function mount() {
     },
     opts,
   );
+  poster.hidden = true;
   panel.hidden = false;
   el("posterCar").hidden = true;
   ro.observe(canvas);
   io.observe(canvas);
-  update();
+  mode.dispatchEvent(new Event("input", {bubbles:true}));
   resize();
   document.addEventListener("visibilitychange", redraw, opts);
   window.addEventListener(

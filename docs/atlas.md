@@ -1,6 +1,6 @@
 # Exploring the car and season
 
-The [car guide](https://vivekp088.github.io/f1-race-intelligence/learn/car/#assembly) is static HTML. The 3D viewer loads only on request. Rotate with a pointer or the arrow keys, use plus and minus to zoom, or choose a preset. Try isolating the suspension before moving the assembly slider. Reset restores the initial view. The system descriptions remain available if the renderer cannot start.
+The [car guide](https://vivekp088.github.io/f1-race-intelligence/car/) is static HTML. The 3D viewer loads only on request. Rotate with a pointer or the arrow keys, use plus and minus to zoom, or choose a preset. Try isolating the suspension before moving the assembly slider. Reset restores the initial view. The system descriptions remain available if the renderer cannot start.
 
 ## What the model represents
 
@@ -15,3 +15,11 @@ The source SHA-256 is `2ab5f663afa09effe72e049c60f00f3e06d488f0007ba628f53d06c56
 ## Reproducing the checks
 
 Use the normal website build to generate `dist/pages`. Run `python -m http.server 8927 --bind 127.0.0.1 --directory dist/pages` and, in a second shell with Playwright and Chromium available, run `node tests/atlas_browser.cjs`. The suite intercepts external requests. It checks loading boundaries, part selection, camera controls, a failed module download, interrupted route selection, pole handling, time-independent historical season selection and layout at seven widths. The test browser allows software WebGL for this local content. Hardware and touch-device testing are separate.
+
+## Using the viewer
+
+Press Open interactive model or tap the car. The static preview returns if the graphics context drops. The five views share one camera and one assembly. Reset restores the assembled view. The old Learn assembly bookmark still works. The tyre selector uses [Pirelli’s 2026 opening nominations](https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/).
+
+## Reading Driver DNA
+
+Use Race for lap times and Season for Grand Prix finishes through the selected event. The solid and dashed traces share an axis, with the lower time or position number at the top. The table keeps missing observations and non-finishes distinct. Only matching valid observations count toward the head-to-head. A tied observation counts toward the denominator and neither driver wins it. The chart compares results in context. It cannot separate the car from its driver.

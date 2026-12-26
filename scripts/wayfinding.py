@@ -31,7 +31,12 @@ SECTIONS = {
         ("Circuit Passport", "circuits/?round=1"),
         ("My passport", "studio.html?view=passport"),
     ],
-    "Car Engineering": [("Engineering atlas", "learn/car/#assembly")],
+    "Car Engineering": [
+        ("3D car atlas", "car/"),
+        ("Component guide", "car/#components"),
+        ("Tyres · C1 to C5", "car/#compounds"),
+        ("How the car works", "learn/car/"),
+    ],
     "Learn": [
         ("F1 Explained", "learn/"),
         ("First race", "learn/first-race/"),
@@ -84,7 +89,7 @@ def header(path, title, prefix):
 <a class="ri-word" href="{prefix or "./"}" aria-label="F1 Race Intelligence home"><img src="{prefix}assets/mark.svg" alt="" width="38" height="38">Race Intelligence</a>
 <button id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation menu">Menu</button>
 <nav class="demo-nav" id="site-nav" aria-label="Main">{"".join(links)}</nav>
-<button id="ri-open" aria-label="Search site" aria-haspopup="dialog" hidden></button></header>
+<div class="ri-actions"><button id="ri-open" aria-label="Search site" aria-haspopup="dialog" hidden></button></div></header>
 <dialog id="ri-dialog" aria-label="Site search"><form method="dialog"><button>Close</button></form>
 <label for="ri-search">Find a tool or topic</label><input type="search" id="ri-search" autofocus>
 <div id="ri-results"></div></dialog>{trail}"""
@@ -116,7 +121,7 @@ def install(out):
         html = html.replace("</head>", includes + "</head>", 1)
         title = re.search(r"<title>(.*?)</title>", html, re.S)[1].split("·")[0].strip()
         if path == "learn/car/index.html":
-            title = "Car Engineering"
+            title = "How the car works"
         bar = header(path, title, root)
         old = re.search(r"<header\b.*?</header>", html, re.S)
         if old:

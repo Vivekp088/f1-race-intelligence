@@ -44,7 +44,7 @@
     return result;
   }
   function createControls() {
-    const nav = document.querySelector(".site-nav, .passport-nav, .standings-nav, .demo-nav");
+    const nav = document.querySelector("#ri-top .ri-actions") || document.querySelector(".site-nav, .passport-nav, .standings-nav, .demo-nav");
     if (!nav || document.getElementById("f1-theme-toggle")) return;
     const control = document.createElement("label");
     control.className = "f1-theme-control";

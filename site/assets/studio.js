@@ -168,7 +168,7 @@
     heat: ["metric"],
     title: ["year", "slide", "kind", "sprint", "swap"],
     strategy: ["car", "rival", "compound", "pit", "other", "loss", "sc"],
-    dna: ["pilot", "compare"],
+    dna: ["pilot", "compare", "scope"],
   };
   // Session IDs are unique across seasons. Share only choices valid for this race.
   let chosenLap = 1;
@@ -1247,91 +1247,170 @@
     init();
   }
   async function dna(gen) {
-    const table = (await read("assets/table.json"))[race.year];
+    const [table, traces] = await Promise.all([
+      read("assets/table.json").catch(() => ({})),
+      race.id === 11436 ? read("assets/yas-11436-24.json").catch(() => ({})) : {},
+    ]);
     if (gen !== generation) return;
+    const teams = new Map((table[race.year]?.[race.round - 1]?.[3] || []).map(d => [d[0], d[1]]));
+    const rounds = Archive.races.filter(r => r.year === race.year && r.round <= race.round);
+    const first = focus || lineup[0];
     out.innerHTML =
-      "<div class=box><div class=call>Driver DNA · pace and consistency</div><div class=controls>" +
-      select("pilot", "Driver", choices(), focus || race.drivers[0][0]) +
-      select("compare", "Compare", choices()) +
-      "</div><div class=split id=profiles></div><p class=muted>Car setup, tyres, traffic and driver inputs all affect these results. Race pace uses timed laps excluding pit entry and exit. Spread is median absolute deviation. Smaller values indicate steadier laps. Season form follows classified Grand Prix finishes through this round. Brake data are only shown for saved Yas Marina 2026 lap 24 samples.</p></div>";
-    const traces =
-      race.id === 11436 ? await read("assets/yas-11436-24.json") : {};
-    if (gen !== generation) return;
-    const teams = new Map(table[race.round - 1][3].map((d) => [d[0], d[1]]));
-    const team = (code) => teams.get(driver(code));
-    function statsFor(code) {
-      const c = model.cars.find((c) => c.code === code),
-        times = (c?.laps || [])
-          .filter((l) => !l.into && !l.out && l.end - l.start < 300)
-          .map((l) => l.end - l.start),
-        pace = med(times);
-      const form = table
-        .slice(0, race.round)
-        .map((r) => r[3].find((d) => d[0] === driver(code))?.[3]);
-      const rec = traces[c?.num]?.car_data;
-      return (
-        "<div class=box><small>" +
-        esc(team(code)) +
-        "</small><h2>" +
-        esc(driver(code)) +
-        "</h2>" +
-        stats([
-          ["Median · " + times.length + " laps", fmt(pace)],
-          [
-            "Spread",
-            pace
-              ? med(times.map((t) => Math.abs(t - pace))).toFixed(3) + "s"
-              : "—",
-          ],
-          ["Best included", times.length ? fmt(Math.min(...times)) : "—"],
-          [
-            "Brake-on samples",
-            rec
-              ? ((100 * rec.filter((x) => x[3]).length) / rec.length).toFixed(
-                  1,
-                ) + "%"
-              : "—",
-          ],
-        ]) +
-        "<div class=call>Finishes · " +
-        race.year +
-        '</div><div style="display:flex;height:115px;gap:3px;align-items:end">' +
-        form
-          .map(
-            (x, i) =>
-              '<div title="Round ' +
-              (i + 1) +
-              " · " +
-              esc(x || "No start") +
-              '" style="flex:1;background:' +
-              (+x ? "#ff4c43" : "#555") +
-              ";height:" +
-              Math.max(3, 105 - 4.5 * (+x || 24)) +
-              '%"></div>',
-          )
-          .join("") +
-        "</div><p>" +
-        form.map((x) => esc(x || "–")).join(" · ") +
-        "</p></div>"
-      );
+      '<section class="duel"><div class="controls">' +
+      select("pilot", "Driver", choices(), first) +
+      select("compare", "Rival", choices(), lineup.find(v => v !== first)) +
+      select("scope", "Period", [["race", "Race · " + race.city], ["season", race.year + " season · through R" + race.round]]) +
+      '</div><div id="profiles"></div></section>';
+    const profiles = $("profiles");
+    function profile(code, season) {
+      const car = model.cars.find(c => c.code === code);
+      const samples = traces[car?.num]?.car_data;
+      const laps = new Map();
+      for (const l of car?.laps || []) {
+        const dt = l.end - l.start;
+        if (!l.into && !l.out && dt > 0 && dt < 300)
+          laps.set(l.n, Math.round(dt * 1000) / 1000);
+      }
+      const results = rounds.map(r => r.drivers.find(d => d[0] === code)?.[2]);
+      const values = season ? results.map(v => Number(v) > 0 ? Number(v) : null)
+        : Array.from({length:race.laps}, (_, i) => laps.get(i + 1) ?? null);
+      const valid = values.filter(Number.isFinite);
+      const middle = med(valid);
+      const metrics = season ? [
+        ["Wins", valid.filter(v => v === 1).length],
+        ["Podiums", valid.filter(v => v <= 3).length],
+        ["Median finish", middle == null ? "—" : "P" + middle],
+        ["DNFs", results.filter(v => v === "DNF").length],
+        ["Ranked finishes", valid.length],
+      ] : [
+        ["Median", fmt(middle)],
+        ["Best included", valid.length ? fmt(Math.min(...valid)) : "—"],
+        ["Spread", valid.length ? med(valid.map(v => Math.abs(v - middle))).toFixed(3) + " s" : "—"],
+        ["Timed laps", valid.length + " / " + race.laps],
+      ];
+      if (!season && race.id === 11436)
+        metrics.push(["Brake on · L24", samples?.length ? (100 * samples.filter(x => x[3]).length / samples.length).toFixed(1) + "%" : "—"]);
+      return {code, metrics, values, label:i => season ? (values[i] ? "P" + values[i] : results[i] || "—") : fmt(values[i])};
     }
     function show() {
-      const a = $("pilot").value,
-        b = $("compare").value;
-      if(a!==b)syncContext([a,b]);
-      $("profiles").innerHTML =
-        a === b ? "Select another driver." : statsFor(a) + statsFor(b);
+      const a = $("pilot").value, b = $("compare").value;
+      if (a === b) {
+        profiles.textContent = "Choose two different drivers.";
+        return;
+      }
+      syncContext([a,b]);
+      const season = $("scope").value === "season";
+      const pair = [profile(a,season),profile(b,season)];
+      const [left,right] = pair;
+      const valid = pair.flatMap(p => p.values).filter(Number.isFinite);
+      const diffs = left.values.flatMap((v,i) => v && right.values[i] ? [v - right.values[i]] : []);
+      for (const [index,p] of pair.entries())
+        p.metrics.push([season ? "Ahead in both-ranked GPs" : "Faster on shared laps",
+          diffs.length ? diffs.filter(d => index ? d > 0 : d < 0).length + " / " + diffs.length : "—"]);
+      const title = season ? race.year + " · Grand Prix finishes through round " + race.round
+        : shown(race) + " · Lap times";
+      const notes = season
+        ? "Each point is a Grand Prix finish. P1 is at the top. Sprints are excluded. The head-to-head and median use numeric finishes only. Retirements and other statuses appear in the table."
+        : "Lap times exclude pit entry, pit exit and laps of five minutes or more. Spread is the median absolute deviation from each driver’s median. The head-to-head counts faster laps at matching lap numbers. Tyres, traffic, flags and car setup affect the comparison." +
+          (race.id === 11436 ? " Brake on is the share of saved lap 24 samples with braking active. A dash means no samples." : "");
+      profiles.innerHTML = '<h2>' + esc(title) + '</h2><div class="pair">' +
+        pair.map(p => '<section><h3>' + esc(driver(p.code)) + '</h3><small>' +
+          esc(p.code + (season ? "" : " · " + (teams.get(driver(p.code)) || "Team unavailable"))) +
+          '</small>' + stats(p.metrics) + '</section>').join("") +
+        '</div><div class="traceBox"><div class="readout"><b>' + (season ? "Finish position" : "Lap time · seconds") +
+        '</b><output id="crossing" for="point"></output></div><canvas id="pairedChart" aria-label="Shared comparison chart. Exact values in the table below." role="img"></canvas>' +
+        '<input id="point" type="range" min="1" max="' + left.values.length + '" aria-label="' + (season ? "Round" : "Lap") + '">' +
+        '<a id="openPoint"></a></div><details><summary>View all ' + (season ? "rounds" : "laps") + '</summary><table><thead><tr><th>' +
+        (season ? "Grand Prix" : "Lap") + '</th><th>' + esc(a) + '</th><th>' + esc(b) + '</th></tr></thead><tbody>' +
+        left.values.map((_,i) => '<tr><th scope="row">' + esc(season ? "R" + rounds[i].round + " · " + rounds[i].city : i+1) +
+          '</th><td>' + esc(left.label(i)) + '</td><td>' + esc(right.label(i)) + '</td></tr>').join("") +
+        '</tbody></table></details><p class="muted">' + esc(notes) + '</p>';
+      const canvas = $("pairedChart"), slider = $("point");
+      slider.value = season ? rounds.length : chosenLap;
+      const count = left.values.length;
+      function drawChart() {
+        const i = slider.valueAsNumber - 1;
+        const event = season ? rounds[i] : race;
+        const at = season ? "R" + event.round + " · " + event.city : "Lap " + (i + 1);
+        const readout = at + "   ·   " + pair.map(p => p.code + " " + p.label(i)).join("   /   ");
+        $("crossing").textContent = readout;
+        slider.setAttribute("aria-valuetext", readout);
+        const present = pair.every(p => event.drivers.some(d => d[0] === p.code));
+        $("openPoint").hidden = !present;
+        $("openPoint").textContent = season ? "Compare this race" : "Open lap " + (i + 1) + " in Race Director";
+        $("openPoint").href = "studio.html?" + new URLSearchParams({
+          session:event.id, view:season ? "dna":"director", drivers:[a,b].join(","), lap:season ? 1:i+1,
+        });
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        const scale = Math.min(devicePixelRatio,2);
+        canvas.width = Math.round(w*scale);
+        canvas.height = Math.round(h*scale);
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale,scale);
+        ctx.font = '12px monospace';
+        ctx.fillStyle = "#dbe0eb";
+        if (!valid.length) { ctx.fillText("No paired chart data",12,24); return; }
+        const lo = season ? 1 : Math.floor(Math.min(...valid));
+        const step = Math.max(1, Math.ceil((Math.max(...valid)-lo)/4));
+        const x = n => count === 1 ? w/2 : 40+(w-56)*n/(count-1);
+        const y = t => 16+(h-44)*(t-lo)/(step*4);
+        ctx.textAlign = "right";
+        for(let j=0;j<=4;j++){
+          const val = lo+j*step;
+          ctx.fillText((season ? "P" : "") + val,32,y(val)+4);
+          ctx.fillStyle = "#38404c";
+          ctx.fillRect(40,y(val),w-56,1);
+          ctx.fillStyle = "#dbe0eb";
+        }
+        ctx.textAlign = "center";
+        const stride = Math.max(1,Math.ceil(count*48/(w-56)));
+        for(let k=0;k<count;k+=stride)
+          ctx.fillText((season?"R":"L")+(season?rounds[k].round:k+1),x(k),h-6);
+        ctx.fillRect(x(i),6,1,h-27);
+        pair.forEach((p,n) => {
+          ctx.strokeStyle = ctx.fillStyle = n ? "#ffb547" : "#48bfe3";
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash(n ? [6,4] : []);
+          ctx.beginPath();
+          p.values.forEach((v,k) => {
+            if (!v) return;
+            if (p.values[k-1]) ctx.lineTo(x(k),y(v));
+            else ctx.moveTo(x(k),y(v));
+          });
+          ctx.stroke();
+          p.values.forEach((v,k) => {
+            if (!v) return;
+            const size = k === i ? 5 : season ? 3 : 2;
+            if(n) ctx.fillRect(x(k)-size,y(v)-size,size*2,size*2);
+            else {ctx.beginPath();ctx.arc(x(k),y(v),size,0,2*Math.PI);ctx.fill();}
+          });
+        });
+      }
+      slider.oninput = () => {
+        if(!season) {syncContext([a,b],slider.valueAsNumber);history.replaceState(null,"",url());}
+        drawChart();
+      };
+      canvas.onclick = e => {
+        slider.value = 1+Math.round((e.offsetX-40)*(count-1)/(canvas.clientWidth-56));
+        slider.oninput();
+      };
+      observer.disconnect();
+      observer.observe(canvas);
+      plot = drawChart;
+      drawChart();
+      history.replaceState(null,"",url());
     }
-    $("compare").onchange = show;
-    $("pilot").onchange = () => {
-      const a = $("pilot").value;
-      $("compare").value =
-        race.drivers.find((d) => d[0] !== a && team(d[0]) === team(a))?.[0] ||
-        race.drivers.find((d) => d[0] !== a)[0];
+    let plot;
+    const observer = new ResizeObserver(() => plot?.());
+    dispose = () => observer.disconnect();
+    $("scope").onchange = show;
+    for(const id of ["pilot","compare"]) $(id).onchange = () => {
+      if ($("pilot").value === $("compare").value)
+        $(id === "pilot" ? "compare" : "pilot").value = race.drivers.find(d => d[0] !== $(id).value)[0];
       show();
     };
-    $("compare").value=lineup.find(v=>v!==$("pilot").value)||"";
-    if($("compare").value)show();else $("pilot").onchange();
+    show();
   }
   function detective() {
     const close = model.battles.filter(
