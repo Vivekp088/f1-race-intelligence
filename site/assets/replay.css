@@ -611,3 +611,11 @@ footer {
 #note {
   overflow-wrap: anywhere;
 }
+
+/* Keep the footer below the first screen while the saved lap is decoding. */
+@media screen {
+  .replay-content {
+    min-height: calc(100vh - 112px);
+    min-height: calc(100svh - 112px);
+  }
+}
