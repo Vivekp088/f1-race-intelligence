@@ -677,36 +677,6 @@ select:disabled {
   color: #ff958d;
   font-weight: 700;
 }
-.hud,
-#splits3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 8px 0;
-}
-.hud > * {
-  flex: auto;
-  font-weight: 700;
-}
-.hud meter {
-  width: 75px;
-  vertical-align: middle;
-}
-#splits3 span {
-  flex: 1;
-  text-align: center;
-  padding: 8px 2px;
-  background: #202024;
-  border-top: 3px solid #555;
-}
-#splits3 .active {
-  background: #421816;
-  border-color: var(--red);
-}
-.hud .hot {
-  color: #ff685e;
-}
 .controls label,
 .controls select,
 .tour > * {
@@ -728,12 +698,6 @@ select:disabled {
     font-size: 13px;
     flex: auto;
   }
-  .hud {
-    font-size: 13px;
-  }
-  #splits3 {
-    font-size: 12px;
-  }
   .tour .box {
     padding: 14px;
   }
@@ -749,12 +713,6 @@ select:disabled {
   width: 100%;
   display: block;
 }
-.hud label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
 @media (max-width: 900px) {
   #tabs {
     position: static;
@@ -766,10 +724,6 @@ select:disabled {
   }
   #stage #three {
     height: clamp(245px, 75vw, 430px);
-  }
-  #caption .hud {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(139px, 1fr));
   }
 }
 

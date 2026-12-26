@@ -149,6 +149,8 @@ jobs:
           node --check site/standings/team-logos.js
           node --check site/assets/theme.js
           node --check site/assets/track-zoom.js
+      - name: Check telemetry instruments and archived samples
+        run: node --test tests/instruments.test.cjs
       - name: Test official start time conversions
         run: node --test tests/finishes.test.cjs tests/season_utils.test.cjs tests/v04_site.test.cjs tests/v04_passport_runtime.test.cjs
       - name: Render all 24 circuits in browser DOM smoke test

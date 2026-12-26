@@ -2148,7 +2148,7 @@
     return car;
   }
   // Integrate speed separately in each timed sector. Propagate gaps to the HUD.
-  function fromCar(samples, splits) {
+  function fromCar(samples, splits, year) {
     const boundaries = [
       0,
       splits[0],
@@ -2171,7 +2171,7 @@
         const prev = chunk[k - 1] || { ...s, t: start };
         if (s.t - prev.t > 2) throw Error("Missing samples");
         d += ((s.speed + prev.speed) * (s.t - prev.t)) / 2;
-        return [s.t * 1000, s.speed, s.brake > 0, s.throttle, s.n_gear, d];
+        return [s.t * 1000, s.speed, RaceInstruments.channelValue(s, "brake", year), s.throttle, s.n_gear, d, s];
       });
       d += (end - chunk.at(-1).t) * chunk.at(-1).speed;
       if (!d) throw Error("No distance");
@@ -2327,7 +2327,7 @@
         worker.onmessage = ({ data }) => {
           if (id !== request || data.progress) return;
           try {
-            const trace = fromCar(data.result[0].samples, splits);
+            const trace = fromCar(data.result[0].samples, splits, r.year);
             custom = { trace, driver: code, year: r.year, lap, splits };
             cancel();
             $("travel").value = 0;
@@ -2663,21 +2663,17 @@
           controls();
         });
         caption.innerHTML =
-          "<div class=hud><b id=driver3></b><b id=sample></b><label>Throttle <meter id=gas max=100></meter> <span id=gasValue></span></label><b id=braking></b><b id=timer3></b></div><div id=splits3>" +
-          splits
-            .map(
-              (s, j) => "<span>S" + (j + 1) + " · " + s.toFixed(3) + "</span>",
-            )
-            .join("") +
-          "</div><small>Recorded lap · Modeled position on the " +
+          "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
           l.year +
           " reference line. Road width, barriers and spectator locations are modeled estimates. " +
           (area
             ? 'Map data <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
             : "Surroundings unavailable.") +
           ' · <a href="assets/scenery-license.txt">Sources</a></small>';
-        $("driver3").textContent =
-          driver(meta.driver) + " · " + meta.year + " L" + meta.lap;
+        const updateDash = RaceInstruments.create($("lapInstruments"), {
+          driver: driver(meta.driver) + " · " + meta.year + " L" + meta.lap,
+          year: meta.year, splits, rpm: !!custom,
+        });
         $("status").textContent =
           $("venue").selectedOptions[0].text +
           " reference · " +
@@ -2782,17 +2778,12 @@
             lastUpdate = now;
             const sector =
               t < splits[0] ? 0 : t < splits[0] + splits[1] ? 1 : 2;
-            $("sample").textContent = row[1] + " km/h · G" + (row[4] ?? "—");
-            $("gas").value = row[3] || 0;
-            $("gasValue").textContent = row[3] == null ? "—" : row[3] + "%";
-            $("braking").textContent =
-              row[2] == null ? "Brake —" : row[2] ? "Brake on" : "Brake off";
-            $("braking").classList.toggle("hot", !!row[2]);
-            $("timer3").textContent =
-              (t > 0 ? fmt(t) : "0:00.000") + " / " + fmt(duration);
-            Array.from($("splits3").children).forEach((el, k) =>
-              el.classList.toggle("active", sector === k),
-            );
+            // The seventh reference field is elevation. Only custom laps carry the raw sample.
+            const reading = custom ? row[6] : {
+              speed:row[1], brake:row[2], throttle:row[3], n_gear:row[4],
+            };
+            updateDash(ms < row[0] || ms - row[0] > 1000 ? null : reading, sector);
+            $("timer3").textContent = (t > 0 ? fmt(t) : "0:00.000") + " / " + fmt(duration);
           }
           if (["fly","chase","on"].includes(cam) && !reduced && playing) {
             const desired=camera.position.clone();

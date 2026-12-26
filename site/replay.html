@@ -7,6 +7,8 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="assets/fonts.css" />
     <link rel="stylesheet" href="assets/replay.css" />
+    <link rel="stylesheet" href="assets/instruments.css" />
+    <script defer src="assets/instruments.js"></script>
     <script defer src="assets/catalogue.js"></script>
     <script defer src="assets/archive.js"></script>
     <script defer src="assets/snapshots.js"></script>
@@ -124,11 +126,12 @@
               <strong id="chart"></strong><small id="unit"></small>
             </div>
             <div id="traceControls">
-<label>Channel <select id="signal"><option value="speed">Speed · km/h</option><option value="throttle">Throttle · %</option><option value="brake">Brake · on/off</option><option value="n_gear">Gear</option></select></label>
+<label>Channel <select id="signal"><option value="speed">Speed · km/h</option><option value="throttle">Throttle · %</option><option value="brake">Brake · on/off</option><option value="n_gear">Gear</option><option value="rpm">Engine · rpm</option><option value="drs">DRS · open</option></select></label>
 <label>Zoom <select id="traceZoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
 </div><canvas id="pace" width="1000" height="370" aria-label="Lap comparison. Use the playback slider to inspect the values."></canvas>
 <small id="cuts"></small><div><a id="toDirector">Race Director</a> · <a id="toStrategy">Strategy</a></div>
             <div id="delta"></div>
+            <a class="ri-example" href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Compare DRS at Suzuka · 2025 lap 24 →</a>
           </aside>
         </div>
         <div id="moments" hidden>

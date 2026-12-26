@@ -257,6 +257,10 @@ def build() -> Path:
     replay.write_text(replay.read_text(encoding="utf-8").replace(
         'new Worker("telemetry.js")', f'new Worker("telemetry.js?v={worker_version}")'
     ), encoding="utf-8")
+    studio = OUTPUT / "assets/studio.js"
+    studio.write_text(studio.read_text(encoding="utf-8").replace(
+        'new Worker("telemetry.js")', f'new Worker("telemetry.js?v={worker_version}")'
+    ), encoding="utf-8")
     replay_version = hashlib.sha256(replay.read_bytes()).hexdigest()[:12]
     for document in OUTPUT.rglob("*.html"):
         content = document.read_text(encoding="utf-8")
@@ -265,7 +269,7 @@ def build() -> Path:
             for asset in ("passports.css", "passports.js"):
                 version = hashlib.sha256((document.parent / asset).read_bytes()).hexdigest()[:12]
                 content = content.replace(f'"{asset}"', f'"{asset}?v={version}"')
-        for name in ("bearing.js", "studio.js", "studio.css", "quick.css", "quick.js", "replay.css", "ghost.js", "openings.js", "reference.js", "layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js", "evolution/base.css", "evolution/context.js"):
+        for name in ("instruments.js", "instruments.css", "bearing.js", "studio.js", "studio.css", "quick.css", "quick.js", "replay.css", "ghost.js", "openings.js", "reference.js", "layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js", "evolution/base.css", "evolution/context.js"):
             digest = hashlib.sha256((OUTPUT / "assets" / name).read_bytes()).hexdigest()[:12]
             content = content.replace(f'assets/{name}"', f'assets/{name}?v={digest}"')
         document.write_text(content, encoding="utf-8")

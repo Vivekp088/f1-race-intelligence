@@ -65,7 +65,7 @@
       : "Who brakes later?";
     $("hint").textContent = mode
       ? "Pick two to five drivers. Keep the full distance or set your first and last lap."
-      : "Select up to five drivers. Yas Marina 2026 lap 24 has five saved traces. Other laps use OpenF1.";
+      : "Select up to five drivers. Lap 24 has saved traces at Suzuka 2025 (VER, NOR) and Yas Marina 2026 (five drivers). Other laps use OpenF1.";
     $("more").href = Archive.link(
       race,
       chosen().slice(0, 2),
@@ -202,7 +202,7 @@
         $("board").textContent = mode ? "Race order" : "Driver telemetry";
         $("method").textContent = mode
           ? "Shared race clock. Positions between sector crossings and pit routes are reconstructed from timing and a reference lap. Order is among your cars. Gaps use the last shared lap line, before penalties. Blank intervals indicate missing timing."
-          : "Laps start together. Speed, throttle, brake, gear and RPM use recorded samples. Markers follow integrated speed on the reference circuit, aligned to sector splits. Missing samples over one second stay blank. Boost is unavailable.";
+          : "Laps start together. Speed, throttle, brake, gear and RPM use recorded samples. Markers follow integrated speed on the reference circuit, aligned to sector splits. Missing samples over one second stay blank. Speed arc 0–450 km/h. RPM strip 0–15,000. Brake is a switch. On* flags simultaneous full throttle and braking in the source. Sectors show recorded splits in seconds. DRS codes apply through 2025. Energy deployment is not in this feed.";
         prepare();
         ready = true;
         // Show all available readings on first load, even when samples start a fraction late.
@@ -271,6 +271,7 @@
         const row = rows.find((r) => r.lap_number === lap);
         car.single = {
           n: lap,
+          recorded: [1,2,3].map(i => row?.["duration_sector_" + i]),
           cuts: Ghost.splits(row, car.duration, layout),
           out: row?.is_pit_out_lap,
           into: rows.some((r) => r.lap_number === lap + 1 && r.is_pit_out_lap),
@@ -403,6 +404,7 @@
     }
     $("follow").replaceChildren(new Option("Full track", ""));
     $("drivers").replaceChildren();
+    $("drivers").classList.toggle("ri-live", !mode);
     $("rubber").replaceChildren();
     for (const [i, d] of data.entries()) {
       d.locate = locate;
@@ -421,17 +423,18 @@
         "stroke-width": 2.5,
       });
       $("follow").add(new Option(d.code, d.code));
-      const panel = (d.panel = el("div"));
-      panel.className = "car";
-      panel.style.setProperty("--car", d.color);
-      panel.append(
-        el("b", d.code),
-        el("span"),
-        el("strong"),
-        el("small"),
-        el("i"),
-      );
-      $("drivers").append(panel);
+      if (mode) {
+        d.panel = el("div");
+        d.panel.className = "car";
+        d.panel.append(el("b", d.code), el("span"), el("strong"), el("small"), el("i"));
+        $("drivers").append(d.panel);
+      } else {
+        d.updateDash = RaceInstruments.create($("drivers"), {
+          driver: d.code, year: race.year, splits: d.single.recorded
+        });
+        d.panel = $("drivers").lastElementChild;
+      }
+      d.panel.style.setProperty("--car", d.color);
       const row = el("div"),
         runs = el("div");
       row.className = "rubberRow";
@@ -477,6 +480,10 @@
     }
     if (mode) moments();
     $("traceControls").hidden=mode;
+    const drsOption = $("signal").querySelector('[value="drs"]');
+    drsOption.disabled = drsOption.hidden = mode || race.year >= 2026 ||
+      !data.some(car => car.samples.some(s => RaceInstruments.drs(s.drs) !== "—"));
+    if (drsOption.disabled && $("signal").value === "drs") $("signal").value = "speed";
     $("signal").onchange=$("traceZoom").onchange=()=>{graph();paint(elapsed||0)};
     $("traceZoom").value="1";
     graph();
@@ -537,6 +544,7 @@
   let windowStart=0, windowSpan=1;
   function graph() {
     const channel=$("signal").value;
+    const binary = channel === "brake" || channel === "drs";
     windowSpan=mode?span:span/Number($("traceZoom").value);
     windowStart=Math.max(0,Math.min(span-windowSpan,(elapsed||0)-windowSpan/2));
     if(!mode){
@@ -555,7 +563,7 @@
     const lo = mode ? Math.floor(durations[0] - 2) : 0;
     const hi = mode
       ? Math.ceil(durations[Math.floor(durations.length * 0.95)] + 3)
-      : ({speed:400,throttle:100,brake:1,n_gear:8})[channel];
+      : ({speed:450,throttle:100,brake:1,n_gear:8,rpm:15000,drs:1})[channel];
     ctx.font = "25px Inter,sans-serif";
     ctx.fillStyle = "#aaaab4";
     for (let j = 0; j < 5; j++) {
@@ -563,8 +571,13 @@
       ctx.fillStyle = "#35353a";
       ctx.fillRect(80, y, 895, 2);
       ctx.fillStyle = "#c2c2cb";
-      if(!mode&&channel==="brake"&&j%4)continue;
-      ctx.fillText(Math.round(lo + ((hi - lo) * j) / 4), 6, y + 7);
+      if(!mode && binary && j%4)continue;
+      if(!mode && binary) {
+        ctx.fillText(j ? "On" : "Off", 6, y+7);
+        continue;
+      }
+      const value = lo + ((hi - lo) * j) / 4;
+      ctx.fillText(!mode && channel === "rpm" ? (value / 1000) + "k" : Math.round(value), 6, y + 7, 68);
     }
     const start = mode ? model.marks[0].n : windowStart,
       last = mode ? model.marks.at(-1).n : windowStart+windowSpan;
@@ -597,13 +610,13 @@
       } else {
         let prev;
         for(const p of d.samples){
-          const raw=p[channel];
+          const raw = RaceInstruments.channelValue(p, channel, race.year);
           if(raw==null||!Number.isFinite(+raw)){prev=null;continue}
-          const v=channel==="brake"?Number(+raw>0):+raw;
+          const v=+raw;
           if(v<0||v>hi){prev=null;continue}
           if(!prev||p.t-prev.t>1)ctx.moveTo(x(p.t),y(v));
           else{
-            if(channel==="brake"||channel==="n_gear")ctx.lineTo(x(p.t),y(prev.v));
+            if(binary||channel==="n_gear")ctx.lineTo(x(p.t),y(prev.v));
             ctx.lineTo(x(p.t),y(v));
           }
           prev={t:p.t,v};
@@ -619,6 +632,7 @@
     ctx.restore();
     const fastest=mode?0:Math.min(...data.map(d=>d.duration));
     $("cuts").textContent=mode?"":"Dashed lines mark S1 and S2 ends in each trace color. Reference splits fill missing sectors. Δ to quickest loaded lap.";
+    if(!mode && channel === "drs") $("cuts").textContent += " On means open. Eligible counts as closed. Unknown codes leave gaps.";
     $("delta").textContent = mode
       ? "Select a lap on the chart to jump there. Squares on the top edge mark long laps above the scale."
       : data
@@ -739,11 +753,11 @@
     sorted.forEach(({ d, lap, sector, f, point, sample, label }, i) => {
       const p = d.panel;
       p.style.order = i;
-      const [, mid, right, detail, bar] = p.children;
       const tyre = d.runs.find(
         (s) => lap && lap.n >= s.lap_start && lap.n <= s.lap_end,
       );
       if (mode) {
+        const [, mid, right, detail, bar] = p.children;
         mid.textContent = lap ? "Lap " + lap.n + " · S" + (sector + 1) : "—";
         const common = lap && lead.byLap.get(lap.n - 1),
           previous = lap && d.byLap.get(lap.n - 1);
@@ -776,24 +790,7 @@
           lap ? ((sector + f) * 100) / 3 + "%" : "0%",
         );
       } else {
-        mid.textContent = sample
-          ? "S" + (sector + 1) + " · Gear " + (sample.n_gear ?? "—")
-          : "—";
-        right.textContent = sample ? sample.speed + " km/h" : label;
-        detail.textContent = sample
-          ? "Throttle " +
-            (sample.throttle ?? "—") +
-            "% · Brake " +
-            (sample.brake == null ? "—" : sample.brake ? "ON" : "off") +
-            " · " +
-            (sample.rpm ?? "—") +
-            " rpm" +
-            (race.year < 2026 && sample.drs != null
-              ? " · DRS " + ([10, 12, 14].includes(sample.drs) ? "on" : "off")
-              : "")
-          : "No active sample";
-        p.classList.toggle("braking", !!sample?.brake);
-        bar.style.setProperty("--value", (sample?.speed || 0) / 4 + "%");
+        d.updateDash(sample, sector, label);
       }
       d.runs.forEach((s, j) =>
         d.buttons[j].classList.toggle(

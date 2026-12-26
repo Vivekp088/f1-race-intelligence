@@ -153,6 +153,39 @@ const base = "http://127.0.0.1:8927/";
       assert.equal(await p.inputValue("#scope"), "season");
       assert.equal(await p.inputValue("#compare"), "BEA");
       await fit();
+      if (width === 390 || width === 1280) {
+        await p.goto(base + "replay.html?session=10006&lap=24&drivers=VER,NOR");
+        const card = p.locator(".ri-dash").first();
+        await card.waitFor();
+        assert.equal(await p.locator(".ri-dash").count(), 2);
+        async function seek(seconds) {
+          await p.locator("#cursor").evaluate((el, time) => {
+            el.value = time;
+            el.dispatchEvent(new Event("input"));
+          }, seconds);
+        }
+        await seek(0.4);
+        assert.equal(await card.locator(".ri-actuator b").innerText(), "Open");
+        assert.equal(await card.locator(".ri-speed strong").innerText(), "285");
+        assert.equal(await card.locator(".ri-gear strong").innerText(), "7");
+        assert.equal(await card.locator(".ri-inputs b").last().innerText(), "On*");
+        await p.selectOption("#signal", "drs");
+        await seek(7.5);
+        assert.equal(await card.locator(".ri-actuator b").innerText(), "Eligible");
+        await p.selectOption("#signal", "rpm");
+        await seek(45);
+        assert.match(await card.locator(".ri-current").innerText(), /S2/);
+        await seek(92.5);
+        assert.equal(await card.locator(".ri-speed strong").innerText(), "FIN");
+        assert.equal(await card.locator(".ri-gear strong").innerText(), "—");
+        await fit();
+        await p.goto(base + "replay.html?session=11436&lap=24&drivers=VER,PIA,ANT,RUS,NOR");
+        await card.waitFor();
+        assert.equal(await p.locator(".ri-dash").count(), 5);
+        assert.equal(await p.locator("#signal option[value=drs]").isDisabled(), true);
+        assert.equal(await card.locator(".ri-actuator b").innerText(), "Not recorded");
+        await fit();
+      }
       await p.goto(base + "explore.html");
       await p.selectOption("#stop", "18");
       assert.match(await p.innerText("#place"), /Austin/);

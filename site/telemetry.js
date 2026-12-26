@@ -39,9 +39,10 @@ onmessage = async ({ data: { session_key, lap, cars, laps, stints, skipLocations
     const result = [],
       warnings = [];
     let saved;
-    if (session_key === 11436 && lap === 24) {
+    const snapshot = {11436: "yas-11436-24.json", 10006: "suzuka-10006-24.json"}[session_key];
+    if (snapshot && lap === 24) {
       try {
-        const response = await fetch("assets/yas-11436-24.json", {
+        const response = await fetch("assets/" + snapshot, {
           signal: AbortSignal.timeout(5000),
         });
         if (response.ok) saved = await response.json();
@@ -69,16 +70,17 @@ onmessage = async ({ data: { session_key, lap, cars, laps, stints, skipLocations
           (cached
             ? name === "car_data"
               ? cached.car_data.map(
-                  ([date, speed, rpm, brake, n_gear, throttle]) => ({
+                  ([date, speed, rpm, brake, n_gear, throttle, drs]) => ({
                     date,
                     speed,
                     rpm,
                     brake,
                     n_gear,
                     throttle,
+                    drs,
                   }),
                 )
-              : cached.location.map(([date, x, y]) => ({ date, x, y }))
+              : (cached.location || []).map(([date, x, y]) => ({ date, x, y }))
             : await read(name, { session_key, driver_number }, range)
           )
             .map((x) => ({ ...x, t: (Date.parse(x.date) - start) / 1000 }))
