@@ -42,3 +42,13 @@ Use Space to play or pause away from form controls. The left and right arrows st
 ## Power BI
 
 In the workspace, open **Power BI** to download results and the currently loaded lap table. Import the CSV as Results or use Results.pq in a blank query after the site is deployed. Add each expression from Measures.dax separately. Use Season and Venue slicers, Driver as a category and Places gained as a value. To compare against a lap export, join on a combination of Session and Driver. Keep GapSeconds nullable to exclude missing time gaps from averages.
+
+### Reading the driver instruments
+
+[Compare Verstappen and Norris at Suzuka](https://vivekp088.github.io/f1-race-intelligence/replay.html?session=10006&lap=24&drivers=VER,NOR) on lap 24 of the 2025 Japanese Grand Prix. Scrub from the start through the first ten seconds. Compare when the rear wing opens on each car. Use the DRS trace to see where the reported flap state changes. The horizontal axis measures elapsed time from each driver's lap start. The drivers can be at different points on the circuit.
+
+The speed arc runs from 0 to 450 km/h. The segmented strip uses 0 to 15,000 rpm as a fixed visual scale across drivers. Its color bands do not predict a shift point. Sector numbers show the recorded split times in seconds for the entire lap. The highlighted sector follows the replay clock. A dash marks missing data. Brake is binary. An asterisk flags full throttle with braking in the same source sample. That combination is present in the saved data and cannot establish actual brake pressure or pedal technique.
+
+[OpenF1 car data](https://openf1.org/docs/#car-data) supplies the two saved Suzuka traces. The file assets/suzuka-10006-24.json stores the date, speed, rpm, brake, gear, throttle and DRS codes for session 10006. Driver 1 has 336 samples from the window 05:40:01.349–05:41:33.640 UTC on 6 April 2025. Driver 4 has 338 from 05:40:03.474–05:41:36.191 UTC. The time windows come from the recorded lap starts and durations.
+
+For pre-2026 sessions, codes 10, 12 and 14 indicate open DRS, 0 and 1 indicate closed, and 8 means eligible. Eligibility alone does not count as open on the trace. Unrecognized codes remain blank. The 2026 dashboard omits DRS and indicates that energy deployment is unavailable. Throttle, gear and acceleration cannot establish deployment. The 3D reference laps omit RPM and DRS samples. Load a recorded session through the lap picker for additional channels where available. Full-race ghost playback uses sector timing and keeps the timing display.

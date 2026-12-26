@@ -4,6 +4,8 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Telemetry Replay and Circuit 3D now share speed, gear, throttle, brake and sector instruments. Suzuka 2025 lap 24 adds two offline traces, including DRS and RPM. [Reading the instruments](season-browser.md#reading-the-driver-instruments)
+
 - The car atlas has its own page with one active display and a 2026 tyre compound guide. Older assembly links redirect with their query and component.
 - Driver DNA compares two drivers over either a race or a season, with a shared chart, exact values and links back to each race.
 - Updated navigation, calendar contrast, wide reading layouts and the homepage circuit preview. The preview identifies the source lap separately from the upcoming weekend.
