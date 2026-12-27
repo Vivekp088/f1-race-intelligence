@@ -18,19 +18,20 @@
     const caption = year.year + " · " + year.team + " · " + year.wins + " wins in " + year.races + " races";
     el(id).replaceChildren(text("span", caption), text("strong", share(year).toFixed(1) + "%"), track);
   }
-  function photo(image,panel,credit,season) {
-    const img = el(image), info = season.photo;
-    el(panel).hidden = false;
-    img.alt = season.car;
-    img.onerror = () => { el(panel).hidden = true; };
-    img.src = "../../assets/car-history/" + info.year + ".jpg";
-    const source = text("a", info.author), license = text("a",info.license);
-    if(info.file.startsWith("https://commons.wikimedia.org/wiki/File:")) source.href = info.file;
-    if(info.url.startsWith("https://creativecommons.org/")) license.href = info.url;
-    el(credit).replaceChildren(source, " · Wikimedia Commons · ", license);
+  const clone = (year,selector) =>
+    el("entry-"+year).content.querySelector(selector).cloneNode(true);
+  function photo(image,panel,season) {
+    const frame=el(panel);
+    if(frame.dataset.season === String(season.year) && !frame.hidden) return;
+    const img=clone(season.year,"img");
+    frame.dataset.season=String(season.year);
+    frame.hidden=false;
+    img.id=image;
+    img.onerror=()=>{if(frame.contains(img)) frame.hidden=true;};
+    frame.replaceChildren(img,clone(season.year,"figcaption"));
   }
   el("secondPhoto").addEventListener("toggle",e=>{
-    if(e.currentTarget.open) photo("otherPhoto","otherPanel","otherCredit",models.get(+other.value));
+    if(e.currentTarget.open) photo("otherPhoto","otherPanel",models.get(+other.value));
   });
   function update() {
     const r = models.get(+select.value), b = models.get(+other.value);
@@ -42,9 +43,9 @@
     }
     el("featuredCar").textContent = r.year + " " + r.car;
     el("yearNote").textContent = r.note || r.team + " led the field with " + r.wins + " race wins.";
-    photo("seasonPhoto","photoPanel","photoCredit",r);
+    photo("seasonPhoto","photoPanel",r);
     el("secondPhoto").querySelector("summary").textContent="Compare photos with the " + b.year + " " + b.car;
-    if (el("secondPhoto").open) photo("otherPhoto","otherPanel","otherCredit",b);
+    if (el("secondPhoto").open) photo("otherPhoto","otherPanel",b);
     const [,title,story] = eras.filter(([y]) => y <= r.year).at(-1);
     el("seasonStory").replaceChildren(text("h2",title),text("p",story));
     renderBar("primaryBar",r);
@@ -65,11 +66,13 @@
       entry.append(text("b",name),text("span", rounds.join(" · ")));
       list.append(entry);
     }
-    el("yearResults").href = r.ref;
+    const results=clone(r.year,".resultsLink");
+    results.id="yearResults";
+    el("yearResults").replaceWith(results);
     const open = el("openCarYear");
     const inGarage = [2016,2020,2023,2025,2026].includes(r.year);
     open.textContent = inGarage ? "Explore in 3D" : "Compare regulations";
-    open.href = inGarage ? "../?car=" + r.year + "#assembly" : "../../learn/history/#eras";
+    open.href = inGarage ? "../?car=" + Number(r.year) + "#assembly" : "../../learn/history/#eras";
     const url = new URL(location.href);
     url.searchParams.set("year",r.year);
     url.searchParams.set("compare",b.year);
@@ -102,8 +105,8 @@
   el("filterModels").hidden=false;
   el("yearIndex").querySelector("p").textContent = "Choose a car to compare it above.";
   rows.forEach((row,i)=>{
-    const link = row.querySelector("a");
-    link.href="?year="+record[i].year;
+    const link = clone(record[i].year,".indexLink");
+    row.querySelector("a").replaceWith(link);
     link.onclick = e=>{
       if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();

@@ -19,12 +19,24 @@ ERA = [
 ]
 
 
+def photo_inventory():
+    images = json.loads((DATA / "car-photos.json").read_text(encoding="utf-8"))
+    for key, photo in images.items():
+        if (str(int(key)) != key or
+                not photo["file"].startswith("https://commons.wikimedia.org/wiki/File:") or
+                not photo["url"].startswith(("https://creativecommons.org/licenses/",
+                                             "https://creativecommons.org/publicdomain/"))):
+            raise ValueError(f"Unexpected photo source for {key}")
+    return images
+
+
 def gallery():
     years = json.loads((DATA / "season-cars.json").read_text(encoding="utf-8"))
-    photos = json.loads((DATA / "car-photos.json").read_text(encoding="utf-8"))
+    photos = photo_inventory()
+    templates = []
     rows, options = [], []
     for r in years:
-        y = r["year"]
+        y = int(r["year"])
         name = escape(r["car"])
         options.append(f'<option value="{y}">{y} · {name}</option>')
         wins = r["wins"]
@@ -39,8 +51,15 @@ def gallery():
                     f'<span>{wins/n:.1%}</span></li>')
         r["note"] = note.strip()
         photo_year = {1953: 1952, 1955: 1954}.get(y, y)
-        r["photo"] = dict(photos[str(photo_year)], year=photo_year)
-        r["ref"] = ref
+        photo = photos[str(photo_year)]
+        # Clone only the requested records. No URLs originate in client-side data.
+        templates.append(
+            f'<template id="entry-{y}"><img src="../../assets/car-history/{photo_year}.jpg" alt="{name}">'
+            f'<figcaption><a href="{escape(photo["file"])}">{escape(photo["author"])}</a> · Wikimedia Commons · '
+            f'<a href="{escape(photo["url"])}">{escape(photo["license"])}</a></figcaption>'
+            f'<a class="resultsLink" href="{ref}">Race results</a>'
+            f'<a class="indexLink" href="?year={y}"><span>{y}</span> {name}</a></template>'
+        )
     jumps = "".join(f'<a href="#season-{y}" data-pick="{y}">{y}</a>' for y in [1950,1960,1970,1980,1988,1992,2004,2016,2020,2023,2025,2026])
     data = json.dumps([years,ERA], ensure_ascii=False, separators=(",",":")).replace("<", r"\u003c")
     return f"""<div class="years">
@@ -52,8 +71,8 @@ def gallery():
 <div><div class="pick"><button id="prevModel" aria-label="Previous season">←</button>
 <label><span>Season</span><select id="pickModel">{"".join(options)}</select></label>
 <button id="nextModel" aria-label="Next season">→</button></div>
-<figure id="photoPanel"><img id="seasonPhoto" alt=""><figcaption id="photoCredit"></figcaption></figure>
-<details id="secondPhoto"><summary></summary><figure id="otherPanel"><img id="otherPhoto" alt=""><figcaption id="otherCredit"></figcaption></figure></details>
+<figure id="photoPanel"></figure>
+<details id="secondPhoto"><summary></summary><figure id="otherPanel"></figure></details>
 <div id="seasonStory"><h2></h2><p></p></div></div>
 <div class="seasonData">
 <h2 id="featuredCar" aria-live="polite"></h2>
@@ -73,11 +92,11 @@ def gallery():
 <label id="filterModels" hidden>Find a car, constructor or season<input type="search" id="filterYears" placeholder="Try 1988, Lotus or RB19"></label>
 <p id="carCount" role="status"></p>
 <ol>{"".join(rows)}</ol></section>
-<script type="application/json" id="yearData">{data}</script></div>"""
+{"".join(templates)}<script type="application/json" id="yearData">{data}</script></div>"""
 
 
 def credits():
-    images = json.loads((DATA / "car-photos.json").read_text(encoding="utf-8"))
+    images = photo_inventory()
     entries = "".join(
         f'<li><a href="{escape(image["file"])}">{year} photo</a> · '
         f'{escape(image["author"])} · <a href="{escape(image["url"])}">{escape(image["license"])}</a></li>'
