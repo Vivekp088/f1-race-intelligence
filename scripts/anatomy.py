@@ -8,15 +8,15 @@ TECH = "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_sec
 TEAM = "https://www.mercedesamgf1.com/news/"
 CARS = [
     (2016, "W07", "Mercedes-AMG F1 W07 Hybrid", 19, 21,
-     "Start at the open cockpit. Narrow tyres and the high sidewall belong to the years before the halo. Nico Rosberg beat team-mate Lewis Hamilton to the drivers’ title."),
+     "Start at the open cockpit. Narrow tires and the high sidewall belong to the years before the halo. Nico Rosberg beat team-mate Lewis Hamilton to the drivers’ title."),
     (2020, "W11", "Mercedes-AMG F1 W11 EQ Performance", 13, 17,
-     "Compare the width of the front wing and the tyres with the W07. The driver could push or pull the steering wheel to change front toe, the angle the wheels make when viewed from above."),
+     "Compare the width of the front wing and the tires with the W07. The driver could push or pull the steering wheel to change front toe, the angle the wheels make when viewed from above."),
     (2023, "RB19", "Red Bull Racing RB19", 21, 22,
      "Follow the ramp behind the sidepod inlet down towards the rear. The shape of the body and the floor work together. A photograph of the body alone cannot reveal the pressure beneath it."),
     (2025, "MCL39", "McLaren MCL39", 14, 24,
-     "Look under the sidepods, then follow the floor back to the diffuser. Compare the 18-inch rims and short tyre sidewalls with the W11."),
+     "Look under the sidepods, then follow the floor back to the diffuser. Compare the 18-inch rims and short tire sidewalls with the W11."),
     (2026, "W17", "Mercedes-AMG F1 W17 E Performance", 13, 23,
-     "The new car has a shorter wheelbase limit, narrower tyres and adjustable wings at both ends. On a straight, reduced drag changes how much energy the car needs to maintain speed."),
+     "The new car has a shorter wheelbase limit, narrower tires and adjustable wings at both ends. On a straight, reduced drag changes how much energy the car needs to maintain speed."),
 ]
 
 # Each drawing has its own spatial vocabulary, coloured parts and text key.
@@ -32,15 +32,15 @@ PARTS = {
     "arms": ("track", "Cornering and grip", "Wishbones", "Upright", "Pushrod",
              "M54 58H136V162H54Z M312 47H370V178H312Z M285 69H303V154H285Z",
              "M135 80L293 74V148L132 153 M136 134L255 125L294 136 M293 147L156 55H106 M303 110H342",
-             "The upright holds the wheel hub. The wishbones guide it as the tyre rises over a kerb. The diagonal rod sends that movement to a rocker and spring. Steering uses a separate track rod."),
+             "The upright holds the wheel hub. The wishbones guide it as the tire rises over a kerb. The diagonal rod sends that movement to a rocker and spring. Steering uses a separate track rod."),
     "brakes": ("telemetry", "Reading the brake trace", "Carbon disc", "Caliper", "Cooling duct",
                "M95 108a69 69 0 1 1 0 1 M135 108a29 29 0 1 0 0 -1 M256 98L377 55V150L256 121Z",
                "M192 49Q260 102 193 167L174 148Q221 104 173 70Z M370 89L259 105 M370 119L263 113",
                "Pads in the caliper squeeze the rotating disc. The duct supplies air to remove heat. A brake switch can show application, but cannot reveal pressure, pad wear or disc temperature."),
-    "rubber": ("tyres", "Reading tyre colours", "Tread", "Rim", "Contact patch",
+    "rubber": ("tyres", "Reading tire colours", "Tread", "Rim", "Contact patch",
                "M60 97a75 75 0 1 1 150 0Q210 155 162 175H108Q60 150 60 97 M89 97a46 46 0 1 0 92 0a46 46 0 1 0 -92 0 M264 47H354V175H264Z",
                "M35 180H385 M103 174H167 M264 174H354 M281 58V159M336 58V159",
-               "Only the footprint against the road can transmit braking, cornering and driving forces. A tyre using much of its available grip to brake has less left to turn."),
+               "Only the footprint against the road can transmit braking, cornering and driving forces. A tire using much of its available grip to brake has less left to turn."),
     "energy": ("power", "Energy recovery", "Rear axle", "MGU-K", "Battery",
                "M35 55H68V167H35Z M101 55H134V167H101Z M166 110a41 41 0 1 1 0 1M290 66H387V154H290Z",
                "M68 110H166 M249 110H290 M307 84V137M328 84V137M350 84V137 M194 109L205 93L220 110L206 126Z",
@@ -113,7 +113,7 @@ def tunnel():
         c = min(115, 70+rank*5)
         rows.append(f'<tr><th scope="row">{team}</th><td>{c}%</td><td>{320*c//100}</td><td>{80*c//100}</td><td>{400*c//100}</td></tr>')
     return f'''<section id="tunnel"><h2>How do teams test an idea before making a full-size wing?</h2>
-<p>Imagine a front wing that adds grip in a fast corner. The car may lose speed on the straight or upset the rear tyres. An aerodynamicist needs to know where the extra force acts and what it costs in drag.</p>
+<p>Imagine a front wing that adds grip in a fast corner. The car may lose speed on the straight or upset the rear tires. An aerodynamicist needs to know where the extra force acts and what it costs in drag.</p>
 <figure class="wind-section"><svg viewBox="0 0 480 185" role="img" aria-label="A model above a moving belt, held by a force balance. Air moves from left to right.">
 <path stroke="#aabaca" stroke-width="6" d="M50 155H430 M240 10V99"/>
 <path fill="#ff825a" d="M88 132L161 114L219 111L258 79L362 114L390 98V135H88Z"/>
@@ -124,7 +124,7 @@ def tunnel():
 <h3>What comes back from a run?</h3>
 <p>Start with a known setup. Change one flap, repeat the same speed, then sweep through ride heights and yaw angles. Yaw is the angle between the car and the incoming air. A balance measures forces and moments. Pressure taps sample individual surfaces. A rake of probes can show how much energy the air behind the car has lost.</p>
 <p>Divide measured force by dynamic pressure and reference area to compare coefficients. With air density 1.2 kg/m³ and airspeed 40 m/s, dynamic pressure is ½ × 1.2 × 40² = 960 Pa. On a model with reference area 0.5 m², a 48 N increase in downforce corresponds to 0.10 more downforce coefficient in magnitude. These are example inputs.</p>
-<p>The next decision is whether to manufacture the part. Engineers compare the change with computational fluid dynamics (CFD), then check track measurements at similar speeds and ride heights. Even a neat match in the tunnel can disappear when a real tyre deforms, the wind changes or the driver rides a kerb.</p>
+<p>The next decision is whether to manufacture the part. Engineers compare the change with computational fluid dynamics (CFD), then check track measurements at similar speeds and ride heights. Even a neat match in the tunnel can disappear when a real tire deforms, the wind changes or the driver rides a kerb.</p>
 <h3>How much testing does each team get?</h3>
 <p>For restricted testing in 2026, the FIA caps model scale at 60% and airspeed at 50 m/s. It splits the year into six periods. The first three use the previous championship order. The last three use the order at the end of period three. Lower-ranked teams get more development time.</p>
 <div class="wind-budget" tabindex="0" role="region" aria-label="Scrollable wind tunnel limits"><table><caption>2026 · calculated limits for one of periods 1–3</caption>
@@ -148,14 +148,14 @@ def radio():
 
 def strategy():
     return f'''<section id="simulation"><h2>Who decides when to pit?</h2>
-<p>Before the start, strategists estimate pit loss, tyre pace and wear from practice. They model rival stops and traffic. The pit wall tests those plans against the running gaps, weather, driver feedback and whether the crew can service both cars. The race engineer relays the call. “Box” means enter the pits.</p>
-<p>For a one-lap undercut, imagine following another car by 1.5 seconds. Stop first and try to gain enough on the new tyres to be ahead once the rival also stops. Similar pit losses largely cancel. Extra time in your stop, a cold tyre or traffic on the out-lap can undo the gain.</p>
+<p>Before the start, strategists estimate pit loss, tire pace and wear from practice. They model rival stops and traffic. The pit wall tests those plans against the running gaps, weather, driver feedback and whether the crew can service both cars. The race engineer relays the call. “Box” means enter the pits.</p>
+<p>For a one-lap undercut, imagine following another car by 1.5 seconds. Stop first and try to gain enough on the new tires to be ahead once the rival also stops. Similar pit losses largely cancel. Extra time in your stop, a cold tire or traffic on the out-lap can undo the gain.</p>
 <form class="pit-math"><h3>Can you take the place?</h3>
 <label>Gap before stopping (s)<input type="range" min="0" max="5" step=".1" value="1.5"></label>
-<label>Fresh-tyre gain (s)<input type="range" min="0" max="5" step=".1" value="2.2"></label>
+<label>Fresh-tire gain (s)<input type="range" min="0" max="5" step=".1" value="2.2"></label>
 <label>Traffic and warm-up cost (s)<input type="range" min="0" max="5" step=".1" value=".4"></label>
 <output>2.2 − 1.5 − 0.4 = 0.3 seconds ahead</output></form>
-<p>This example assumes equal pit losses. The gain is an input, not a prediction. In a full simulation, a computer advances the field a lap at a time and updates tyre age, pace and gaps. A traffic model delays a car caught behind a slower one. A Safety Car changes both the gaps and the cost of stopping.</p>
+<p>This example assumes equal pit losses. The gain is an input, not a prediction. In a full simulation, a computer advances the field a lap at a time and updates tire age, pace and gaps. A traffic model delays a car caught behind a slower one. A Safety Car changes both the gaps and the cost of stopping.</p>
 <p>Run the same hypothetical race with a range of stop delays and rival responses. Compare finishing positions for both strategies under the same scenarios. A strategy ahead in most trials can still be the wrong call if the wear model misses a sudden loss of grip. Check the predicted pace against each new lap and rerun the alternatives.</p>
 <p><a href="../../studio.html?view=strategy&amp;session=10014">Study the Bahrain pit window</a> · <a href="{TEAM}what-goes-into-f1-strategy">Mercedes strategy room</a> · <a href="{TEAM}how-does-f1-simulation-work">Simulation methods</a></p></section>'''
 

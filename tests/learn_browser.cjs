@@ -32,7 +32,7 @@ const course = require("../site/learn/course.json");
       assert.equal(await reader.locator('article a[href*="view=director"]').count(),1,slug);
     }
     await reader.close();
-    for (const width of [320, 390, 768, 1024, 1440]) {
+    for (const width of [320, 390, 768, 1024, 1170, 1440]) {
       const page = await browser.newPage({
         viewport: { width, height: 830 },
         colorScheme: width === 390 || width === 1024 ? "light" : "dark",

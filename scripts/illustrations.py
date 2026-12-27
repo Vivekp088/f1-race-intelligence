@@ -53,7 +53,7 @@ def diagram(slug):
                     "middle",
                 )
     elif slug == "tyres":
-        note = "Melbourne 2025 · The final intermediate stints started two laps apart. The bars mark tyre choice, not lap speed."
+        note = "Melbourne 2025 · The final intermediate stints started two laps apart. The bars mark tire choice, not lap speed."
         for i, (name, n) in enumerate([("Norris", 44), ("Verstappen", 46)]):
             y = 57 + i * 97
             data += label(22, y + 15, name) + line(f"M188 {y}H610", "#434e60", 14)

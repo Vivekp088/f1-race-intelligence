@@ -26,8 +26,18 @@ Use the normal website build to generate `dist/pages`. Run `python -m http.serve
 
 ## Using the viewer
 
-Press Explore in 3D or tap the car. The static preview returns if the graphics context drops. The six views share one camera and one assembly. Reset restores the assembled view. The old Learn assembly bookmark still works. The tyre selector uses [Pirelli’s 2026 opening nominations](https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/).
+Press Explore in 3D or tap the car. The static preview returns if the graphics context drops. The six views share one camera and one assembly. Reset restores the assembled view. The old Learn assembly bookmark still works. The tire selector uses [Pirelli’s 2026 opening nominations](https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/).
 
 ## Reading Driver DNA
 
 Use Race for lap times and Season for Grand Prix finishes through the selected event. The solid and dashed traces share an axis, with the lower time or position number at the top. The table keeps missing observations and non-finishes distinct. Only matching valid observations count toward the head-to-head. A tied observation counts toward the denominator and neither driver wins it. The chart compares results in context. It cannot separate the car from its driver.
+
+## Following a lap
+
+[Open the Abu Dhabi reference lap](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=map&venue=23). The default Stationary camera holds a wide view as the marker moves. Drag to adjust the angle or select Orbit to rotate automatically. Labels yield to one another on small screens. Select 2D guide for the annotated layout.
+
+Circuit 3D and Telemetry Replay show the compound when a single recorded stint matches the driver's number and lap for that event. Stint lap 1 means the first lap of that stint. A previously used set can already have mileage on it.
+
+Longitudinal G estimates acceleration from the change in speed between the samples on either side of the current reading. We convert km/h to m/s, divide by elapsed seconds and then by 9.80665. Negative values indicate slowing. Speed alone cannot tell us the cornering load or how much the driver pressed the brake. The estimate can be noisy. It stays blank at endpoints, for invalid samples, for adjacent gaps over a second and for windows shorter than 150 ms.
+
+Public labels use US spelling. Existing links such as `learn/tyres/`, archive keys and upstream field names remain compatible.

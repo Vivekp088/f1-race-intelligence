@@ -202,7 +202,7 @@
         $("board").textContent = mode ? "Race order" : "Driver telemetry";
         $("method").textContent = mode
           ? "Shared race clock. Positions between sector crossings and pit routes are reconstructed from timing and a reference lap. Order is among your cars. Gaps use the last shared lap line, before penalties. Blank intervals indicate missing timing."
-          : "Laps start together. Speed, throttle, brake, gear and RPM use recorded samples. Markers follow integrated speed on the reference circuit, aligned to sector splits. Missing samples over one second stay blank. Speed arc 0–450 km/h. RPM strip 0–15,000. Brake is a switch. On* flags simultaneous full throttle and braking in the source. Sectors show recorded splits in seconds. DRS codes apply through 2025. Energy deployment is not in this feed.";
+          : "Laps start together. Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. Stint lap counts from the recorded stop or start, including used tires. Speed, throttle, brake, gear and RPM use recorded samples. Markers follow integrated speed on the reference circuit, aligned to sector splits. Missing samples over one second stay blank. Speed arc 0–450 km/h. RPM strip 0–15,000. Brake is a switch. On* flags simultaneous full throttle and braking in the source. Sectors show recorded splits in seconds. DRS codes apply through 2025. Energy deployment is not in this feed.";
         prepare();
         ready = true;
         // Show all available readings on first load, even when samples start a fraction late.
@@ -430,7 +430,8 @@
         $("drivers").append(d.panel);
       } else {
         d.updateDash = RaceInstruments.create($("drivers"), {
-          driver: d.code, year: race.year, splits: d.single.recorded
+          driver: d.code, year: race.year, splits: d.single.recorded,
+          tire: RaceInstruments.tireAt(pack.stints, d.num, d.single.n)
         });
         d.panel = $("drivers").lastElementChild;
       }
@@ -672,7 +673,8 @@
       return { ...state, point: d.locate(state.lap, k, f) };
     }
     if (t > d.duration) return { label: "Finish" };
-    const sample = d.samples[indexAt(d.samples, t)];
+    const sampleIndex = indexAt(d.samples, t);
+    const sample = d.samples[sampleIndex];
     if (!sample || t - sample.t > 1) return { label: "—" };
     const lap = d.single,
       k = t < lap.cuts[1] ? 0 : t < lap.cuts[2] ? 1 : 2;
@@ -680,7 +682,7 @@
       (distanceAt(d, t) - d.anchors[k]) /
         Math.max(0.01, d.anchors[k + 1] - d.anchors[k]),
     );
-    return { lap, sector: k, f, point: d.locate(lap, k, f), sample };
+    return { lap, sector: k, f, point: d.locate(lap, k, f), sample, sampleIndex };
   }
   function paint(t) {
     elapsed = t;
@@ -750,7 +752,7 @@
       302,
     );
     let camera;
-    sorted.forEach(({ d, lap, sector, f, point, sample, label }, i) => {
+    sorted.forEach(({ d, lap, sector, f, point, sample, sampleIndex, label }, i) => {
       const p = d.panel;
       p.style.order = i;
       const tyre = d.runs.find(
@@ -773,7 +775,7 @@
           right.textContent = "+" + (d.end - lead.end).toFixed(3) + " s";
         detail.textContent = lap
           ? [
-              tyre?.compound || "Tyre unknown",
+              tyre?.compound || "Tire unknown",
               lap.out
                 ? "Out lap"
                 : lap.into
@@ -790,7 +792,7 @@
           lap ? ((sector + f) * 100) / 3 + "%" : "0%",
         );
       } else {
-        d.updateDash(sample, sector, label);
+        d.updateDash(sample, sector, label, sample && RaceInstruments.longitudinalG(d.samples, sampleIndex));
       }
       d.runs.forEach((s, j) =>
         d.buttons[j].classList.toggle(

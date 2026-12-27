@@ -32,7 +32,7 @@ def lap_demo(out):
 <div class="pair-clock"><b>Verstappen</b><span>Hard</span><strong>1:32.291</strong></div>
 <div class="pair-clock"><b>Norris</b><span>Hard</span><strong>1:32.717</strong></div>
 <p class="lap-verdict" role="status">Verstappen was 0.426 s faster on lap 24.</p>
-<p>That difference is for one lap. The race gap also includes everything that happened before it. Try laps 21–23 to see the time both drivers spent changing tyres.</p>
+<p>That difference is for one lap. The race gap also includes everything that happened before it. Try laps 21–23 to see the time both drivers spent changing tires.</p>
 <a href="../../replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Watch lap 24 in Replay</a>
 </section>"""
 
@@ -54,20 +54,20 @@ def tyre_guide(out, root):
         rows.append(f"""<div class="run"><b>{venue} 2025 · {driver}{' · final stint' if key == 9693 else ''}</b>
 <div class="stint-band" aria-hidden="true">{''.join(bars)}</div><ul>{''.join(captions)}</ul></div>""")
     return f"""<section class="tyre-guide">
-<h2>What can you see on the tyre?</h2>
-<p>In dry weather the smooth rubber is called a slick. Look for the coloured ring on the side. When you see yellow, the driver is on that weekend’s medium tyre.</p>
+<h2>What can you see on the tire?</h2>
+<p>In dry weather the smooth rubber is called a slick. Look for the coloured ring on the side. When you see yellow, the driver is on that weekend’s medium tire.</p>
 <div class="tread">{''.join(f'<div class="rubber-{kind}"><i aria-hidden="true"></i><b>{label}</b><small>{use}</small></div>' for kind, label, use in [
     ('SOFT','Soft','Red · dry'),('MEDIUM','Medium','Yellow · dry'),('HARD','Hard','White · dry'),
     ('INTERMEDIATE','Intermediate','Green · damp'),('WET','Full wet','Blue · standing water')])}</div>
-<p>Grooves give water a way out. Intermediates work on a damp surface. Full wets clear more water, but spray can make it unsafe to race even when the tyres have grip.</p>
+<p>Grooves give water a way out. Intermediates work on a damp surface. Full wets clear more water, but spray can make it unsafe to race even when the tires have grip.</p>
 <h2>How long does one set last?</h2>
-<p>A <strong>stint</strong> is the run on one set. Count both the first and last laps. From lap 22 through lap 53, Norris raced on the same hard tyres for 32 laps.</p>
+<p>A <strong>stint</strong> is the run on one set. Count both the first and last laps. From lap 22 through lap 53, Norris raced on the same hard tires for 32 laps.</p>
 {''.join(rows)}
 <p>Each strip covers the laps shown. Piastri used two different sets of mediums. His second set ran seven laps longer. Fuel load, traffic, temperature and the finish line all influence when a stint ends. These are recorded runs, not maximum lifespans.</p>
 <p><a href="{root}studio.html?session=10014&amp;view=strategy">Study the Bahrain stops</a> · <a href="https://openf1.org/#stints">OpenF1 stint records</a></p>
-<details><summary>How big is a Formula 1 tyre?</summary>
+<details><summary>How big is a Formula 1 tire?</summary>
 <p>For a 2026 slick, read <b>280/705-18</b> as a nominal width of 280 mm, an outside diameter of 705 mm and an 18-inch wheel rim. The rim is the metal part in the middle.</p>
 <div class="measure"><div><b>Front</b><i></i>280 × 705 mm</div><div><b>Rear</b><i></i>375 × 710 mm</div></div>
-<p>The wider rear tyres put power onto the road. The widths above are drawn to the same scale. A circle 705 mm across measures about 2.21 m around, using π times diameter. A loaded, rolling tyre can travel a different distance per revolution.</p>
-<p><a href="https://www.f1network.net/main/williams-f1/s107/st208175/atlassian-williams-f1-team-fw48-technical-specifications">FW48 tyre sizes</a> · <a href="https://press.pirelli.com/pirelli-reveals-2026-f1-tyres-a-fresh-logo-design-and-new-compounds/">Pirelli’s 2026 changes</a></p></details>
+<p>The wider rear tires put power onto the road. The widths above are drawn to the same scale. A circle 705 mm across measures about 2.21 m around, using π times diameter. A loaded, rolling tire can travel a different distance per revolution.</p>
+<p><a href="https://www.f1network.net/main/williams-f1/s107/st208175/atlassian-williams-f1-team-fw48-technical-specifications">FW48 tire sizes</a> · <a href="https://press.pirelli.com/pirelli-reveals-2026-f1-tyres-a-fresh-logo-design-and-new-compounds/">Pirelli’s 2026 changes</a></p></details>
 </section>"""

@@ -37,3 +37,27 @@ test("The offline Suzuka example uses only lap 24 and retains original switch re
     }
   }
 });
+
+const {longitudinalG, tireAt} = require("../site/assets/instruments.js");
+
+test("Speed change gives signed longitudinal G and leaves unreliable windows blank", () => {
+  const rows = [0, 0.25, 0.5].map(t => ({t, speed: 180 + t * 3.6 * 9.80665}));
+  assert.ok(Math.abs(longitudinalG(rows, 1) - 1) < 1e-10);
+  assert.ok(Math.abs(longitudinalG(rows.map(p => ({...p,speed:300-p.speed})), 1) + 1) < 1e-10);
+  for (const i of [0,2]) assert.equal(longitudinalG(rows, i), null);
+  for (const invalid of [{t:0}, {t:0.5}, {speed:null}, {speed:NaN}, {speed:-1}])
+    assert.equal(longitudinalG([rows[0],{...rows[1],...invalid},rows[2]],1),null);
+  assert.equal(longitudinalG([rows[0],rows[1],{t:2,speed:212}],1),null);
+  assert.equal(longitudinalG(rows.map(p=>({...p,t:p.t/10})),1),null);
+  assert.equal(longitudinalG(rows.map(p=>({...p,speed:120})),1),0);
+});
+test("Tire compound and stint lap require exactly one matching driver run", () => {
+  const run = {driver_number:81,lap_start:15,lap_end:26,tyre_age_at_start:4,compound:"MEDIUM"};
+  const stints = [run,{...run,lap_start:27,lap_end:36,compound:"HARD"}];
+  assert.deepEqual(tireAt(stints,81,26),{compound:"MEDIUM",stintLap:12});
+  assert.deepEqual(tireAt(stints,81,27),{compound:"HARD",stintLap:1});
+  assert.equal(tireAt([...stints,run],81,20),null);
+  assert.equal(tireAt(stints,81,14),null);
+  assert.equal(tireAt(stints,4,26),null);
+  assert.equal(tireAt(null,81,26),null);
+});

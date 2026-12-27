@@ -67,7 +67,7 @@
   ]) pages.set(new URL(path,base).href,name);
   let loaded = false;
   function filter() {
-    const words = find.value.trim().toLowerCase().split(/\s+/);
+    const words = find.value.trim().toLowerCase().replace(/\btyre/g, "tire").split(/\s+/);
     results.replaceChildren();
     for (const [href, name] of pages)
       if (words.every((w) => name.toLowerCase().includes(w))) {

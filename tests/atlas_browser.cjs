@@ -194,11 +194,30 @@ const base = "http://127.0.0.1:8927/";
         await p.goto(base + "replay.html?session=11436&lap=24&drivers=VER,PIA,ANT,RUS,NOR");
         await card.waitFor();
         assert.equal(await p.locator(".ri-dash").count(), 5);
+        assert.equal(await card.locator(".ri-tire").innerText(), "Medium · stint lap 10");
         assert.equal(await p.locator("#signal option[value=drs]").isDisabled(), true);
         assert.equal(await card.locator(".ri-actuator b").innerText(), "Not recorded");
         await fit();
       }
+      if (width === 390 || width === 1280) {
+        await p.goto(base + "studio.html?view=map&venue=23&camera=stationary");
+        await p.waitForSelector("#three");
+        assert.equal(await p.inputValue("#camera"), "stationary");
+        assert.match(await p.innerText("#lapInstruments .ri-tire"), /Hard · stint lap 16/);
+        await p.locator("#travel").fill("420");
+        await p.waitForFunction(() => document.querySelector(".ri-force")?.textContent.endsWith(" g"));
+        await p.click("#rotate");
+        await p.waitForFunction(() => document.querySelector("#travel").valueAsNumber > 420);
+        await p.click("#rotate");
+        await p.selectOption("#camera", "orbit");
+        await p.waitForSelector("#three");
+        await p.selectOption("#camera", "stationary");
+        await p.waitForSelector("#three");
+        await fit();
+      }
       await p.goto(base + "explore.html");
+      assert(await p.isVisible(".earth-controls #focusEarth"));
+      assert(await p.isVisible(".earth-controls #stop"));
       await p.selectOption("#stop", "18");
       assert.match(await p.innerText("#place"), /Austin/);
       await p.focus("#earth");

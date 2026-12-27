@@ -13,7 +13,7 @@
       [
         "What decides a Grand Prix?",
         "Start with the order on the road. The aim is to cover the race distance first, subject to penalties and the final classification. A race normally runs for the smallest whole number of laps beyond 305 km, with a shorter distance at Monaco. A time limit or stoppage can change the finish.",
-        "A driver may set the fastest lap and still lose. Consider a car that stops for fresh tyres near the end. It has light fuel and good grip, yet could have spent more time in the pit lane than it can recover."
+        "A driver may set the fastest lap and still lose. Consider a car that stops for fresh tires near the end. It has light fuel and good grip, yet could have spent more time in the pit lane than it can recover."
       ],
       [
         "Why did my driver suddenly lose places?",
@@ -57,7 +57,7 @@
       ],
       [
         "What practice is for",
-        "A team might send one driver out on a long run and the other on low fuel. On a long run, the engineer watches how balance changes as the tyres age. A short run tests whether the car can deliver peak grip on the first timed lap. A headline practice time combines all those choices.",
+        "A team might send one driver out on a long run and the other on low fuel. On a long run, the engineer watches how balance changes as the tires age. A short run tests whether the car can deliver peak grip on the first timed lap. A headline practice time combines all those choices.",
         "A conventional weekend has three practice sessions before Grand Prix qualifying. A 2025 or 2026 Sprint weekend replaces two practice slots with Sprint qualifying and a short race. Grand Prix qualifying still sets its own order."
       ],
       [
@@ -141,7 +141,7 @@
       ],
       [
         "What a map hides",
-        "A permanent circuit can offer a smooth, wide exit. On a temporary street layout a wall, a bump or a painted strip can change the available line. Elevation and banking alter tyre load. The legal edge depends on track limits, even where the paved surface continues.",
+        "A permanent circuit can offer a smooth, wide exit. On a temporary street layout a wall, a bump or a painted strip can change the available line. Elevation and banking alter tire load. The legal edge depends on track limits, even where the paved surface continues.",
         "Three timing sectors split a lap into measurable pieces. The pit lane follows a separate controlled route. Entry and exit can distort two consecutive lap times. Compare the same configuration and the same type of lap."
       ]
     ],
@@ -160,11 +160,11 @@
   "car": {
     "group": "Cars and engineering",
     "title": "How does the car turn air into grip?",
-    "answer": "Pressure differences across the wings and floor load the tyres. The driver can carry more speed through a bend, at the cost of drag and a car that is sensitive to airflow.",
+    "answer": "Pressure differences across the wings and floor load the tires. The driver can carry more speed through a bend, at the cost of drag and a car that is sensitive to airflow.",
     "sections": [
       [
         "Why do the wings look upside down?",
-        "An aircraft needs lift to leave the ground. A race car needs force pushing it into the road. Its wings turn the airflow so the car is pushed down. Watch the front wing as you rotate the McLaren. It also shapes the air that reaches the tyres and floor."
+        "An aircraft needs lift to leave the ground. A race car needs force pushing it into the road. Its wings turn the airflow so the car is pushed down. Watch the front wing as you rotate the McLaren. It also shapes the air that reaches the tires and floor."
       ],
       [
         "From nose to diffuser",
@@ -173,7 +173,7 @@
       ],
       [
         "Why suspension changes aerodynamics",
-        "Springs and dampers control how the chassis moves over bumps, under braking and through corners. A stable platform keeps the floor in its design range. Too little compliance can unload a tyre over a kerb. Steering inputs, pressure and suspension geometry all affect how much of the contact patch works usefully."
+        "Springs and dampers control how the chassis moves over bumps, under braking and through corners. A stable platform keeps the floor in its design range. Too little compliance can unload a tire over a kerb. Steering inputs, pressure and suspension geometry all affect how much of the contact patch works usefully."
       ],
       [
         "What changed in 2026?",
@@ -235,13 +235,13 @@
     ]
   },
   "strategy": {
-    "group": "Strategy and tyres",
+    "group": "Strategy and tires",
     "title": "Why do drivers pit before their rivals?",
-    "answer": "A trailing car can gain a place by stopping first. The fresh tyres must buy back the gap before the other driver completes a stop. That is the undercut.",
+    "answer": "A trailing car can gain a place by stopping first. The fresh tires must buy back the gap before the other driver completes a stop. That is the undercut.",
     "sections": [
       [
         "Why leave the race track on purpose?",
-        "Imagine a stop costs 20 seconds and fresh tyres save one second a lap. At that constant rate you need 20 laps to break even against a car that keeps going. If both cars must stop anyway, compare the laps on either side of their stops instead. That is where an undercut can work."
+        "Imagine a stop costs 20 seconds and fresh tires save one second a lap. At that constant rate you need 20 laps to break even against a car that keeps going. If both cars must stop anyway, compare the laps on either side of their stops instead. That is where an undercut can work."
       ],
       [
         "Count the whole stop",
@@ -251,11 +251,11 @@
       [
         "The break-even calculation",
         "Imagine trailing by 1.5 seconds. Three laps at a gain of 0.8 seconds per lap buy 2.4 seconds. Losing a second behind traffic leaves 1.4 seconds. With equal pit losses, the original leader still has a tenth in hand. That arithmetic is an illustration, not a prediction.",
-        "Now change one assumption. A tyre that needs a long warm-up can leave the early stopper vulnerable while the rival still has clear air. Staying out longer to gain time is the overcut. The lap on which a car can stop and rejoin with space is part of its pit window."
+        "Now change one assumption. A tire that needs a long warm-up can leave the early stopper vulnerable while the rival still has clear air. Staying out longer to gain time is the overcut. The lap on which a car can stop and rejoin with space is part of its pit window."
       ],
       [
         "When the calculation changes",
-        "Under a Safety Car the field travels more slowly, so the relative cost of using the pit lane may fall. A queue behind a teammate can consume the saving. Rain can make a new set of dry tyres obsolete before it recovers the loss. An extra stop only works if enough laps remain to pay for it."
+        "Under a Safety Car the field travels more slowly, so the relative cost of using the pit lane may fall. A queue behind a teammate can consume the saving. Rain can make a new set of dry tires obsolete before it recovers the loss. An extra stop only works if enough laps remain to pay for it."
       ]
     ],
     "race": 10014,
@@ -273,19 +273,19 @@
     ]
   },
   "tyres": {
-    "group": "Strategy and tyres",
-    "title": "How do I read the tyres?",
-    "answer": "The coloured ring tells you which tyre the driver is using. Tyre age tells you how many laps that set has run. Put them together and you can start to predict the next stop.",
+    "group": "Strategy and tires",
+    "title": "How do I read the tires?",
+    "answer": "The coloured ring tells you which tire the driver is using. Tire age tells you how many laps that set has run. Put them together and you can start to predict the next stop.",
     "sections": [
       [
         "Why does C3 change colour?",
         "C3 identifies a rubber compound. Hard, medium and soft rank the three dry options brought to a race. In 2026, C3 sat at the hard end of Melbourne’s selection and the soft end of Suzuka’s. The label changed because its neighbours changed.",
-        "For the 2026 dry range, C1 is the hardest and C5 the softest. In 2025 Pirelli also supplied a softer C6 at selected events. Check the season before comparing a pair of tyres."
+        "For the 2026 dry range, C1 is the hardest and C5 the softest. In 2025 Pirelli also supplied a softer C6 at selected events. Check the season before comparing a pair of tires."
       ],
       [
         "The first lap on a set",
-        "Cornering loads flex the tyre. Braking heats the wheel assembly. The surface can warm much faster than the structure below it. Push before the tyre is ready and sliding can damage the surface. Go too gently and the compound may take longer to reach a useful temperature.",
-        "Soft, medium and hard are relative labels for a weekend’s dry selection. Intermediates use grooves to clear water. Full wets move more water. Running a wet-weather tyre on a drying track can cause it to overheat."
+        "Cornering loads flex the tire. Braking heats the wheel assembly. The surface can warm much faster than the structure below it. Push before the tire is ready and sliding can damage the surface. Go too gently and the compound may take longer to reach a useful temperature.",
+        "Soft, medium and hard are relative labels for a weekend’s dry selection. Intermediates use grooves to clear water. Full wets move more water. Running a wet-weather tire on a drying track can cause it to overheat."
       ],
       [
         "Reading a stint",
@@ -294,7 +294,7 @@
       ]
     ],
     "race": 9693,
-    "example": "At Melbourne in 2025 Norris began his final intermediate stint on lap 44. Verstappen began his on lap 46. That two-lap difference is a useful window for inspecting a tyre decision.",
+    "example": "At Melbourne in 2025 Norris began his final intermediate stint on lap 44. Verstappen began his on lap 46. That two-lap difference is a useful window for inspecting a tire decision.",
     "limit": "The compound field alone cannot tell you how wet each corner was.",
     "sources": [
       "rules",
@@ -379,21 +379,21 @@
     "sections": [
       [
         "Who is speaking on the radio?",
-        "Usually you hear the race engineer. If the driver says the front tyres are sliding, the engineer checks whether both cars are losing time in the same corners. A problem shared by both drivers might point to a change in the track."
+        "Usually you hear the race engineer. If the driver says the front tires are sliding, the engineer checks whether both cars are losing time in the same corners. A problem shared by both drivers might point to a change in the track."
       ],
       [
         "Before the trucks arrive",
         "Logistics teams sequence freight so the garage, spares and support equipment are ready for practice. At the factory, computational fluid dynamics models airflow. A wind tunnel tests a physical model under controlled conditions. Engineers compare both with pressure and load measurements from the track.",
-        "A simulator lets a driver test balance and gear choices before arriving. Performance engineers use practice to find discrepancies between the simulated car and its behaviour over kerbs, in wind and on worn tyres."
+        "A simulator lets a driver test balance and gear choices before arriving. Performance engineers use practice to find discrepancies between the simulated car and its behaviour over kerbs, in wind and on worn tires."
       ],
       [
         "A decision in one straight",
-        "The strategy group tracks gaps, likely pit loss and rivals’ tyre ages. The race engineer needs a short instruction the driver can act on before pit entry. If both cars need tyres at once, the second car may have to wait. The pit crew needs the correct set ready for the correct car.",
+        "The strategy group tracks gaps, likely pit loss and rivals’ tire ages. The race engineer needs a short instruction the driver can act on before pit entry. If both cars need tires at once, the second car may have to wait. The pit crew needs the correct set ready for the correct car.",
         "Afterwards the team separates the original forecast, what was known at the time and what changed. A good debrief explains the evidence that would have justified changing the decision."
       ]
     ],
     "race": 10014,
-    "example": "Look at the first tyre change at Bahrain in 2025. Russell started a medium stint a lap before Piastri. Put yourself on the pit wall before lap 14, using only the earlier laps.",
+    "example": "Look at the first tire change at Bahrain in 2025. Russell started a medium stint a lap before Piastri. Put yourself on the pit wall before lap 14, using only the earlier laps.",
     "limit": "The saved laps do not establish what the engineers said or what their forecasts showed.",
     "sources": [
       "team",
@@ -420,12 +420,12 @@
       ],
       [
         "Making a fair comparison",
-        "Start with teammates at the same race. They share much of the design, yet can have different setups, upgrades, traffic and tyre ages. Compare a run of laps in similar conditions. Then look at qualifying and race results separately.",
-        "Across seasons, check the track layout, weather, surfaces and race procedures. Comparing standings can show how consistently a team scored, while a single fastest lap may say more about the available tyres."
+        "Start with teammates at the same race. They share much of the design, yet can have different setups, upgrades, traffic and tire ages. Compare a run of laps in similar conditions. Then look at qualifying and race results separately.",
+        "Across seasons, check the track layout, weather, surfaces and race procedures. Comparing standings can show how consistently a team scored, while a single fastest lap may say more about the available tires."
       ],
       [
         "What does a shorter wheelbase change?",
-        "Wheelbase measures the distance between the front and rear axles. A shorter limit reduces the space available for the cockpit, battery, fuel and cooling systems. It can change how readily a car rotates, but it tells you very little about lap time without the tyres, aerodynamic load and setup."
+        "Wheelbase measures the distance between the front and rear axles. A shorter limit reduces the space available for the cockpit, battery, fuel and cooling systems. It can change how readily a car rotates, but it tells you very little about lap time without the tires, aerodynamic load and setup."
       ]
     ],
     "race": 10006,
@@ -457,7 +457,7 @@
     "Pit loss": "Extra time taken through the pit lane relative to staying on track.",
     "RPM": "Engine revolutions per minute.",
     "Sector": "One of three timed sections of a lap.",
-    "Stint": "A continuous run on one set of tyres.",
+    "Stint": "A continuous run on one set of tires.",
     "Undercut": "Stopping before a rival in an attempt to gain track position.",
     "VSC": "Virtual Safety Car. Drivers must meet prescribed minimum times."
   },
@@ -531,11 +531,11 @@
       ],
       [
         "Why split a pit strategy?",
-        "Two cars usually share one pit crew. Bringing them in together can leave the second car waiting. Stopping one early and leaving the other on track can protect the team against a rival’s undercut. That can put the two teammates on different tyre ages, so the raw lap times need context."
+        "Two cars usually share one pit crew. Bringing them in together can leave the second car waiting. Stopping one early and leaving the other on track can protect the team against a rival’s undercut. That can put the two teammates on different tire ages, so the raw lap times need context."
       ],
       [
         "What can the times tell us?",
-        "Compare laps on similar compounds away from pit entry and exit. Look for traffic and changes in track conditions. A faster lap on newer tyres alone tells you little about the drivers’ relative skill."
+        "Compare laps on similar compounds away from pit entry and exit. Look for traffic and changes in track conditions. A faster lap on newer tires alone tells you little about the drivers’ relative skill."
       ]
     ],
     "example": "At Suzuka in 2025, Lando Norris finished second for 18 points. Oscar Piastri finished third for 15. McLaren collected 33 from the two cars. Max Verstappen won the race and took 25 individual points.",

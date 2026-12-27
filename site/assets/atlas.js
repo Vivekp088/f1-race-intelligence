@@ -181,7 +181,14 @@
   label.textContent="Camera speed ";
   for(const [name,ms] of [["Normal",1050],["Gentle",2100],["Fast",550]])motion.add(new Option(name,ms));
   label.append(motion);
-  $("tour").after(label);
+  // Both globe views keep camera tools below the drawing, outside the drag surface.
+  const deck = instrument.controls;
+  const playback = document.createElement("div");
+  playback.className = "switches";
+  playback.append($("tour"), label, $("sync"));
+  deck.setAttribute("role", "group");
+  deck.setAttribute("aria-label", "Globe controls");
+  deck.append($("focusEarth").parentElement, pick.parentElement, playback);
   function manual(i) {
     follow = false;
     clearInterval(timer);

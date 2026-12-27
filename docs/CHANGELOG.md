@@ -4,6 +4,10 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Start a Circuit 3D lap with a stationary camera. Select Orbit for the rotating view. Refined map contrast, framing and label placement.
+- Read estimated longitudinal G and the recorded tire stint in Replay and Circuit 3D where coverage permits.
+- Moved globe controls below the map. Aligned page widths, workspace spacing, phone tabs, footers and theme accents. Switched public tire labels to US English with existing links preserved.
+
 - Compare five seasons in the car viewer. Added four independent 3D studies, a wind tunnel, eleven illustrated system guides and a working shortcut to isolate the selected system.
 - Added engineering articles on testing allowances, regulatory changes, sensor data and pit decisions. Try the one-lap undercut calculator.
 - Fixed the clipped Studio menu on phones. Added destination labels and route transitions to the season maps and removed the terrain estimate.

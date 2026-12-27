@@ -292,7 +292,7 @@
     const snapshot = state;
     detailsButton.disabled = true;
     $("load-race").disabled = true;
-    $("details-status").textContent = "Loading race control, pit stops and tyre stints…";
+    $("details-status").textContent = "Loading race control, pit stops and tire stints…";
     try {
       const details = await fetchDetails(snapshot.session.session_key);
       Object.assign(snapshot, details, {detailsLoaded: true});
@@ -395,7 +395,7 @@
       if (detailsButton) {
         detailsButton.disabled = false;
         detailsButton.textContent = "Load race events and stints";
-        $("details-status").textContent = cachedStints?.length ? "Saved tyre stints loaded. Race control and pit stops are optional." : "Load optional data to see race control, pit stops and tyre stints.";
+        $("details-status").textContent = cachedStints?.length ? "Saved tire stints loaded. Race control and pit stops are optional." : "Load optional data to see race control, pit stops and tire stints.";
       }
       const meetingName = selectedOption && selectedOption.dataset &&
         selectedOption.dataset.meetingName ? selectedOption.dataset.meetingName : country + " Grand Prix";

@@ -66,3 +66,11 @@
 @media (max-width:870px) and (min-height:620px) {
   #broadcast .studio:has(.ri-live) .playbar {position:sticky;top:0;bottom:auto;z-index:4}
 }
+.ri-dash .ri-motion {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:6px 22px;padding:10px 0 4px;border-top:1px solid var(--ri-rule);margin-top:10px}
+.ri-motion>div {display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--ri-muted);flex-wrap:wrap}
+.ri-motion b {color:var(--ri-ink);font-variant-numeric:tabular-nums}
+.ri-tire[data-compound]::before {content:"";display:inline-block;width:10px;height:10px;border:2px solid;border-radius:50%;margin-right:6px;vertical-align:middle;box-sizing:border-box}
+.ri-tire[data-compound=SOFT]::before {border-color:#ff625d}
+.ri-tire[data-compound=MEDIUM]::before {border-color:#ffce56}
+.ri-tire[data-compound=INTERMEDIATE]::before {border-color:#34c98a}
+.ri-tire[data-compound=WET]::before {border-color:#72b2ff}

@@ -3,7 +3,7 @@
 <head><script defer src="../assets/catalogue.js"></script><script defer src="../assets/archive.js"></script><script defer src="../assets/snapshots.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore real historical Formula 1 race timing, compare driver laps, review tyre stints and race-control messages in a free open-source demo.">
+  <meta name="description" content="Explore real historical Formula 1 race timing, compare driver laps, review tire stints and race-control messages in a free open-source demo.">
   <meta name="theme-color" content="#0a0e14">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/site.css">
@@ -39,7 +39,7 @@
   <main id="race-main" class="shell demo-main">
     <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> OPEN HISTORICAL TIMING / RACE EXPLORER</div>
     <h1>Explore a <em>real race.</em></h1>
-    <p class="demo-intro">Explore a completed Grand Prix through driver battles, clean-lap pace, sector comparisons, tyre stints and the race story. All insights use published OpenF1 historical records, with no account required.</p>
+    <p class="demo-intro">Explore a completed Grand Prix through driver battles, clean-lap pace, sector comparisons, tire stints and the race story. All insights use published OpenF1 historical records, with no account required.</p>
     <a class="button button-primary mobile-archive" href="#historical-library">Find a race ↓</a>
     <div class="notice" role="note"><strong>HISTORICAL ONLY</strong><span>This is actual provider-published race data, not live timing or official classification. Coverage may vary; no missing values are invented.</span></div>
     <details class="more-guide"><summary>What can I analyse?</summary><section class="showcase-highlights" aria-labelledby="showcase-heading">
@@ -47,7 +47,7 @@
       <div class="showcase-grid">
         <div><strong>Driver battles</strong><span>Recorded laps, sector medians and published speed traps.</span></div>
         <div><strong>Race pace</strong><span>Clean-lap consistency, median pace and exclusions.</span></div>
-        <div><strong>Tyre performance</strong><span>Stint compounds and estimated lap-time trends.</span></div>
+        <div><strong>Tire performance</strong><span>Stint compounds and estimated lap-time trends.</span></div>
         <div><strong>Race story</strong><span>Flag messages, investigations and pit records.</span></div>
         <div><strong>Track guide</strong><span>Venue details and the separate 2027 Circuit Explorer.</span></div>
         <div><strong>My analysis</strong><span>Local favorites, shared links, exports and data quality.</span></div>
@@ -111,7 +111,7 @@
       </div>
       <section id="raceBars"><h2>Field comparison</h2><div class="controls"><label>Metric<select id="barMetric"><option>Median lap (s)</option><option>Best lap (s)</option><option>Top trap speed (km/h)</option><option>Timed laps</option></select></label></div><div id="bars" tabindex="0"></div></section>
 <nav class="demo-tabs" aria-label="Race analysis sections">
-        <a href="#compare-heading">Driver battle</a><a href="#pace-heading">Race pace</a><a href="#sector-heading">Sectors</a><a href="#tyre-heading">Tyres</a><a href="#story-heading">Race story</a><a href="#moment-heading">Race moments</a><a href="#insights-heading">Automatic insights</a><a href="#quality-heading">Data quality &amp; exports</a>
+        <a href="#compare-heading">Driver battle</a><a href="#pace-heading">Race pace</a><a href="#sector-heading">Sectors</a><a href="#tyre-heading">Tires</a><a href="#story-heading">Race story</a><a href="#moment-heading">Race moments</a><a href="#insights-heading">Automatic insights</a><a href="#quality-heading">Data quality &amp; exports</a>
       </nav>
       <section class="compare-section" aria-labelledby="compare-heading">
         <div class="panel-head"><div><span class="kicker">01 / PACE ANALYSIS</span><h2 id="compare-heading">Compare two drivers</h2></div><span class="panel-detail">SAME NUMBERED LAP · NOT TRACK GAP</span></div>
@@ -140,9 +140,9 @@
           <p class="chart-note">Medians of recorded clean laps. Speed trap is published lap data, not a full telemetry speed trace. Missing values stay unavailable.</p>
         </section>
         <section class="detail-panel" aria-labelledby="tyre-heading">
-          <div class="panel-head"><div><span class="kicker">04 / STINT PERFORMANCE</span><h2 id="tyre-heading">Tyre Degradation Explorer</h2></div></div>
+          <div class="panel-head"><div><span class="kicker">04 / STINT PERFORMANCE</span><h2 id="tyre-heading">Tire Degradation Explorer</h2></div></div>
           <p class="screening" id="tyre-screening"></p>
-          <div class="table-scroll"><table aria-label="Recorded stint pace and estimated trends"><thead><tr><th scope="col">Driver</th><th scope="col">Tyre</th><th scope="col">Stint laps</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Trend</th></tr></thead><tbody id="tyre-body"></tbody></table></div>
+          <div class="table-scroll"><table aria-label="Recorded stint pace and estimated trends"><thead><tr><th scope="col">Driver</th><th scope="col">Tire</th><th scope="col">Stint laps</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Trend</th></tr></thead><tbody id="tyre-body"></tbody></table></div>
           <svg id="tyre-chart" viewBox="0 0 580 175" role="img" aria-label="Recorded clean lap times by lap within stint" preserveAspectRatio="xMidYMid meet"></svg>
           <p class="chart-note" id="tyre-note"></p>
         </section>
@@ -170,7 +170,7 @@
           <p class="screening" id="insights-screening"></p>
           <ol id="insights-list" class="insights-list" aria-label="Calculated driver pace highlights"></ol>
           <p id="insights-note" class="chart-note"></p>
-          <p class="chart-note">No AI-generated race facts: these figures come from the published lap records selected above. Results are not fuel, tyre or weather corrected.</p>
+          <p class="chart-note">No AI-generated race facts: these figures come from the published lap records selected above. Results are not fuel, tire or weather corrected.</p>
         </section>
         <section class="detail-panel" aria-labelledby="circuit-heading">
           <div class="panel-head"><div><span class="kicker">08 / VENUE GUIDE</span><h2 id="circuit-heading">Circuit information</h2></div></div>
@@ -183,7 +183,7 @@
           <p id="quality-summary" class="data-quality-text" role="status">Load a race to review coverage.</p>
           <p id="quality-warning" class="chart-note"></p>
           <div class="utility-row"><button type="button" id="favorite-driver" class="mini-button">☆ Save favorite driver</button><span id="favorite-status" class="utility-note"></span></div>
-          <div class="utility-row"><label for="export-kind">EXPORT DATA</label><select id="export-kind"><option value="laps">Clean-lap audit CSV</option><option value="pace">Driver pace CSV</option><option value="tyres">Tyre stint CSV</option><option value="story">Race story CSV</option><option value="chart">Lap chart SVG</option></select><button type="button" id="export-download" class="mini-button" disabled>Download</button></div>
+          <div class="utility-row"><label for="export-kind">EXPORT DATA</label><select id="export-kind"><option value="laps">Clean-lap audit CSV</option><option value="pace">Driver pace CSV</option><option value="tyres">Tire stint CSV</option><option value="story">Race story CSV</option><option value="chart">Lap chart SVG</option></select><button type="button" id="export-download" class="mini-button" disabled>Download</button></div>
           <label for="share-url">SHARE THIS RACE &amp; DRIVER SELECTION</label>
           <div class="utility-row"><input id="share-url" type="url" readonly aria-label="Shareable demo link"><button id="share-copy" type="button" class="mini-button">Copy link</button></div>
           <p id="share-note" class="utility-note" role="status" aria-live="polite"></p>
@@ -192,7 +192,7 @@
       </div>
       <div class="detail-grid">
         <section class="detail-panel" aria-labelledby="stint-heading">
-          <div class="panel-head"><div><span class="kicker">02 / TYRE HISTORY</span><h2 id="stint-heading">Published stints</h2></div></div>
+          <div class="panel-head"><div><span class="kicker">02 / TIRE HISTORY</span><h2 id="stint-heading">Published stints</h2></div></div>
           <div class="table-scroll"><table><thead><tr><th>Driver</th><th>Start</th><th>End</th><th>Compound</th></tr></thead><tbody id="stint-body"></tbody></table></div>
           <p class="empty-note" id="stint-empty"></p>
         </section>

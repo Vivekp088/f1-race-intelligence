@@ -9,8 +9,6 @@ body {
     system-ui,
     sans-serif;
   margin: auto;
-  padding: 0 clamp(16px, 5vw, 80px);
-  max-width: 1440px;
   overflow-wrap: anywhere;
 }
 header,
@@ -65,8 +63,13 @@ header a,
   outline: 3px solid var(--ring);
   outline-offset: 4px;
 }
-main {
+/* Keep the shared masthead on the site grid. Only the lesson needs a reading measure. */
+main, footer {
+  width: var(--rail, calc(100% - 32px));
   max-width: 960px;
+  margin-inline: auto;
+}
+main {
   margin: clamp(36px, 6vw, 96px) auto;
 }
 h1,

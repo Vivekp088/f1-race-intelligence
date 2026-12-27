@@ -82,7 +82,7 @@
     "icon": "engineering",
     "title": "Meet the machine",
     "hook": "Why add resistance to a racing car?",
-    "summary": "A wing pushes the car against the road. That extra load helps the tyres grip through a bend. It also costs speed on a straight. Explore the parts, then change the era.",
+    "summary": "A wing pushes the car against the road. That extra load helps the tires grip through a bend. It also costs speed on a straight. Explore the parts, then change the era.",
     "blocks": [
       "The force from a fixed wing grows roughly with the square of air speed. Twice the speed can mean four times the load, at the same angle and air density. Ride height and disturbed air can change that relationship."
     ],
@@ -197,9 +197,9 @@
     "slug": "tyres",
     "interactionId": "tyres",
     "icon": "tyres",
-    "title": "Tyre life",
-    "hook": "When does a softer tyre become slower?",
-    "summary": "Soft, medium and hard describe the dry choices for a weekend. Soft can start quicker. Heat, sliding and wear can change the advantage. A stint is a run on one set. Compare equal tyre ages below.",
+    "title": "Tire life",
+    "hook": "When does a softer tire become slower?",
+    "summary": "Soft, medium and hard describe the dry choices for a weekend. Soft can start quicker. Heat, sliding and wear can change the advantage. A stint is a run on one set. Compare equal tire ages below.",
     "blocks": [
       "Intermediates clear some water. Full wets have deeper channels. A normal dry Grand Prix generally requires at least two dry specifications. Check special event rules and wet running. Fuel burn, traffic, weather and neutralised laps can all change the slope of a pace chart."
     ],
@@ -211,7 +211,7 @@
     ],
     "check": [
       "No",
-      "Traffic alone can cost seconds. Compare similar conditions before attributing a change to the tyres."
+      "Traffic alone can cost seconds. Compare similar conditions before attributing a change to the tires."
     ],
     "relatedTerms": [
       "Stint",
@@ -221,7 +221,7 @@
     "relatedTools": [
       [
         "../app/",
-        "Tyre and pace analysis"
+        "Tire and pace analysis"
       ]
     ],
     "seasonApplicability": "See the selected example",
@@ -238,15 +238,15 @@
     "icon": "strategy",
     "title": "The pit window",
     "hook": "Should you stop before your rival?",
-    "summary": "An undercut means stopping first to gain time on fresh tyres. An overcut means staying out while the rival warms up a new set or meets traffic. Test how much time you need to recover.",
+    "summary": "An undercut means stopping first to gain time on fresh tires. An overcut means staying out while the rival warms up a new set or meets traffic. Test how much time you need to recover.",
     "blocks": [
-      "Pit loss includes the slower route through the lane. Under a safety car it may shrink as the field slows. Another stop needs enough remaining laps to recover the extra loss. Rain can close a dry tyre window altogether."
+      "Pit loss includes the slower route through the lane. Under a safety car it may shrink as the field slows. Another stop needs enough remaining laps to recover the extra loss. Rain can close a dry tire window altogether."
     ],
     "level": "Practice",
     "prerequisites": [],
     "estimatedMinutes": 6,
     "objectives": [
-      "Can staying out work even on older tyres?"
+      "Can staying out work even on older tires?"
     ],
     "check": [
       "Yes",
@@ -394,7 +394,7 @@
     "icon": "pit-stop",
     "title": "The pit wall",
     "hook": "What would you tell the driver?",
-    "summary": "Choose a race. Check the starting positions and compare the laps leading into a tyre change. Write a call before opening the result. Give the one observation that would change your mind.",
+    "summary": "Choose a race. Check the starting positions and compare the laps leading into a tire change. Write a call before opening the result. Give the one observation that would change your mind.",
     "blocks": [
       "Compare laps with traffic and pit effects in mind. A gap smaller than the normal pit loss can put the car into traffic. Ask for the weather and race-control feed before making a final call. Missing evidence limits confidence."
     ],
