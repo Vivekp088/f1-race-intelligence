@@ -152,7 +152,7 @@ def strategy():
 <p>For a one-lap undercut, imagine following another car by 1.5 seconds. Stop first and try to gain enough on the new tires to be ahead once the rival also stops. Similar pit losses largely cancel. Extra time in your stop, a cold tire or traffic on the out-lap can undo the gain.</p>
 <form class="pit-math"><h3>Can you take the place?</h3>
 <label>Gap before stopping (s)<input type="range" min="0" max="5" step=".1" value="1.5"></label>
-<label>Fresh-tyre gain (s)<input type="range" min="0" max="5" step=".1" value="2.2"></label>
+<label>Fresh-tire gain (s)<input type="range" min="0" max="5" step=".1" value="2.2"></label>
 <label>Traffic and warm-up cost (s)<input type="range" min="0" max="5" step=".1" value=".4"></label>
 <output>2.2 − 1.5 − 0.4 = 0.3 seconds ahead</output></form>
 <p>This example assumes equal pit losses. The gain is an input, not a prediction. In a full simulation, a computer advances the field a lap at a time and updates tire age, pace and gaps. A traffic model delays a car caught behind a slower one. A Safety Car changes both the gaps and the cost of stopping.</p>
