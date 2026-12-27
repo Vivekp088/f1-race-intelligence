@@ -38,6 +38,18 @@ class ProjectSiteTests(unittest.TestCase):
         cls.markup = Markup()
         cls.markup.feed(cls.html)
 
+    def test_race_tire_data_matches_the_replay(self) -> None:
+        from scripts.bahrain_tires import compare
+
+        grid = compare(OUTPUT)
+        self.assertEqual(len(grid), 20)
+        self.assertEqual(sum(len(row["laps"]) for row in grid.values()), 1128)
+        self.assertEqual(len(grid["SAI"]["laps"]), 45)
+        self.assertEqual(grid["PIA"]["laps"][35][:4], ["Medium", 4, 95140, 1])
+        self.assertEqual(grid["RUS"]["laps"][35][:4], ["Soft", 7, 95518, 2])
+        for entry in grid.values():
+            self.assertNotEqual(entry["first"], entry["laps"][0][2])
+
     def test_build_produces_expected_assets(self) -> None:
         expected = [
             "index.html", "404.html", "assets/site.css", "assets/site.js",

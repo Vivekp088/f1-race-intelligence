@@ -4,6 +4,10 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Learn uses the available screen width. On large screens the diagram and race evidence sit beside the explanation. Narrow screens read in one column.
+- Compare tire age and compound across 20 drivers in the [Bahrain tire lab](learning.md#checking-the-bahrain-tire-study). Explore eight tire milestones, 26 regulation changes and eight illustrated stories.
+- Inspect eleven systems in the annotated car tour. Expand the viewer, follow the callouts, isolate the power unit and inspect the new cooling, recovery and transmission details.
+
 - Compare two of 77 seasons by win rate and browse the photographs, drivers and results behind each selection. [Method and image credits](atlas.md#cars-through-the-years).
 - Inspect the 2023 Aston Martin AMR23 in 18 exterior groups and explore the eleven systems. The 2025 McLaren retains more of the source mesh. Both use simplified paint and illustrative internals.
 - Added an Asphalt view in Circuit 3D. The track surface, edge markings and data bands follow the same reference line. A new car marker, pit lane surface and building shadows help show direction and depth.

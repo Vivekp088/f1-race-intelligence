@@ -621,7 +621,7 @@ a {
 #posterCar {width:100%;height:auto;background:radial-gradient(ellipse,#444959,#101216);border-radius:16px}
 #assembly [hidden]{display:none!important}
 #assembly{scroll-margin:20px}
-.publication .reader:has(#assembly){max-width:1100px;width:min(1100px,100% - 40px)}
+.publication .reader:not(.paired):has(#assembly){max-width:1100px;width:min(1100px,100% - 40px)}
 .reader:has(#assembly)>p,#assembly>p{max-width:70ch}
 .car-frame{position:relative}
 #drawing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -666,18 +666,30 @@ a {
 #season .topicLinks {flex-wrap:wrap;gap:8px}
 #season .topicLinks a {min-height:44px}
 @media (min-width:1000px) {
-  .publication .paired {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:clamp(36px,5vw,136px)}
-  .paired .lesson-plate {grid-column:2;grid-row:1;position:sticky;top:40px;margin:12px 0}
-  .paired .story {grid-column:1;grid-row:1;min-width:0;max-width:74ch;font-size:clamp(17px,1.1vw,25px)}
-  .publication .paired h1 {font-size:clamp(42px,3.6vw,90px);margin-top:0}
+  .publication .paired {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:clamp(28px,3.5vw,88px)}
+  .paired .lesson-plate {margin:8px 0 24px}
+  .paired .race-notes {grid-column:2;grid-row:1;min-width:0}
+  .paired .race-notes aside {margin:24px 0;border-radius:0 12px 12px 0}
+  .paired .race-notes aside h2 {margin-top:0}
+  .paired > section {grid-column:1/-1;padding-top:20px;border-top:1px solid var(--edge)}
+  .paired > section > :is(p,details,li) {max-width:80ch}
+  .paired > section > table {max-width:1100px}
+  .paired #eras .era-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:8px 32px}
+  .paired #eras .era-cards > p {grid-column:1/-1;max-width:80ch}
+  .paired :is(.wind-section,.data-stream){max-width:860px}
+  .paired :is(#tunnel,#data-link,#simulation){max-width:100%}
+  .paired .story {grid-column:1;grid-row:1;min-width:0;max-width:78ch;font-size:clamp(17px,1.12vw,28px)}
+  .publication .paired h1 {font-size:clamp(40px,3.3vw,84px);margin-top:0}
   .publication .paired .lead {font-size:1.23em}
   .paired .lesson-plate figcaption {font-size:clamp(15px,1vw,21px)}
 }
 @media(max-width:999px) {
   .paired {display:flex;flex-direction:column}
-  .paired .story {display:contents}
+  .paired .story,.paired .race-notes {display:contents}
   .publication .paired h1 {order:-1;margin-top:0}
-  .paired .lesson-plate {margin-top:0}
+  .paired .lesson-plate {margin-top:0;order:-1}
+  .publication .paired .lead {order:-2}
+  .publication .paired h1 {order:-3}
 }
 @media(max-width:800px){
  .front {display:flex; flex-direction:column; align-items:stretch}
@@ -747,7 +759,7 @@ a {
 .primer .academy .preview {width:100%}
 .publication .paired .lead {line-height:1.52;margin:0 0 16px}
 .publication .paired h2 {margin:28px 0 8px}
-.publication .paired p:not(.lead) {font-size:clamp(16px,1.16vw,21px);line-height:1.65;margin:4px 0 14px}
+.publication .paired p:not(.lead) {font-size:clamp(16px,1.06vw,24px);line-height:1.65;margin:4px 0 14px}
 .publication .paired h1 {margin-bottom:16px;text-wrap:balance}
 .publication .paired summary,.tyre-guide summary {padding-block:12px;min-height:44px;font-weight:700;cursor:pointer}
 .lap-demo {margin-block:18px;background:var(--panel);padding:clamp(14px,2vw,28px);border:1px solid var(--edge);border-radius:14px}
@@ -803,8 +815,8 @@ a {
 }
 @media(max-width:999px) {
   .pit-intro {grid-template-columns:1fr;gap:20px}
-  .publication .paired .lead {order:-1}
-  .publication .paired h1 {order:-2}
+  .publication .paired .lead {order:-2}
+  .publication .paired h1 {order:-3}
   .paired .lesson-plate {margin:8px 0 4px}
   .pit-intro .lead {max-width:56ch;margin-bottom:16px}
 }
@@ -895,4 +907,21 @@ a {
 #assembly .system-pick .part-detail {flex:1 1 280px;max-width:340px;gap:8px}
 @media(max-width:540px){
   #assembly .system-pick .part-detail {max-width:100%;flex-wrap:wrap;padding:10px}
+}
+
+.paired .race-notes :is(a,li) {overflow-wrap:anywhere}
+.paired .race-notes table {table-layout:fixed}
+.paired .race-notes aside {padding:clamp(12px,1.5vw,28px)}
+.paired .race-notes li {margin-bottom:8px}
+.paired .race-notes summary {min-height:44px}
+.paired .race-notes :is(ul,ol) {padding-inline-start:1.25em}
+.paired .race-notes .lab-links {justify-content:flex-start}
+@media (min-width:1000px) {
+  .paired .race-notes {font-size:clamp(16px,1vw,22px)}
+  .paired .race-notes :is(h2,aside h2) {font-size:clamp(20px,1.55vw,32px)}
+  .paired :is(#tunnel,#data-link,#simulation) {display:flow-root}
+  .paired .wind-section {float:right;width:45%;margin:12px 0 20px 4%}
+}
+@media (max-width:480px) {
+  .paired .race-notes table {font-size:clamp(10px,3vw,13px)}
 }

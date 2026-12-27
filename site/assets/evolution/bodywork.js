@@ -152,7 +152,7 @@ export async function bodywork(aston = false) {
 
 // Anchor each leader on a real projected mesh vertex. Sort along each margin
 // and assign disjoint rows, even when the projected geometry overlaps.
-export function annotate(svg, parts, camera, selected) {
+export function annotate(svg, parts, camera, selected, anatomy = false) {
   const w = svg.clientWidth,
     h = svg.clientHeight;
   svg.replaceChildren();
@@ -162,16 +162,18 @@ export function annotate(svg, parts, camera, selected) {
     svg.append(el);
     return el;
   }
-  add("path", {
+  if (!anatomy) add("path", {
     d: "M0 " + h / 2 + "h" + w + " M" + w / 2 + " 0v" + h,
     stroke: "#7399b7",
     "stroke-dasharray": "8 5",
   });
   const points = new Map(),
     p = new T.Vector3();
-  for (const m of parts) {
+  // In the guided view, prefer an internal assembly over a duct or outlet.
+  const candidates = anatomy ? [...parts].sort((a,b)=>Number(!!a.userData.external)-Number(!!b.userData.external)) : parts;
+  for (const m of candidates) {
     const k = m.userData.key;
-    if (!m.visible || points.has(k)) continue;
+    if (!m.visible || points.has(k) || anatomy && w<610 && k!==selected) continue;
     const a = m.geometry.getAttribute("position");
     p.fromBufferAttribute(a, Math.floor(a.count / 2))
       .applyMatrix4(m.matrixWorld)
@@ -184,7 +186,7 @@ export function annotate(svg, parts, camera, selected) {
     rubber: "Tire",
     arms: "Arms",
     brakes: "Brake",
-    safety: "Halo",
+    safety: "Safety",
     drive: "Drive",
     energy: "ERS",
     aero: "Aero",
@@ -193,6 +195,8 @@ export function annotate(svg, parts, camera, selected) {
     engine: "Engine",
     electronics: "Control",
   };
+  const font = Math.max(12,Math.min(17,w*.013));
+  const margin=font*4.7;
   for (const left of [true, false]) {
     const items = [...points.values()]
       .filter((p) => p.x < w / 2 === left)
@@ -201,19 +205,20 @@ export function annotate(svg, parts, camera, selected) {
       const color = k === selected ? "#ffb547" : "#cbebff";
       const line = ((i + 1) * h) / (items.length + 1),
         tx = left ? 5 : w - 5,
-        ex = left ? 55 : w - 55;
+        ex = left ? margin : w - margin;
       add("polyline", {
         points: [x, y, ex, line, tx, line].join(" "),
-        stroke: color,
+        stroke: color, "stroke-width": selected===k ? 2 : 1,
         fill: "none",
       });
-      add("circle", { cx: x, cy: y, r: 2.6, fill: color });
+      add("circle", { cx: x, cy: y, r: selected===k ? 5 : 2.6, fill: color });
       add("text", {
         x: tx,
         y: line - 4,
         fill: color,
         "text-anchor": left ? "start" : "end",
-        "font-size": 11,
+        "font-size": font, "font-weight": selected===k ? "700" : "500",
+        "paint-order":"stroke",stroke:"#101720","stroke-width":3,
         "font-family": "monospace",
       }).textContent = names[k];
     });

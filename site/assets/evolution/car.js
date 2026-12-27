@@ -1,6 +1,6 @@
 // Licensed exterior and independent illustrative internal systems.
 import { heritage, tunnel } from "./heritage.js";
-import { bodywork, annotate } from "./bodywork.js";
+import { bodywork, annotate } from "./bodywork.js?v=anatomy";
 import * as T from "../three.module.min.js";
 
 // Broad reflection cards and a contact shadow. No network textures.
@@ -43,7 +43,7 @@ function lightStage(scene) {
   }};
 }
 
-function build(root) {
+function build(root,year) {
   const chunks = [],
     materials = new Map();
   const carbon = 0x313742,
@@ -127,15 +127,6 @@ function build(root) {
       0.211,
       0.171,
     ).rotation.x = s * 0.45;
-    for (let i = 0; i < 3; i++)
-      link(
-        "engine",
-        [0, 0.26, 0],
-        copper,
-        [0.67 + i * 0.17, 0.435, s * 0.221],
-        [1.26, 0.38, s * 0.089],
-        0.031,
-      );
     link(
       "drive",
       [0.38, 0.02, 0],
@@ -244,7 +235,7 @@ function build(root) {
     [2.05, 0.435, 0],
     0.064,
   );
-  box("drive", [0.38, 0.02, 0], carbon, 1.61, 0.31, 0, 0.646, 0.258, 0.251);
+
 // Teaching details use the same local axes as their parent assemblies.
   const power=[0,.26,0], transmission=[.38,.02,0];
   function ring(key,axis,tone,x,y,z,r,t) {
@@ -273,12 +264,117 @@ function build(root) {
       }
     }
   }
-  for(const x of [1.37,1.47,1.57,1.67,1.77]){
-    ring("drive",transmission,alloy,x,.333,0,.158,.011).rotation.y=Math.PI/2;
-  }
   for(let j=0;j<10;j++)box("energy",[0,-.19,0],graphite,-.205+j*.055,.195,0,.013,.113,.355);
 
-  return chunks;
+// Cutaway study, independent of each team's casing and gear ratios.
+  const silver=0xc1c9d4, steel=0x606b7b, harness=0xe27533;
+  function pipe(key, axis, tone, radius, points) {
+    const backbone = new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+    add(key,axis,new T.TubeGeometry(backbone,18,radius,8,false),tone,0,0,0);
+  }
+  const shaft=(key,axis,c,x,y,z,len,r)=>
+    link(key,axis,c,[x-len/2,y,z],[x+len/2,y,z],r);
+
+  // Plenum and paired exhaust manifolds leading to the turbine.
+  box("engine",power,graphite,.842,.565,0,.446,.10,.161);
+  for (const sign of [-1,1]) {
+    for(const x of [.67,.84,1.01]) {
+      pipe("engine",power,steel,.036,[[x,.54,.18*sign],[x,.62,.135*sign],[x,.6,.067*sign]]);
+      pipe("engine",power,0xb78664,.026,[[x,.46,.21*sign],[x+.032,.38,.303*sign],
+        [1.15,.39,.263*sign],[1.25,.48,.093*sign]]);
+    }
+    // Coolant manifold and return tube on each heat exchanger.
+    const lift=[0,.15,sign*.34];
+    for(const h of [.222,.49]) {
+      shaft("cooling",lift,steel,.14,h,sign*(h>.35?.51:.4),.68,.026);
+      pipe("cooling",lift,0x398483,.018,[[.476,h,sign*.46],[.54,h,sign*.41],[.58,h*.8+.071,sign*.31]]);
+    }
+  }
+  // Illustrative turbo shaft. The 2026 study drops the electric machine on it.
+  shaft("engine",power,silver,1.233,.51,0,.28,.031);
+  for (const [x,c] of [[1.154,silver],[1.32,0xa97555]]) {
+    ring("engine",power,c,x,.51,0,.091,.037).rotation.y=Math.PI/2;
+    shaft("engine",power,steel,x,.51,0,.046,.068);
+    for(let i=0;i<10;i++){
+      const a=i*Math.PI/5;
+      const blade=box("engine",power,silver,x,.51+Math.cos(a)*.045,Math.sin(a)*.045,.068,.044,.008);
+      blade.rotation.set(a,.32,0);
+    }
+  }
+  const pack=[0,-.19,0];
+  if(year!==2026) shaft("energy",power,copper,1.235,.51,0,.075,.06);
+  shaft("energy",power,steel,.449,.31,0,.185,.097);
+  for(let i=0;i<5;i++)ring("energy",power,harness,.38+.032*i,.31,0,.092,.01).rotation.y=Math.PI/2;
+  for(const s of [-1,1]){
+    pipe("energy",pack,harness,.012,[[.21,.23,.13*s],[.28,.25,.16*s],[.33,.32,.135*s],[.42,.34,.087*s]]);
+    box("energy",pack,silver,.05,.25,.15*s,.59,.016,.032);
+  }
+
+  // Two shafts with eight opposing pairs. Each pair has the same pitch-center distance.
+  shaft("drive",transmission,steel,1.592,.33,0,.56,.026);
+  shaft("drive",transmission,steel,1.592,.462,0,.56,.022);
+  for(let i=0;i<8;i++) {
+    const x=1.385+i*.053, r=.082-i*.0044;
+    for(const [y,radius] of [[.33,r],[.462,.132-r]]){
+      shaft("drive",transmission,i%2?silver:alloy,x,y,0,.036,radius-.004);
+      ring("drive",transmission,graphite,x+.018,y,0,.029,.004).rotation.y=Math.PI/2;
+      const count=Math.round(radius*250);
+      for(let j=0;j<count;j++){
+        const t=2*Math.PI*(j+(y>.4?.5:0))/count;
+        box("drive",transmission,steel,x,y+radius*Math.cos(t),radius*Math.sin(t),.036,.009,.011).rotation.x=t;
+      }
+    }
+  }
+  const diff=add("drive",transmission,new T.SphereGeometry(.1,24,14),graphite,1.848,.325,0);
+  diff.scale.z=1.4;
+  ring("drive",transmission,silver,1.848,.325,0,.101,.012);
+  for(const s of [-1,1]){
+    for (const x of [-1.784,1.784]) {
+      const axis=[0,0,s*.31], z=s*(x<0?.639:.606);
+      // Radial ventilation and a hub face. Counts are schematic.
+      for(let j=0;j<40;j++){
+        const t=j*Math.PI/20;
+        box("brakes",axis,graphite,x+.155*Math.cos(t),.36+.155*Math.sin(t),z,.012,.011,.022).rotation.z=t;
+      }
+      ring("brakes",axis,steel,x,.36,z+.031*s,.149,.006);
+      ring("brakes",axis,silver,x,.36,z+.036*s,.056,.012);
+      for(const y of [.327,.411]) {
+        link("brakes",axis,0xb04e30,[x+.112,y,z-.058],[x+.112,y,z+.058],.029);
+      }
+    }
+  }
+  // Batch repeated ribs, teeth and fasteners. Only join identical material,
+  // system and motion groups so hit testing and assembly travel stay intact.
+  const batches=new Map();
+  for(const m of chunks) {
+    const id=m.material.uuid+"|"+m.userData.axis.toArray();
+    if(!batches.has(id)) batches.set(id,[]);
+    batches.get(id).push(m);
+  }
+  const result=[];
+  for(const group of batches.values()) {
+    if(group.length<3){result.push(...group);continue}
+    const first=group[0],vertices=[],normals=[],indices=[];
+    for(const part of group) {
+      part.updateMatrix();
+      const g=part.geometry.applyMatrix4(part.matrix);
+      const base=vertices.length/3;
+      for(const n of g.attributes.position.array)vertices.push(n);
+      for(const n of g.attributes.normal.array)normals.push(n);
+      if(g.index)for(const i of g.index.array)indices.push(base+i);
+      else for(let i=0;i<g.attributes.position.count;i++)indices.push(base+i);
+      root.remove(part);g.dispose();
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+    geometry.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
+    geometry.setIndex(indices);
+    const combined=new T.Mesh(geometry,first.material);
+    combined.userData={...first.userData,home:new T.Vector3()};
+    root.add(combined);result.push(combined);
+  }
+  return result;
+
 }
 
 export async function mount(year = 2025) {
@@ -313,12 +409,17 @@ export async function mount(year = 2025) {
   flow.visible = false;
   scene.add(flow);
   root.add(...outer);
-  const inner = build(root);
+  const inner = build(root,year);
   if(year!==2025 && !aston) {
     const axle={2016:1.71,2020:1.84,2023:1.79,2026:1.69}[year];
     for (const m of inner) {
       const scale=new T.Vector3(axle/1.784217,year<=2020?.92:1,year===2016?.90:year===2026?.95:1);
-      m.userData.home.multiply(scale);
+      m.updateMatrix();
+      m.geometry.applyMatrix4(m.matrix).scale(...scale.toArray());
+      m.position.set(0,0,0);
+      m.quaternion.identity();
+      m.scale.setScalar(1);
+      m.userData.home.set(0,0,0);
       if(m.userData.key==="arms") {root.remove(m);m.geometry.dispose();m.material.dispose()}
     }
   }
@@ -373,6 +474,7 @@ export async function mount(year = 2025) {
       redraw();
     }
     const blue = mode.value === "blueprint";
+    const anatomy = mode.value === "anatomy";
     const systems = mode.value === "systems";
     if (destination) {
       const [a, e] = destination;
@@ -397,7 +499,7 @@ export async function mount(year = 2025) {
       radius * (0.32 + Math.abs(Math.sin(elevation)) * 0.77),
       radius / a,
     );
-    const field = blue
+    const field = blue || (anatomy && !isolate.checked)
       ? Math.max(1.35, 3.05 / a) * (canvas.clientWidth < 550 ? 1.58 : 1.22) * (100/zoom.valueAsNumber) * (1+spread*.35)
       : h;
     Object.assign(camera, {
@@ -426,8 +528,9 @@ export async function mount(year = 2025) {
             blue
           : !cut.checked || !cover;
       m.material.wireframe = blue;
-      m.material.transparent = systems && key !== select.value;
-      m.material.opacity = m.material.transparent ? 0.14 : 1;
+      m.material.transparent = !isolate.checked && (systems && key !== select.value ||
+        anatomy && key !== select.value && (cover || key === "rubber"));
+      m.material.opacity = m.material.transparent ? (anatomy ? .29 : .14) : 1;
       m.material.depthWrite = !m.material.transparent;
       m.position.copy(home).addScaledVector(axis, spread);
       m.material.emissive.set(
@@ -449,11 +552,11 @@ export async function mount(year = 2025) {
         camera.updateProjectionMatrix();
       }
     }
-    studio.shadow.visible = !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
+    studio.shadow.visible = !anatomy && !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
     renderer.render(scene, camera);
-    overlay.toggleAttribute("hidden", !blue);
+    overlay.toggleAttribute("hidden", !(blue || anatomy && !isolate.checked));
     el("dimension").hidden = !blue || year!==2025;
-    if (blue) annotate(overlay, parts, camera, select.value);
+    if (blue || anatomy && !isolate.checked) annotate(overlay, parts, camera, select.value, anatomy);
     if (spread !== target || destination) redraw();
     else lastFrame=0;
   }
@@ -503,9 +606,55 @@ export async function mount(year = 2025) {
   ]);
   study.addEventListener("click", () => {
     const link = guideLinks.get(select.value);
-    if (link) el(link.slice(1)).open = true;
+    if (link) {
+      el(link.slice(1)).open = true;
+      if(displayCase.open) {
+        displayCase.close();
+        requestAnimationFrame(()=>el(link.slice(1)).scrollIntoView());
+      }
+    }
   }, opts);
+  const route = [
+    ["aero",1.03,.43,"Start at the front wing. Air leaving it passes around the front wheels and toward the floor."],
+    ["rubber",.83,.27,"The patch of rubber touching the road must handle braking and turning at once. Lift the wheel away to see what fits inside."],
+    ["brakes",1.33,.29,"Follow the disc to the caliper. Pads squeeze the spinning disc and turn motion into heat."],
+    ["arms",.49,.6,"Follow the wishbones from the upright to the chassis. Their angles control how the tire tilts as the wheel rises."],
+    ["cell",1.89,.88,"The survival cell surrounds the driver. Suspension loads enter it through reinforced mounting points."],
+    ["safety",1.19,.55,year===2016 ? "This cockpit predates the mandatory halo. Compare the space above the helmet with the 2020 car." : "Find the halo above the cockpit. Its mounts transfer impact forces into the survival cell."],
+    ["electronics",2.1,.57,"Sensors send readings to the control electronics. The team compares traces against the driver’s report."],
+    ["cooling",1.27,.77,"Air passes through fins in the sidepods. Hot fluid circulates through separate passages inside the heat exchangers."],
+    ["engine",2.32,.58,"Follow the three exhaust pipes on each bank toward the turbo. The turbine drives a compressor that feeds air back to the V6."],
+    ["energy",1.16,-.17,year===2026 ? "The MGU-K works on the drivetrain. The 2026 regulations removed the electrical machine on the turbo shaft." : "Look for the energy store low in the car. The MGU-K connects to the drivetrain and the MGU-H sits on the turbo shaft."],
+    ["drive",2.29,.69,"Two shafts carry eight pairs of gears. Power passes through the differential and half-shafts to the rear wheels."],
+  ].filter(([key])=>parts.some(m=>m.userData.key===key));
+  function step(delta) {
+    const i=route.findIndex(r=>r[0]===select.value);
+    const [key,a,e]=route[(i+route.length+delta)%route.length];
+    select.value=key;picker.value="";zoom.value=100;
+    pointTo(a,e);update();
+  }
+  el("backPart").addEventListener("click",()=>step(-1),opts);
+  el("nextPart").addEventListener("click",()=>step(1),opts);
+
+  // Native modal focus containment and Escape also work without Fullscreen API.
+  const displayCase=el("displayCase"), full=el("fullCar");
+  function restore(){
+    displayCase.after(panel);full.textContent="Expand";
+    resize();full.focus({preventScroll:true});
+  }
+  displayCase.addEventListener("close",restore,opts);
+  full.addEventListener("click",()=>{
+    if(displayCase.open){displayCase.close();return}
+    displayCase.append(panel);displayCase.showModal();
+    full.textContent="Exit expanded view";full.focus();resize();
+  },opts);
   function update() {
+    const current=route.findIndex(r=>r[0]===select.value);
+    el("tourPanel").hidden = mode.value!=="anatomy" || current<0;
+    if (!el("tourPanel").hidden) {
+      el("tourTitle").textContent=(current+1)+" / "+route.length+" · "+select.selectedOptions[0].textContent;
+      el("tourCopy").textContent=route[current][3];
+    }
     const link = guideLinks.get(select.value);
     study.hidden = !link;
     if (link) study.href = link;
@@ -540,6 +689,10 @@ export async function mount(year = 2025) {
       if (e.target===cut) isolate.checked=false;
       if (e.target === isolate && isolate.checked && !select.value) select.value="engine";
       if (e.target === mode) {
+        if(mode.value==="anatomy") {
+          select.value=route[0][0];amount.value=82;cut.checked=false;isolate.checked=false;
+          step(0);return;
+        }
         if(mode.value==="tunnel"){
           windEnd = performance.now() + 3800;
           select.value = "";
@@ -556,7 +709,7 @@ export async function mount(year = 2025) {
         update();
         return;
       }
-      if (e.target === amount && mode.value !== "blueprint")
+      if (e.target === amount && !["blueprint","anatomy"].includes(mode.value))
         mode.value = "exploded";
       if (e.target === cut) mode.value = cut.checked ? "cutaway" : "showroom";
       if (
@@ -573,7 +726,7 @@ export async function mount(year = 2025) {
         ].includes(select.value)
       )
         cut.checked = true;
-      if (e.target === select || e.target === isolate) update();
+      if (e.target === select || e.target === isolate || e.target === cut || e.target === amount) update();
       else redraw();
     },
     opts,
@@ -679,6 +832,7 @@ export async function mount(year = 2025) {
     "webglcontextlost",
     (e) => {
       e.preventDefault();
+      if(displayCase.open) displayCase.close();
       poster.hidden = false;
       el("posterCar").hidden = false;
       visible = false;

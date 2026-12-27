@@ -24,3 +24,14 @@ The tyre crossover, pit window and practice tower are exercises with explicit as
 ## Verification
 
 Run `node --test tests/learn.test.cjs` and `node tests/learn_browser.cjs` with Playwright on NODE_PATH after the website build. Set LEARN_BROWSER to firefox or webkit to repeat with those installed engines. SHOTS can point to an existing directory for captures. To extend the course, update the local lesson registry, interaction and tests together. Check the rules before adding another season.
+
+## Checking the Bahrain tire study
+
+The [tire comparison](https://vivekp088.github.io/f1-race-intelligence/learn/tyres/#stint-lab) opens on lap 36. Both drivers changed sets for lap 33. Count laps on the set, including prior use, before interpreting the 0.378 s difference. Ambient conditions, traffic and fuel can also change pace.
+
+1. Use a local checkout of [TracingInsights’ 2025 archive](https://github.com/TracingInsights-Archive/2025/tree/f7a5324cae589ecdbfbf15a114b784dec180b1f6) at the linked revision. Preserve source bytes, including line endings.
+2. Run `python -m scripts.bahrain_tires /path/to/2025`. Review changes to `data/bahrain-tires.json` including its input hashes. The extract contains position, track temperature, new-set status, pit and reliability flags, first-lap time and a digest for each driver.
+3. Run `python scripts/build_site.py` and `python -m unittest discover -s tests -p test_project_site.py`. Building needs no external feed. OpenF1 session 10014 supplies the race times, compounds and initial set ages. The build checks lap number, compound, age and time against the archive digest. All 1,108 lap times after the opening lap agree to one millisecond. All 20 opening laps differ, so the comparison shows both values and suppresses the delta.
+4. In the browser choose SAI and a lap beyond 45. There is no complete row for that car. Pit laps, Safety Car laps and unreliable times also suppress the pace delta. Source samples can agree even if both providers draw from a common timing feed.
+
+See [data credits](../site/assets/evolution/LICENSES.txt) and the [archive license](../site/assets/evolution/tracing-LICENSE.txt). GP Tempo, F1 Insight Hub and F1 Cosmos are linked for comparison only. The browser never downloads their data. R&D covers selected rule changes with historical references and a separate, illustrative lap-time calculation. The [facts collection](https://vivekp088.github.io/f1-race-intelligence/learn/facts/) reuses photos from the season archive and adds original schematic drawings.

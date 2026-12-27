@@ -7,10 +7,12 @@ import re
 from hashlib import sha256
 
 if __package__:
+    from .research import research_pages, tire_bench, data_notes, field_links
     from .car_history import gallery, credits as photo_credits
     from .anatomy import anatomy, field_notes
     from .trackside import lap_demo, tyre_guide
 else:
+    from research import research_pages, tire_bench, data_notes, field_links
     from car_history import gallery, credits as photo_credits
     from anatomy import anatomy, field_notes
     from trackside import lap_demo, tyre_guide
@@ -81,6 +83,8 @@ def build(out, data):
             if legacy
             else []
         )
+        if route in ("learn/tyres/index.html", "learn/facts/index.html", "learn/research/index.html", "car/index.html"):
+            css.append("evolution/laboratory.css")
         if route == "car/history/index.html":
             css.append("evolution/history.css")
         styles = "".join(
@@ -110,7 +114,7 @@ def build(out, data):
 <p>© <span id="year">2026</span> F1 Race Intelligence. Independent project. Not affiliated with Formula 1 or the FIA.</p></footer>
 </body></html>"""
         if route == "credits.html":
-            doc = doc.replace("<h2>Software and artwork</h2>", photo_credits() + "<h2>Software and artwork</h2>")
+            doc = doc.replace("<h2>Software and artwork</h2>", data_notes() + photo_credits() + "<h2>Software and artwork</h2>")
         path = out / route
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_text(doc, encoding="utf-8")
@@ -221,7 +225,7 @@ def build(out, data):
             intro = """<div id="resources" class="ri-directory">
 <section id="about"><h2>Getting started</h2><a href="walkthrough.html">Follow a race lap</a><a href="demo/">Historical demo</a><a href="#getting-started">Installation</a></section>
 <section><h2>Downloads</h2><a download href="data/f1-2027-weekends.ics">2027 calendar</a><a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a></section>
-<section><h2>Data and methodology</h2><a href="credits.html">Data sources and coverage</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a></section>
+<section><h2>Data and methodology</h2><a href="credits.html">Data sources and coverage</a><a href="credits.html#timing-tools">Compare timing sources</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a></section>
 <section><h2>Development</h2><a href="https://github.com/Vivekp088/f1-race-intelligence/tree/main/docs">Developer documentation</a><a href="#community">Contribute</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/CHANGELOG.md">Release notes</a></section>
 <section id="privacy"><h2>Privacy and credits</h2><p>Analytics are optional. Change your choice in Privacy settings.</p><a href="credits.html">Licenses and attribution</a></section></div>"""
         if route == "calendar.html":
@@ -284,6 +288,7 @@ def build(out, data):
         + credits
         + "</article>",
     )
+    research_pages(publish)
     library(out, articles, topics, terms, sources, publish)
     assembly = (out / "assets/evolution/assembly.html").read_text(encoding="utf-8")
     assembly = assembly.replace("../../assets/", "../assets/").replace('href="../power/', 'href="../learn/power/').replace('href="../telemetry/', 'href="../learn/telemetry/')
@@ -324,19 +329,23 @@ def library(out, articles, topics, terms, sources, publish):
             content += '<p id="assembly"><a class="go" href="../../car/">Open the 3D car atlas →</a></p>'
 
         if slug == "tyres":
-            content += '<p><a href="../../car/#compounds">Try the C1–C5 tire selector</a></p>' + tyre_guide(out, "../../")
+            content += '<nav class="lab-links" aria-label="Tire topics"><a href="#stint-lab">Compare 20 drivers</a><a href="#tire-eras">Tire history</a><a href="../../car/#compounds">C1–C5 selector</a></nav>'
+            extra_guide = tyre_guide(out, "../../")
         for index, (heading, *paras) in enumerate(a["sections"]):
             if slug == "first-race" and index == 1:
                 content += lap_demo(out)
             content += f"<h2>{esc(heading)}</h2>" + "".join("<p>" + esc(x) + "</p>" for x in paras)
-        content += field_notes(slug)
+        extra = field_notes(slug)
+        if slug == "tyres":
+            extra = tire_bench(out) + extra_guide
+        content += '</div><div class="race-notes">'
         race = a["race"]
         drivers, start, end = sessions[race]
         if slug == "teams":
             drivers = "NOR,PIA"
         plate = diagram(slug)
         content = content.replace('class="reader paired"', f'class="reader paired" data-topic="{esc(slug)}"')
-        content = content.replace('<div class="story">', plate + '<div class="story">', 1)
+        content = content.replace('<div class="race-notes">', '<div class="race-notes">'+ plate, 1)
         if slug == "strategy":
             content += '<p><a href="../../car/#compounds">Compare C1–C5 tire nominations</a></p>'
 
@@ -382,6 +391,7 @@ def library(out, articles, topics, terms, sources, publish):
 <p>Russell took 117.315 s on lap 14, while Piastri was still circulating on the previous set. Comparing those laps alone charges only one driver for a pit stop.</p>
 <p>Count laps 13 through 15 for both. Russell took {totals[0]} s and Piastri took {totals[1]} s. Russell covered that window {totals[1]-totals[0]} s quicker. To tell whether he emerged in front, check their starting gap too.</p></details>"""
         content += f'<p>{esc(a["limit"])}</p><a href="{url}">Open the recorded comparison</a><p><small>OpenF1 session {race} · results adapted from F1DB v2026.23.0, CC BY 4.0</small></p></aside>'
+        content += field_links(slug)
         content += f'<p><a href="../../studio.html?view=director&amp;session={race}&amp;drivers={drivers}&amp;lap={start}">Race Director · lap {start}</a></p>'
         content += (
             "<h2>Read next</h2><ul>"
@@ -398,9 +408,10 @@ def library(out, articles, topics, terms, sources, publish):
         content += (
             "<details><summary>References and coverage</summary><ul>"
             + "".join(f'<li><a href="{sources[key][1]}">{esc(sources[key][0])}</a></li>' for key in a["sources"])
-            + f"</ul><p>Reviewed 26 December 2026. Check the event’s applicable rules and amendments.</p></details></div></article>"
+            + f"</ul><p>Reviewed 27 December 2026. Check the event’s applicable rules and amendments.</p></details></div>{extra}</article>"
         )
-        publish(f"learn/{slug}/index.html", title, content, desc=lead)
+        publish(f"learn/{slug}/index.html", title, content, desc=lead,
+                scripts=("evolution/stints",) if slug == "tyres" else ())
         keywords = " ".join(" ".join(block) for block in a["sections"])
         keywords += " " + {"engineer":"aerodynamic testing wind tunnel FIA CFD occupancy", "history":"W07 W11 RB19 MCL39 W17 rule changes hybrid 2016 2020 2023 2025 2026", "telemetry":"sensors telemetry radio electronics", "strategy":"simulation box traffic pit wall"}.get(slug,"")
         card = entry(title, "", slug + "/", keywords + " " + lead + " " + a["group"])
@@ -414,10 +425,17 @@ def library(out, articles, topics, terms, sources, publish):
 <a class="go" href="first-race/">Watch your first race</a></div>
 <a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Papaya and black McLaren racing car">
 <span>Explore five generations of F1 cars →</span></a></div>
-<nav class="lab-links" aria-label="Engineering features"><a href="history/#eras">Winning cars</a><a href="engineer/#tunnel">Wind tunnel</a><a href="telemetry/#data-link">Car to pit wall</a><a href="strategy/#simulation">Strategy simulator</a></nav>
+<nav class="lab-links" aria-label="Engineering features"><a href="tyres/">Tires</a><a href="research/">R&amp;D</a><a href="facts/">F1 facts</a><a href="history/#eras">Winning cars</a><a href="engineer/#tunnel">Wind tunnel</a><a href="telemetry/#data-link">Car to pit wall</a><a href="strategy/#simulation">Strategy simulator</a></nav>
 <div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tires, brakes or pit stops"></label>
 <nav class="topicLinks" aria-label="Reference tools"><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
 </div><span id="matches" role="status"></span>"""
+    for label, url, img, alt, words in [
+        ("How rule changes reshape a car", "research/", "2016", "Mercedes W07 study", "research development R&D FIA rules testing engine regulations"),
+        ("F1 facts from the archive", "facts/", "2023", "Red Bull RB19 study", "curiosities fun facts history car records unusual innovations"),
+    ]:
+        card = entry(label, "", url, words)
+        picture = f'<div class="preview"><img loading="lazy" width="640" height="240" src="../assets/evolution/{img}.jpg" alt="{alt}"></div>'
+        groups.setdefault("Engineering history", []).append(card.replace("<b>", picture + "<small>Engineering history</small><b>", 1).replace("<span></span>", ""))
     entries = "".join(
         f"<section><h2>{esc(group)}</h2>" + "".join(cards) + "</section>" for group, cards in groups.items()
     )
