@@ -26,7 +26,7 @@ The Race, Decoded.
 
 The [public site](https://vivekp088.github.io/f1-race-intelligence/) runs in your browser. Check the [calendar](https://vivekp088.github.io/f1-race-intelligence/calendar.html), [explore the grid](https://vivekp088.github.io/f1-race-intelligence/explore.html) or [analyze a finish](https://vivekp088.github.io/f1-race-intelligence/analyze.html). Historical tools use published data and coverage varies by session. The optional Python dashboard runs separately.
 
-The [engineering atlas](https://vivekp088.github.io/f1-race-intelligence/car/) opens with eleven system guides. Select the preview or Open interactive model to inspect the 2022–25 reference car. It uses the existing Three.js renderer. [Model limits and local tests](docs/atlas.md) · [Sources and credits](https://vivekp088.github.io/f1-race-intelligence/credits.html)
+The [engineering atlas](https://vivekp088.github.io/f1-race-intelligence/car/) opens with eleven system guides. Try isolating a front wing on the [2023 Aston Martin](https://vivekp088.github.io/f1-race-intelligence/car/?car=amr23#assembly) or exploring the 2025 McLaren. [Cars through the years](https://vivekp088.github.io/f1-race-intelligence/car/history/?year=1988&compare=2023) compares the constructors with the most wins in each season from 1950 through 2026. [Model limits and local tests](docs/atlas.md) · [Sources and credits](https://vivekp088.github.io/f1-race-intelligence/credits.html)
 
 ## Take the director’s seat
 

@@ -63,6 +63,8 @@
     ["learn/history/#eras","Winning cars • W07 W11 RB19 MCL39 W17"],
     ["learn/telemetry/#data-link","Sensor data from car to pit wall"],
     ["learn/strategy/#simulation","Pit window simulation"],
+    ["car/history/","Car history • 1950 to 2026"],
+    ["car/?car=amr23#assembly","Aston Martin AMR23 anatomy"],
     ["car/#components","Car anatomy and components"]
   ]) pages.set(new URL(path,base).href,name);
   let loaded = false;

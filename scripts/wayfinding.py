@@ -33,6 +33,7 @@ SECTIONS = {
     ],
     "Car Engineering": [
         ("3D car atlas", "car/"),
+        ("Cars through the years", "car/history/"),
         ("Component guide", "car/#components"),
         ("Tires · C1 to C5", "car/#compounds"),
         ("How the car works", "learn/car/"),

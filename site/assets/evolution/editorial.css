@@ -891,3 +891,8 @@ a {
   .pit-math {padding:16px;font-size:15px}
   .primer .academy.catalogue {gap:40px}
 }
+
+#assembly .system-pick .part-detail {flex:1 1 280px;max-width:340px;gap:8px}
+@media(max-width:540px){
+  #assembly .system-pick .part-detail {max-width:100%;flex-wrap:wrap;padding:10px}
+}

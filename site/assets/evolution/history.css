@@ -1,0 +1,64 @@
+.years {width:var(--rail);max-width:1200px;margin:clamp(24px,3vw,52px) auto 72px}
+.years [hidden]{display:none!important}
+.years :is(h1,h2,h3,p,figure,ol){margin:0}
+.years h1 {text-wrap:balance;font:700 clamp(45px,5vw,78px)/1 Barlow,sans-serif}
+.years h2 {font:700 clamp(24px,2.4vw,34px)/1.14 Manrope,sans-serif;letter-spacing:-.04em}
+.years h3 {font-size:17px}
+.years :is(p,figcaption) {max-width:72ch;color:var(--dim)}
+.years .intro {margin:16px 0 24px;font-size:clamp(17px,1.4vw,21px)}
+.years :is(label,.compareRow>span) {font-size:15px;font-weight:600}
+.years label {display:grid;gap:6px;min-width:0}
+.years :is(input,select,button,.yearJumps a) {min-width:0;min-height:44px;border:1px solid var(--edge);color:var(--ink);background:var(--panel);border-radius:9px;padding:8px 12px;font:600 16px Manrope,sans-serif}
+.years select {width:100%;text-overflow:ellipsis}
+.years button:disabled {opacity:.4}
+.years button:not(:disabled) {cursor:pointer}
+.yearJumps,.yearActions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.years .yearJumps a {display:grid;place-items:center;text-decoration:none;flex:1;font-size:14px;padding-inline:9px}
+.years .yearJumps a:is([aria-current],:hover) {background:var(--action);color:var(--on-action);border-color:transparent}
+.lensGrid {display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:start;gap:clamp(20px,3vw,48px);margin-block:24px 36px}
+.lensGrid>div {min-width:0}
+.years .pick {display:grid;gap:8px;grid-template-columns:44px minmax(0,1fr) 44px;align-items:end;margin-bottom:16px}
+.years .pick select,.years .secondPick select {height:46px}
+.years .pick button {padding:0;font-size:20px}
+.years :is(#seasonPhoto,#otherPhoto) {display:block;aspect-ratio:1.65;width:100%;object-fit:contain;background:#10141b;border-radius:14px}
+.years figcaption {font-size:13px;margin-block:8px}
+#secondPhoto summary {cursor:pointer;padding-block:12px;font-size:15px;font-weight:700;color:var(--action)}
+#seasonStory {margin-top:20px}
+#seasonStory h2 {font-size:21px;margin-bottom:8px}
+#seasonStory p,.yearMethod p {font-size:16px}
+.seasonData {padding:clamp(16px,2.25vw,32px);background:var(--panel);border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.seasonData p {font-size:15px}
+.compareRow {display:grid;gap:8px;grid-template-columns:1fr auto;align-items:center}
+.compareRow strong {font:500 20px Plex,monospace}
+.compareRow div {height:10px;border-radius:5px;background:var(--edge);grid-column:1/-1;overflow:hidden}
+.compareRow div span {display:block;background:var(--action);height:100%}
+#otherBar div span {background:var(--telemetry)}
+#winList>div {display:grid;gap:8px;grid-template-columns:minmax(112px,40%) 1fr;font-size:14px;padding:8px 0;border-top:1px solid var(--edge)}
+#winList span {font-family:Plex,monospace}
+.yearActions {gap:16px;font-size:15px}
+.years a {color:var(--accent)}
+.years .yearActions a {display:inline-flex;align-items:center;min-height:44px}
+.years a.go {color:var(--on-action);background:var(--action);border-radius:9px;text-decoration:none;padding:8px 14px}
+.yearMethod,#yearIndex {border-top:1px solid var(--edge);padding-top:24px;margin:32px auto 0}
+.yearMethod p,#yearIndex>p {margin-top:12px;max-width:85ch}
+#filterModels {max-width:30rem;margin-top:16px}
+#yearIndex ol {list-style:none;padding:0;margin-top:12px}
+#yearIndex li {display:grid;grid-template-columns:1.3fr 7ch 1fr 6ch;gap:16px;align-items:center;padding-block:6px;border-top:1px solid var(--edge);font:500 15px Plex,monospace}
+#yearIndex li a {display:flex;align-items:center;gap:14px;min-height:44px;color:var(--ink);font:700 16px Manrope,sans-serif}
+#yearIndex li a span {font:500 15px Plex,monospace;color:var(--dim)}
+#yearIndex meter {width:100%;height:16px}
+#yearIndex li>span {text-align:right}
+@media(max-width:840px){
+ .lensGrid {grid-template-columns:minmax(0,1fr)}
+ .years .yearJumps {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .years .yearJumps a {font-size:13px;padding-inline:2px}
+}
+@media(max-width:620px){
+ .years .yearJumps {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #yearIndex li {grid-template-columns:1fr auto;gap:0 12px}
+ #yearIndex li a {font-size:14px}
+ #yearIndex li b {text-align:right}
+ .years .pick {gap:4px}
+ .years select {padding-inline:6px}
+ .years .yearJumps a:nth-child(2),.years .yearJumps a:nth-child(3),.years .yearJumps a:nth-child(4),.years .yearJumps a:nth-child(6) {display:none}
+}

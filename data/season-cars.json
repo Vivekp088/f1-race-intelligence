@@ -1,0 +1,3000 @@
+[
+  {
+    "year": 1950,
+    "car": "Alfa Romeo 158",
+    "team": "Alfa Romeo",
+    "wins": 6,
+    "races": 7,
+    "seconds": 4,
+    "thirds": 2,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Nino Farina"
+      ],
+      "2": [
+        "Juan Manuel Fangio"
+      ],
+      "4": [
+        "Nino Farina"
+      ],
+      "5": [
+        "Juan Manuel Fangio"
+      ],
+      "6": [
+        "Juan Manuel Fangio"
+      ],
+      "7": [
+        "Nino Farina"
+      ]
+    }
+  },
+  {
+    "year": 1951,
+    "car": "Alfa Romeo 159",
+    "team": "Alfa Romeo",
+    "wins": 4,
+    "races": 8,
+    "seconds": 2,
+    "thirds": 3,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Juan Manuel Fangio"
+      ],
+      "3": [
+        "Nino Farina"
+      ],
+      "4": [
+        "Luigi Fagioli",
+        "Juan Manuel Fangio"
+      ],
+      "8": [
+        "Juan Manuel Fangio"
+      ]
+    }
+  },
+  {
+    "year": 1952,
+    "car": "Ferrari 500",
+    "team": "Ferrari",
+    "wins": 7,
+    "races": 8,
+    "seconds": 6,
+    "thirds": 4,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Piero Taruffi"
+      ],
+      "3": [
+        "Alberto Ascari"
+      ],
+      "4": [
+        "Alberto Ascari"
+      ],
+      "5": [
+        "Alberto Ascari"
+      ],
+      "6": [
+        "Alberto Ascari"
+      ],
+      "7": [
+        "Alberto Ascari"
+      ],
+      "8": [
+        "Alberto Ascari"
+      ]
+    }
+  },
+  {
+    "year": 1953,
+    "car": "Ferrari 500",
+    "team": "Ferrari",
+    "wins": 7,
+    "races": 9,
+    "seconds": 5,
+    "thirds": 4,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Alberto Ascari"
+      ],
+      "3": [
+        "Alberto Ascari"
+      ],
+      "4": [
+        "Alberto Ascari"
+      ],
+      "5": [
+        "Mike Hawthorn"
+      ],
+      "6": [
+        "Alberto Ascari"
+      ],
+      "7": [
+        "Nino Farina"
+      ],
+      "8": [
+        "Alberto Ascari"
+      ]
+    }
+  },
+  {
+    "year": 1954,
+    "car": "Mercedes W196",
+    "team": "Mercedes",
+    "wins": 4,
+    "races": 9,
+    "seconds": 1,
+    "thirds": 2,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "4": [
+        "Juan Manuel Fangio"
+      ],
+      "6": [
+        "Juan Manuel Fangio"
+      ],
+      "7": [
+        "Juan Manuel Fangio"
+      ],
+      "8": [
+        "Juan Manuel Fangio"
+      ]
+    }
+  },
+  {
+    "year": 1955,
+    "car": "Mercedes W196",
+    "team": "Mercedes",
+    "wins": 5,
+    "races": 7,
+    "seconds": 4,
+    "thirds": 1,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Juan Manuel Fangio"
+      ],
+      "4": [
+        "Juan Manuel Fangio"
+      ],
+      "5": [
+        "Juan Manuel Fangio"
+      ],
+      "6": [
+        "Stirling Moss"
+      ],
+      "7": [
+        "Juan Manuel Fangio"
+      ]
+    }
+  },
+  {
+    "year": 1956,
+    "car": "Lancia-Ferrari D50",
+    "team": "Ferrari",
+    "wins": 5,
+    "races": 8,
+    "seconds": 5,
+    "thirds": 0,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Luigi Musso",
+        "Juan Manuel Fangio"
+      ],
+      "4": [
+        "Peter Collins"
+      ],
+      "5": [
+        "Peter Collins"
+      ],
+      "6": [
+        "Juan Manuel Fangio"
+      ],
+      "7": [
+        "Juan Manuel Fangio"
+      ]
+    }
+  },
+  {
+    "year": 1957,
+    "car": "Maserati 250F",
+    "team": "Maserati",
+    "wins": 4,
+    "races": 8,
+    "seconds": 3,
+    "thirds": 3,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Juan Manuel Fangio"
+      ],
+      "2": [
+        "Juan Manuel Fangio"
+      ],
+      "4": [
+        "Juan Manuel Fangio"
+      ],
+      "6": [
+        "Juan Manuel Fangio"
+      ]
+    }
+  },
+  {
+    "year": 1958,
+    "car": "Vanwall VW 5",
+    "team": "Vanwall",
+    "wins": 6,
+    "races": 11,
+    "seconds": 1,
+    "thirds": 2,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "3": [
+        "Stirling Moss"
+      ],
+      "5": [
+        "Tony Brooks"
+      ],
+      "8": [
+        "Tony Brooks"
+      ],
+      "9": [
+        "Stirling Moss"
+      ],
+      "10": [
+        "Tony Brooks"
+      ],
+      "11": [
+        "Stirling Moss"
+      ]
+    }
+  },
+  {
+    "year": 1959,
+    "car": "Cooper T51",
+    "team": "Cooper",
+    "wins": 5,
+    "races": 9,
+    "seconds": 3,
+    "thirds": 5,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Jack Brabham"
+      ],
+      "5": [
+        "Jack Brabham"
+      ],
+      "7": [
+        "Stirling Moss"
+      ],
+      "8": [
+        "Stirling Moss"
+      ],
+      "9": [
+        "Bruce McLaren"
+      ]
+    }
+  },
+  {
+    "year": 1960,
+    "car": "Cooper T53",
+    "team": "Cooper",
+    "wins": 6,
+    "races": 10,
+    "seconds": 4,
+    "thirds": 4,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Bruce McLaren"
+      ],
+      "4": [
+        "Jack Brabham"
+      ],
+      "5": [
+        "Jack Brabham"
+      ],
+      "6": [
+        "Jack Brabham"
+      ],
+      "7": [
+        "Jack Brabham"
+      ],
+      "8": [
+        "Jack Brabham"
+      ]
+    }
+  },
+  {
+    "year": 1961,
+    "car": "Ferrari 156",
+    "team": "Ferrari",
+    "wins": 5,
+    "races": 8,
+    "seconds": 5,
+    "thirds": 4,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Wolfgang von Trips"
+      ],
+      "3": [
+        "Phil Hill"
+      ],
+      "4": [
+        "Giancarlo Baghetti"
+      ],
+      "5": [
+        "Wolfgang von Trips"
+      ],
+      "7": [
+        "Phil Hill"
+      ]
+    }
+  },
+  {
+    "year": 1962,
+    "car": "BRM P57",
+    "team": "BRM",
+    "wins": 4,
+    "races": 9,
+    "seconds": 3,
+    "thirds": 1,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Graham Hill"
+      ],
+      "6": [
+        "Graham Hill"
+      ],
+      "7": [
+        "Graham Hill"
+      ],
+      "9": [
+        "Graham Hill"
+      ]
+    }
+  },
+  {
+    "year": 1963,
+    "car": "Lotus 25",
+    "team": "Lotus",
+    "wins": 7,
+    "races": 10,
+    "seconds": 1,
+    "thirds": 1,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "2": [
+        "Jim Clark"
+      ],
+      "3": [
+        "Jim Clark"
+      ],
+      "4": [
+        "Jim Clark"
+      ],
+      "5": [
+        "Jim Clark"
+      ],
+      "7": [
+        "Jim Clark"
+      ],
+      "9": [
+        "Jim Clark"
+      ],
+      "10": [
+        "Jim Clark"
+      ]
+    }
+  },
+  {
+    "year": 1964,
+    "car": "Ferrari 158",
+    "team": "Ferrari",
+    "wins": 3,
+    "races": 10,
+    "seconds": 3,
+    "thirds": 4,
+    "tied": [
+      "Lotus"
+    ],
+    "multiple": true,
+    "rounds": {
+      "6": [
+        "John Surtees"
+      ],
+      "7": [
+        "Lorenzo Bandini"
+      ],
+      "8": [
+        "John Surtees"
+      ]
+    }
+  },
+  {
+    "year": 1965,
+    "car": "Lotus 33",
+    "team": "Lotus",
+    "wins": 6,
+    "races": 10,
+    "seconds": 0,
+    "thirds": 1,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Jim Clark"
+      ],
+      "3": [
+        "Jim Clark"
+      ],
+      "4": [
+        "Jim Clark"
+      ],
+      "5": [
+        "Jim Clark"
+      ],
+      "6": [
+        "Jim Clark"
+      ],
+      "7": [
+        "Jim Clark"
+      ]
+    }
+  },
+  {
+    "year": 1966,
+    "car": "Brabham BT19",
+    "team": "Brabham",
+    "wins": 4,
+    "races": 9,
+    "seconds": 2,
+    "thirds": 3,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "3": [
+        "Jack Brabham"
+      ],
+      "4": [
+        "Jack Brabham"
+      ],
+      "5": [
+        "Jack Brabham"
+      ],
+      "6": [
+        "Jack Brabham"
+      ]
+    }
+  },
+  {
+    "year": 1967,
+    "car": "Brabham BT24",
+    "team": "Brabham",
+    "wins": 4,
+    "races": 11,
+    "seconds": 7,
+    "thirds": 3,
+    "tied": [
+      "Lotus"
+    ],
+    "multiple": true,
+    "rounds": {
+      "2": [
+        "Denny Hulme"
+      ],
+      "5": [
+        "Jack Brabham"
+      ],
+      "7": [
+        "Denny Hulme"
+      ],
+      "8": [
+        "Jack Brabham"
+      ]
+    }
+  },
+  {
+    "year": 1968,
+    "car": "Lotus 49B",
+    "team": "Lotus",
+    "wins": 5,
+    "races": 12,
+    "seconds": 3,
+    "thirds": 1,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Jim Clark"
+      ],
+      "2": [
+        "Graham Hill"
+      ],
+      "3": [
+        "Graham Hill"
+      ],
+      "7": [
+        "Jo Siffert"
+      ],
+      "12": [
+        "Graham Hill"
+      ]
+    }
+  },
+  {
+    "year": 1969,
+    "car": "Matra MS80",
+    "team": "Matra",
+    "wins": 6,
+    "races": 11,
+    "seconds": 2,
+    "thirds": 2,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Jackie Stewart"
+      ],
+      "2": [
+        "Jackie Stewart"
+      ],
+      "4": [
+        "Jackie Stewart"
+      ],
+      "5": [
+        "Jackie Stewart"
+      ],
+      "6": [
+        "Jackie Stewart"
+      ],
+      "8": [
+        "Jackie Stewart"
+      ]
+    }
+  },
+  {
+    "year": 1970,
+    "car": "Lotus 72C",
+    "team": "Lotus",
+    "wins": 6,
+    "races": 13,
+    "seconds": 0,
+    "thirds": 1,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "3": [
+        "Jochen Rindt"
+      ],
+      "5": [
+        "Jochen Rindt"
+      ],
+      "6": [
+        "Jochen Rindt"
+      ],
+      "7": [
+        "Jochen Rindt"
+      ],
+      "8": [
+        "Jochen Rindt"
+      ],
+      "12": [
+        "Emerson Fittipaldi"
+      ]
+    }
+  },
+  {
+    "year": 1971,
+    "car": "Tyrrell 003",
+    "team": "Tyrrell",
+    "wins": 7,
+    "races": 11,
+    "seconds": 3,
+    "thirds": 1,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "2": [
+        "Jackie Stewart"
+      ],
+      "3": [
+        "Jackie Stewart"
+      ],
+      "5": [
+        "Jackie Stewart"
+      ],
+      "6": [
+        "Jackie Stewart"
+      ],
+      "7": [
+        "Jackie Stewart"
+      ],
+      "10": [
+        "Jackie Stewart"
+      ],
+      "11": [
+        "François Cevert"
+      ]
+    }
+  },
+  {
+    "year": 1972,
+    "car": "Lotus 72D",
+    "team": "Lotus",
+    "wins": 5,
+    "races": 12,
+    "seconds": 2,
+    "thirds": 1,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "3": [
+        "Emerson Fittipaldi"
+      ],
+      "5": [
+        "Emerson Fittipaldi"
+      ],
+      "7": [
+        "Emerson Fittipaldi"
+      ],
+      "9": [
+        "Emerson Fittipaldi"
+      ],
+      "10": [
+        "Emerson Fittipaldi"
+      ]
+    }
+  },
+  {
+    "year": 1973,
+    "car": "Lotus 72E",
+    "team": "Lotus",
+    "wins": 7,
+    "races": 15,
+    "seconds": 5,
+    "thirds": 3,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Emerson Fittipaldi"
+      ],
+      "2": [
+        "Emerson Fittipaldi"
+      ],
+      "4": [
+        "Emerson Fittipaldi"
+      ],
+      "8": [
+        "Ronnie Peterson"
+      ],
+      "12": [
+        "Ronnie Peterson"
+      ],
+      "13": [
+        "Ronnie Peterson"
+      ],
+      "15": [
+        "Ronnie Peterson"
+      ]
+    }
+  },
+  {
+    "year": 1974,
+    "car": "McLaren M23",
+    "team": "McLaren",
+    "wins": 4,
+    "races": 15,
+    "seconds": 3,
+    "thirds": 3,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Denny Hulme"
+      ],
+      "2": [
+        "Emerson Fittipaldi"
+      ],
+      "5": [
+        "Emerson Fittipaldi"
+      ],
+      "14": [
+        "Emerson Fittipaldi"
+      ]
+    }
+  },
+  {
+    "year": 1975,
+    "car": "Ferrari 312T",
+    "team": "Ferrari",
+    "wins": 6,
+    "races": 14,
+    "seconds": 1,
+    "thirds": 4,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "5": [
+        "Niki Lauda"
+      ],
+      "6": [
+        "Niki Lauda"
+      ],
+      "7": [
+        "Niki Lauda"
+      ],
+      "9": [
+        "Niki Lauda"
+      ],
+      "13": [
+        "Clay Regazzoni"
+      ],
+      "14": [
+        "Niki Lauda"
+      ]
+    }
+  },
+  {
+    "year": 1976,
+    "car": "Ferrari 312T2",
+    "team": "Ferrari",
+    "wins": 6,
+    "races": 16,
+    "seconds": 5,
+    "thirds": 2,
+    "tied": [
+      "McLaren"
+    ],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Niki Lauda"
+      ],
+      "2": [
+        "Niki Lauda"
+      ],
+      "3": [
+        "Clay Regazzoni"
+      ],
+      "5": [
+        "Niki Lauda"
+      ],
+      "6": [
+        "Niki Lauda"
+      ],
+      "9": [
+        "Niki Lauda"
+      ]
+    }
+  },
+  {
+    "year": 1977,
+    "car": "Lotus 78",
+    "team": "Lotus",
+    "wins": 5,
+    "races": 17,
+    "seconds": 1,
+    "thirds": 1,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "4": [
+        "Mario Andretti"
+      ],
+      "5": [
+        "Mario Andretti"
+      ],
+      "7": [
+        "Gunnar Nilsson"
+      ],
+      "9": [
+        "Mario Andretti"
+      ],
+      "14": [
+        "Mario Andretti"
+      ]
+    }
+  },
+  {
+    "year": 1978,
+    "car": "Lotus 79",
+    "team": "Lotus",
+    "wins": 8,
+    "races": 16,
+    "seconds": 5,
+    "thirds": 1,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Mario Andretti"
+      ],
+      "3": [
+        "Ronnie Peterson"
+      ],
+      "6": [
+        "Mario Andretti"
+      ],
+      "7": [
+        "Mario Andretti"
+      ],
+      "9": [
+        "Mario Andretti"
+      ],
+      "11": [
+        "Mario Andretti"
+      ],
+      "12": [
+        "Ronnie Peterson"
+      ],
+      "13": [
+        "Mario Andretti"
+      ]
+    }
+  },
+  {
+    "year": 1979,
+    "car": "Ferrari 312T4",
+    "team": "Ferrari",
+    "wins": 6,
+    "races": 15,
+    "seconds": 7,
+    "thirds": 0,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "3": [
+        "Gilles Villeneuve"
+      ],
+      "4": [
+        "Gilles Villeneuve"
+      ],
+      "6": [
+        "Jody Scheckter"
+      ],
+      "7": [
+        "Jody Scheckter"
+      ],
+      "13": [
+        "Jody Scheckter"
+      ],
+      "15": [
+        "Gilles Villeneuve"
+      ]
+    }
+  },
+  {
+    "year": 1980,
+    "car": "Williams FW07B",
+    "team": "Williams",
+    "wins": 6,
+    "races": 14,
+    "seconds": 6,
+    "thirds": 6,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Alan Jones"
+      ],
+      "6": [
+        "Carlos Reutemann"
+      ],
+      "7": [
+        "Alan Jones"
+      ],
+      "8": [
+        "Alan Jones"
+      ],
+      "13": [
+        "Alan Jones"
+      ],
+      "14": [
+        "Alan Jones"
+      ]
+    }
+  },
+  {
+    "year": 1981,
+    "car": "Williams FW07C",
+    "team": "Williams",
+    "wins": 4,
+    "races": 15,
+    "seconds": 6,
+    "thirds": 3,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Alan Jones"
+      ],
+      "2": [
+        "Carlos Reutemann"
+      ],
+      "5": [
+        "Carlos Reutemann"
+      ],
+      "15": [
+        "Alan Jones"
+      ]
+    }
+  },
+  {
+    "year": 1982,
+    "car": "Renault RE30B",
+    "team": "Renault",
+    "wins": 4,
+    "races": 16,
+    "seconds": 3,
+    "thirds": 1,
+    "tied": [
+      "McLaren"
+    ],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Alain Prost"
+      ],
+      "2": [
+        "Alain Prost"
+      ],
+      "11": [
+        "René Arnoux"
+      ],
+      "15": [
+        "René Arnoux"
+      ]
+    }
+  },
+  {
+    "year": 1983,
+    "car": "Ferrari 126C3",
+    "team": "Ferrari",
+    "wins": 4,
+    "races": 15,
+    "seconds": 4,
+    "thirds": 4,
+    "tied": [
+      "Renault",
+      "Brabham"
+    ],
+    "multiple": true,
+    "rounds": {
+      "4": [
+        "Patrick Tambay"
+      ],
+      "8": [
+        "René Arnoux"
+      ],
+      "10": [
+        "René Arnoux"
+      ],
+      "12": [
+        "René Arnoux"
+      ]
+    }
+  },
+  {
+    "year": 1984,
+    "car": "McLaren MP4/2",
+    "team": "McLaren",
+    "wins": 12,
+    "races": 16,
+    "seconds": 5,
+    "thirds": 1,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Alain Prost"
+      ],
+      "2": [
+        "Niki Lauda"
+      ],
+      "4": [
+        "Alain Prost"
+      ],
+      "5": [
+        "Niki Lauda"
+      ],
+      "6": [
+        "Alain Prost"
+      ],
+      "10": [
+        "Niki Lauda"
+      ],
+      "11": [
+        "Alain Prost"
+      ],
+      "12": [
+        "Niki Lauda"
+      ],
+      "13": [
+        "Alain Prost"
+      ],
+      "14": [
+        "Niki Lauda"
+      ],
+      "15": [
+        "Alain Prost"
+      ],
+      "16": [
+        "Alain Prost"
+      ]
+    }
+  },
+  {
+    "year": 1985,
+    "car": "McLaren MP4/2B",
+    "team": "McLaren",
+    "wins": 6,
+    "races": 16,
+    "seconds": 2,
+    "thirds": 4,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Alain Prost"
+      ],
+      "4": [
+        "Alain Prost"
+      ],
+      "8": [
+        "Alain Prost"
+      ],
+      "10": [
+        "Alain Prost"
+      ],
+      "11": [
+        "Niki Lauda"
+      ],
+      "12": [
+        "Alain Prost"
+      ]
+    }
+  },
+  {
+    "year": 1986,
+    "car": "Williams FW11",
+    "team": "Williams",
+    "wins": 9,
+    "races": 16,
+    "seconds": 5,
+    "thirds": 5,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Nelson Piquet"
+      ],
+      "5": [
+        "Nigel Mansell"
+      ],
+      "6": [
+        "Nigel Mansell"
+      ],
+      "8": [
+        "Nigel Mansell"
+      ],
+      "9": [
+        "Nigel Mansell"
+      ],
+      "10": [
+        "Nelson Piquet"
+      ],
+      "11": [
+        "Nelson Piquet"
+      ],
+      "13": [
+        "Nelson Piquet"
+      ],
+      "14": [
+        "Nigel Mansell"
+      ]
+    }
+  },
+  {
+    "year": 1987,
+    "car": "Williams FW11B",
+    "team": "Williams",
+    "wins": 9,
+    "races": 16,
+    "seconds": 7,
+    "thirds": 2,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Nigel Mansell"
+      ],
+      "6": [
+        "Nigel Mansell"
+      ],
+      "7": [
+        "Nigel Mansell"
+      ],
+      "8": [
+        "Nelson Piquet"
+      ],
+      "9": [
+        "Nelson Piquet"
+      ],
+      "10": [
+        "Nigel Mansell"
+      ],
+      "11": [
+        "Nelson Piquet"
+      ],
+      "13": [
+        "Nigel Mansell"
+      ],
+      "14": [
+        "Nigel Mansell"
+      ]
+    }
+  },
+  {
+    "year": 1988,
+    "car": "McLaren MP4/4",
+    "team": "McLaren",
+    "wins": 15,
+    "races": 16,
+    "seconds": 10,
+    "thirds": 0,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Alain Prost"
+      ],
+      "2": [
+        "Ayrton Senna"
+      ],
+      "3": [
+        "Alain Prost"
+      ],
+      "4": [
+        "Alain Prost"
+      ],
+      "5": [
+        "Ayrton Senna"
+      ],
+      "6": [
+        "Ayrton Senna"
+      ],
+      "7": [
+        "Alain Prost"
+      ],
+      "8": [
+        "Ayrton Senna"
+      ],
+      "9": [
+        "Ayrton Senna"
+      ],
+      "10": [
+        "Ayrton Senna"
+      ],
+      "11": [
+        "Ayrton Senna"
+      ],
+      "13": [
+        "Alain Prost"
+      ],
+      "14": [
+        "Alain Prost"
+      ],
+      "15": [
+        "Ayrton Senna"
+      ],
+      "16": [
+        "Alain Prost"
+      ]
+    }
+  },
+  {
+    "year": 1989,
+    "car": "McLaren MP4/5",
+    "team": "McLaren",
+    "wins": 10,
+    "races": 16,
+    "seconds": 7,
+    "thirds": 1,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Ayrton Senna"
+      ],
+      "3": [
+        "Ayrton Senna"
+      ],
+      "4": [
+        "Ayrton Senna"
+      ],
+      "5": [
+        "Alain Prost"
+      ],
+      "7": [
+        "Alain Prost"
+      ],
+      "8": [
+        "Alain Prost"
+      ],
+      "9": [
+        "Ayrton Senna"
+      ],
+      "11": [
+        "Ayrton Senna"
+      ],
+      "12": [
+        "Alain Prost"
+      ],
+      "14": [
+        "Ayrton Senna"
+      ]
+    }
+  },
+  {
+    "year": 1990,
+    "car": "Ferrari 641",
+    "team": "Ferrari",
+    "wins": 6,
+    "races": 16,
+    "seconds": 5,
+    "thirds": 3,
+    "tied": [
+      "McLaren"
+    ],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Alain Prost"
+      ],
+      "6": [
+        "Alain Prost"
+      ],
+      "7": [
+        "Alain Prost"
+      ],
+      "8": [
+        "Alain Prost"
+      ],
+      "13": [
+        "Nigel Mansell"
+      ],
+      "14": [
+        "Alain Prost"
+      ]
+    }
+  },
+  {
+    "year": 1991,
+    "car": "McLaren MP4/6",
+    "team": "McLaren",
+    "wins": 8,
+    "races": 16,
+    "seconds": 6,
+    "thirds": 4,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Ayrton Senna"
+      ],
+      "2": [
+        "Ayrton Senna"
+      ],
+      "3": [
+        "Ayrton Senna"
+      ],
+      "4": [
+        "Ayrton Senna"
+      ],
+      "10": [
+        "Ayrton Senna"
+      ],
+      "11": [
+        "Ayrton Senna"
+      ],
+      "15": [
+        "Gerhard Berger"
+      ],
+      "16": [
+        "Ayrton Senna"
+      ]
+    }
+  },
+  {
+    "year": 1992,
+    "car": "Williams FW14B",
+    "team": "Williams",
+    "wins": 10,
+    "races": 16,
+    "seconds": 9,
+    "thirds": 2,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Nigel Mansell"
+      ],
+      "2": [
+        "Nigel Mansell"
+      ],
+      "3": [
+        "Nigel Mansell"
+      ],
+      "4": [
+        "Nigel Mansell"
+      ],
+      "5": [
+        "Nigel Mansell"
+      ],
+      "8": [
+        "Nigel Mansell"
+      ],
+      "9": [
+        "Nigel Mansell"
+      ],
+      "10": [
+        "Nigel Mansell"
+      ],
+      "14": [
+        "Nigel Mansell"
+      ],
+      "15": [
+        "Riccardo Patrese"
+      ]
+    }
+  },
+  {
+    "year": 1993,
+    "car": "Williams FW15C",
+    "team": "Williams",
+    "wins": 10,
+    "races": 16,
+    "seconds": 7,
+    "thirds": 5,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Alain Prost"
+      ],
+      "4": [
+        "Alain Prost"
+      ],
+      "5": [
+        "Alain Prost"
+      ],
+      "7": [
+        "Alain Prost"
+      ],
+      "8": [
+        "Alain Prost"
+      ],
+      "9": [
+        "Alain Prost"
+      ],
+      "10": [
+        "Alain Prost"
+      ],
+      "11": [
+        "Damon Hill"
+      ],
+      "12": [
+        "Damon Hill"
+      ],
+      "13": [
+        "Damon Hill"
+      ]
+    }
+  },
+  {
+    "year": 1994,
+    "car": "Benetton B194",
+    "team": "Benetton",
+    "wins": 8,
+    "races": 16,
+    "seconds": 2,
+    "thirds": 2,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Michael Schumacher"
+      ],
+      "2": [
+        "Michael Schumacher"
+      ],
+      "3": [
+        "Michael Schumacher"
+      ],
+      "4": [
+        "Michael Schumacher"
+      ],
+      "6": [
+        "Michael Schumacher"
+      ],
+      "7": [
+        "Michael Schumacher"
+      ],
+      "10": [
+        "Michael Schumacher"
+      ],
+      "14": [
+        "Michael Schumacher"
+      ]
+    }
+  },
+  {
+    "year": 1995,
+    "car": "Benetton B195",
+    "team": "Benetton",
+    "wins": 11,
+    "races": 17,
+    "seconds": 2,
+    "thirds": 2,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Michael Schumacher"
+      ],
+      "4": [
+        "Michael Schumacher"
+      ],
+      "5": [
+        "Michael Schumacher"
+      ],
+      "7": [
+        "Michael Schumacher"
+      ],
+      "8": [
+        "Johnny Herbert"
+      ],
+      "9": [
+        "Michael Schumacher"
+      ],
+      "11": [
+        "Michael Schumacher"
+      ],
+      "12": [
+        "Johnny Herbert"
+      ],
+      "14": [
+        "Michael Schumacher"
+      ],
+      "15": [
+        "Michael Schumacher"
+      ],
+      "16": [
+        "Michael Schumacher"
+      ]
+    }
+  },
+  {
+    "year": 1996,
+    "car": "Williams FW18",
+    "team": "Williams",
+    "wins": 12,
+    "races": 16,
+    "seconds": 7,
+    "thirds": 2,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Damon Hill"
+      ],
+      "2": [
+        "Damon Hill"
+      ],
+      "3": [
+        "Damon Hill"
+      ],
+      "4": [
+        "Jacques Villeneuve"
+      ],
+      "5": [
+        "Damon Hill"
+      ],
+      "8": [
+        "Damon Hill"
+      ],
+      "9": [
+        "Damon Hill"
+      ],
+      "10": [
+        "Jacques Villeneuve"
+      ],
+      "11": [
+        "Damon Hill"
+      ],
+      "12": [
+        "Jacques Villeneuve"
+      ],
+      "15": [
+        "Jacques Villeneuve"
+      ],
+      "16": [
+        "Damon Hill"
+      ]
+    }
+  },
+  {
+    "year": 1997,
+    "car": "Williams FW19",
+    "team": "Williams",
+    "wins": 8,
+    "races": 17,
+    "seconds": 2,
+    "thirds": 5,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Jacques Villeneuve"
+      ],
+      "3": [
+        "Jacques Villeneuve"
+      ],
+      "4": [
+        "Heinz-Harald Frentzen"
+      ],
+      "6": [
+        "Jacques Villeneuve"
+      ],
+      "9": [
+        "Jacques Villeneuve"
+      ],
+      "11": [
+        "Jacques Villeneuve"
+      ],
+      "14": [
+        "Jacques Villeneuve"
+      ],
+      "15": [
+        "Jacques Villeneuve"
+      ]
+    }
+  },
+  {
+    "year": 1998,
+    "car": "McLaren MP4/13",
+    "team": "McLaren",
+    "wins": 9,
+    "races": 16,
+    "seconds": 8,
+    "thirds": 3,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Mika Häkkinen"
+      ],
+      "2": [
+        "Mika Häkkinen"
+      ],
+      "4": [
+        "David Coulthard"
+      ],
+      "5": [
+        "Mika Häkkinen"
+      ],
+      "6": [
+        "Mika Häkkinen"
+      ],
+      "10": [
+        "Mika Häkkinen"
+      ],
+      "11": [
+        "Mika Häkkinen"
+      ],
+      "15": [
+        "Mika Häkkinen"
+      ],
+      "16": [
+        "Mika Häkkinen"
+      ]
+    }
+  },
+  {
+    "year": 1999,
+    "car": "McLaren MP4/14",
+    "team": "McLaren",
+    "wins": 7,
+    "races": 16,
+    "seconds": 6,
+    "thirds": 3,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Mika Häkkinen"
+      ],
+      "5": [
+        "Mika Häkkinen"
+      ],
+      "6": [
+        "Mika Häkkinen"
+      ],
+      "8": [
+        "David Coulthard"
+      ],
+      "11": [
+        "Mika Häkkinen"
+      ],
+      "12": [
+        "David Coulthard"
+      ],
+      "16": [
+        "Mika Häkkinen"
+      ]
+    }
+  },
+  {
+    "year": 2000,
+    "car": "Ferrari F1-2000",
+    "team": "Ferrari",
+    "wins": 10,
+    "races": 17,
+    "seconds": 6,
+    "thirds": 5,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Michael Schumacher"
+      ],
+      "2": [
+        "Michael Schumacher"
+      ],
+      "3": [
+        "Michael Schumacher"
+      ],
+      "6": [
+        "Michael Schumacher"
+      ],
+      "8": [
+        "Michael Schumacher"
+      ],
+      "11": [
+        "Rubens Barrichello"
+      ],
+      "14": [
+        "Michael Schumacher"
+      ],
+      "15": [
+        "Michael Schumacher"
+      ],
+      "16": [
+        "Michael Schumacher"
+      ],
+      "17": [
+        "Michael Schumacher"
+      ]
+    }
+  },
+  {
+    "year": 2001,
+    "car": "Ferrari F2001",
+    "team": "Ferrari",
+    "wins": 9,
+    "races": 17,
+    "seconds": 10,
+    "thirds": 5,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Michael Schumacher"
+      ],
+      "2": [
+        "Michael Schumacher"
+      ],
+      "5": [
+        "Michael Schumacher"
+      ],
+      "7": [
+        "Michael Schumacher"
+      ],
+      "9": [
+        "Michael Schumacher"
+      ],
+      "10": [
+        "Michael Schumacher"
+      ],
+      "13": [
+        "Michael Schumacher"
+      ],
+      "14": [
+        "Michael Schumacher"
+      ],
+      "17": [
+        "Michael Schumacher"
+      ]
+    }
+  },
+  {
+    "year": 2002,
+    "car": "Ferrari F2002",
+    "team": "Ferrari",
+    "wins": 15,
+    "races": 17,
+    "seconds": 10,
+    "thirds": 2,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "1": [
+        "Michael Schumacher"
+      ],
+      "3": [
+        "Michael Schumacher"
+      ],
+      "4": [
+        "Michael Schumacher"
+      ],
+      "5": [
+        "Michael Schumacher"
+      ],
+      "6": [
+        "Michael Schumacher"
+      ],
+      "8": [
+        "Michael Schumacher"
+      ],
+      "9": [
+        "Rubens Barrichello"
+      ],
+      "10": [
+        "Michael Schumacher"
+      ],
+      "11": [
+        "Michael Schumacher"
+      ],
+      "12": [
+        "Michael Schumacher"
+      ],
+      "13": [
+        "Rubens Barrichello"
+      ],
+      "14": [
+        "Michael Schumacher"
+      ],
+      "15": [
+        "Rubens Barrichello"
+      ],
+      "16": [
+        "Rubens Barrichello"
+      ],
+      "17": [
+        "Michael Schumacher"
+      ]
+    }
+  },
+  {
+    "year": 2003,
+    "car": "Ferrari F2003-GA",
+    "team": "Ferrari",
+    "wins": 8,
+    "races": 16,
+    "seconds": 1,
+    "thirds": 7,
+    "tied": [],
+    "multiple": true,
+    "rounds": {
+      "4": [
+        "Michael Schumacher"
+      ],
+      "5": [
+        "Michael Schumacher"
+      ],
+      "6": [
+        "Michael Schumacher"
+      ],
+      "8": [
+        "Michael Schumacher"
+      ],
+      "11": [
+        "Rubens Barrichello"
+      ],
+      "14": [
+        "Michael Schumacher"
+      ],
+      "15": [
+        "Michael Schumacher"
+      ],
+      "16": [
+        "Rubens Barrichello"
+      ]
+    }
+  },
+  {
+    "year": 2004,
+    "car": "Ferrari F2004",
+    "team": "Ferrari",
+    "wins": 15,
+    "races": 18,
+    "seconds": 9,
+    "thirds": 5,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Michael Schumacher"
+      ],
+      "2": [
+        "Michael Schumacher"
+      ],
+      "3": [
+        "Michael Schumacher"
+      ],
+      "4": [
+        "Michael Schumacher"
+      ],
+      "5": [
+        "Michael Schumacher"
+      ],
+      "7": [
+        "Michael Schumacher"
+      ],
+      "8": [
+        "Michael Schumacher"
+      ],
+      "9": [
+        "Michael Schumacher"
+      ],
+      "10": [
+        "Michael Schumacher"
+      ],
+      "11": [
+        "Michael Schumacher"
+      ],
+      "12": [
+        "Michael Schumacher"
+      ],
+      "13": [
+        "Michael Schumacher"
+      ],
+      "15": [
+        "Rubens Barrichello"
+      ],
+      "16": [
+        "Rubens Barrichello"
+      ],
+      "17": [
+        "Michael Schumacher"
+      ]
+    }
+  },
+  {
+    "year": 2005,
+    "car": "McLaren MP4-20",
+    "team": "McLaren",
+    "wins": 10,
+    "races": 19,
+    "seconds": 4,
+    "thirds": 4,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "5": [
+        "Kimi Räikkönen"
+      ],
+      "6": [
+        "Kimi Räikkönen"
+      ],
+      "8": [
+        "Kimi Räikkönen"
+      ],
+      "11": [
+        "Juan Pablo Montoya"
+      ],
+      "13": [
+        "Kimi Räikkönen"
+      ],
+      "14": [
+        "Kimi Räikkönen"
+      ],
+      "15": [
+        "Juan Pablo Montoya"
+      ],
+      "16": [
+        "Kimi Räikkönen"
+      ],
+      "17": [
+        "Juan Pablo Montoya"
+      ],
+      "18": [
+        "Kimi Räikkönen"
+      ]
+    }
+  },
+  {
+    "year": 2006,
+    "car": "Ferrari 248 F1",
+    "team": "Ferrari",
+    "wins": 9,
+    "races": 18,
+    "seconds": 7,
+    "thirds": 3,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "4": [
+        "Michael Schumacher"
+      ],
+      "5": [
+        "Michael Schumacher"
+      ],
+      "10": [
+        "Michael Schumacher"
+      ],
+      "11": [
+        "Michael Schumacher"
+      ],
+      "12": [
+        "Michael Schumacher"
+      ],
+      "14": [
+        "Felipe Massa"
+      ],
+      "15": [
+        "Michael Schumacher"
+      ],
+      "16": [
+        "Michael Schumacher"
+      ],
+      "18": [
+        "Felipe Massa"
+      ]
+    }
+  },
+  {
+    "year": 2007,
+    "car": "Ferrari F2007",
+    "team": "Ferrari",
+    "wins": 9,
+    "races": 17,
+    "seconds": 6,
+    "thirds": 7,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Kimi Räikkönen"
+      ],
+      "3": [
+        "Felipe Massa"
+      ],
+      "4": [
+        "Felipe Massa"
+      ],
+      "8": [
+        "Kimi Räikkönen"
+      ],
+      "9": [
+        "Kimi Räikkönen"
+      ],
+      "12": [
+        "Felipe Massa"
+      ],
+      "14": [
+        "Kimi Räikkönen"
+      ],
+      "16": [
+        "Kimi Räikkönen"
+      ],
+      "17": [
+        "Kimi Räikkönen"
+      ]
+    }
+  },
+  {
+    "year": 2008,
+    "car": "Ferrari F2008",
+    "team": "Ferrari",
+    "wins": 8,
+    "races": 18,
+    "seconds": 4,
+    "thirds": 7,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Kimi Räikkönen"
+      ],
+      "3": [
+        "Felipe Massa"
+      ],
+      "4": [
+        "Kimi Räikkönen"
+      ],
+      "5": [
+        "Felipe Massa"
+      ],
+      "8": [
+        "Felipe Massa"
+      ],
+      "12": [
+        "Felipe Massa"
+      ],
+      "13": [
+        "Felipe Massa"
+      ],
+      "18": [
+        "Felipe Massa"
+      ]
+    }
+  },
+  {
+    "year": 2009,
+    "car": "Brawn BGP 001",
+    "team": "Brawn",
+    "wins": 8,
+    "races": 17,
+    "seconds": 4,
+    "thirds": 3,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Jenson Button"
+      ],
+      "2": [
+        "Jenson Button"
+      ],
+      "4": [
+        "Jenson Button"
+      ],
+      "5": [
+        "Jenson Button"
+      ],
+      "6": [
+        "Jenson Button"
+      ],
+      "7": [
+        "Jenson Button"
+      ],
+      "11": [
+        "Rubens Barrichello"
+      ],
+      "13": [
+        "Rubens Barrichello"
+      ]
+    }
+  },
+  {
+    "year": 2010,
+    "car": "Red Bull RB6",
+    "team": "Red Bull",
+    "wins": 9,
+    "races": 19,
+    "seconds": 6,
+    "thirds": 5,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "3": [
+        "Sebastian Vettel"
+      ],
+      "5": [
+        "Mark Webber"
+      ],
+      "6": [
+        "Mark Webber"
+      ],
+      "9": [
+        "Sebastian Vettel"
+      ],
+      "10": [
+        "Mark Webber"
+      ],
+      "12": [
+        "Mark Webber"
+      ],
+      "16": [
+        "Sebastian Vettel"
+      ],
+      "18": [
+        "Sebastian Vettel"
+      ],
+      "19": [
+        "Sebastian Vettel"
+      ]
+    }
+  },
+  {
+    "year": 2011,
+    "car": "Red Bull RB7",
+    "team": "Red Bull",
+    "wins": 12,
+    "races": 19,
+    "seconds": 7,
+    "thirds": 8,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Sebastian Vettel"
+      ],
+      "2": [
+        "Sebastian Vettel"
+      ],
+      "4": [
+        "Sebastian Vettel"
+      ],
+      "5": [
+        "Sebastian Vettel"
+      ],
+      "6": [
+        "Sebastian Vettel"
+      ],
+      "8": [
+        "Sebastian Vettel"
+      ],
+      "12": [
+        "Sebastian Vettel"
+      ],
+      "13": [
+        "Sebastian Vettel"
+      ],
+      "14": [
+        "Sebastian Vettel"
+      ],
+      "16": [
+        "Sebastian Vettel"
+      ],
+      "17": [
+        "Sebastian Vettel"
+      ],
+      "19": [
+        "Mark Webber"
+      ]
+    }
+  },
+  {
+    "year": 2012,
+    "car": "Red Bull RB8",
+    "team": "Red Bull",
+    "wins": 7,
+    "races": 20,
+    "seconds": 4,
+    "thirds": 3,
+    "tied": [
+      "McLaren"
+    ],
+    "multiple": false,
+    "rounds": {
+      "4": [
+        "Sebastian Vettel"
+      ],
+      "6": [
+        "Mark Webber"
+      ],
+      "9": [
+        "Mark Webber"
+      ],
+      "14": [
+        "Sebastian Vettel"
+      ],
+      "15": [
+        "Sebastian Vettel"
+      ],
+      "16": [
+        "Sebastian Vettel"
+      ],
+      "17": [
+        "Sebastian Vettel"
+      ]
+    }
+  },
+  {
+    "year": 2013,
+    "car": "Red Bull RB9",
+    "team": "Red Bull",
+    "wins": 13,
+    "races": 19,
+    "seconds": 6,
+    "thirds": 5,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Sebastian Vettel"
+      ],
+      "4": [
+        "Sebastian Vettel"
+      ],
+      "7": [
+        "Sebastian Vettel"
+      ],
+      "9": [
+        "Sebastian Vettel"
+      ],
+      "11": [
+        "Sebastian Vettel"
+      ],
+      "12": [
+        "Sebastian Vettel"
+      ],
+      "13": [
+        "Sebastian Vettel"
+      ],
+      "14": [
+        "Sebastian Vettel"
+      ],
+      "15": [
+        "Sebastian Vettel"
+      ],
+      "16": [
+        "Sebastian Vettel"
+      ],
+      "17": [
+        "Sebastian Vettel"
+      ],
+      "18": [
+        "Sebastian Vettel"
+      ],
+      "19": [
+        "Sebastian Vettel"
+      ]
+    }
+  },
+  {
+    "year": 2014,
+    "car": "Mercedes F1 W05 Hybrid",
+    "team": "Mercedes",
+    "wins": 16,
+    "races": 19,
+    "seconds": 13,
+    "thirds": 2,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Nico Rosberg"
+      ],
+      "2": [
+        "Lewis Hamilton"
+      ],
+      "3": [
+        "Lewis Hamilton"
+      ],
+      "4": [
+        "Lewis Hamilton"
+      ],
+      "5": [
+        "Lewis Hamilton"
+      ],
+      "6": [
+        "Nico Rosberg"
+      ],
+      "8": [
+        "Nico Rosberg"
+      ],
+      "9": [
+        "Lewis Hamilton"
+      ],
+      "10": [
+        "Nico Rosberg"
+      ],
+      "13": [
+        "Lewis Hamilton"
+      ],
+      "14": [
+        "Lewis Hamilton"
+      ],
+      "15": [
+        "Lewis Hamilton"
+      ],
+      "16": [
+        "Lewis Hamilton"
+      ],
+      "17": [
+        "Lewis Hamilton"
+      ],
+      "18": [
+        "Nico Rosberg"
+      ],
+      "19": [
+        "Lewis Hamilton"
+      ]
+    }
+  },
+  {
+    "year": 2015,
+    "car": "Mercedes F1 W06 Hybrid",
+    "team": "Mercedes",
+    "wins": 16,
+    "races": 19,
+    "seconds": 13,
+    "thirds": 3,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Lewis Hamilton"
+      ],
+      "3": [
+        "Lewis Hamilton"
+      ],
+      "4": [
+        "Lewis Hamilton"
+      ],
+      "5": [
+        "Nico Rosberg"
+      ],
+      "6": [
+        "Nico Rosberg"
+      ],
+      "7": [
+        "Lewis Hamilton"
+      ],
+      "8": [
+        "Nico Rosberg"
+      ],
+      "9": [
+        "Lewis Hamilton"
+      ],
+      "11": [
+        "Lewis Hamilton"
+      ],
+      "12": [
+        "Lewis Hamilton"
+      ],
+      "14": [
+        "Lewis Hamilton"
+      ],
+      "15": [
+        "Lewis Hamilton"
+      ],
+      "16": [
+        "Lewis Hamilton"
+      ],
+      "17": [
+        "Nico Rosberg"
+      ],
+      "18": [
+        "Nico Rosberg"
+      ],
+      "19": [
+        "Nico Rosberg"
+      ]
+    }
+  },
+  {
+    "year": 2016,
+    "car": "Mercedes F1 W07 Hybrid",
+    "team": "Mercedes",
+    "wins": 19,
+    "races": 21,
+    "seconds": 8,
+    "thirds": 6,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Nico Rosberg"
+      ],
+      "2": [
+        "Nico Rosberg"
+      ],
+      "3": [
+        "Nico Rosberg"
+      ],
+      "4": [
+        "Nico Rosberg"
+      ],
+      "6": [
+        "Lewis Hamilton"
+      ],
+      "7": [
+        "Lewis Hamilton"
+      ],
+      "8": [
+        "Nico Rosberg"
+      ],
+      "9": [
+        "Lewis Hamilton"
+      ],
+      "10": [
+        "Lewis Hamilton"
+      ],
+      "11": [
+        "Lewis Hamilton"
+      ],
+      "12": [
+        "Lewis Hamilton"
+      ],
+      "13": [
+        "Nico Rosberg"
+      ],
+      "14": [
+        "Nico Rosberg"
+      ],
+      "15": [
+        "Nico Rosberg"
+      ],
+      "17": [
+        "Nico Rosberg"
+      ],
+      "18": [
+        "Lewis Hamilton"
+      ],
+      "19": [
+        "Lewis Hamilton"
+      ],
+      "20": [
+        "Lewis Hamilton"
+      ],
+      "21": [
+        "Lewis Hamilton"
+      ]
+    }
+  },
+  {
+    "year": 2017,
+    "car": "Mercedes F1 W08 EQ Power+",
+    "team": "Mercedes",
+    "wins": 12,
+    "races": 20,
+    "seconds": 10,
+    "thirds": 4,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Lewis Hamilton"
+      ],
+      "4": [
+        "Valtteri Bottas"
+      ],
+      "5": [
+        "Lewis Hamilton"
+      ],
+      "7": [
+        "Lewis Hamilton"
+      ],
+      "9": [
+        "Valtteri Bottas"
+      ],
+      "10": [
+        "Lewis Hamilton"
+      ],
+      "12": [
+        "Lewis Hamilton"
+      ],
+      "13": [
+        "Lewis Hamilton"
+      ],
+      "14": [
+        "Lewis Hamilton"
+      ],
+      "16": [
+        "Lewis Hamilton"
+      ],
+      "17": [
+        "Lewis Hamilton"
+      ],
+      "20": [
+        "Valtteri Bottas"
+      ]
+    }
+  },
+  {
+    "year": 2018,
+    "car": "Mercedes F1 W09 EQ Power+",
+    "team": "Mercedes",
+    "wins": 11,
+    "races": 21,
+    "seconds": 10,
+    "thirds": 4,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "4": [
+        "Lewis Hamilton"
+      ],
+      "5": [
+        "Lewis Hamilton"
+      ],
+      "8": [
+        "Lewis Hamilton"
+      ],
+      "11": [
+        "Lewis Hamilton"
+      ],
+      "12": [
+        "Lewis Hamilton"
+      ],
+      "14": [
+        "Lewis Hamilton"
+      ],
+      "15": [
+        "Lewis Hamilton"
+      ],
+      "16": [
+        "Lewis Hamilton"
+      ],
+      "17": [
+        "Lewis Hamilton"
+      ],
+      "20": [
+        "Lewis Hamilton"
+      ],
+      "21": [
+        "Lewis Hamilton"
+      ]
+    }
+  },
+  {
+    "year": 2019,
+    "car": "Mercedes F1 W10 EQ Power+",
+    "team": "Mercedes",
+    "wins": 15,
+    "races": 21,
+    "seconds": 11,
+    "thirds": 6,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Valtteri Bottas"
+      ],
+      "2": [
+        "Lewis Hamilton"
+      ],
+      "3": [
+        "Lewis Hamilton"
+      ],
+      "4": [
+        "Valtteri Bottas"
+      ],
+      "5": [
+        "Lewis Hamilton"
+      ],
+      "6": [
+        "Lewis Hamilton"
+      ],
+      "7": [
+        "Lewis Hamilton"
+      ],
+      "8": [
+        "Lewis Hamilton"
+      ],
+      "10": [
+        "Lewis Hamilton"
+      ],
+      "12": [
+        "Lewis Hamilton"
+      ],
+      "16": [
+        "Lewis Hamilton"
+      ],
+      "17": [
+        "Valtteri Bottas"
+      ],
+      "18": [
+        "Lewis Hamilton"
+      ],
+      "19": [
+        "Valtteri Bottas"
+      ],
+      "21": [
+        "Lewis Hamilton"
+      ]
+    }
+  },
+  {
+    "year": 2020,
+    "car": "Mercedes F1 W11",
+    "team": "Mercedes",
+    "wins": 13,
+    "races": 17,
+    "seconds": 7,
+    "thirds": 5,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Valtteri Bottas"
+      ],
+      "2": [
+        "Lewis Hamilton"
+      ],
+      "3": [
+        "Lewis Hamilton"
+      ],
+      "4": [
+        "Lewis Hamilton"
+      ],
+      "6": [
+        "Lewis Hamilton"
+      ],
+      "7": [
+        "Lewis Hamilton"
+      ],
+      "9": [
+        "Lewis Hamilton"
+      ],
+      "10": [
+        "Valtteri Bottas"
+      ],
+      "11": [
+        "Lewis Hamilton"
+      ],
+      "12": [
+        "Lewis Hamilton"
+      ],
+      "13": [
+        "Lewis Hamilton"
+      ],
+      "14": [
+        "Lewis Hamilton"
+      ],
+      "15": [
+        "Lewis Hamilton"
+      ]
+    }
+  },
+  {
+    "year": 2021,
+    "car": "Red Bull RB16B",
+    "team": "Red Bull",
+    "wins": 11,
+    "races": 22,
+    "seconds": 8,
+    "thirds": 4,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Max Verstappen"
+      ],
+      "5": [
+        "Max Verstappen"
+      ],
+      "6": [
+        "Sergio Pérez"
+      ],
+      "7": [
+        "Max Verstappen"
+      ],
+      "8": [
+        "Max Verstappen"
+      ],
+      "9": [
+        "Max Verstappen"
+      ],
+      "12": [
+        "Max Verstappen"
+      ],
+      "13": [
+        "Max Verstappen"
+      ],
+      "17": [
+        "Max Verstappen"
+      ],
+      "18": [
+        "Max Verstappen"
+      ],
+      "22": [
+        "Max Verstappen"
+      ]
+    }
+  },
+  {
+    "year": 2022,
+    "car": "Red Bull RB18",
+    "team": "Red Bull",
+    "wins": 17,
+    "races": 22,
+    "seconds": 8,
+    "thirds": 3,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "2": [
+        "Max Verstappen"
+      ],
+      "4": [
+        "Max Verstappen"
+      ],
+      "5": [
+        "Max Verstappen"
+      ],
+      "6": [
+        "Max Verstappen"
+      ],
+      "7": [
+        "Sergio Pérez"
+      ],
+      "8": [
+        "Max Verstappen"
+      ],
+      "9": [
+        "Max Verstappen"
+      ],
+      "12": [
+        "Max Verstappen"
+      ],
+      "13": [
+        "Max Verstappen"
+      ],
+      "14": [
+        "Max Verstappen"
+      ],
+      "15": [
+        "Max Verstappen"
+      ],
+      "16": [
+        "Max Verstappen"
+      ],
+      "17": [
+        "Sergio Pérez"
+      ],
+      "18": [
+        "Max Verstappen"
+      ],
+      "19": [
+        "Max Verstappen"
+      ],
+      "20": [
+        "Max Verstappen"
+      ],
+      "22": [
+        "Max Verstappen"
+      ]
+    }
+  },
+  {
+    "year": 2023,
+    "car": "Red Bull RB19",
+    "team": "Red Bull",
+    "wins": 21,
+    "races": 22,
+    "seconds": 6,
+    "thirds": 3,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Max Verstappen"
+      ],
+      "2": [
+        "Sergio Pérez"
+      ],
+      "3": [
+        "Max Verstappen"
+      ],
+      "4": [
+        "Sergio Pérez"
+      ],
+      "5": [
+        "Max Verstappen"
+      ],
+      "6": [
+        "Max Verstappen"
+      ],
+      "7": [
+        "Max Verstappen"
+      ],
+      "8": [
+        "Max Verstappen"
+      ],
+      "9": [
+        "Max Verstappen"
+      ],
+      "10": [
+        "Max Verstappen"
+      ],
+      "11": [
+        "Max Verstappen"
+      ],
+      "12": [
+        "Max Verstappen"
+      ],
+      "13": [
+        "Max Verstappen"
+      ],
+      "14": [
+        "Max Verstappen"
+      ],
+      "16": [
+        "Max Verstappen"
+      ],
+      "17": [
+        "Max Verstappen"
+      ],
+      "18": [
+        "Max Verstappen"
+      ],
+      "19": [
+        "Max Verstappen"
+      ],
+      "20": [
+        "Max Verstappen"
+      ],
+      "21": [
+        "Max Verstappen"
+      ],
+      "22": [
+        "Max Verstappen"
+      ]
+    }
+  },
+  {
+    "year": 2024,
+    "car": "Red Bull RB20",
+    "team": "Red Bull",
+    "wins": 9,
+    "races": 24,
+    "seconds": 7,
+    "thirds": 2,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Max Verstappen"
+      ],
+      "2": [
+        "Max Verstappen"
+      ],
+      "4": [
+        "Max Verstappen"
+      ],
+      "5": [
+        "Max Verstappen"
+      ],
+      "7": [
+        "Max Verstappen"
+      ],
+      "9": [
+        "Max Verstappen"
+      ],
+      "10": [
+        "Max Verstappen"
+      ],
+      "21": [
+        "Max Verstappen"
+      ],
+      "23": [
+        "Max Verstappen"
+      ]
+    }
+  },
+  {
+    "year": 2025,
+    "car": "McLaren MCL39",
+    "team": "McLaren",
+    "wins": 14,
+    "races": 24,
+    "seconds": 13,
+    "thirds": 7,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "Lando Norris"
+      ],
+      "2": [
+        "Oscar Piastri"
+      ],
+      "4": [
+        "Oscar Piastri"
+      ],
+      "5": [
+        "Oscar Piastri"
+      ],
+      "6": [
+        "Oscar Piastri"
+      ],
+      "8": [
+        "Lando Norris"
+      ],
+      "9": [
+        "Oscar Piastri"
+      ],
+      "11": [
+        "Lando Norris"
+      ],
+      "12": [
+        "Lando Norris"
+      ],
+      "13": [
+        "Oscar Piastri"
+      ],
+      "14": [
+        "Lando Norris"
+      ],
+      "15": [
+        "Oscar Piastri"
+      ],
+      "20": [
+        "Lando Norris"
+      ],
+      "21": [
+        "Lando Norris"
+      ]
+    }
+  },
+  {
+    "year": 2026,
+    "car": "Mercedes F1 W17",
+    "team": "Mercedes",
+    "wins": 13,
+    "races": 23,
+    "seconds": 8,
+    "thirds": 6,
+    "tied": [],
+    "multiple": false,
+    "rounds": {
+      "1": [
+        "George Russell"
+      ],
+      "2": [
+        "Kimi Antonelli"
+      ],
+      "3": [
+        "Kimi Antonelli"
+      ],
+      "4": [
+        "Kimi Antonelli"
+      ],
+      "5": [
+        "Kimi Antonelli"
+      ],
+      "6": [
+        "Kimi Antonelli"
+      ],
+      "8": [
+        "George Russell"
+      ],
+      "10": [
+        "Kimi Antonelli"
+      ],
+      "13": [
+        "Kimi Antonelli"
+      ],
+      "14": [
+        "Kimi Antonelli"
+      ],
+      "15": [
+        "George Russell"
+      ],
+      "18": [
+        "Kimi Antonelli"
+      ],
+      "22": [
+        "Kimi Antonelli"
+      ]
+    }
+  }
+]

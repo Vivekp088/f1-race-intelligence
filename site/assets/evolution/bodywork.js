@@ -1,7 +1,7 @@
 // Reader specific to the offline-validated, quantized formula.glb. No external buffers.
 import * as T from "../three.module.min.js";
-export async function bodywork() {
-  const response = await fetch(new URL("formula.glb", import.meta.url));
+export async function bodywork(aston = false) {
+  const response = await fetch(new URL(aston ? "amr23.glb" : "formula.glb", import.meta.url));
   if (!response.ok) throw Error("Missing assembly");
   const bytes = await response.arrayBuffer(),
     view = new DataView(bytes);
@@ -64,18 +64,53 @@ export async function bodywork() {
       const mat = new T.MeshStandardMaterial({
         color,
         side: T.DoubleSide,
-        metalness: /rim|titanium|exhaust/.test(name) ? 0.55 : 0.08,
+        metalness: /rim|titanium|exhaust/.test(name) ? 0.65 : /paint/.test(name) ? 0.32 : 0.06,
         roughness: /paint|visor/.test(name) ? 0.26 : 0.6,
       });
+      if (aston && n.name==="Bodywork") {
+        // Distinguish the exposed carbon floor from the upper shell.
+        const pos=geo.attributes.position;
+        const tones=[];
+        for(let i=0;i<pos.count;i++) {
+          const y=pos.getY(i);
+          const factor=Math.max(0,Math.min(1,(y-.251)/.067));
+          const tint=new T.Color(0x202731).lerp(color,factor);
+          tones.push(tint.r,tint.g,tint.b);
+        }
+        geo.setAttribute("color",new T.Float32BufferAttribute(tones,3));
+        mat.vertexColors=true;
+        mat.color.set(0xffffff);
+      }
       const m = new T.Mesh(geo, mat);
       m.name = n.name + " / " + name;
       let key = "cell",
         axis = [0, 0, 0],
         cover = false;
-      const wheel = /^WHEEL_([LR])[FR]_/.exec(n.name);
+      const wheel = /^WHEEL_([LR])[FR](?:_|$)/.exec(n.name);
       if (wheel) {
         key = "rubber";
         axis = [0, 0, wheel[1] === "L" ? 0.76 : -0.76];
+      } else if (aston) {
+        const side = n.name.endsWith("_L") ? 1 : -1;
+        if (n.name.startsWith("Suspension_")) {
+          key = "arms"; axis = [0, 0, 0.23 * side];
+        } else if (n.name.startsWith("Duct_")) {
+          key = "brakes"; axis = [0, 0, 0.38 * side];
+        } else {
+          const [group, travel, remove] = {
+            "Halo": ["safety", [0, 1.16, 0], true],
+            "Bodywork": ["cell", [0, .68, 0], true],
+            "Mirrors": ["cell", [0, .91, 0], true],
+            "Front wing": ["aero", [-.48, .06, 0]],
+            "Rear wing": ["aero", [.5, .75, 0]],
+            "Beam wing": ["aero", [.46, .22, 0]],
+            "Sensors": ["electronics", [0, .87, 0], true],
+            "Floor vanes": ["aero", [0, -.37, 0]],
+            "Cooling outlets": ["cooling", [0, .86, 0], true],
+            "Outlet": ["engine", [.25, .09, 0]],
+          }[n.name];
+          key = group; axis = travel; cover = Boolean(remove);
+        }
       } else if (n.name.startsWith("SUSP_")) {
         key = "arms";
         axis = [0, 0, n.name.endsWith("LF") ? 0.32 : -0.32];

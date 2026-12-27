@@ -16,6 +16,29 @@ Choose **Isolate** to start at the power unit or open a component guide and sele
 
 [Wind tunnel](https://vivekp088.github.io/f1-race-intelligence/car/?car=2025&view=tunnel#assembly) illustrates airflow paths over a rolling road. The animation runs briefly, respects reduced motion and has no numerical CFD interpretation. The [testing limits](https://vivekp088.github.io/f1-race-intelligence/learn/engineer/#tunnel) use the first three 2026 testing periods. The [one-lap undercut](https://vivekp088.github.io/f1-race-intelligence/learn/strategy/#simulation) assumes equal pit losses. A positive answer means the modeled gain exceeds the gap and the time lost to traffic and warm-up.
 
+## 2023 Aston Martin AMR23
+
+[Open the assembly](https://vivekp088.github.io/f1-race-intelligence/car/?car=amr23#assembly). Use **Inspect** for individual exterior pieces and **Component** for a whole system. Try the left front wheel, the brake ducts and the front wing. The front wing sets up the air that reaches the turning tire. The duct has to feed cool air to the brake in this disturbed flow. The viewer shows where they fit. It cannot tell you their drag or stopping distance.
+
+[Redgrund’s model](https://commons.wikimedia.org/wiki/File:Aston_Martin_F1_AMR23_2023.stl) is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The AMR23 is a separate anatomy example. Red Bull leads the 2023 wins comparison.
+
+To regenerate the model, download that STL, use a clean temporary directory and run the following commands with NumPy, SciPy and meshoptimizer 0.24.0 available. These are offline preparation tools.
+
+```sh
+python scripts/prepare_aston.py Aston_Martin_F1_AMR23_2023.stl amr23-parts
+node scripts/prepare_aston.mjs amr23-parts site/assets/evolution/amr23.glb
+```
+
+The first step checks the source digest and sorts 127 connected islands into 18 groups. The second simplifies each group, rebuilds normals and packs the coordinates. Group names, colors, motion and internal parts are educational interpretations. The model does not establish where a team would split an assembly for service.
+
+## Cars through the years
+
+[Compare 1988 and 2023](https://vivekp088.github.io/f1-race-intelligence/car/history/?year=1988&compare=2023). The static list links to results for all 77 seasons, even when scripting is unavailable. A comparison loads the selected photo, then loads the second on request.
+
+Use the CSV tarball from [F1DB v2026.23.0](https://github.com/f1db/f1db/releases/tag/v2026.23.0), CC BY 4.0. Run `python scripts/season_cars.py path/to/archive.tgz` to reproduce [the records](../data/season-cars.json). The importer pins the archive digest, checks the championship race count and stops on an unresolved tie. Grand Prix wins count once per winning car, including shared drives. Indianapolis is included during its championship years. Sprints are excluded. The tie break uses second places, then third places. Rates divide wins by all championship races that year.
+
+The entry lists identify cars, but results aggregate by constructor. The displayed car is a representative design in mixed seasons. The [1956 Ferrari D50](https://www.ferrari.com/en-EN/formula1/d50) is an explicit historical selection. See the [photo inventory](../data/car-photos.json) for each author, source and license. The Ferrari 500 and Mercedes W196 photos each cover two years. Photos include museum displays and surviving examples.
+
 ## Reading the globe
 
 [World Tour](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=globe) and Explore share the circuit points in `places.json`. These are venue references, not vehicle positions. The top and bottom ticks read latitude. The side ticks read longitude. Each value is sampled just inside the visible circular boundary using the inverse of the current projection. When you zoom, the scale describes the visible map, even if the horizon is outside the frame. The center is the camera target. The selected circuit stays marked at its own position. Use Home to recenter. The flag and label identify the destination. The route car represents the selected journey between venues. Neither map requests a ground elevation estimate. The 2027 passport is labeled separately because a past layout can differ.

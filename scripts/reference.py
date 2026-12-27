@@ -7,9 +7,11 @@ import re
 from hashlib import sha256
 
 if __package__:
+    from .car_history import gallery, credits as photo_credits
     from .anatomy import anatomy, field_notes
     from .trackside import lap_demo, tyre_guide
 else:
+    from car_history import gallery, credits as photo_credits
     from anatomy import anatomy, field_notes
     from trackside import lap_demo, tyre_guide
 
@@ -79,6 +81,8 @@ def build(out, data):
             if legacy
             else []
         )
+        if route == "car/history/index.html":
+            css.append("evolution/history.css")
         styles = "".join(
             f'<link rel="stylesheet" href="{version("assets/" + n)}">'
             for n in [*css, "theme.css", "evolution/base.css", "evolution/editorial.css"]
@@ -105,6 +109,8 @@ def build(out, data):
 <footer class="endnote">{footer}<a href="https://github.com/Vivekp088/f1-race-intelligence">GitHub</a><a href="https://vivekp088.github.io/">Portfolio</a>
 <p>© <span id="year">2026</span> F1 Race Intelligence. Independent project. Not affiliated with Formula 1 or the FIA.</p></footer>
 </body></html>"""
+        if route == "credits.html":
+            doc = doc.replace("<h2>Software and artwork</h2>", photo_credits() + "<h2>Software and artwork</h2>")
         path = out / route
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_text(doc, encoding="utf-8")
@@ -282,7 +288,9 @@ def build(out, data):
     assembly = (out / "assets/evolution/assembly.html").read_text(encoding="utf-8")
     assembly = assembly.replace("../../assets/", "../assets/").replace('href="../power/', 'href="../learn/power/').replace('href="../telemetry/', 'href="../learn/telemetry/')
     publish("car/index.html", "3D car atlas", '<div class="vehicle">' + anatomy(assembly) + tyre_guide(out, "../") + "</div>",
-            desc="Compare five seasons, isolate eleven systems and explore the wind tunnel and the 2026 tire compounds.")
+            desc="Compare six cars across five seasons, isolate eleven systems and explore the wind tunnel and the 2026 tire compounds.")
+    publish("car/history/index.html", "Cars through the years", gallery(),
+            scripts=("evolution/history",), desc="See the winningest F1 constructors and their cars from 1950 to 2026. Compare two seasons by win rate.")
     sitemap = out / "sitemap.xml"
     xml = sitemap.read_text(encoding="utf-8")
     extra = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls if u not in xml)
