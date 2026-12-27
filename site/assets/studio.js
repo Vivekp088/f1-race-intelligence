@@ -2064,6 +2064,7 @@
   function landscape(T, add, features) {
     const vertices = [],
       colors = [],
+      shadows = [],
       roads = [];
     function tri(a, b, c, color) {
       vertices.push(...a, ...b, ...c);
@@ -2080,7 +2081,7 @@
           roads.push(...xyz(ring[j - 1], -5), ...xyz(ring[j], -5));
         continue;
       }
-      const ink = new T.Color(["", "#eceff3", "#74acc0", "#96b6a5"][type]);
+      const ink = new T.Color(["", "#e7ebef", "#528ca6", "#8da996"][type]);
       for (const f of T.ShapeUtils.triangulateShape(ring, []))
         tri(...f.map((j) => xyz(ring[j])), ink);
       if (type === 1)
@@ -2089,6 +2090,11 @@
             shade = new T.Color(
               Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? 0xa8b5c1 : 0x748597,
             );
+          // Project the same footprint as the wall onto the base map.
+          const offset = Math.min(18, Math.max(0, top + 8) * .65);
+          const base = v => xyz(v,-4.8);
+          const tip = v => [v.x + offset,-4.8,v.y + offset*.65];
+          shadows.push(...base(a),...base(b),...tip(a),...base(b),...tip(b),...tip(a));
           tri(xyz(a), xyz(b), xyz(a, -8), shade);
           tri(xyz(b, -8), xyz(a, -8), xyz(b), shade);
         });
@@ -2102,6 +2108,11 @@
         new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
       ),
     );
+    const shadeGeo = new T.BufferGeometry();
+    shadeGeo.setAttribute("position",new T.Float32BufferAttribute(shadows,3));
+    const shadeMap = add(new T.Mesh(shadeGeo,new T.MeshBasicMaterial({
+      color:0x223341,side:T.DoubleSide,transparent:true,opacity:.12,depthWrite:false
+    })));
     const bed = add(
       new T.Mesh(new T.PlaneGeometry(6200, 6200), new T.MeshBasicMaterial()),
     );
@@ -2111,44 +2122,68 @@
     lines.setAttribute("position", new T.Float32BufferAttribute(roads, 3));
     const streets = add(new T.LineSegments(lines, new T.LineBasicMaterial()));
     return (night) => {
-      bed.material.color.set(night ? 0x0c1220 : 0xd5dcdf);
+      shadeMap.visible = !night;
+      bed.material.color.set(night ? 0x0c1220 : 0xc2cdd3);
       blocks.material.color.set(night ? 0x475274 : 0xffffff);
-      streets.material.color.set(night ? 0xae8151 : 0xa8b3bd);
+      streets.material.color.set(night ? 0xae8151 : 0x94a3af);
     };
   }
-  function racer(T, add, mat) {
-    const car = add(new T.Group());
-    function part(x, y, z, w, h, d, color) {
-      const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(color));
-      m.position.set(x, y, z);
-      car.add(m);
-    }
-    part(0, .65, 0, 4.2,.25,6.4,0x242429);
-    part(0, 1, 0, 2, 1.2, 9, 0xff3926);
-    for(const sign of [-1,1]){
-      part(sign*1.65,1.1,-.5,1.25,.85,3.8,0xd62418);
-      part(sign*2.4,1.8,-4.3,.2,1.1,1.4,0x202027);
-      part(sign*2.4,.8,4.5,.2,.7,1.4,0x202027);
-      part(sign*.8,2.5,-.1,.18,.25,2.1,0x242429);
-    }
-    part(0,2.5,.95,1.7,.25,.22,0x242429);
-    part(0,2.15,1.1,.22,.7,.22,0x242429);
-    part(0, 1, -1, 4, 1, 4, 0xc41610);
-    part(0, 1.9, -1, 1.7, 1.3, 2.1, 0x161620);
-    part(0, 2.6, -0.4, 1, 1, 1, 0xffcf40);
-    part(0, 2, -4.3, 5, 0.45, 1.3, 0xffffff);
-    part(0, 0.6, 4.5, 5, 0.35, 1.2, 0x18181c);
-    for (const x of [-2.1, 2.1])
-      for (const z of [-3, 3]) {
-        const tire = new T.Mesh(
-          new T.CylinderGeometry(1.1, 1.1, 1.1, 14),
-          mat(0x17171b),
-        );
-        tire.rotation.z = Math.PI / 2;
-        tire.position.set(x, 1, z);
-        car.add(tire);
+// One vertex-colored mesh. The car is enlarged on the map for readability.
+  function racer(T, add) {
+    const vertices = [], colors = [];
+    const carbon = 0x191f27, paint = 0xe32a21;
+    function part(geometry, color, x, y, z, rx=0, ry=0, rz=0) {
+      geometry.rotateX(rx).rotateY(ry).rotateZ(rz).translate(x,y,z);
+      const {position, normal} = geometry.attributes;
+      const c = new T.Color(color);
+      const indices = geometry.index;
+      for (let k=0; k<(indices?.count ?? position.count); k++) {
+        const i = indices ? indices.getX(k) : k;
+        const light = .68 + .28 * normal.getY(i) - .1 * normal.getX(i);
+        vertices.push(position.getX(i),position.getY(i),position.getZ(i));
+        colors.push(c.r*light,c.g*light,c.b*light);
       }
-    return car;
+      geometry.dispose();
+    }
+    const box = (w,h,d,...args) => part(new T.BoxGeometry(w,h,d),...args);
+    const shell = (w,h,d,...args) => part(new T.SphereGeometry(1,16,10).scale(w,h,d),...args);
+    const link = (a,b,width) => part(new T.TubeGeometry(new T.LineCurve3(
+      new T.Vector3(...a),new T.Vector3(...b)),1,width,5,false),carbon,0,0,0);
+    box(3.94,.16,6.1,carbon,0,.32,-.55);
+    shell(1.02,.91,3.55,paint,0,1.18,-.75);
+    part(new T.CylinderGeometry(.29,.86,4.8,12).scale(1,1,.7),paint,0,1.13,2.55,1.68);
+    shell(.63,.85,1.92,paint,0,1.86,-1.53,.24);
+    shell(.68,.32,1.13,carbon,0,1.96,.46);
+    shell(.43,.49,.45,0xffcf43,0,2.25,.31);
+    shell(.436,.14,.45,0x0b2435,0,2.33,.34);
+    for (const s of [-1,1]) {
+      shell(.72,.52,2.11,paint,1.13*s,1,-.65,-.1);
+      shell(.49,.25,.12,carbon,1.21*s,1.16,1.05);
+      link([.74*s,2.35,-.38],[.71*s,2.6,.83],.073);
+      link([.71*s,2.6,.83],[0,2.48,1.24],.073);
+      box(.12,.94,1.36,paint,s*2.08,2,-4.68);
+      box(.1,.55,1.35,carbon,s*2.43,.56,4.78);
+      for (const z of [-3.22,3.22]) {
+        for (const side of [-1,1]) link([0,1.22,z+.87*side],[s*1.93,.85,z],.073);
+        const width = z>0 ? .89 : 1.14;
+        const x = s*(2.5-width/2);
+        part(new T.CylinderGeometry(.93,.93,width,24),0x202128,x,.94,z,0,0,Math.PI/2);
+        part(new T.CylinderGeometry(.58,.58,width+.02,24),0x4a515c,x,.94,z,0,0,Math.PI/2);
+        part(new T.TorusGeometry(.76,.038,5,24),0xffca46,2.51*s,.94,z,0,Math.PI/2);
+        part(new T.CylinderGeometry(.18,.18,width+.07,12),carbon,x,.94,z,0,0,Math.PI/2);
+      }
+    }
+    link([0,2.48,1.24],[0,1.64,1.45],.08);
+    link([0,.8,-4],[0,1.94,-4.75],.13);
+    for(let i=0;i<3;i++) {
+      box(4.2,.1,.44,i===2?0xffffff:carbon,0,1.86+.21*i,-4.34-.39*i,.31);
+      box(4.85,.09,.48,i===2?paint:carbon,0,.35+.13*i,5.17-.4*i,.27);
+    }
+    box(.36,.3,.15,0xff3522,0,.77,-4.47);
+    const mesh = new T.BufferGeometry();
+    mesh.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+    mesh.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+    return add(new T.Mesh(mesh,new T.MeshBasicMaterial({vertexColors:true})));
   }
   // Integrate speed separately in each timed sector. Propagate gaps to the HUD.
   function fromCar(samples, splits, year) {
@@ -2219,6 +2254,7 @@
       select("quality3", "Graphics", [["auto","Auto"],["low","Low"],["medium","Medium"],["high","High"]]) +
       select("layer", "Surface", [
         ["sector", "Sectors"],
+        ["asphalt", "Asphalt"],
         ["speed", "Speed"],
         ["brake", "Braking"],
       ]) +
@@ -2463,47 +2499,61 @@
               mat(c),
             ),
           );
-        function road(path,width,color,closed=true) {
-          const vertices=[],indices=[];
-          const n=480;
-          for(let j=0;j<=n;j++){
-            const v=path.getPoint(j/n),t=path.getTangent(j/n);
-            const side=new T.Vector3(-t.z,0,t.x).normalize();
-            for(const sign of [-1,1]){const p=v.clone().addScaledVector(side,sign*width/2);vertices.push(p.x,p.y+5.8,p.z);}
-            if(j<n){const k=j*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);}
+// Everything follows the same sampled centerline and reference height.
+        // Each cross section shares an edge with its neighbor, even through turns.
+        const mode = $("layer").value;
+        const sectorColors = [0xff625d,0xf2f4f7,0xffb547];
+        // Make narrow circuit bands legible when the full lap fits a phone.
+        const overview = ["stationary", "orbit"].includes($("camera").value);
+        const halfWidth = Math.max(overview ? 6 : 4,6*scale);
+        function pavement(path, half, pitLane=false) {
+          const vertices=[], colors=[];
+          const count=pitLane ? 160 : 960;
+          const section = j => {
+            const tangent=path.getTangent(j/count);
+            const point=path.getPoint(j/count);
+            point.y += pitLane ? .7 : 5.8;
+            const side = new T.Vector3(-tangent.z,0,tangent.x).normalize();
+            return {side,at:offset=>point.clone().addScaledVector(side,offset)};
+          };
+          let a=section(0);
+          for(let i=0;i<count;i++) {
+            const b=section(i+1);
+            const j=Math.floor(i*240/count);
+            function band(left,right,color) {
+              const p=a.at(left), q=a.at(right), r=b.at(left), s=b.at(right);
+              const ink=new T.Color(color);
+              for(const v of [p,q,r,q,s,r]) {
+                vertices.push(v.x,v.y,v.z);
+                colors.push(ink.r,ink.g,ink.b);
+              }
+            }
+            const edge=half*.91;
+            const lane=half*(overview ? .61 : .43);
+            const asphalt=0x343c46;
+            if (pitLane || mode==="asphalt") band(-edge,edge,pitLane?0x556271:asphalt);
+            else {
+              const ink=mode==="sector" ? sectorColors[sec[j]]
+                : mode==="brake" ? (brakes[j]?0xff625d:0xc3cbd3)
+                : new T.Color().setHSL(Math.min(1,speeds[j]/340)*.44,.84,.54);
+              band(-edge,-lane,asphalt);
+              band(-lane,lane,ink);
+              band(lane,edge,asphalt);
+            }
+            const bend = a.side.x*b.side.z - a.side.z*b.side.x;
+            for(const sign of [-1,1]) {
+              band(sign*edge,sign*half,pitLane?0x9aeddd:0xf3f5f7);
+              if(!pitLane && sign*bend>.022)
+                band(sign*half,sign*half*1.21,i%2?0xdb3a33:0xe6e9ef);
+            }
+            a=b;
           }
-          const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
-          add(new T.Mesh(g,new T.MeshBasicMaterial({color,side:T.DoubleSide})));
+          const g=new T.BufferGeometry();
+          g.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+          g.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+          add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
         }
-        road(curve,Math.max(8,12*scale),0x253544);
-        for(const sign of [-1,1]){
-          const edge=line.map((v,j)=>{const t=curve.getTangent(j/240);return v.clone().addScaledVector(new T.Vector3(-t.z,0,t.x).normalize(),sign*(Math.max(8,12*scale)/2+2)).add(new T.Vector3(0,6,0));});
-          tube(new T.CatmullRomCurve3(edge,true),0.6,0xf1f5fa);
-        }
-        const colors = ["#ff3e32", "#fff", "#ffc043"],
-          mode = $("layer").value;
-        const ribbons=new T.InstancedMesh(new T.BoxGeometry(5,.8,1),mat(0xffffff),240);
-        const dummy=new T.Object3D();
-        add(ribbons);
-        for (let j = 0; j < 240; j++) {
-          const ink =
-            mode === "sector"
-              ? colors[sec[j]]
-              : mode === "brake"
-                ? brakes[j]
-                  ? "#ff3020"
-                  : "#dadadb"
-                : new T.Color().setHSL(
-                    Math.min(1, speeds[j] / 340) * 0.44,
-                    0.94,
-                    0.54,
-                  );
-          const a = curve.getPoint(j / 240),
-            b = curve.getPoint((j + 1) / 240);
-          a.y += 5.9;
-          b.y += 5.9;
-          dummy.position.lerpVectors(a,b,.5);dummy.lookAt(b);dummy.scale.set(1,1,a.distanceTo(b)+.6);dummy.updateMatrix();ribbons.setMatrixAt(j,dummy.matrix);ribbons.setColorAt(j,new T.Color(ink));
-        }
+        pavement(curve,halfWidth);
         function nearest(x, y) {
           return line.reduce((a, v) =>
             Math.hypot(v.x - x + 500, v.z - y + 310) <
@@ -2519,7 +2569,7 @@
           );
         if(pit.length>1){
           const path=new T.CatmullRomCurve3(pit);
-          tube(path,2.4,0x555963);
+          pavement(path,3.25,true);
           const wall=pit.map((v,j)=>{const t=path.getTangent(j/(pit.length-1));return v.clone().addScaledVector(new T.Vector3(-t.z,0,t.x).normalize(),3.6).add(new T.Vector3(0,1.5,0));});
           tube(new T.CatmullRomCurve3(wall),.65,0xb6b7bc);
           for(let j=1;j<9;j++){
@@ -2530,7 +2580,6 @@
             door.position.copy(garage.position).addScaledVector(s,4.1);door.rotation.y=garage.rotation.y;
           }
         }
-        const overview = ["stationary", "orbit"].includes($("camera").value);
         const badges = [];
         function badge(text, v, c) {
           if (!["stationary", "orbit", "above"].includes($("camera").value)) return;
@@ -2571,15 +2620,15 @@
           for (let b = 0; b < 2; b++) {
             const square = add(
               new T.Mesh(
-                new T.BoxGeometry(2, 1, 2),
+                new T.BoxGeometry(halfWidth*2/7, .16, halfWidth*2/7),
                 mat((a + b) % 2 ? 0xffffff : 0x080808),
               ),
             );
             square.position
               .copy(start)
-              .addScaledVector(side, a * 2)
-              .addScaledVector(tan, b * 2);
-            square.position.y += 6.6;
+              .addScaledVector(side, a * halfWidth*2/7)
+              .addScaledVector(tan, b * halfWidth*2/7);
+            square.position.y += 5.93;
             square.rotation.y = Math.atan2(tan.x, tan.z);
           }
         for (let j = 0; j < 4; j++) {
@@ -2590,7 +2639,7 @@
           stand.position.y += j * 4;
           stand.rotation.y = Math.atan2(-tan.z, tan.x);
         }
-        const marker = racer(T, add, mat);
+        const marker = racer(T, add);
         const halo = add(
           new T.Mesh(
             new T.RingGeometry(9, 12, 30),
@@ -2637,7 +2686,7 @@
             const {sprite,text} = badges[i];
             const point = sprite.position.clone().project(camera);
             const x = (point.x + 1) * w / 2, y = (1 - point.y) * h / 2;
-            const height = w < 550 ? 17 : 21, width = text.length > 2 ? height*2.5 : height*1.6;
+            const height = w < 550 ? 16 : 21, width = text.length > 2 ? height*2.5 : height*1.6;
             const depth = camera.position.clone().sub(sprite.position).dot(back);
             const perPixel = 2 * slope * depth / h;
             sprite.scale.set(perPixel * width, perPixel * height, 1);
@@ -2718,7 +2767,7 @@
         caption.innerHTML =
           "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. Stint lap counts laps on this run. On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
           l.year +
-          " reference line. Road width, barriers and spectator locations are modeled estimates. " +
+          " reference line. Car size, curbs, road width, barriers and stands are illustrative. " +
           (area
             ? 'Map data <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
             : "Surroundings unavailable.") +
@@ -2784,9 +2833,9 @@
             ahead = curve.getPoint((q + 0.012) % 1),
             cam = $("camera").value;
           marker.position.copy(v);
-          marker.position.y += 7.3;
+          marker.position.y += 5.86;
           const front = curve.getPoint((q + 0.002) % 1);
-          front.y += 7.3;
+          front.y += 5.86;
           marker.lookAt(front);
           marker.visible = cam !== "on";
           halo.visible = overview || cam === "above";

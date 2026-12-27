@@ -397,3 +397,17 @@ The 2016, 2020, 2023 and 2026 illustrations and preview images are generated
 from original geometry in heritage.js. The air paths, internal parts and
 eleven component diagrams are original schematics. The car names identify
 the seasons discussed. These studies do not use manufacturer CAD.
+
+2023 Aston Martin F1 AMR23 exterior and preview
+Source by Redgrund, https://commons.wikimedia.org/wiki/File:Aston_Martin_F1_AMR23_2023.stl
+Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Race Intelligence regrouped, simplified, aligned, quantized, colored and rendered
+the model. The illustrative internal parts and animation are independent work.
+
+Cars through the years
+F1DB v2026.23.0, https://github.com/f1db/f1db/releases/tag/v2026.23.0
+Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Selected entries, aggregated results and win rates by Race Intelligence.
+The Wikimedia Commons previews retain their individual licenses. See the
+full file, author and license list in credits.html#photos and the repository
+inventory at https://github.com/Vivekp088/f1-race-intelligence/blob/main/data/car-photos.json

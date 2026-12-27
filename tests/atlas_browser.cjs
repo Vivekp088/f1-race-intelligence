@@ -16,7 +16,7 @@ const base = "http://127.0.0.1:8927/";
       });
       const errors = [],
         assets = [];
-      p.setDefaultTimeout(7000);
+      p.setDefaultTimeout(20000); // Software WebGL can queue the first high-detail frame.
       p.on("pageerror", (e) => errors.push(e.message)&&console.log(e.message));
       p.on("request", (r) => assets.push(r.url()));
       await p.route("**/*", (r) =>
@@ -209,6 +209,8 @@ const base = "http://127.0.0.1:8927/";
         await p.click("#rotate");
         await p.waitForFunction(() => document.querySelector("#travel").valueAsNumber > 420);
         await p.click("#rotate");
+        await p.selectOption("#layer","asphalt");
+        await p.waitForSelector("#three");
         await p.selectOption("#camera", "orbit");
         await p.waitForSelector("#three");
         await p.selectOption("#camera", "stationary");
@@ -290,6 +292,38 @@ const base = "http://127.0.0.1:8927/";
           document.querySelector("#carMessage").textContent.includes("WebGL"),
         );
         assert.equal(await p.locator("#assembly details").count(), 11);
+        await p.unroute("**/three.module.min.js");
+      }
+      await p.goto(base + "car/history/?year=1988&compare=2023");
+      await p.waitForSelector("#yearLens");
+      assert.equal(await p.locator("#yearIndex li").count(), 77);
+      assert.match(await p.innerText("#primaryBar"), /15 wins in 16 races/);
+      assert.match(await p.innerText("#otherBar"), /21 wins in 22 races/);
+      await p.selectOption("#pickModel","2023");
+      assert.equal(await p.inputValue("#otherModel"),"1988");
+      await p.click("#secondPhoto summary");
+      await p.waitForSelector("#otherPhoto[src]");
+      await p.locator("#otherPhoto").evaluate(img=>img.decode());
+      assert.match(await p.getAttribute("#otherPhoto","src"), /1988\.jpg/);
+      await p.fill("#filterYears","RB19");
+      assert.equal(await p.locator("#yearIndex li:visible").count(), 1);
+      await p.selectOption("#pickModel","1953");
+      await p.locator("#seasonPhoto").evaluate(img=>img.decode());
+      assert.match(await p.getAttribute("#seasonPhoto","src"), /1952\.jpg/);
+      await fit();
+      if (width === 390) {
+        await p.goto(base+"car/?car=amr23#assembly");
+        await p.waitForSelector("#machine");
+        assert.equal(await p.locator("#assemblyPiece option").count(),19);
+        await p.selectOption("#assemblyPiece","Front wing");
+        assert.equal(await p.inputValue("#pickPart"),"aero");
+        assert(await p.isChecked("#isolate"));
+        await p.selectOption("#assemblyPiece","Suspension_L");
+        assert.equal(await p.inputValue("#pickPart"),"arms");
+        await p.tap("#homeCar");
+        assert.equal(await p.inputValue("#assemblyPiece"),"");
+        assert(!(await p.isChecked("#isolate")));
+        await fit();
       }
       assert.deepEqual(errors, []);
       await p.close();

@@ -235,18 +235,21 @@
   if (boot) {
     boot.hidden = false;
     const preview = document.getElementById("posterCar");
-    const year = Number(new URLSearchParams(location.search).get("car"));
+    const year = new URLSearchParams(location.search).get("car");
     const entries = [...document.querySelectorAll("#garage a[data-year]")];
-    const chosen = entries.find(a=>Number(a.dataset.year)===year) || entries.find(a=>a.dataset.year==="2025");
-    const current = Number(chosen.dataset.year);
+    const chosen = entries.find(a=>a.dataset.year===year) || entries.find(a=>a.dataset.year==="2025");
+    const current = chosen.dataset.year;
     chosen.setAttribute("aria-current","page");
     const facts = document.getElementById("eraFacts");
     facts.textContent=chosen.dataset.description;
-    if(current!==2025) {
+    if(current!=="2025") {
       document.querySelector(".vehicle-title h1").textContent=chosen.dataset.title;
       document.getElementById("mclInfo").hidden=true;
       preview.src=chosen.dataset.poster;
-      preview.alt=chosen.dataset.title+" · independent schematic";
+      preview.alt=chosen.dataset.title+" · independent reconstruction";
+      if(current==="amr23") {
+        document.getElementById("amrInfo").hidden=false;
+      } else
       facts.append(" Original 3D study of the era. Proportions and internal parts are illustrative.");
     }
     preview.style.cursor = "pointer";
@@ -257,7 +260,7 @@
       status.textContent = "Loading the assembly…";
       try {
         const { mount } = await import(moduleUrl);
-        await mount(current);
+        await mount(current==="amr23" ? current : Number(current));
         if(new URLSearchParams(location.search).get("view")==="tunnel"){
           const select=document.getElementById("carView");
           select.value="tunnel";select.dispatchEvent(new Event("input",{bubbles:true}));

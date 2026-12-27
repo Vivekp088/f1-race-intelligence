@@ -3,6 +3,46 @@ import { heritage, tunnel } from "./heritage.js";
 import { bodywork, annotate } from "./bodywork.js";
 import * as T from "../three.module.min.js";
 
+// Broad reflection cards and a contact shadow. No network textures.
+function lightStage(scene) {
+  const paint = (w, h, draw) => {
+    const sheet = document.createElement("canvas");
+    sheet.width=w; sheet.height=h;
+    draw(sheet.getContext("2d"));
+    return new T.CanvasTexture(sheet);
+  };
+  const env = paint(512,256, ctx => {
+    ctx.fillStyle="#151922"; ctx.fillRect(0,0,512,256);
+    ctx.fillStyle="#374659"; ctx.fillRect(0,0,512,108);
+    for (const x of [20,182,390]) {
+      ctx.fillStyle="#fff"; ctx.fillRect(x,46,92,36);
+      ctx.fillStyle="#97b6dd"; ctx.fillRect(x+25,96,75,8);
+    }
+  });
+  env.mapping=T.EquirectangularReflectionMapping;
+  scene.environment=env;
+  const contact=paint(256,128,ctx=>{
+    const shade=(x,y,w,h) => {
+      ctx.save(); ctx.translate(x,y); ctx.scale(w,h);
+      const g=ctx.createRadialGradient(0,0,.12,0,0,1);
+      g.addColorStop(0,"rgba(0,0,0,.86)");
+      g.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+    };
+    shade(128,64,127,52);
+    for(const x of [56,200]) for(const y of [36,92])shade(x,y,21,13);
+  });
+  const shadow=new T.Mesh(new T.PlaneGeometry(6.4,3.6),
+    new T.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2;
+  shadow.position.y=-.022;
+  scene.add(shadow);
+  return {shadow,dispose(){
+    scene.environment=null;
+    shadow.geometry.dispose(); shadow.material.dispose(); contact.dispose(); env.dispose();
+  }};
+}
+
 function build(root) {
   const chunks = [],
     materials = new Map();
@@ -205,11 +245,45 @@ function build(root) {
     0.064,
   );
   box("drive", [0.38, 0.02, 0], carbon, 1.61, 0.31, 0, 0.646, 0.258, 0.251);
+// Teaching details use the same local axes as their parent assemblies.
+  const power=[0,.26,0], transmission=[.38,.02,0];
+  function ring(key,axis,tone,x,y,z,r,t) {
+    return add(key,axis,new T.TorusGeometry(r,t,8,48),tone,x,y,z);
+  }
+  for (const s of [-1,1]) {
+    // Three bores per bank, cam covers, exhaust collectors and plumbing.
+    for (const x of [.67,.84,1.01]) {
+      link("engine",power,graphite,[x,.39,s*.12],[x,.56,s*.20],.068);
+      link("engine",power,alloy,[x,.54,s*.19],[x,.59,s*.215],.058);
+      link("engine",power,copper,[x,.59,s*.215],[x,.61,s*.215],.021);
+    }
+    link("engine",power,alloy,[.55,.53,s*.234],[1.12,.53,s*.234],.022);
+    for (const x of [.54,.62,.7,.78,.86,.94,1.02,1.1]) {
+      link("engine",power,graphite,[x,.351,s*.19],[x,.495,s*.265],.009);
+    }
+    link("cooling",[0,.15,s*.34],0x56888f,[.39,.454,s*.49],[.61,.39,s*.25],.029);
+    for(let i=0;i<19;i++)box("cooling",[0,.15,s*.34],0x43515c,-.16+i*.033,.356,s*.505,.008,.31,.007).rotation.x=s*.39;
+    for(const x of [-1.784,1.784]){
+      const axis=[0,0,s*.31], z=s*(x<0?.639:.606);
+      ring("brakes",axis,graphite,x,.36,z+.028*s,.119,.029);
+      ring("brakes",axis,copper,x,.36,z+.034*s,.072,.009);
+      for (let i=0;i<10;i++) {
+        const t=i*Math.PI/5;
+        link("brakes",axis,alloy,[x+.072*Math.cos(t),.36+.072*Math.sin(t),z],[x+.072*Math.cos(t),.36+.072*Math.sin(t),z+.048*s],.008);
+      }
+    }
+  }
+  for(const x of [1.37,1.47,1.57,1.67,1.77]){
+    ring("drive",transmission,alloy,x,.333,0,.158,.011).rotation.y=Math.PI/2;
+  }
+  for(let j=0;j<10;j++)box("energy",[0,-.19,0],graphite,-.205+j*.055,.195,0,.013,.113,.355);
+
   return chunks;
 }
 
 export async function mount(year = 2025) {
-  const outer = year === 2025 ? await bodywork() : heritage(year);
+  const aston = year === "amr23";
+  const outer = year === 2025 || aston ? await bodywork(aston) : heritage(year);
   const el = (id) => document.getElementById(id);
   const canvas = el("machine"),
     panel = el("benchCar"),
@@ -234,17 +308,23 @@ export async function mount(year = 2025) {
   const rim = new T.DirectionalLight(0x85c4ff, 2);
   rim.position.set(4, 3, -4);
   scene.add(rim);
+  const studio = lightStage(scene);
   const flow = tunnel();
   flow.visible = false;
   scene.add(flow);
   root.add(...outer);
   const inner = build(root);
-  if(year!==2025) {
+  if(year!==2025 && !aston) {
     const axle={2016:1.71,2020:1.84,2023:1.79,2026:1.69}[year];
     for (const m of inner) {
       const scale=new T.Vector3(axle/1.784217,year<=2020?.92:1,year===2016?.90:year===2026?.95:1);
       m.userData.home.multiply(scale);
       if(m.userData.key==="arms") {root.remove(m);m.geometry.dispose();m.material.dispose()}
+    }
+  }
+  if (aston) {
+    for (const part of inner.filter(item => item.userData.key==="arms")) {
+      root.remove(part); part.geometry.dispose(); part.material.dispose();
     }
   }
   const parts = [...outer, ...inner.filter(m=>m.parent)],
@@ -271,7 +351,12 @@ export async function mount(year = 2025) {
   function redraw() {
     if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw);
   }
-  function draw() {
+  let lastFrame=0;
+  function draw(now) {
+    // Match the easing duration across devices, including slow mobile GPUs.
+    const elapsed = lastFrame ? Math.min(180, now-lastFrame) : 16;
+    const ease = 1 - Math.exp(-elapsed/84);
+    lastFrame=now;
     raf = 0;
     if (!visible || document.hidden || panel.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
     flow.visible=mode.value==="tunnel" && !isolate.checked;
@@ -297,15 +382,15 @@ export async function mount(year = 2025) {
         elevation = e;
         destination = null;
       } else {
-        az += da * 0.18;
-        elevation += (e - elevation) * 0.18;
+        az += da * ease;
+        elevation += (e - elevation) * ease;
       }
     }
     const target = amount.valueAsNumber / 100;
     spread =
       reduced.matches || Math.abs(target - spread) < 0.002
         ? target
-        : spread + (target - spread) * 0.18;
+        : spread + (target - spread) * ease;
     const a = canvas.clientWidth / canvas.clientHeight;
     const radius = ((3.1 + spread * 0.9) / zoom.valueAsNumber) * 100;
     const h = Math.max(
@@ -332,7 +417,7 @@ export async function mount(year = 2025) {
       const { key, cover, home, axis } = m.userData;
       const internal = !m.userData.external;
       m.visible = isolate.checked
-        ? key === select.value
+        ? (picker.value ? pieces.get(picker.value) === m : key === select.value)
         : internal
           ? cut.checked ||
             systems ||
@@ -346,7 +431,7 @@ export async function mount(year = 2025) {
       m.material.depthWrite = !m.material.transparent;
       m.position.copy(home).addScaledVector(axis, spread);
       m.material.emissive.set(
-        key === select.value ? 0x964504 : blue ? 0x315570 : 0,
+        key === select.value && !isolate.checked ? 0x964504 : blue ? 0x315570 : 0,
       );
       if (blue) m.material.emissiveIntensity = 1.6;
       else m.material.emissiveIntensity = 1;
@@ -364,15 +449,51 @@ export async function mount(year = 2025) {
         camera.updateProjectionMatrix();
       }
     }
+    studio.shadow.visible = !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
     renderer.render(scene, camera);
     overlay.toggleAttribute("hidden", !blue);
     el("dimension").hidden = !blue || year!==2025;
     if (blue) annotate(overlay, parts, camera, select.value);
     if (spread !== target || destination) redraw();
+    else lastFrame=0;
   }
 
   const signal = new AbortController(),
     opts = { signal: signal.signal };
+// The separately modeled AMR23 groups can also be examined one at a time.
+  const pieces = new Map();
+  const picker = document.createElement("select");
+  if (aston) {
+    picker.id = "assemblyPiece";
+    picker.add(new Option("All parts", ""));
+    const names = {
+      WHEEL_LF:"Left front wheel", WHEEL_LR:"Left rear wheel",
+      WHEEL_RF:"Right front wheel", WHEEL_RR:"Right rear wheel",
+      Duct_L:"Left brake ducts", Duct_R:"Right brake ducts",
+      Suspension_L:"Left suspension", Suspension_R:"Right suspension",
+      Outlet:"Exhaust outlet"
+    };
+    for (const m of outer) {
+      const name = m.name.split(" / ")[0];
+      pieces.set(name,m);
+      picker.add(new Option(names[name] || name,name));
+    }
+    const label = document.createElement("label");
+    label.className = "part-detail";
+    label.append("Inspect",picker);
+    select.closest("label").after(label);
+    picker.addEventListener("change",()=>{
+      const part=pieces.get(picker.value);
+      select.value=part?.userData.key || "";
+      isolate.checked=!!part;
+      cut.checked=false;
+      zoom.value=100;
+      if(!part) mode.value="showroom";
+      amount.value=0;
+      if (part && mode.value!=="blueprint") mode.value="systems";
+      update();
+    },opts);
+  }
   const study = el("study");
   const guideLinks = new Map([
     ["aero", "#aero"], ["engine", "#engine"], ["arms", "#arms"],
@@ -415,6 +536,8 @@ export async function mount(year = 2025) {
   panel.addEventListener(
     "input",
     (e) => {
+      if ([mode,select,isolate,cut].includes(e.target)) picker.value="";
+      if (e.target===cut) isolate.checked=false;
       if (e.target === isolate && isolate.checked && !select.value) select.value="engine";
       if (e.target === mode) {
         if(mode.value==="tunnel"){
@@ -467,6 +590,7 @@ export async function mount(year = 2025) {
       } else if (e.target.id === "homeCar") {
         pointTo(0.935, 0.44);
         mode.value = "showroom";
+        picker.value="";
         amount.value = 0;
         zoom.value = 100;
         select.value = "";
@@ -546,6 +670,8 @@ export async function mount(year = 2025) {
     )[0];
     if (hit) {
       select.value = hit.object.userData.key;
+      if (aston && hit.object.userData.external && isolate.checked)
+        picker.value=hit.object.name.split(" / ")[0];
       update();
     }
   };
@@ -582,6 +708,7 @@ export async function mount(year = 2025) {
     button.hidden=false;
     button.addEventListener("click",()=>{
       mode.value="systems";
+      picker.value="";
       select.value=button.dataset.inspect;
       cut.checked=false;isolate.checked=true;amount.value=0;zoom.value=100;
       pointTo(.935,.44);update();
@@ -607,6 +734,7 @@ export async function mount(year = 2025) {
       for (const m of parts) m.geometry.dispose();
       for (const mat of new Set(parts.map((m) => m.material))) mat.dispose();
       flow.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});
+      studio.dispose();
       renderer.dispose();
     },
     opts,

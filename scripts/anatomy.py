@@ -75,9 +75,11 @@ def anatomy(html):
         poster = "assembly.webp" if year == 2025 else f"{year}.jpg"
         choices.append(f'<a href="?car={year}#assembly" data-year="{year}" data-title="{name}" '
                        f'data-description="{escape(text)}" data-poster="../assets/evolution/{poster}">{year} <b>{code}</b></a>')
+    choices.append('<a href="?car=amr23#assembly" data-year="amr23" data-title="2023 Aston Martin AMR23" data-poster="../assets/evolution/amr23.jpg" data-description="A different way to study 2023. Aston Martin earned eight podiums. Separate the front wing, brake ducts and suspension to see how closely they fit around each wheel.">2023 <b>AMR23</b></a>')
     html = html.replace('id="garage" aria-label="Select a car" role="group"></div>',
                         'id="garage" aria-label="Select a car" role="group">' + "".join(choices) + '</div>')
-    html = html.replace('id="eraFacts"></p>', 'id="eraFacts"></p><a class="all-years" href="../learn/history/#eras">Compare the regulations and results</a>')
+    html = html.replace('id="eraFacts"></p>', 'id="eraFacts"></p><nav class="lab-links" aria-label="Engineering history"><a href="history/">Cars through the years · 1950–2026</a><a href="../learn/history/#eras">Regulations and results</a></nav>')
+    html = html.replace('<div id="mclInfo">', '<div id="amrInfo" hidden><p class="model-note">Exterior by <a href="https://commons.wikimedia.org/wiki/File:Aston_Martin_F1_AMR23_2023.stl">Redgrund</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Rescaled, grouped and repainted. Internal systems are teaching models. <a href="https://www.astonmartin.com/en/our-world/brand-stories/the-best-aston-martin-f1-season-yet">Season results</a></p></div><div id="mclInfo">')
     for key, (slug, title, label1, label2, label3, metal, signal, desc) in PARTS.items():
         card = f'''<div class="component-study"><figure>
 <svg viewBox="0 0 420 208" role="img" aria-label="{label1}, {label2} and {label3}. Schematic.">
@@ -96,7 +98,7 @@ def eras():
         items.append(f'''<section><h3><a href="../../car/?car={year}#assembly">{year} · {title}</a></h3>
 <p>{note}</p><div class="era-rate"><span style="width:{100*wins/races:.2f}%"></span></div>
 <a href="https://www.formula1.com/en/results/{year}/races">{wins} wins from {races} races · {wins/races:.1%}</a></section>''')
-    return '''<section id="eras"><h2>Which car won most often?</h2>
+    return '''<section id="eras"><h2>Which car won most often?</h2><p><a href="../../car/history/">Compare all 77 seasons, starting with 1950</a></p>
 <p>Compare the share of Grands Prix won by both drivers combined. Sprints do not count. This measure includes strategy and reliability as well as car performance. A title alone does not tell you how close the races were.</p>''' + "".join(items) + f'''
 <h2>What changed under the skin?</h2>
 <p><strong>2014 to 2025.</strong> The 1.6-litre turbo V6 had two electric machines. The MGU-K worked with the crankshaft and could contribute up to 120 kW. The MGU-H worked on the turbo shaft. It could harvest energy or spin the compressor up before exhaust flow built. That helped the driver get power sooner.</p>

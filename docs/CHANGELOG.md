@@ -4,6 +4,10 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Compare two of 77 seasons by win rate and browse the photographs, drivers and results behind each selection. [Method and image credits](atlas.md#cars-through-the-years).
+- Inspect the 2023 Aston Martin AMR23 in 18 exterior groups and explore the eleven systems. The 2025 McLaren retains more of the source mesh. Both use simplified paint and illustrative internals.
+- Added an Asphalt view in Circuit 3D. The track surface, edge markings and data bands follow the same reference line. A new car marker, pit lane surface and building shadows help show direction and depth.
+
 - Start a Circuit 3D lap with a stationary camera. Select Orbit for the rotating view. Refined map contrast, framing and label placement.
 - Read estimated longitudinal G and the recorded tire stint in Replay and Circuit 3D where coverage permits.
 - Moved globe controls below the map. Aligned page widths, workspace spacing, phone tabs, footers and theme accents. Switched public tire labels to US English with existing links preserved.
