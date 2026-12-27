@@ -64,3 +64,9 @@ Circuit 3D and Telemetry Replay show the compound when a single recorded stint m
 Longitudinal G estimates acceleration from the change in speed between the samples on either side of the current reading. We convert km/h to m/s, divide by elapsed seconds and then by 9.80665. Negative values indicate slowing. Speed alone cannot tell us the cornering load or how much the driver pressed the brake. The estimate can be noisy. It stays blank at endpoints, for invalid samples, for adjacent gaps over a second and for windows shorter than 150 ms.
 
 Public labels use US spelling. Existing links such as `learn/tyres/`, archive keys and upstream field names remain compatible.
+
+## Guided anatomy
+
+[Start at the front wing](https://vivekp088.github.io/f1-race-intelligence/car/?car=amr23&view=anatomy#benchCar). Select **Next system** to follow the load path through the tires and suspension. Select **Isolate** for a closer look. The view fits the selected meshes. **Expand** opens a dialog. Escape returns focus to the viewer control. Reset returns the complete car to the showroom.
+
+Labels follow projected vertices on the visible model groups. Small screens show just the current system during the tour. Groups can contain several parts. The leader identifies the system, not a measurement point. Internals such as the exhaust collectors, turbine, gear pairs, differential, electrical connections and radiator fins were built for this guide. Routing is illustrative. Exterior provenance for each model remains in the viewer. The [Machine Skeletons cutaway](https://machineskeletons.com/cars/formula-1-car/) is a separate visual reference. No assets from that site are included.

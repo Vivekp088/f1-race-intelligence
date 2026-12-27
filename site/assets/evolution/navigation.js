@@ -261,9 +261,10 @@
       try {
         const { mount } = await import(moduleUrl);
         await mount(current==="amr23" ? current : Number(current));
-        if(new URLSearchParams(location.search).get("view")==="tunnel"){
+        const preset = new URLSearchParams(location.search).get("view");
+        if(["tunnel","anatomy","cutaway","exploded","blueprint"].includes(preset)){
           const select=document.getElementById("carView");
-          select.value="tunnel";select.dispatchEvent(new Event("input",{bubbles:true}));
+          select.value=preset;select.dispatchEvent(new Event("input",{bubbles:true}));
         }
         boot.hidden = true;
         status.textContent = "";

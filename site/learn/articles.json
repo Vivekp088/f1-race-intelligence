@@ -87,7 +87,7 @@
   "flags": {
     "group": "Race control",
     "title": "What does race control change?",
-    "answer": "Signals tell drivers when they may race, when to slow and when they must be prepared to stop. Their location matters as much as their colour.",
+    "answer": "Signals tell drivers when they may race, when to slow and when they must be prepared to stop. Their location matters as much as their color.",
     "sections": [
       [
         "What should I look for when a yellow flag appears?",
@@ -275,11 +275,11 @@
   "tyres": {
     "group": "Strategy and tires",
     "title": "How do I read the tires?",
-    "answer": "The coloured ring tells you which tire the driver is using. Tire age tells you how many laps that set has run. Put them together and you can start to predict the next stop.",
+    "answer": "The colored ring tells you which tire the driver is using. Tire age tells you how many laps that set has run. Put them together and you can start to predict the next stop.",
     "sections": [
       [
-        "Why does C3 change colour?",
-        "C3 identifies a rubber compound. Hard, medium and soft rank the three dry options brought to a race. In 2026, C3 sat at the hard end of Melbourne’s selection and the soft end of Suzuka’s. The label changed because its neighbours changed.",
+        "Why does C3 change color?",
+        "C3 identifies a rubber compound. Hard, medium and soft rank the three dry options brought to a race. In 2026, C3 sat at the hard end of Melbourne’s selection and the soft end of Suzuka’s. The label changed because its neighbors changed.",
         "For the 2026 dry range, C1 is the hardest and C5 the softest. In 2025 Pirelli also supplied a softer C6 at selected events. Check the season before comparing a pair of tires."
       ],
       [
@@ -323,7 +323,7 @@
       [
         "Follow a change",
         "If the interval shrinks from two seconds to one and a half over a clean lap, the following car gained half a second. A faster lap need not produce a pass. The following driver still needs a place to brake, room for the corner and enough grip to leave it.",
-        "A timing tower may highlight a driver’s personal best and the fastest sector in the session. Use the chart legend. Different feeds use different colours and a personal best may still be slower than the leader."
+        "A timing tower may highlight a driver’s personal best and the fastest sector in the session. Use the chart legend. Different feeds use different colors and a personal best may still be slower than the leader."
       ]
     ],
     "race": 10006,

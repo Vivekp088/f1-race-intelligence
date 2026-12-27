@@ -37,7 +37,7 @@ PARTS = {
                "M95 108a69 69 0 1 1 0 1 M135 108a29 29 0 1 0 0 -1 M256 98L377 55V150L256 121Z",
                "M192 49Q260 102 193 167L174 148Q221 104 173 70Z M370 89L259 105 M370 119L263 113",
                "Pads in the caliper squeeze the rotating disc. The duct supplies air to remove heat. A brake switch can show application, but cannot reveal pressure, pad wear or disc temperature."),
-    "rubber": ("tyres", "Reading tire colours", "Tread", "Rim", "Contact patch",
+    "rubber": ("tyres", "Reading tire colors", "Tread", "Rim", "Contact patch",
                "M60 97a75 75 0 1 1 150 0Q210 155 162 175H108Q60 150 60 97 M89 97a46 46 0 1 0 92 0a46 46 0 1 0 -92 0 M264 47H354V175H264Z",
                "M35 180H385 M103 174H167 M264 174H354 M281 58V159M336 58V159",
                "Only the footprint against the road can transmit braking, cornering and driving forces. A tire using much of its available grip to brake has less left to turn."),
@@ -78,7 +78,7 @@ def anatomy(html):
     choices.append('<a href="?car=amr23#assembly" data-year="amr23" data-title="2023 Aston Martin AMR23" data-poster="../assets/evolution/amr23.jpg" data-description="A different way to study 2023. Aston Martin earned eight podiums. Separate the front wing, brake ducts and suspension to see how closely they fit around each wheel.">2023 <b>AMR23</b></a>')
     html = html.replace('id="garage" aria-label="Select a car" role="group"></div>',
                         'id="garage" aria-label="Select a car" role="group">' + "".join(choices) + '</div>')
-    html = html.replace('id="eraFacts"></p>', 'id="eraFacts"></p><nav class="lab-links" aria-label="Engineering history"><a href="history/">Cars through the years · 1950–2026</a><a href="../learn/history/#eras">Regulations and results</a></nav>')
+    html = html.replace('id="eraFacts"></p>', 'id="eraFacts"></p><nav class="lab-links" aria-label="Engineering history"><a href="history/">Cars through the years · 1950–2026</a><a href="../learn/history/#eras">Regulations and results</a><a href="../learn/research/">R&amp;D</a><a href="../learn/tyres/">Tire lab</a></nav>')
     html = html.replace('<div id="mclInfo">', '<div id="amrInfo" hidden><p class="model-note">Exterior by <a href="https://commons.wikimedia.org/wiki/File:Aston_Martin_F1_AMR23_2023.stl">Redgrund</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Rescaled, grouped and repainted. Internal systems are teaching models. <a href="https://www.astonmartin.com/en/our-world/brand-stories/the-best-aston-martin-f1-season-yet">Season results</a></p></div><div id="mclInfo">')
     for key, (slug, title, label1, label2, label3, metal, signal, desc) in PARTS.items():
         card = f'''<div class="component-study"><figure>
@@ -99,12 +99,12 @@ def eras():
 <p>{note}</p><div class="era-rate"><span style="width:{100*wins/races:.2f}%"></span></div>
 <a href="https://www.formula1.com/en/results/{year}/races">{wins} wins from {races} races · {wins/races:.1%}</a></section>''')
     return '''<section id="eras"><h2>Which car won most often?</h2><p><a href="../../car/history/">Compare all 77 seasons, starting with 1950</a></p>
-<p>Compare the share of Grands Prix won by both drivers combined. Sprints do not count. This measure includes strategy and reliability as well as car performance. A title alone does not tell you how close the races were.</p>''' + "".join(items) + f'''
-<h2>What changed under the skin?</h2>
+<div class="era-cards"><p>Compare the share of Grands Prix won by both drivers combined. Sprints do not count. This measure includes strategy and reliability as well as car performance. A title alone does not tell you how close the races were.</p>''' + "".join(items) + f'''
+</div><h2>What changed under the skin?</h2>
 <p><strong>2014 to 2025.</strong> The 1.6-litre turbo V6 had two electric machines. The MGU-K worked with the crankshaft and could contribute up to 120 kW. The MGU-H worked on the turbo shaft. It could harvest energy or spin the compressor up before exhaust flow built. That helped the driver get power sooner.</p>
 <p><strong>2018 to 2022.</strong> The halo became mandatory in 2018. The 2022 rules brought 18-inch wheels and shaped tunnels beneath the floor. Suspension movement now had a particularly visible effect on how much the floor could contribute. Bouncing on the straight could erase gains seen on a smooth test rig.</p>
 <p><strong>2026.</strong> The turbo V6 remains. The MGU-H is gone and the MGU-K has a 350 kW electrical ceiling. Available power depends on speed, energy and operating rules. Multiplying peak power by a full lap would overstate what a driver can use. Front and rear wings can switch to lower drag on eligible straights. This is distinct from the electrical overtaking aid and from the old rear-wing DRS.</p>
-<p>Compare the W07 cockpit with the RB19, then look at the W17. In the viewer, the four original studies illustrate changes in architecture. Only the MCL39 uses a licensed vehicle mesh. Internal layouts are schematic throughout.</p>
+<p>Compare the W07 cockpit with the RB19, then look at the W17. In the viewer, the four original studies illustrate changes in architecture. The MCL39 and AMR23 use licensed exterior meshes. Internal layouts are schematic throughout.</p>
 <p><a href="https://api.fia.com/news/new-era-competition-fia-showcases-future-focused-formula-1-regulations-2026-and-beyond">FIA power and aero changes</a> · <a href="{TECH}">2026 technical rules, C2–C5</a> · <a href="https://www.mercedesamgf1.com/car/2026">Mercedes W17</a></p></section>'''
 
 

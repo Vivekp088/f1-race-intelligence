@@ -411,3 +411,13 @@ Selected entries, aggregated results and win rates by Race Intelligence.
 The Wikimedia Commons previews retain their individual licenses. See the
 full file, author and license list in credits.html#photos and the repository
 inventory at https://github.com/Vivekp088/f1-race-intelligence/blob/main/data/car-photos.json
+
+Bahrain 2025 tire comparison
+Attribution: TracingInsights-Archive/2025, Bahrain Grand Prix, Race
+https://github.com/TracingInsights-Archive/2025/tree/f7a5324cae589ecdbfbf15a114b784dec180b1f6/Bahrain%20Grand%20Prix/Race
+Apache License 2.0 (see tracing-LICENSE.txt)
+Changes: selected fields from per-driver laptimes.json, encoded reliability,
+pit and race status flags, and joined the extract to OpenF1 session 10014.
+Car interiors, learning diagrams and the annotation layer are independent
+illustrations. The exterior and photo credits above and in the image archive
+continue to apply.

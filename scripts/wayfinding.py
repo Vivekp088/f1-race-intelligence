@@ -33,13 +33,17 @@ SECTIONS = {
     ],
     "Car Engineering": [
         ("3D car atlas", "car/"),
+        ("Anatomy tour", "car/?car=amr23&amp;view=anatomy#benchCar"),
         ("Cars through the years", "car/history/"),
         ("Component guide", "car/#components"),
+        ("Research &amp; development", "learn/research/"),
         ("Tires · C1 to C5", "car/#compounds"),
         ("How the car works", "learn/car/"),
     ],
     "Learn": [
         ("F1 Explained", "learn/"),
+        ("Tire lab and history", "learn/tyres/"),
+        ("F1 facts", "learn/facts/"),
         ("First race", "learn/first-race/"),
         ("Undercut and overcut", "learn/strategy/"),
         ("Reading telemetry", "learn/telemetry/"),

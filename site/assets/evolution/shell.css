@@ -407,7 +407,7 @@ body:has(#broadcast) #broadcast a {
   color: #cbd1db;
 }
 /* Keep the masthead, navigation trail and content on the same page grid. */
-:root { --page-limit:1560px; --gutter:clamp(16px,3vw,64px); --rail:calc(100% - 2 * var(--gutter)) }
+:root { --page-limit:100%; --gutter:clamp(16px,3vw,64px); --rail:calc(100% - 2 * var(--gutter)) }
 #ri-top,.ri-tools,.ri-trail,
 .publication :is(.front,.nextRace,.paths,.chapterBand,.rest,.endnote,.reading,.vehicle,.revisit),
 .publication #season > .shell,.publication .reader.paired {
@@ -479,16 +479,14 @@ body:has(#broadcast) main :is(button.red,button[aria-pressed="true"]) {color:var
   --ui-accent:var(--action); --ui-accent-strong:var(--action);
   --ui-primary-text:var(--on-action); --accent:var(--action)
 }
-body:has(#tabs),body:has(#broadcast) {--page-limit:1880px;color:var(--ink)}
-body:has(.vehicle) {--page-limit:1320px}
-body:has(.reader.paired) {--page-limit:1456px}
+body:has(#tabs),body:has(#broadcast) {color:var(--ink)}
 .publication .endnote,body:has(#tabs) main footer,body:has(#broadcast) main footer {
   text-align:center;justify-content:center;line-height:1.6;padding:24px 0 36px
 }
 .publication .endnote p {flex:1 0 100%;margin:8px auto 0}
 .publication .endnote a {display:inline-flex;align-items:center;min-height:44px}
 .publication .endnote {gap:4px 24px}
-.publication .vehicle #assembly > :is(#components,details,p:not(#eraFacts),#mclInfo),
+.publication .vehicle #assembly > :is(p:not(#eraFacts),#mclInfo,#amrInfo),
 .publication .vehicle :is(#compounds, .tyre-guide) {max-width:1000px;margin-inline:auto}
 #assembly #mclInfo p, #assembly details p, #compounds p, .vehicle .tyre-guide p {max-width:82ch}
 #assembly #garage, #assembly .vehicle-title, #assembly .poses, #assembly .system-pick {justify-content:center}
@@ -502,7 +500,7 @@ body:has(.reader.paired) {--page-limit:1456px}
 #assembly details summary {padding:12px 0;cursor:pointer;font-weight:700}
 #assembly #mclInfo {padding-top:20px}
 .publication :is(.reader,.reading) {padding-top:clamp(24px,3vw,52px)}
-.publication .reading:has(.academy) {max-width:1380px}
+.publication .reading .preview img {display:block;width:100%;height:auto;aspect-ratio:8/3;object-fit:cover}
 body:has(#tabs) main,body:has(#broadcast) main {max-width:var(--page-limit);box-sizing:border-box;padding-inline:0}
 body:has(#tabs) .bar,body:has(#broadcast) .title {margin:0 0 20px;gap:12px;align-items:end}
 body:has(#tabs) .bar h1 {margin-right:auto}

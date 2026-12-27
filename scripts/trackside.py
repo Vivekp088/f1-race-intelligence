@@ -55,7 +55,7 @@ def tyre_guide(out, root):
 <div class="stint-band" aria-hidden="true">{''.join(bars)}</div><ul>{''.join(captions)}</ul></div>""")
     return f"""<section class="tyre-guide">
 <h2>What can you see on the tire?</h2>
-<p>In dry weather the smooth rubber is called a slick. Look for the coloured ring on the side. When you see yellow, the driver is on that weekend’s medium tire.</p>
+<p>In dry weather the smooth rubber is called a slick. Look for the colored ring on the side. When you see yellow, the driver is on that weekend’s medium tire.</p>
 <div class="tread">{''.join(f'<div class="rubber-{kind}"><i aria-hidden="true"></i><b>{label}</b><small>{use}</small></div>' for kind, label, use in [
     ('SOFT','Soft','Red · dry'),('MEDIUM','Medium','Yellow · dry'),('HARD','Hard','White · dry'),
     ('INTERMEDIATE','Intermediate','Green · damp'),('WET','Full wet','Blue · standing water')])}</div>

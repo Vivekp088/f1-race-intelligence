@@ -314,6 +314,17 @@ const base = "http://127.0.0.1:8927/";
       if (width === 390) {
         await p.goto(base+"car/?car=amr23#assembly");
         await p.waitForSelector("#machine");
+        await p.selectOption("#carView", "anatomy");
+        await p.tap("#fullCar");
+        await p.waitForSelector("#displayCase[open]");
+        await p.keyboard.press("Escape");
+        await p.waitForSelector("#displayCase", { state: "hidden" });
+        for (let stop = 1; stop <= 11; stop++) {
+          assert.ok((await p.innerText("#tourTitle")).startsWith(stop + " / "));
+          await p.tap("#nextPart");
+        }
+        await p.tap("#homeCar");
+        assert.equal(await p.inputValue("#carView"), "showroom");
         assert.equal(await p.locator("#assemblyPiece option").count(),19);
         await p.selectOption("#assemblyPiece","Front wing");
         assert.equal(await p.inputValue("#pickPart"),"aero");

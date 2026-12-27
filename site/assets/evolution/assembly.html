@@ -5,12 +5,16 @@
 <div class="turntable"><img id="posterCar" width="1440" height="720" alt="Front three-quarter view of a papaya and black model of McLaren’s 2025 MCL39 with exposed slick tires, front and rear wings and a halo." src="../../assets/evolution/assembly.webp">
 <button id="bootCar" hidden type="button">Explore in 3D</button></div>
 <p id="carMessage" role="status"></p>
+<dialog id="displayCase" aria-label="Expanded car viewer"></dialog>
 <div id="benchCar" hidden>
-<label>View <select id="carView"><option value="showroom">Showroom</option><option value="exploded">Exploded assembly</option><option value="cutaway">Cutaway</option><option value="blueprint">Blueprint</option><option value="systems">System focus</option><option value="tunnel">Wind tunnel</option></select></label>
+<label>View <select id="carView"><option value="showroom">Showroom</option><option value="anatomy">Anatomy tour</option><option value="exploded">Exploded assembly</option><option value="cutaway">Cutaway</option><option value="blueprint">Blueprint</option><option value="systems">System focus</option><option value="tunnel">Wind tunnel</option></select></label>
 <div class="poses" role="group" aria-label="Camera">
-<button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Rear</button><button data-angle="top">Overhead</button><button id="homeCar">Reset</button>
+<button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Rear</button><button data-angle="top">Overhead</button><button id="homeCar">Reset</button><button id="fullCar" type="button">Expand</button>
 </div>
-<div class="car-frame"><canvas id="machine" tabindex="0" aria-label="Race car. Arrow keys orbit. Plus and minus zoom. Select a system below."></canvas><svg id="drawing" hidden aria-hidden="true"></svg></div>
+<div id="tourPanel" hidden>
+<div class="stepTools"><button id="backPart" aria-label="Previous system">←</button><strong id="tourTitle"></strong><button id="nextPart" aria-label="Next system">→</button></div>
+<p id="tourCopy" role="status"></p></div>
+<div class="car-frame"><canvas id="machine" tabindex="0" aria-label="Race car. Arrow keys orbit. Plus and minus zoom. Choose a component."></canvas><svg id="drawing" hidden aria-hidden="true"></svg></div>
 <p id="windNote" hidden>Illustrative air paths over a moving road. The cyan and amber lines distinguish layers of air, not measured speeds. <a href="../learn/engineer/#tunnel">How a wind tunnel works</a></p>
 <p id="dimension" hidden>Wheelbase limits · <a href="https://www.fia.com/system/files/documents/fia_2025_formula_1_technical_regulations_-_issue_02_-_2025-02-26.pdf#page=15">2025 §3.4.2</a> 3,600 mm · 2026 §C2.3.3 3,400 mm. Axle to axle, not overall length.</p><div class="poses">
 <label>Assembly <input type="range" id="spread" min="0" max="100" value="0"></label>
@@ -26,6 +30,7 @@
 <p class="model-source">Independent reconstruction with simplified paint. Internal parts and assembly paths are illustrative. Model by <a href="https://sketchfab.com/3d-models/f1-2025-mclaren-mcl39-c6194270002b401bb25be7e35ab56e34">shunqi</a>, adapted by LibreCorsa and Race Intelligence with steering wheel by DeX · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="../assets/evolution/LICENSES.txt">Changes and credits</a></p>
 <p>The 2026 rules cap wheelbase at 3,400 mm at legality setup. This model retains the earlier proportions. See <a href="https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_19_-_2026-06-25.pdf#page=12">FIA C2.3.3</a> and <a href="../power/">changes to the power unit</a>.</p>
 </div><h2 id="components">Car anatomy</h2>
+<div class="guide-grid">
 <details id="aero"><summary>Aerodynamics</summary><p>The front wing directs air around the front wheels and towards the floor. Under the car, shaped tunnels accelerate flow. The diffuser lets it expand again. The rear wing adds rear load, but more wing can cost straight-line speed. Ride height affects the floor, so an aggressive setup can lose grip over bumps. See Article 3.</p></details>
 <details id="engine"><summary>Power unit</summary><p>The turbocharged V6 behind the driver turns the crankshaft. Exhaust gas drives a turbine connected to a compressor. Packing this assembly tightly helps the body taper towards the rear, but makes heat harder to remove. Trackside speed alone cannot identify engine output. See Article 5.</p></details>
 <details id="arms"><summary>Suspension and steering</summary><p>Upper and lower wishbones locate each upright. A separate link turns the front wheel. Spring and damper motion controls ride height as load builds. A stiff platform can help the floor work consistently while making a kerb harder to ride. See Article 10.</p></details>
@@ -37,12 +42,13 @@
 <details id="cooling"><summary>Cooling</summary><p>Radiator cores in the sidepods transfer heat into passing air. Opening the outlets can help in traffic, but changes the wake. Teams choose a cooling package for expected temperatures and time spent following rivals. See Articles 3 and 7.</p></details>
 <details id="drive"><summary>Transmission</summary><p>The gearbox sits behind the engine. Gear pairs trade rotational speed for torque, and the differential allows the rear wheels to turn at different speeds in corners. Short gearing helps acceleration but reaches the engine speed limit sooner. See Article 9.</p></details>
 <details id="safety"><summary>Safety structures</summary><p>The halo transfers impact loads through mounting points into the survival cell. The front crash structure absorbs energy by deforming. These parts constrain cockpit access, visibility and packaging. The illustration cannot predict crash behaviour. See Articles 12 and 13.</p></details>
+</div>
 <p><a href="https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf">FIA technical regulations · 2025 issue 3</a> · <a href="../telemetry/">Read the traces</a></p>
 </section>
 
 <section id="compounds">
 <h2>What does C3 mean?</h2>
-<p>The number identifies the dry compound. The colour tells you its role that weekend. In 2026 the range runs from C1, the hardest, to C5, the softest. Follow C3 across the first three Grands Prix.</p>
+<p>The number identifies the dry compound. The color tells you its role that weekend. In 2026 the range runs from C1, the hardest, to C5, the softest. Follow C3 across the first three Grands Prix.</p>
 <div class="tyre-choices" role="group" aria-label="2026 tire nominations" hidden>
 <button data-start="3" aria-pressed="true">Melbourne</button>
 <button data-start="2" aria-pressed="false">Shanghai</button>

@@ -65,6 +65,9 @@
     ["learn/strategy/#simulation","Pit window simulation"],
     ["car/history/","Car history • 1950 to 2026"],
     ["car/?car=amr23#assembly","Aston Martin AMR23 anatomy"],
+    ["learn/tyres/#stint-lab","Bahrain tire age and pit comparison"],
+    ["learn/research/#rules","R&D • FIA regulation changes, car development"],
+    ["learn/facts/","F1 fun facts and history"],
     ["car/#components","Car anatomy and components"]
   ]) pages.set(new URL(path,base).href,name);
   let loaded = false;

@@ -120,10 +120,35 @@ const course = require("../site/learn/course.json");
       assert.match(await page.innerText(".tyre-guide"), /32 laps/);
       await page.click(".tyre-guide summary");
       await fit("dimensions");
+      if (width === 390 || width === 1440) {
+        assert.match(await page.innerText("#lap-text"), /0.378/);
+        await page.press("#run-lap", "Home");
+        assert.match(await page.innerText("#lap-text"), /differ/);
+        await page.selectOption("#second-run", "SAI");
+        await page.press("#run-lap", "End");
+        assert.ok(await page.isHidden("#run-replay"));
+        await page.goto(base + "learn/research/");
+        await page.getByRole("button", { name: "Engines", exact: true }).click();
+        assert.ok(await page.locator('[data-kind="Engines"]:visible').count());
+        assert.equal(await page.locator('[data-kind]:visible:not([data-kind="Engines"])').count(), 0);
+        await page.press("#drag-trade", "End");
+        assert.match(await page.innerText("#trade-answer"), /slower/);
+        await fit("research");
+        await page.goto(base + "learn/facts/");
+        assert.equal(await page.locator(".engineering-grid article").count(), 8);
+        await fit("facts");
+      }
+      if (width === 1440) {
+        await page.setViewportSize({width: 2048, height: 1070});
+        await page.goto(base + "learn/history/");
+        assert.ok(await page.locator(".reader.paired").evaluate(e => e.clientWidth >= innerWidth * 0.9));
+        await fit("wide article");
+        await page.setViewportSize({width, height: 900});
+      }
       await page.goto(base + "learn/");
       await page.waitForSelector(".catalogue a");
       await fit("learn");
-      assert.equal(await page.locator(".catalogue a").count(), 13);
+      assert.equal(await page.locator(".catalogue a").count(), 15);
       await page.fill("#find", "undercut");
       assert.ok((await page.locator(".catalogue a:visible").count()) >= 1);
       await page.goto(base + "?city=chicago&round=3#world-times");
