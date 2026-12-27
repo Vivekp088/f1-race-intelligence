@@ -27,12 +27,13 @@
 .balance small {color:var(--dim)}
 .balance output {font:500 clamp(16px,1.25vw,24px) Plex,monospace;margin:8px 0 12px;color:var(--telemetry)}
 .balance input[type=range],.scrub input[type=range] {padding:0;margin:0;width:100%;height:44px;accent-color:var(--action);cursor:pointer;background:transparent;border:none;box-shadow:none}
-#filter-rules,.scrub {display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+#filter-rules {display:flex;flex-wrap:wrap;gap:12px}
+.scrub {display:grid;grid-template-columns:repeat(2,minmax(100px,10%)) minmax(0,1fr);align-items:end;gap:16px}
 #filter-rules button,.scrub select {min-height:44px;font:650 16px Manrope,sans-serif;border:1px solid var(--edge);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
 #filter-rules button[aria-pressed=true] {background:var(--action);color:var(--on-action);border-color:transparent}
 .scrub label {min-width:0;display:grid;gap:5px;font-size:15px}
-.scrub select {min-width:94px}
-.scrub label:last-child {display:block;flex:1 1 220px}
+.scrub select {width:100%;min-width:0}
+.scrub label:last-child {display:block}
 .scrub input {display:block}
 #lap-cards {margin:20px 0;align-items:stretch}
 .run-card {padding:16px;background:var(--paper);border-radius:12px}
@@ -43,7 +44,15 @@
 .run-card dd {font:500 clamp(16px,1.12vw,24px) Plex,monospace}
 .run-card small {display:block;color:var(--warning);font-weight:700;margin-top:12px}
 .run-strip {display:flex;background:#222a35;margin:18px 0;position:relative;border-radius:4px}
-.run-strip span {color:#fff;text-align:center;flex:0 0 0;min-width:0;font:500 clamp(12px,1vw,18px)/2.2 Plex,monospace;border-bottom:4px solid var(--compound,#7990a9);box-shadow:inset -1px 0 #0b0d10}
+.run-strip span {container-type:inline-size;white-space:nowrap;overflow:hidden;color:#fff;text-align:center;flex:0 0 0;min-width:0;font:500 clamp(12px,1vw,18px)/2.2 Plex,monospace;border-bottom:4px solid var(--compound,#7990a9);box-shadow:inset -1px 0 #0b0d10}
+.run-strip b {font-weight:inherit}
+@container (width < 32px) {
+ .run-strip b {clip-path:inset(50%);position:absolute}
+}
+@container (width < 13px) {
+ .run-strip i {visibility:hidden}
+}
+.run-strip i {font-style:normal}
 .run-strip:after {content:"";position:absolute;inset:-6px auto -6px var(--cursor);width:2px;background:#56d7ff;box-shadow:0 0 0 1px #172438}
 #lap-text {max-width:none}
 @media(min-width:1650px) {
@@ -56,7 +65,9 @@
  .run-card {padding:12px}
  .run-card dl {grid-template-columns:repeat(2,minmax(0,1fr))}
  #filter-rules {gap:6px}
- .scrub label:not(:last-child) {flex:1}
+ .scrub {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scrub label:last-child {grid-column:1/-1}
+ .scrub select {padding-inline:10px}
 }
 
 /* Let the camera use the viewport, with controls alongside it on wide screens. */

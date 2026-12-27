@@ -43,7 +43,10 @@
         strip.append(set);
       }
       set.style.flexGrow = i - from + 1;
-      set.textContent = compound[0] + " " + (i - from + 1);
+      set.replaceChildren(
+        node("i", compound[0]),
+        node("b", " " + (i - from + 1)),
+      );
       set.title = compound + " · laps " + (from + 1) + "–" + (i + 1);
     }
     if (car.laps.length < 57) {
@@ -51,6 +54,14 @@
       absent.style.flexGrow = 57 - car.laps.length;
       strip.append(absent);
     }
+    strip.setAttribute("role", "img");
+    strip.setAttribute(
+      "aria-label",
+      Array.from(
+        strip.children,
+        (bar) => bar.title || "No further complete laps",
+      ).join(". "),
+    );
     el.append(strip);
     if (!row) {
       el.append(node("p", "No complete lap for this driver."));

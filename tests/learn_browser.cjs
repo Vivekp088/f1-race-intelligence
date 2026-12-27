@@ -120,6 +120,13 @@ const course = require("../site/learn/course.json");
       assert.match(await page.innerText(".tyre-guide"), /32 laps/);
       await page.click(".tyre-guide summary");
       await fit("dimensions");
+      // Controls can overlap while the page itself still fits the viewport.
+      assert.ok(await page.locator(".scrub").evaluate(group => {
+        const [first, second, slider] = Array.from(group.querySelectorAll("select,input"),
+          el => el.getBoundingClientRect());
+        return first.width > 80 && first.right <= second.left &&
+          (second.right <= slider.left || second.bottom <= slider.top);
+      }), "Separate driver and lap controls at " + width);
       if (width === 390 || width === 1440) {
         assert.match(await page.innerText("#lap-text"), /0.378/);
         await page.press("#run-lap", "Home");
