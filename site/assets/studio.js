@@ -487,7 +487,7 @@
         [0, "Off"],
       ]) +
       button("corners", "Turns") +
-      "</div><div class=rail id=highlights></div></div><div class=box><div class=call>Timing tower · select a driver</div><h2 id=leader>Starting grid</h2><small>Interval at last common line · Grid Δ · Tyre · Stops</small><div class=tower id=tower></div><p id=readout></p></div></div><p class=muted>" +
+      "</div><div class=rail id=highlights></div></div><div class=box><div class=call>Timing tower · select a driver</div><h2 id=leader>Starting grid</h2><small>Interval at last common line · Grid Δ · Tire · Stops</small><div class=tower id=tower></div><p id=readout></p></div></div><p class=muted>" +
       m.cars.length +
       " timed cars · Positions modeled between recorded crossings on a " +
       layout.year +
@@ -835,7 +835,7 @@
         ["tyre", "Compound"],
       ]) +
       button("csv", "CSV ↓") +
-      "</div><p class=muted>Green to red compares faster to slower within each column. With 10 or more observations the extremes share the next shade. A dash means missing timing. Bottom lines show tyres. P marks a pit lap, ⚑ a recorded flag. Pick a cell to join the race.</p><div id=grid class=scroll></div></div>";
+      "</div><p class=muted>Green to red compares faster to slower within each column. With 10 or more observations the extremes share the next shade. A dash means missing timing. Bottom lines show tires. P marks a pit lap, ⚑ a recorded flag. Pick a cell to join the race.</p><div id=grid class=scroll></div></div>";
     const cols = Array.from({ length: race.laps }, (_, i) => i + 1);
     const all = model.cars.map((c) =>
       cols.map((n) => {
@@ -959,7 +959,7 @@
       download(
         "laps-" + race.id + ".csv",
         [
-          "Driver,Lap,Time,S1,S2,S3,Crossing order,Tyre,Pit lap,Flags",
+          "Driver,Lap,Time,S1,S2,S3,Crossing order,Tire,Pit lap,Flags",
           ...all.flatMap((row, i) =>
             row.flatMap((x) =>
               x
@@ -1306,7 +1306,7 @@
         : shown(race) + " · Lap times";
       const notes = season
         ? "Each point is a Grand Prix finish. P1 is at the top. Sprints are excluded. The head-to-head and median use numeric finishes only. Retirements and other statuses appear in the table."
-        : "Lap times exclude pit entry, pit exit and laps of five minutes or more. Spread is the median absolute deviation from each driver’s median. The head-to-head counts faster laps at matching lap numbers. Tyres, traffic, flags and car setup affect the comparison." +
+        : "Lap times exclude pit entry, pit exit and laps of five minutes or more. Spread is the median absolute deviation from each driver’s median. The head-to-head counts faster laps at matching lap numbers. Tires, traffic, flags and car setup affect the comparison." +
           (race.id === 11436 ? " Brake on is the share of saved lap 24 samples with braking active. A dash means no samples." : "");
       profiles.innerHTML = '<h2>' + esc(title) + '</h2><div class="pair">' +
         pair.map(p => '<section><h3>' + esc(driver(p.code)) + '</h3><small>' +
@@ -1612,6 +1612,11 @@
       tick,
       draw;
     const dial=RaceInstrument(canvas,proj);
+    const bar=out.querySelector(".tourbar");
+    bar.setAttribute("role","group");
+    bar.setAttribute("aria-label","Tour controls");
+    dial.controls.append(bar);
+    dial.controls.after($("miles"));
     let free=false, progress=0, pointer, dragged=false;
     function orbit(origin,dx,dy){
       pause();follow=false;cancelAnimationFrame(raf);
@@ -1624,7 +1629,7 @@
     function reset(){pause();proj.scale(392);visit(n)}
     dial.wire((dx,dy)=>orbit(center,dx,dy),magnify,reset,()=>draw(progress));
     for(const [name,handler] of [["Zoom out",()=>magnify(-1)],["Recenter",reset],["Zoom in",()=>magnify(1)]]){
-      const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=handler;b.style.minHeight="44px";dial.controls.append(b)
+      const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=handler;b.style.minHeight="44px";dial.controls.insertBefore(b,bar)
     }
     canvas.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0)return;
@@ -2075,14 +2080,14 @@
           roads.push(...xyz(ring[j - 1], -5), ...xyz(ring[j], -5));
         continue;
       }
-      const ink = new T.Color(["", "#eeeeea", "#5297ba", "#83ae82"][type]);
+      const ink = new T.Color(["", "#eceff3", "#74acc0", "#96b6a5"][type]);
       for (const f of T.ShapeUtils.triangulateShape(ring, []))
         tri(...f.map((j) => xyz(ring[j])), ink);
       if (type === 1)
         ring.forEach((a, j) => {
           const b = ring[(j + 1) % ring.length],
             shade = new T.Color(
-              Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? 0x9ca6ac : 0x717880,
+              Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? 0xa8b5c1 : 0x748597,
             );
           tri(xyz(a), xyz(b), xyz(a, -8), shade);
           tri(xyz(b, -8), xyz(a, -8), xyz(b), shade);
@@ -2106,9 +2111,9 @@
     lines.setAttribute("position", new T.Float32BufferAttribute(roads, 3));
     const streets = add(new T.LineSegments(lines, new T.LineBasicMaterial()));
     return (night) => {
-      bed.material.color.set(night ? 0x0c1220 : 0xc4c6b1);
+      bed.material.color.set(night ? 0x0c1220 : 0xd5dcdf);
       blocks.material.color.set(night ? 0x475274 : 0xffffff);
-      streets.material.color.set(night ? 0xae8151 : 0x8c8e8b);
+      streets.material.color.set(night ? 0xae8151 : 0xa8b3bd);
     };
   }
   function racer(T, add, mat) {
@@ -2200,6 +2205,7 @@
         ci,
       ) +
       select("camera", "Camera", [
+        ["stationary", "Stationary"],
         ["orbit", "Orbit"],
         ["fly", "Flyover"],
         ["on", "Onboard"],
@@ -2320,13 +2326,14 @@
           rec.is_pit_out_lap
         )
           throw Error();
+        const tire = RaceInstruments.tireAt(data.stints, num, lap);
         worker = new Worker("telemetry.js");
         worker.onerror = failed;
         worker.onmessage = ({ data }) => {
           if (id !== request || data.progress) return;
           try {
             const trace = fromCar(data.result[0].samples, splits, r.year);
-            custom = { trace, driver: code, year: r.year, lap, splits };
+            custom = { trace, driver: code, year: r.year, lap, splits, tire };
             cancel();
             $("travel").value = 0;
             $("readout").textContent = "";
@@ -2376,10 +2383,13 @@
       $("rate").disabled = $("camera").value === "2d";
       if ($("camera").value === "2d") return;
       try {
-        const [T, series, area] = await Promise.all([
+        // The venue reference can be from a different year than the archive selector.
+        const source = !custom && Archive.races.find(r => pos(r) === i && r.year === l.year);
+        const [T, series, area, archive] = await Promise.all([
           import("./three.module.min.js"),
           unpack("laps3d"),
           unpack("scenery-" + Math.floor(i / 4)).catch(() => null),
+          source ? Archive.snapshot(source).catch(() => null) : null,
         ]);
         if (gen !== generation || token !== serial) return;
         const renderer = new T.WebGLRenderer({ antialias: true }),
@@ -2465,10 +2475,10 @@
           const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
           add(new T.Mesh(g,new T.MeshBasicMaterial({color,side:T.DoubleSide})));
         }
-        road(curve,Math.max(8,12*scale),0x41414c);
+        road(curve,Math.max(8,12*scale),0x253544);
         for(const sign of [-1,1]){
           const edge=line.map((v,j)=>{const t=curve.getTangent(j/240);return v.clone().addScaledVector(new T.Vector3(-t.z,0,t.x).normalize(),sign*(Math.max(8,12*scale)/2+2)).add(new T.Vector3(0,6,0));});
-          tube(new T.CatmullRomCurve3(edge,true),0.6,0xa0a3aa);
+          tube(new T.CatmullRomCurve3(edge,true),0.6,0xf1f5fa);
         }
         const colors = ["#ff3e32", "#fff", "#ffc043"],
           mode = $("layer").value;
@@ -2520,17 +2530,24 @@
             door.position.copy(garage.position).addScaledVector(s,4.1);door.rotation.y=garage.rotation.y;
           }
         }
+        const overview = ["stationary", "orbit"].includes($("camera").value);
+        const badges = [];
         function badge(text, v, c) {
-          if (!["orbit", "above"].includes($("camera").value)) return;
+          if (!["stationary", "orbit", "above"].includes($("camera").value)) return;
 
           const img = document.createElement("canvas");
           img.width = 192;
           img.height = 96;
           const ctx = img.getContext("2d");
-          ctx.fillStyle = "#101015";
-          ctx.fillRect(0, 0, 192, 96);
+          ctx.fillStyle = "#0b1425ec";
+          ctx.strokeStyle = "#d6e3ee88";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(3, 3, 186, 90, 34);
+          ctx.stroke();
+          ctx.fill();
           ctx.fillStyle = c;
-          ctx.font = "bold 62px sans-serif";
+          ctx.font = "600 60px system-ui";
           ctx.textAlign = "center";
           ctx.fillText(text, 96, 71, 180);
           const s = add(
@@ -2538,10 +2555,11 @@
               new T.SpriteMaterial({ map: new T.CanvasTexture(img) }),
             ),
           );
-          const size = $("camera").value === "orbit" ? 1 : 0.56;
-          s.scale.set((text.length > 2 ? 56 : 33) * size, 18 * size, 1);
+          const size = overview ? 1 : 0.56;
+          s.scale.set((text.length > 2 ? 60 : 35) * size, 20 * size, 1);
           s.position.copy(v);
           s.position.y += 26;
+          badges.push({ sprite: s, text });
         }
         l.turns.forEach(([n, x, y]) => badge(String(n), nearest(x, y), "#fff"));
         if(pit.length){badge("IN", pit[0], "#64ffef");badge("OUT", pit.at(-1), "#64ffef");}
@@ -2591,8 +2609,45 @@
           lamp.position.y += 14;
           lamps.push(lamp);
         }
+        const target = new T.Box3().setFromPoints(line).getCenter(new T.Vector3());
+        const slope = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+        let lastPose;
+        function setOverview() {
+          const pose = [angle, tilt, radius, camera.aspect, canvas.clientHeight].join(",");
+          if (pose === lastPose) return;
+          lastPose = pose;
+          // Fit the circuit to both perspective frustum axes, including near corners.
+          const back = new T.Vector3(Math.cos(tilt)*Math.sin(angle), Math.sin(tilt), Math.cos(tilt)*Math.cos(angle));
+          const right = new T.Vector3(Math.cos(angle), 0, -Math.sin(angle));
+          const up = back.clone().cross(right);
+          let distance = 0;
+          for (const point of line) {
+            const delta = point.clone().sub(target);
+            const edge = Math.max(Math.abs(delta.dot(right)) / camera.aspect, Math.abs(delta.dot(up)));
+            distance = Math.max(distance, delta.dot(back) + edge * 1.18 / slope);
+          }
+          camera.position.copy(target).addScaledVector(back, Math.min(3700, distance * radius / 830));
+          camera.lookAt(target);
+          camera.updateMatrixWorld();
+          // Keep the start line legible. Hide lower priority tags that would overlap
+          // at this zoom. The 2D guide retains all turn numbers.
+          const areas = [];
+          const h = canvas.clientHeight, w = canvas.clientWidth;
+          for (let i = badges.length - 1; i >= 0; i--) {
+            const {sprite,text} = badges[i];
+            const point = sprite.position.clone().project(camera);
+            const x = (point.x + 1) * w / 2, y = (1 - point.y) * h / 2;
+            const height = w < 550 ? 17 : 21, width = text.length > 2 ? height*2.5 : height*1.6;
+            const depth = camera.position.clone().sub(sprite.position).dot(back);
+            const perPixel = 2 * slope * depth / h;
+            sprite.scale.set(perPixel * width, perPixel * height, 1);
+            sprite.visible = depth > 0 && x >= width/2 && x < w-width/2 && y >= height/2 && y < h-height/2 &&
+              !areas.some(a => Math.abs(x-a.x) < (width + a.width)/2 + 3 && Math.abs(y-a.y) < height + 3);
+            if (sprite.visible) areas.push({x,y,width});
+          }
+        }
         let raf,
-          angle = 0.6,
+          angle = $("camera").value === "stationary" ? 0.12 : 0.6,
           tilt = 0.87,
           radius = 830,
           drag,
@@ -2606,7 +2661,7 @@
           lightScene(night);
           scene.fog = new T.Fog(
             scene.background,
-            $("camera").value === "orbit" ? 2600 : 450,
+            overview ? 2600 : 450,
             4100,
           );
         };
@@ -2661,14 +2716,17 @@
           controls();
         });
         caption.innerHTML =
-          "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
+          "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. Stint lap counts laps on this run. On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
           l.year +
           " reference line. Road width, barriers and spectator locations are modeled estimates. " +
           (area
             ? 'Map data <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
             : "Surroundings unavailable.") +
           ' · <a href="assets/scenery-license.txt">Sources</a></small>';
+        const samples = trace.map(row => ({ t: row[0] / 1000, speed: row[1] }));
+        const number = source && source.drivers.find(([code]) => code === meta.driver)?.[1];
         const updateDash = RaceInstruments.create($("lapInstruments"), {
+          tire: custom ? meta.tire : RaceInstruments.tireAt(archive?.stints, number, meta.lap),
           driver: driver(meta.driver) + " · " + meta.year + " L" + meta.lap,
           year: meta.year, splits, rpm: !!custom,
         });
@@ -2688,7 +2746,7 @@
           prev = now;
           if (playing && !document.hidden) {
             p = (p + (dt * +$("rate").value) / duration) % 1;
-            angle += dt * 0.11;
+            if ($("camera").value === "orbit") angle += dt * 0.11;
             $("travel").value = Math.round(p * 1000);
           }
           const frame = [
@@ -2731,18 +2789,12 @@
           front.y += 7.3;
           marker.lookAt(front);
           marker.visible = cam !== "on";
-          halo.visible = cam === "orbit" || cam === "above";
+          halo.visible = overview || cam === "above";
           halo.position.copy(marker.position);
           halo.position.y += 2;
           marker.scale.setScalar(halo.visible ? 1.8 : 1);
-          if (cam === "orbit") {
-            const r = radius / Math.min(1, camera.aspect / 1.12);
-            camera.position.set(
-              r * Math.cos(tilt) * Math.sin(angle),
-              r * Math.sin(tilt),
-              r * Math.cos(tilt) * Math.cos(angle),
-            );
-            camera.lookAt(0, 12, 0);
+          if (overview) {
+            setOverview();
           } else if (cam === "above") {
             camera.position.copy(v);
             camera.position.y += 320;
@@ -2780,7 +2832,8 @@
             const reading = custom ? row[6] : {
               speed:row[1], brake:row[2], throttle:row[3], n_gear:row[4],
             };
-            updateDash(ms < row[0] || ms - row[0] > 1000 ? null : reading, sector);
+            updateDash(ms < row[0] || ms - row[0] > 1000 ? null : reading, sector,
+              undefined, RaceInstruments.longitudinalG(samples, row === b ? hi : lo));
             $("timer3").textContent = (t > 0 ? fmt(t) : "0:00.000") + " / " + fmt(duration);
           }
           if (["fly","chase","on"].includes(cam) && !reduced && playing) {

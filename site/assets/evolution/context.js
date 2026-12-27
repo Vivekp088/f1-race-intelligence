@@ -48,7 +48,7 @@
   if (guided) note.id = "watchNote";
   note.textContent = guided
     ? "Choose Play to follow the race. Use the lap picker to move between chapters."
-    : "Gap is time behind the leader. Interval is time to the car ahead. A stint is a run on one set of tyres.";
+    : "Gap is time behind the leader. Interval is time to the car ahead. A stint is a run on one set of tires.";
   const link = document.createElement("a");
   link.href = new URL(guided ? "watch-along/" : "glossary/", lab);
   link.textContent = guided ? "Back to Watch along" : "Open glossary";

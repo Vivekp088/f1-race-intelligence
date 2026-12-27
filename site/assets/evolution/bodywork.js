@@ -146,7 +146,7 @@ export function annotate(svg, parts, camera, selected) {
     if (x > 0 && x < w && y > 0 && y < h) points.set(k, { x, y, k });
   }
   const names = {
-    rubber: "Tyre",
+    rubber: "Tire",
     arms: "Arms",
     brakes: "Brake",
     safety: "Halo",

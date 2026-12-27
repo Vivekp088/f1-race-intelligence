@@ -12,8 +12,8 @@
       prev.disabled = i === 0;
       next.disabled = i === times[0].length-1;
       demo.querySelectorAll(".pair-clock").forEach((row,k) => {
-        const [ms,tyre] = lap[k];
-        row.querySelector("span").textContent = tyre[0]+tyre.slice(1).toLowerCase();
+        const [ms,tire] = lap[k];
+        row.querySelector("span").textContent = tire[0]+tire.slice(1).toLowerCase();
         const clock = row.querySelector("strong");
         clock.textContent = Math.floor(ms/60000)+":"+((ms%60000)/1000).toFixed(3).padStart(6,"0");
         clock.classList.add("flash");
@@ -55,7 +55,7 @@
   if (search) {
     const articles = [...document.querySelectorAll(".catalogue a[data-find]")];
     search.oninput = () => {
-      const words = search.value.trim().toLowerCase().split(/\s+/);
+      const words = search.value.trim().toLowerCase().replace(/\btyre/g, "tire").split(/\s+/);
       let found = 0;
       for (const item of articles) {
         item.hidden = !words.every((w) => item.dataset.find.includes(w));
@@ -65,7 +65,7 @@
         group.hidden = !group.querySelector("a:not([hidden])");
       by("matches").textContent = found
         ? found + " matches"
-        : "No matches. Try tyre, engine or gap.";
+        : "No matches. Try tire, engine or gap.";
     };
   }
   if (by("assembly") && !by("bootCar")) {
@@ -97,7 +97,7 @@
         item.replaceChildren("C" + (i + 1), detail);
       });
       by("nomination").textContent = selected.textContent + " 2026 · C3 was the " +
-        roles[3 - start].toLowerCase() + " tyre. The three compounds were C" + start +
+        roles[3 - start].toLowerCase() + " tire. The three compounds were C" + start +
         ", C" + (start + 1) + " and C" + (start + 2) + ".";
     }
     for (const button of buttons) button.onclick = () => nominate(button);

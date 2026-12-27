@@ -148,7 +148,7 @@ def build(out, data):
     paths = [
         ("Learn", "Understand Formula 1", "learn/", "learn"),
         ("Explore", "Tour the circuits", "explore.html", "world-tour"),
-        ("Race Studio", "Compare laps, tyres and strategy", "studio.html", "telemetry"),
+        ("Race Studio", "Compare laps, tires and strategy", "studio.html", "telemetry"),
     ]
     discovery = "".join(
         f'<a href="{target}"><img src="assets/evolution/{icon}.svg" alt="" width="48" height="48"><span><b>{label}</b>{text}</span></a>'
@@ -316,7 +316,7 @@ def library(out, articles, topics, terms, sources, publish):
             content += '<p id="assembly"><a class="go" href="../../car/">Open the 3D car atlas →</a></p>'
 
         if slug == "tyres":
-            content += '<p><a href="../../car/#compounds">Try the C1–C5 tyre selector</a></p>' + tyre_guide(out, "../../")
+            content += '<p><a href="../../car/#compounds">Try the C1–C5 tire selector</a></p>' + tyre_guide(out, "../../")
         for index, (heading, *paras) in enumerate(a["sections"]):
             if slug == "first-race" and index == 1:
                 content += lap_demo(out)
@@ -330,7 +330,7 @@ def library(out, articles, topics, terms, sources, publish):
         content = content.replace('class="reader paired"', f'class="reader paired" data-topic="{esc(slug)}"')
         content = content.replace('<div class="story">', plate + '<div class="story">', 1)
         if slug == "strategy":
-            content += '<p><a href="../../car/#compounds">Compare C1–C5 tyre nominations</a></p>'
+            content += '<p><a href="../../car/#compounds">Compare C1–C5 tire nominations</a></p>'
 
         mode = "&amp;mode=ghost&amp;to=" + str(end) if end != start else ""
         url = f"../../replay.html?session={race}&amp;drivers={drivers}&amp;lap={start}" + mode
@@ -402,12 +402,12 @@ def library(out, articles, topics, terms, sources, publish):
         )
     head = """<section class="reading primer">
 <div class="pit-intro"><div><h1>F1 Explained</h1>
-<p class="lead">Pick one driver. Follow their lap times, watch their tyres and see why a pit stop can win a race.</p>
+<p class="lead">Pick one driver. Follow their lap times, watch their tires and see why a pit stop can win a race.</p>
 <a class="go" href="first-race/">Watch your first race</a></div>
 <a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Papaya and black McLaren racing car">
 <span>Explore five generations of F1 cars →</span></a></div>
 <nav class="lab-links" aria-label="Engineering features"><a href="history/#eras">Winning cars</a><a href="engineer/#tunnel">Wind tunnel</a><a href="telemetry/#data-link">Car to pit wall</a><a href="strategy/#simulation">Strategy simulator</a></nav>
-<div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tyres, brakes or pit stops"></label>
+<div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tires, brakes or pit stops"></label>
 <nav class="topicLinks" aria-label="Reference tools"><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
 </div><span id="matches" role="status"></span>"""
     entries = "".join(

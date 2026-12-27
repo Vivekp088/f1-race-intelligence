@@ -23,7 +23,31 @@
     };
   }
 
-  function create(host, {driver, year, splits, rpm = true}) {
+  // Centered speed difference over the adjacent recorded samples. No lateral
+  // acceleration or accelerometer data is implied. Never cross a missing sample.
+  function longitudinalG(rows, index) {
+    const points = [rows[index - 1], rows[index], rows[index + 1]];
+    if (!points.every(p => p && Number.isFinite(p.t) && valid(p.speed, 450) !== null))
+      return null;
+    const [a, b, c] = points;
+    for (const dt of [b.t - a.t, c.t - b.t])
+      if (dt <= 0 || dt > 1) return null;
+    if (c.t - a.t < 0.15) return null;
+    return (c.speed - a.speed) / (3.6 * (c.t - a.t) * 9.80665);
+  }
+
+  function tireAt(stints, number, lap) {
+    if (number == null || !Number.isInteger(lap) || lap < 1) return null;
+    const matches = (stints || []).filter(s => s.driver_number === number &&
+      Number.isInteger(s.lap_start) && Number.isInteger(s.lap_end) &&
+      s.lap_start > 0 && s.lap_start <= lap && lap <= s.lap_end);
+    if (matches.length !== 1) return null;
+    const {compound, lap_start} = matches[0];
+    if (!["SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"].includes(compound)) return null;
+    return {compound, stintLap: lap - lap_start + 1};
+  }
+
+  function create(host, {driver, year, splits, rpm = true, tire = null}) {
     const card = document.createElement("section");
     card.className = "ri-dash";
     card.setAttribute("aria-label", driver + " telemetry");
@@ -37,6 +61,8 @@
       '<div class="ri-gear"><strong></strong><span>Gear</span></div>' +
       '<div class="ri-inputs"><div>Throttle <b></b></div><div class="ri-strip" aria-hidden="true"></div>' +
       '<div>Brake <b></b></div><div class="ri-stop" aria-hidden="true"></div></div></div>' +
+      '<div class="ri-motion"><div>Tire <b class="ri-tire"></b></div>' +
+      '<div>Longitudinal G · est. <b class="ri-force"></b></div></div>' +
       '<div class="ri-actuator"><span></span><b></b></div><div class="ri-sectors"></div>';
     const get = selector => card.querySelector(selector);
     get(".ri-dash-head b").textContent = driver;
@@ -45,6 +71,12 @@
     const speed = get(".ri-speed strong"), arc = get(".ri-needle"), gear = get(".ri-gear strong");
     const [throttle, brake] = card.querySelectorAll(".ri-inputs b");
     const gas = get(".ri-inputs .ri-strip"), stop = get(".ri-stop");
+    const tireLabel = get(".ri-tire"), gLabel = get(".ri-force");
+    if (tire) {
+      tireLabel.dataset.compound = tire.compound;
+      tireLabel.textContent = tire.compound[0] + tire.compound.slice(1).toLowerCase() +
+        " · stint lap " + tire.stintLap;
+    } else tireLabel.textContent = "Unavailable";
     const actuator = get(".ri-actuator b");
     get(".ri-actuator span").textContent = year < 2026 ? "DRS" : "Energy deployment";
     if (year >= 2026) actuator.textContent = "Not recorded";
@@ -60,13 +92,15 @@
     get(".ri-sectors").setAttribute("aria-label", "Recorded sector times in seconds");
     host.append(card);
     let previous, lastSector = -1;
-    return function update(sample, sector, state) {
+    return function update(sample, sector, state, g) {
       if (sector !== lastSector) {
         cells.forEach((el, i) => el.classList.toggle("ri-current", i === sector));
         lastSector = sector;
       }
       if (sample === previous && previous != null) return;
       previous = sample;
+      gLabel.textContent = sample && Number.isFinite(g)
+        ? (g >= 0.05 ? "+" : "") + (Math.abs(g) < 0.05 ? 0 : g).toFixed(1) + " g" : "—";
       const v = reading(sample, year);
       speed.textContent = v.speed == null ? (state === "Finish" ? "FIN" : "—") : Math.round(v.speed);
       arc.setAttribute("stroke-dasharray", (v.speed || 0) / 4.5 + " 100");
@@ -95,7 +129,7 @@
     if (key === "drs") return !v.drs || v.drs === "—" ? null : Number(v.drs === "Open");
     return v[key];
   }
-  const api = {create, reading, channelValue, drs};
+  const api = {longitudinalG, tireAt, create, reading, channelValue, drs};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.RaceInstruments = api;
 })(globalThis);

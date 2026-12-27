@@ -46,7 +46,7 @@ function restore(input, ids) {
 const terms = {
   Lap: ["One trip around the circuit.", "first-race"],
   Grid: ["Starting order after penalties.", "weekend"],
-  Stint: ["Consecutive laps on the same set of tyres.", "tyres"],
+  Stint: ["Consecutive laps on the same set of tires.", "tyres"],
   Gap: ["Time behind the leader at a timing point.", "timing"],
   Interval: ["Time to the car immediately ahead.", "timing"],
   Sector: ["One of three timed sections of a lap.", "track"],
@@ -62,7 +62,7 @@ const terms = {
     "Virtual safety car. Drivers slow to prescribed times without grouping behind a car.",
     "flags",
   ],
-  Degradation: ["Loss of tyre performance over a run.", "tyres"],
+  Degradation: ["Loss of tire performance over a run.", "tyres"],
   Undercut: ["Pit before a rival to gain time on fresher rubber.", "strategy"],
   Overcut: ["Stay out longer to gain time before stopping.", "strategy"],
 };
@@ -283,7 +283,7 @@ async function start() {
       div("eyebrow", icon("replay"), "2025 / GUIDED REPLAY"),
       el("h1", "Watch along"),
       p(
-        "Pick a pair. Pause at the first tyre change and predict who will gain time. Change speed or jump a lap to check your call.",
+        "Pick a pair. Pause at the first tire change and predict who will gain time. Change speed or jump a lap to check your call.",
       ),
       box,
     );
@@ -389,7 +389,7 @@ async function start() {
   }
   if (chapter === "car") {
     const parts = {
-      "Front wing": [38, 127, "Directs air and loads the front tyres."],
+      "Front wing": [38, 127, "Directs air and loads the front tires."],
       "Rear wing": [372, 49, "Adds rear grip but can increase drag."],
       Floor: [210, 137, "Accelerates air under the car."],
       Diffuser: [370, 125, "Expands the flow at the rear of the floor."],
@@ -399,7 +399,7 @@ async function start() {
         112,
         "Convert motion into heat and work alongside energy recovery.",
       ],
-      Tyres: [320, 93, "Transmit braking, cornering and driving forces."],
+      Tires: [320, 93, "Transmit braking, cornering and driving forces."],
       Halo: [170, 59, "Protects the driver from large objects."],
       Cockpit: [198, 85, "Protective space inside the survival cell."],
       "Steering wheel": [159, 83, "Steers and selects car settings."],
@@ -570,7 +570,7 @@ async function start() {
     box.append(
       b("Model · you trail by 1.5 s. Both stops cost the same."),
       field("Laps before your rival pits", wait),
-      field("Fresh tyre gain per lap (s)", gain),
+      field("Fresh tire gain per lap (s)", gain),
       field("Traffic loss (s)", traffic),
       out,
     );
@@ -822,7 +822,7 @@ async function start() {
               " · grid " +
               d[7] +
               " · " +
-              (stint?.compound || "Tyre unavailable") +
+              (stint?.compound || "Tire unavailable") +
               " · " +
               (laps.length
                 ? laps

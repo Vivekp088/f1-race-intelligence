@@ -37,7 +37,8 @@
   --ink: #f2f4f7;
   --dim: #b6b8c4;
   --edge: #484954;
-  --accent: #ff625d;
+  --action: #ff625d;
+  --accent: var(--action);
   --on-action: var(--carbon);
   --telemetry: #48bfe3;
   --strategy: #a78bfa;
@@ -55,7 +56,8 @@
   --ink: var(--carbon);
   --dim: #565967;
   --edge: #c9c9d3;
-  --accent: #c00000;
+  --action: #c00000;
+  --accent: var(--action);
   --on-action: var(--white);
   --telemetry: #006c79;
   --strategy: #5943a8;

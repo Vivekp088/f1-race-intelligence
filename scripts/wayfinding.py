@@ -34,7 +34,7 @@ SECTIONS = {
     "Car Engineering": [
         ("3D car atlas", "car/"),
         ("Component guide", "car/#components"),
-        ("Tyres · C1 to C5", "car/#compounds"),
+        ("Tires · C1 to C5", "car/#compounds"),
         ("How the car works", "learn/car/"),
     ],
     "Learn": [
@@ -132,7 +132,9 @@ def install(out):
             controls = ""
             if path == "studio.html":
                 controls = '<div class="ri-tools"><a href="replay.html" id="ghost">Telemetry</a><button id="command">Jump ⌘K</button></div>'
-            html = html[: old.start()] + bar + controls + html[old.end() :]
+                head, trail = bar.rsplit("</dialog>", 1)
+                bar = head + '</dialog><div class="studio-path">' + trail + controls + '</div>'
+            html = html[: old.start()] + bar + html[old.end() :]
         else:
             html = re.sub(r"(<body[^>]*>)", lambda m: m[1] + bar, html, count=1)
         page.write_text(html, encoding="utf-8")

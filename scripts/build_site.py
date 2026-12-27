@@ -177,7 +177,7 @@ def build() -> Path:
         '<div class="data-panel">'
         '<button id="load-details" class="button button-outline" type="button">Load race events and stints</button>'
         '<p id="details-status" class="chart-note" role="status">'
-        'Load optional data to see race control, pit stops and tyre stints.</p></div>',
+        'Load optional data to see race control, pit stops and tire stints.</p></div>',
     )
     demo_page.write_text(demo_html, encoding="utf-8")
 

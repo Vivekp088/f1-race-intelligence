@@ -248,7 +248,7 @@
     if (!lines.length) {
       make("text", {x:290,y:90,fill:"#aab9c9","text-anchor":"middle","font-size":13},
         "No comparable multi-lap stint data available");
-      chart.setAttribute("aria-label", "No multi-lap tyre stint data is available");
+      chart.setAttribute("aria-label", "No multi-lap tire stint data is available");
       return;
     }
     const all = lines.flatMap(s => s.rows);
@@ -308,7 +308,7 @@
     $("pace-note").textContent = cautionNote + "Clean laps: excludes published pit-out laps, laps >115% of that driver's median, " +
       "and explicitly lap-numbered flagged events. Still affected by traffic, fuel and other missing conditions.";
     $("tyre-note").textContent = "Estimated stint trend is a simple line fit to recorded clean laps (minimum five). " +
-      "Stint lap ≠ absolute tyre age. Fuel, track evolution and traffic are not corrected.";
+      "Stint lap ≠ absolute tire age. Fuel, track evolution and traffic are not corrected.";
     $("circuit-body").replaceChildren(
       dom("span", "Grand Prix: " + String(state.session.country_name || "Unknown")),
       dom("span", " · Circuit: " + String(state.session.circuit_short_name || "Not provided")),

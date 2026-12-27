@@ -377,7 +377,7 @@ body:has(#broadcast) {
   :is(.race-context, main footer, .title, #method)
   :is(a, em),
 :root[data-theme="light"] body:has(#broadcast) #more {
-  color: #b10700;
+  color: var(--action);
 }
 body:has(#tab-director) :is(#out, #tabs, #jump),
 body:has(#broadcast) :is(#broadcast, #intro) {
@@ -401,17 +401,17 @@ body:has(#broadcast) #broadcast :is(.panel, aside) {
   color: #f2f4f7;
 }
 body:has(#broadcast) #broadcast a {
-  color: #ff938b;
+  color: var(--accent);
 }
 :root[data-theme="light"] #broadcast #method {
   color: #cbd1db;
 }
 /* Keep the masthead, navigation trail and content on the same page grid. */
-:root { --gutter:clamp(16px,3vw,88px); --rail:calc(100% - 2 * var(--gutter)) }
+:root { --page-limit:1560px; --gutter:clamp(16px,3vw,64px); --rail:calc(100% - 2 * var(--gutter)) }
 #ri-top,.ri-tools,.ri-trail,
 .publication :is(.front,.nextRace,.paths,.chapterBand,.rest,.endnote,.reading,.vehicle,.revisit),
 .publication #season > .shell,.publication .reader.paired {
-  width:var(--rail); max-width:none; margin-inline:auto;
+  width:var(--rail); max-width:var(--page-limit); margin-inline:auto;
 }
 #ri-top { justify-content:space-between; min-width:0; }
 #ri-top .ri-actions { display:flex; gap:12px; align-items:center; flex:none }
@@ -445,7 +445,7 @@ body:has(#broadcast) #broadcast a {
   #ri-top #site-nav {width:100%;order:3}
 }
 /* Preserve editorial contrast when historical dashboards supply legacy tokens. */
-:root[data-theme="light"] #ri-top a[aria-current] {color:#ab1714}
+:root[data-theme="light"] #ri-top a[aria-current] {color:var(--action)}
 :root[data-theme="light"] body :is(#history-round-label,#history-comparison-context,.notice>span,label[for="recent-select"],.toggle-inline,.demo-footnote) {color:#434955}
 :root[data-theme="light"] body:has(#recent-select) code {background:#e6eaf0;color:#242a35;padding:2px 4px;border-radius:4px}
 
@@ -456,8 +456,8 @@ body:has(#broadcast) #broadcast a {
  #ri-top .ri-compact a {padding:8px;line-height:1.4}
  #ri-top .ri-group > a {padding-inline:8px}
 }
-body:has(#tabs),body:has(#broadcast) {--edge:#414752;--red:var(--accent); color:var(--ink);background:var(--paper);font-family:Manrope,system-ui}
-body:has(#tabs) main,body:has(#broadcast) main {width:calc(100% - clamp(32px,6vw,120px));margin-inline:auto;padding-top:20px}
+body:has(#tabs),body:has(#broadcast) {--edge:#414752;--red:var(--action); color:var(--ink);background:var(--paper);font-family:Manrope,system-ui}
+body:has(#tabs) main,body:has(#broadcast) main {width:var(--rail);margin-inline:auto;padding-top:20px}
 body:has(#tabs) main h1,body:has(#broadcast) main h1 {color:var(--ink);font:700 clamp(42px,5vw,80px)/1 Barlow,sans-serif;letter-spacing:-.015em;margin:0}
 body:has(#tabs) main h1 em,body:has(#broadcast) main h1 em {color:var(--accent)}
 body:has(#tabs) #out .box,body:has(#broadcast) #broadcast .panel {background:#171b21;border-color:#414752;color:#f2f4f7}
@@ -473,3 +473,112 @@ body:has(#tabs) #tabs button[aria-pressed=true] {background:var(--accent);color:
  .earth-controls label {flex-basis:100%;justify-content:center}
 }
 body:has(#broadcast) main :is(button.red,button[aria-pressed="true"]) {color:var(--on-action)}
+
+/* Keep the editorial column readable and let the timing views use a wider canvas. */
+:root, :root[data-theme] {
+  --ui-accent:var(--action); --ui-accent-strong:var(--action);
+  --ui-primary-text:var(--on-action); --accent:var(--action)
+}
+body:has(#tabs),body:has(#broadcast) {--page-limit:1880px;color:var(--ink)}
+body:has(.vehicle) {--page-limit:1320px}
+body:has(.reader.paired) {--page-limit:1456px}
+.publication .endnote,body:has(#tabs) main footer,body:has(#broadcast) main footer {
+  text-align:center;justify-content:center;line-height:1.6;padding:24px 0 36px
+}
+.publication .endnote p {flex:1 0 100%;margin:8px auto 0}
+.publication .endnote a {display:inline-flex;align-items:center;min-height:44px}
+.publication .endnote {gap:4px 24px}
+.publication .vehicle #assembly > :is(#components,details,p:not(#eraFacts),#mclInfo),
+.publication .vehicle :is(#compounds, .tyre-guide) {max-width:1000px;margin-inline:auto}
+#assembly #mclInfo p, #assembly details p, #compounds p, .vehicle .tyre-guide p {max-width:82ch}
+#assembly #garage, #assembly .vehicle-title, #assembly .poses, #assembly .system-pick {justify-content:center}
+#assembly .vehicle-title h1 {flex-basis:100%;margin:0;text-align:center;text-wrap:balance}
+#assembly :is(#eraFacts,#inspectPart,#windNote,#dimension,#carMessage) {margin-inline:auto;text-align:center}
+#assembly #eraFacts {margin-bottom:0}
+#assembly > .all-years {display:block;text-align:center;margin:0 auto 12px;width:fit-content}
+#assembly #benchCar {text-align:center}
+#assembly #benchCar>.poses:first-of-type {margin:8px auto}
+#assembly #benchCar .system-pick {margin-block:12px}
+#assembly details summary {padding:12px 0;cursor:pointer;font-weight:700}
+#assembly #mclInfo {padding-top:20px}
+.publication :is(.reader,.reading) {padding-top:clamp(24px,3vw,52px)}
+.publication .reading:has(.academy) {max-width:1380px}
+body:has(#tabs) main,body:has(#broadcast) main {max-width:var(--page-limit);box-sizing:border-box;padding-inline:0}
+body:has(#tabs) .bar,body:has(#broadcast) .title {margin:0 0 20px;gap:12px;align-items:end}
+body:has(#tabs) .bar h1 {margin-right:auto}
+body:has(#tabs) main h1 em,body:has(#broadcast) main h1 em,body .titleRow em {color:var(--action)}
+body:has(#tabs) #out:not(:fullscreen),body:has(#broadcast) #broadcast {
+  box-sizing:border-box;padding:clamp(12px,1.35vw,24px);min-width:0
+}
+body:has(#tabs) #out .box {padding:clamp(14px,1.15vw,22px)}
+body:has(#tabs) #out :is(.controls,.stats) {gap:12px}
+body:has(#tabs) #out .muted,body:has(#broadcast) #method {line-height:1.6;overflow-wrap:anywhere}
+body:has(#broadcast) #broadcast h2 {margin:20px 0 12px}
+body:has(#broadcast) #broadcast .panel {justify-content:start;padding:clamp(12px,1vw,20px)}
+body:has(#tabs) #out a,body:has(#broadcast) #broadcast a {color:var(--accent)}
+body:has(#tabs) main :is(.hot, .controls button[aria-pressed=true]),
+body .gridSwitch button[aria-pressed=true],#atlas .planet #tour {
+  background:var(--action)!important;color:var(--on-action)!important;border-color:transparent!important
+}
+body:has(#tabs) #tabs button[aria-pressed=true] {background:var(--action);color:var(--on-action)}
+#atlas .planet {max-width:var(--page-limit);margin-inline:auto;gap:clamp(20px,3vw,52px);border-radius:16px;padding:clamp(12px,2.4vw,40px);background:#10151d;color:#f2f4f7}
+#atlas .sky, .tour .screen {display:grid;grid-template-columns:minmax(0,1fr);gap:20px;justify-items:center;align-content:start}
+#atlas .sky #earth {margin:8px auto 0;width:min(100%,60svh);height:auto;aspect-ratio:1}
+#atlas .earth-controls,.tour .earth-controls {
+  width:min(100%,680px);margin:0 auto 8px;border:1px solid #343f4b;border-radius:14px;padding:14px;
+  gap:12px;align-items:center;justify-content:center
+}
+#atlas .earth-controls :is(.maptools,.switches),.tour .earth-controls .tourbar {
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:0;min-width:0
+}
+#atlas .earth-controls .switches,.tour .earth-controls .tourbar {flex:1 0 100%;border-top:1px solid #343f4b;padding-top:12px}
+#atlas .earth-controls label {display:inline-flex;align-items:center;gap:8px}
+#atlas .earth-controls #stop {max-width:calc(100% - 108px);min-width:0}
+#atlas .earth-controls button {min-width:44px}
+#out .tour .tourbar label {min-width:0;max-width:100%}
+#out .tour .tourbar {align-items:end;margin:0;gap:10px}
+#out .tour #miles {width:100%}
+@media(max-width:760px){
+  body:has(#tabs) #out:not(:fullscreen),body:has(#broadcast) #broadcast {padding:8px}
+  body:has(#tabs) #out .box {padding:12px}
+  body:has(#tabs) .bar h1,body:has(#broadcast) .title>div:first-child {flex-basis:100%}
+  body:has(#tabs) .bar label {min-width:0;max-width:100%}
+  body:has(#tabs) .bar select {max-width:100%}
+  .publication .endnote {gap:2px 16px}
+  #atlas .earth-controls,.tour .earth-controls {padding:10px;gap:8px}
+  #atlas .earth-controls :is(.switches,.maptools) button {padding-inline:8px;flex:none}
+  #out .tour .tourbar label {flex:1 0 100%}
+  #out .tour .tourbar button {flex:1 1 auto}
+  #assembly .vehicle-title h1 {font-size:clamp(30px,8vw,44px)}
+}
+body:has(#tabs) #out .tower strong {color:color-mix(in srgb,var(--c),white 38%)}
+body:has(#tabs) #out .tower button[aria-pressed="true"] {background:#2b303a}
+body:has(#tabs) .ri-tools {justify-content:flex-end;gap:16px;padding-block:0}
+body:has(#tabs) main h1,body:has(#broadcast) main h1 {color:var(--paper-title,#f2f4f7);text-transform:uppercase}
+:root[data-theme=light] {--paper-title:#0b0d10}
+@media (max-width:1050px) {
+  body:has(#tabs) #tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:4px}
+  body:has(#tabs) #tabs button {min-width:0;white-space:normal;padding:6px 2px;line-height:1.25;overflow-wrap:anywhere}
+}
+.studio-path {display:flex;align-items:center;justify-content:space-between;width:var(--rail);max-width:var(--page-limit);margin:8px auto;gap:8px;flex-wrap:wrap}
+.studio-path .ri-tools,.studio-path .ri-trail {width:auto;margin:0}
+body:has(#tabs) .studio-path #command {min-height:44px}
+body:has(#tabs) main {padding-top:12px}
+#atlas .planet {border-top-color:var(--action)}
+#atlas .earth-controls label select {width:auto}
+#atlas .earth-controls>.switches:last-child {display:grid;grid-template-columns:1fr 1fr;align-items:center}
+#atlas .earth-controls>.switches:last-child label {grid-column:1/-1;grid-row:1;justify-content:center}
+#atlas .earth-controls>.switches:last-child button {width:100%}
+@media(max-width:760px) {
+  body:has(#tabs) .bar:has(#race):has(label[hidden]) h1 {flex:1 0 auto;font-size:clamp(29px,8.4vw,40px)}
+  body:has(#tabs) .bar {margin-bottom:12px;gap:8px}
+  body:has(#tabs) #tabs {margin-top:8px}
+  body:has(#tabs) #out .controls:has(>#rotate) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #out .controls:has(>#rotate) label:has(#venue) {grid-column:1/-1}
+  #out .controls:has(>#rotate) select {width:100%;min-width:0}
+  .tour .earth-controls .tourbar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tour .tourbar :is(label:has(#stopTour),#tourPlay) {grid-column:1/-1}
+  .tour .tourbar label:has(#stopTour) {grid-row:2}
+  #out .tour .tourbar select {min-width:0;width:100%}
+  body:has(#tabs) #tabs button {font-size:clamp(11px,3.25vw,14px)}
+}
