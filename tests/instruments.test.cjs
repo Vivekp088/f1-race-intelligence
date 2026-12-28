@@ -81,3 +81,14 @@ test("CSV import requires a known positive lap duration before bounding samples"
   assert.equal(parse(96).rows[1].t, 96);
   assert.throws(() => parse(95.99), /increasing lap seconds/);
 });
+
+test("CSV cursor respects chart breaks and keeps both recorded endpoints", () => {
+  const {sensorAt, sensorTrace} = require("../site/assets/instruments.js");
+  const csv = ["session,driver,lap,t_s,longitudinal_g,lateral_g",
+    ...[1,2,3.5,4].map(t => "7,NOR,3," + t + ",0,-1")].join("\n");
+  const trace = sensorTrace(csv, 7, [{code:"NOR", single:{n:3}, duration:5}]);
+  assert.equal(trace.gaps, 1);
+  for (const t of [0, 2.01, 3, 3.49, 4.001, NaN]) assert.equal(sensorAt(trace.rows,t),null);
+  for (const [t, sample] of [[1,1],[1.75,1],[2,2],[3.5,3.5],[4,4]])
+    assert.equal(sensorAt(trace.rows,t).t, sample);
+});

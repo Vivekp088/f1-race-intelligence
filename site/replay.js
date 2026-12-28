@@ -598,7 +598,10 @@
       $("sensorClear").hidden=$("sensorReadout").hidden=false;
       for(const op of $("signal").options)if(isSensor(op.value))op.hidden=op.disabled=false;
       $("signal").value="latG";
-      $("sensorStatus").textContent=recording.car.code+" · "+recording.rows.length+" imported samples.";
+      const {rows, gaps, car} = recording;
+      $("sensorStatus").textContent = car.code + " · " + rows.length + " imported samples. " +
+        rows[0].t + "–" + rows.at(-1).t + " s · " + gaps +
+        (gaps === 1 ? " gap" : " gaps") + " over 1 s. Between samples the cursor shows the last recorded value.";
       graph();paint(elapsed||0);
     }catch(err){
       if(ticket===importId&&generation===seq)$("sensorStatus").textContent=err.message;
@@ -751,10 +754,11 @@
   function paint(t) {
     elapsed = t;
     if(recording&&!mode){
-      const row=recording.rows[indexAt(recording.rows,t)];
-      const valid=row && t>=row.t && t-row.t<=1 && t<=recording.rows.at(-1).t;
-      $("sensorReadout").textContent=recording.car.code+" · CSV · "+(valid?
-        row.longG.toFixed(2)+" g longitudinal · "+row.latG.toFixed(2)+" g lateral":"No sample");
+      const row = RaceInstruments.sensorAt(recording.rows, t);
+      $("sensorReadout").textContent = recording.car.code + " · CSV · " + (row
+        ? row.longG.toFixed(2) + " g longitudinal · " + row.latG.toFixed(2) +
+          " g lateral · sample at " + row.t + " s"
+        : "No sample");
     }
     $("cursor").value = t;
     $("clock").textContent = mode ? clock(t) : t.toFixed(2) + " s";
