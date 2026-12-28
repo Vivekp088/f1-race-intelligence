@@ -35,7 +35,7 @@
       let shown = query.every(w => name.includes(w));
       for (const link of topic.querySelectorAll(".ri-compact a")) {
         const label = link.closest("section")?.querySelector("strong")?.textContent || "";
-        const text = wordsOf(name + " " + label + " " + link.textContent);
+        const text = wordsOf(name + " " + label + " " + link.textContent + (name === "circuits" ? " explore" : ""));
         link.hidden = !query.every(w => text.includes(w));
         shown ||= !link.hidden;
       }
@@ -182,8 +182,13 @@
     }
   }
   const base = new URL("../../", document.currentScript.src);
+  // Consolidated destinations still match familiar search terms.
+
   for (const [path,name] of [
     ["labs/","Engineering Labs · all experiments"],
+    ["grid/?view=teams","Team profiles"],
+    ["learn/tyres/#compounds","Tire lab and history"],
+    ["car/?view=blueprint#benchCar","Car blueprint"],
     ["car/?car=2026&view=tunnel#benchCar","Active wings and virtual wind tunnel"],
     ["labs/?lab=TEL-01","Lap delta and mini-sectors"],
     ["labs/?lab=TEL-02","Braking zones and corner speeds"],
@@ -203,6 +208,9 @@
     ["car/#components","Car anatomy and components"]
   ]) index(new URL(path,base).href, name);
   for (const [link, aliases] of [
+    ["explore.html#atlas", "explore globe atlas circuits world map"],
+    ["analyze.html#race-files", "analyze race results"],
+    ["circuits/", "passport track profiles"],
     ["replay.html", "g force g-force acceleration speed trace"],
     ["learn/tyres/", "compound slick wet degradation"],
     ["car/checks/", "scrutineering weight plank inspection penalties"],

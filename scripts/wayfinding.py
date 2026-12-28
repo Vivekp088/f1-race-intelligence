@@ -8,8 +8,7 @@ SECTIONS = {
     "Season": [
         ("Calendar", "calendar.html"),
         ("Standings", "standings/"),
-        ("Teams", "grid/?view=teams"),
-        ("Drivers", "grid/"),
+        ("Drivers &amp; teams", "grid/"),
     ],
     "Race Studio": [
         ("Race Director", "studio.html"),
@@ -26,11 +25,10 @@ SECTIONS = {
         ("Finish comparison", "analyze.html#race-files"),
         ("Championship", "studio.html?view=title"),
     ],
-    "Explore": [
+    "Circuits": [
         ("World Tour", "explore.html#atlas"),
-        ("Circuit Atlas", "circuits/"),
+        ("Find a circuit", "circuits/"),
         ("Circuit 3D", "studio.html?view=map"),
-        ("Circuit Passport", "circuits/?round=1"),
         ("My passport", "studio.html?view=passport"),
     ],
     "Garage": [
@@ -44,13 +42,12 @@ SECTIONS = {
         ("Design eras", "car/eras/"),
         ("Component guide", "car/#components"),
         ("Research &amp; development", "learn/research/"),
-        ("Tires · C1 to C5", "learn/tyres/#compounds"),
+        ("Tires and compounds", "learn/tyres/"),
         ("How the car works", "learn/car/"),
     ],
     "Labs": [("Engineering Labs", "labs/")],
     "Learn": [
         ("F1 Explained", "learn/"),
-        ("Tire lab and history", "learn/tyres/"),
         ("F1 facts", "learn/facts/"),
         ("Free practice", "learn/practice-runs/"),
         ("Pit wall", "learn/pit-wall/"),
@@ -134,9 +131,44 @@ LAB_GROUPS = {
 }
 
 
-def lab_menu(prefix):
+# Keep the same destinations in the guide, both menus and search.
+# Task headings describe the choices without introducing a second submenu.
+MENU_TITLES = {
+    "Race Studio": [
+        ("Watch", ("Race Director", "Replay", "Race walkthrough")),
+        ("Compare", ("Telemetry", "Driver comparison", "Lap heatmap", "Finish comparison")),
+        ("Investigate", ("Race Workspace", "Race archive", "Strategy", "Race investigation", "Championship")),
+    ],
+    "Garage": [
+        ("Inspect", ("3D car atlas", "Anatomy tour", "Cockpit and cameras", "Component guide")),
+        ("Choose a car", ("McLaren MCL39 · 2025", "Aston Martin AMR23 · 2023", "Cars through the years", "Design eras")),
+        ("Engineering", ("How the car works", "Tires and compounds", "Research &amp; development", "FIA checks")),
+    ],
+    "Learn": [
+        ("Start here", ("F1 Explained", "First race", "Watch along", "Glossary")),
+        ("At the track", ("Free practice", "Pit wall", "Undercut and overcut")),
+        ("Go deeper", ("Reading telemetry", "Investigations", "F1 facts")),
+    ],
+    "Resources": [
+        ("Using this site", ("Resource directory", "About and site guide", "Demos")),
+        ("Data and code", ("Downloads", "Data and methodology", "Installation", "Privacy")),
+    ],
+}
+
+
+def destinations(label):
+    if label == "Labs":
+        return LAB_GROUPS
+    if label not in MENU_TITLES:
+        return {}
+    urls = dict(SECTIONS[label])
+    return {category: [(name, unescape(urls[name])) for name in names]
+            for category, names in MENU_TITLES[label]}
+
+
+def lab_menu(prefix, label="Labs"):
     sections = []
-    for name, items in LAB_GROUPS.items():
+    for name, items in destinations(label).items():
         links = "".join(f'<a href="{prefix}{escape(url)}">{text}</a>' for text, url in items)
         sections.append(f'<section><strong>{name}</strong>{links}</section>')
     return "".join(sections)
@@ -151,6 +183,8 @@ def header(path, title, prefix):
         ),
         None,
     )
+    if path.startswith("car/"):
+        active = "Garage"
     if path.startswith("learn/") and not active:
         active = "Learn"
     if path.startswith("demo/"):
@@ -161,15 +195,19 @@ def header(path, title, prefix):
         state = ' aria-current="true"' if active == label else ""
         children = "".join(f'<a href="{prefix}{url}">{name}</a>' for name, url in items)
         group = f'<a href="{first}"{state}>{label}</a>'
-        if label == "Labs":
-            grouped = lab_menu(prefix)
-            group += f'<div class="ri-compact ri-labs">{grouped}</div>'
-            group += (f'<details class="ri-flyout"><summary aria-label="Labs destinations"></summary>'
-                      f'<div><a class="ri-all" href="{first}">All engineering labs →</a>{grouped}</div></details>')
+        if label in MENU_TITLES or label == "Labs":
+            grouped = lab_menu(prefix, label)
+            style = "ri-flyout" if label == "Labs" else "ri-split"
+            if label == "Resources":
+                style += " ri-narrow"
+            more = f'<a class="ri-all" href="{first}">All engineering labs</a>' if label == "Labs" else ""
+            group += f'<div class="ri-compact {"ri-labs" if label == "Labs" else "ri-columns"}">{grouped}</div>'
+            group += (f'<details class="{style}"><summary aria-label="{label} destinations"></summary>'
+                      f'<div>{more}{grouped}</div></details>')
         elif len(items) > 1:
             group += '<div class="ri-compact">' + children + "</div>"
             group += f'<details><summary aria-label="{label} destinations"></summary><div>{children}</div></details>'
-        links.append(f'<div class="ri-group">{group}</div>')
+        links.append(f'<div class="ri-group" data-section="{label}">{group}</div>')
     trail = ""
     if path != "index.html":
         trail = f'<nav class="ri-trail" aria-label="Breadcrumb"><a href="{prefix or "./"}">Home</a>'
@@ -212,7 +250,7 @@ def install(out):
             digest = sha256((out / "assets" / s).read_bytes()).hexdigest()[:12]
             return f"{root}assets/{s}?v={digest}"
 
-        css = ["evolution/shell.css"]
+        css = ["evolution/shell.css", "evolution/surface.css"]
         js = ["evolution/shell.js"]
         if "assets/theme.js" not in html:
             js.insert(0, "theme.js")

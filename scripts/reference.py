@@ -164,8 +164,8 @@ def build(out, data):
         return f'<script type="application/json" id="{key}">{encoded}</script>'
 
     paths = [
-        ("Race Studio", "Replay a race", "studio.html", "telemetry"),
-        ("Explore", "Tour the circuits", "explore.html", "world-tour"),
+        ("Race results", "Compare finishes", "analyze.html", "telemetry"),
+        ("Circuits", "Tour the circuits", "explore.html", "world-tour"),
         ("Engineering Labs", "Test a car setup", "labs/", "engineering"),
     ]
     discovery = "".join(
@@ -173,10 +173,10 @@ def build(out, data):
         for label, text, target, icon in paths
     )
     home = f"""<section class="front">
-<div><h1 id="hero-title">The Race,<br>Decoded.</h1><p>Follow a race from lights out to the pit calls that decided it.</p>
-<div class="actions"><a class="go" href="analyze.html">Explore race data</a><a href="learn/">Learn Formula 1</a></div></div>
+<div><h1 id="hero-title">The Race,<br><span>Decoded.</span></h1><p>Follow a race from lights out to the pit calls that decided it.</p>
+<div class="actions"><a class="go" href="studio.html">Open Race Studio</a><a href="learn/">Learn Formula 1</a></div></div>
 <figure class="circuitPlate">
-<figcaption><span id="trace">Sakhir</span><a id="circuitLink" href="circuits/?round=1">Circuit details →</a></figcaption>
+<figcaption><span id="trace">Sakhir</span><a id="circuitLink" href="circuits/?round=1">Circuit details</a></figcaption>
 <div class="circuitPlot">
 <img id="outline" alt="" width="440" height="300" src="assets/tracks/bahrain-1.svg"><span id="drawingPreview" aria-hidden="true"></span></div>
 <div id="sectorTimes"></div><small id="lapSource"></small></figure></section>
@@ -200,7 +200,7 @@ def build(out, data):
         ("calendar.html", "Race calendar", ["season-utils", "site", "circuits", "layouts", "guide", "track-zoom"]),
         (
             "explore.html",
-            "Explore",
+            "Circuits",
             ["season-utils", "circuits", "layouts", "guide", "track-zoom", "earth", "bearing", "atlas"],
         ),
         (

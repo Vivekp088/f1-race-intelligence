@@ -10,7 +10,7 @@ else:
 NOTES = {
     "Season": "Find your local start time, check the points and meet the drivers and teams.",
     "Race Studio": "Replay a race, compare speed traces and investigate the pit calls. Use Workspace for stint data and downloads.",
-    "Explore": "Spin the globe, follow the elevation of a circuit and look up its corners. Save places to your passport.",
+    "Circuits": "Spin the globe, follow the elevation of a circuit and look up its corners. Save places to your passport.",
     "Garage": "Rotate a car, separate its assemblies and inspect the cockpit. Follow changes in the rules and designs.",
     "Labs": "Change an input, compare it with a reference and save the result. Each experiment explains its assumptions.",
     "Learn": "Start with race weekends and flags. Follow the decisions engineers make from practice through the final lap.",
@@ -53,6 +53,8 @@ def guide(course):
         paths.append(f'<section id="path{i}"><h2>{question}</h2><ol>{path}</ol></section>')
     for name, rows in SECTIONS.items():
         extra = ""
+        if name == "Season":
+            rows = [*rows, ("Teams", "grid/?view=teams")]
         if name == "Learn":
             pages = {path for _, path in rows}
             rows = [*rows, *((item["title"], "learn/" + item["slug"] + "/") for item in course

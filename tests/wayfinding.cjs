@@ -83,12 +83,15 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       assert.deepEqual(await p.locator(".ri-group > a").allTextContents(), [
         "Season",
         "Race Studio",
-        "Explore",
+        "Circuits",
         "Garage",
         "Labs",
         "Learn",
         "Resources",
       ]);
+      assert.equal(await p.getAttribute(".front .go", "href"), "studio.html");
+      assert.equal(await p.locator(".front .go").innerText(), "Open Race Studio");
+      assert.equal(await p.locator(".ri-split section").count(), 11);
       await p.click('.endnote a[href="about/"]');
       await p.waitForURL("**/about/");
       await fit();
