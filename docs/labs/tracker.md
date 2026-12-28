@@ -2,6 +2,8 @@
 
 Revision 2.0.0 · 34 requirements in eight domains. Read with the [source register](sources.md) and [phase gates](README.md). “Tested” refers to local checks. See the linked PR for CI status and [verification record](verification.md) for screenshots. Public deployment requires owner review. No work in this register is live on main.
 
+All 34 requirement links passed the [Phase 5 layout review](phase-5.md). Each was checked at eight widths in both themes. This review adds no module and leaves the release gate in place.
+
 ## Phase 1
 
 |ID · module|Requires|Model|Source or input|Limit|Status · checks|Review · public deployment|Remaining|

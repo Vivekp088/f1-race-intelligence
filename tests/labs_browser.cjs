@@ -59,6 +59,8 @@ async function check(browser) {
       console.error(await page.innerText("#bench"), errors);
       throw e;
     }
+    assert.equal(await page.inputValue("#experimentPicker"), id);
+    assert.equal(await page.locator("#experimentPicker option").count(), 36);
     console.log(id, await page.locator("#readings b").allTextContents());
     if (id === "TEL-01")
       assert.equal(

@@ -214,10 +214,6 @@
   #bench .xLab .vScene {
     padding: 13px;
   }
-  #bench .xLab .returnLab label,
-  #bench .xLab .returnLab select {
-    width: 100%;
-  }
   #bench .xLab .vSetup {
     padding: 15px;
   }
@@ -258,7 +254,7 @@
   flex-wrap: wrap;
   align-items: center;
 }
-#bench .xLab #miniButtonX {
+#bench .vehicleBench :is(#miniButtonV, #miniButtonX) {
   display: none;
 }
 #bench .xLab #chartX {
@@ -276,7 +272,7 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 950px) {
-  #bench .xLab #miniButtonX {
+  #bench .vehicleBench :is(#miniButtonV, #miniButtonX) {
     position: sticky;
     inset-block-start: 6px;
     z-index: 2;
@@ -294,11 +290,11 @@
     color: #ebf5fd;
     grid-column: 1/-1;
   }
-  #bench .xLab #miniButtonX b {
+  #bench .vehicleBench :is(#miniButtonV, #miniButtonX) b {
     color: #96eafb;
     white-space: nowrap;
   }
-  #bench .xLab .vSetup :is(input, select, #presetX, #resetX) {
+  #bench .vehicleBench .vSetup :is(input, select, button, a) {
     scroll-margin-top: 105px;
   }
   #bench .xLab #statsV b {
@@ -308,5 +304,17 @@
 @media (max-width: 640px) {
   #bench .xLab .pairX {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 881px) and (max-width: 950px) {
+  #bench .vehicleBench #miniButtonV {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  #bench .xLab .vScene,
+  #bench .vehicleBench :is(#miniButtonV, #miniButtonX) {
+    position: static;
   }
 }

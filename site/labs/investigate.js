@@ -149,7 +149,16 @@ export function publish(report, visible = report.rows) {
   const credit =
     report.credit || (report.id.startsWith("DS-") ? report.source : null);
   const attribution = Array.isArray(credit) ? credit.join(" · ") : credit;
-  $("xTable").innerHTML = table(report.columns, visible);
+  // Some reports contain thousands of cells. Only materialize them when
+  // the results are open. CSV and JSON always use the full run.
+  const box = $("xTable");
+  const details = box.closest("details");
+  const refresh = () => {
+    if (details.open) box.innerHTML = table(report.columns, visible);
+    else box.replaceChildren();
+  };
+  details.ontoggle = refresh;
+  refresh();
   $("xJson").disabled = $("xCsv").disabled = false;
   $("xJson").onclick = () =>
     download(
@@ -205,6 +214,7 @@ export function transport(onFrame) {
     idx = i;
     slider.value = i;
     $("timeX").textContent = num(times[i], 2) + " s";
+    slider.setAttribute("aria-valuetext", $("timeX").textContent);
     onFrame(i);
   }
   function jump(i) {
@@ -339,19 +349,11 @@ export function clickTime(el, times, move, left = 0, right = 1) {
     move(j);
   };
 }
-export async function investigate(root, item, catalog) {
+export async function investigate(root, item) {
   const [id, category, name, intro, , kind] = item;
   root.className = "vehicleBench xLab";
   document.title = name + " · Engineering Labs · F1 Race Intelligence";
   root.innerHTML =
-    '<div class="returnLab"><a href="./">← All experiments</a>' +
-    select(
-      "chooseX",
-      "Change experiment",
-      catalog.map((a) => [a[0], a[2]]),
-      id,
-    ) +
-    "</div>" +
     "<header><small>" +
     esc(category + "  /  " + id + "  ·  " + kind) +
     "</small><h1>" +
@@ -368,7 +370,6 @@ export async function investigate(root, item, catalog) {
     $("chartX").focus({ preventScroll: true });
     $("chartX").scrollIntoView({ block: "start" });
   };
-  $("chooseX").onchange = (e) => location.assign("?lab=" + e.target.value);
   try {
     const module = await import(
       (id.startsWith("DS-") ? "./science.js" : "./instruments.js") + rev

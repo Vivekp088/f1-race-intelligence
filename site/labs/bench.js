@@ -88,22 +88,7 @@ const [name, question, mode, guide, method, limitsMath, limits] = catalog[id];
 const race = ["TEL-01", "TEL-02", "TEL-03"].includes(id),
   physics = id === "DYN-02",
   fuel = id === "TEL-05";
-for (const [key, [short]] of Object.entries(catalog)) {
-  const a = link($("experiments"), short, "?lab=" + key);
-  a.dataset.id = key;
-  if (id === key) a.setAttribute("aria-current", "page");
-}
-$("filter-labs").oninput = (e) => {
-  let matches = 0;
-  for (const a of $("experiments").children) {
-    a.hidden = ![a.dataset.id, ...catalog[a.dataset.id].slice(0, 2)]
-      .join(" ")
-      .toLowerCase()
-      .includes(e.target.value.toLowerCase().trim());
-    if (!a.hidden) matches++;
-  }
-  set("lab-message", matches ? "" : "No match. Try braking, tire or delta.");
-};
+set("lapTitle", name);
 document.title = name + " · Engineering Labs · F1 Race Intelligence";
 for (const [key, value] of Object.entries({
   identity: id + "  /  " + mode,

@@ -153,8 +153,17 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         }
         if (dest.startsWith("resources"))
           assert(await p.locator("#tab-mac").isVisible());
-        if (dest === "walkthrough.html")
+        if (dest === "walkthrough.html") {
           assert.equal(await p.locator("#labCuts button").count(), 3);
+          assert(await p.locator("#labCuts button, #labCars button").evaluateAll(
+            buttons => buttons.every(b => b.getBoundingClientRect().height >= 44),
+          ));
+          await p.click("#labCars button:nth-child(2)");
+          await p.click("#labCuts button:nth-child(3)");
+          assert.equal(await p.innerText("#labName"), "Oscar Piastri");
+          assert.match(await p.innerText("#labText"), /^S3 /);
+          assert.match(await p.getAttribute("#labReplay", "href"), /drivers=PIA,VER/);
+        }
       }
       await p.goto(base + "resources.html#architecture");
       await p.waitForURL("**/walkthrough.html#architecture");

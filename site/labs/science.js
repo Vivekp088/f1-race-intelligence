@@ -1344,7 +1344,7 @@ function climate(events, data, archive, weather) {
         1,
       );
     }
-    function plot(points, y, caption, c, fmt) {
+    function plot(points, y, caption, c, fmt, binary = false) {
       const data = points.filter(Number.isFinite);
       if (!data.length) {
         s += label(64, y + 42, "No valid samples", gold);
@@ -1352,7 +1352,12 @@ function climate(events, data, archive, weather) {
       }
       let lo = Math.min(...data),
         hi = Math.max(...data);
-      if (lo === hi) {
+      // A dry session is a constant zero, not the midpoint of an
+      // autoscaled numeric axis. Keep the same yes/no scale across events.
+      if (binary) {
+        lo = 0;
+        hi = 1;
+      } else if (lo === hi) {
         lo -= 0.5;
         hi += 0.5;
       }
@@ -1372,8 +1377,13 @@ function climate(events, data, archive, weather) {
         if (v !== null) s += dot(x(i), Y(v), c, i === p.lap - 1 ? 5 : 1.6);
       });
     }
-    plot(a.map(value), 36, channels[p.field] + unit, aqua, (v) =>
-      p.field === 3 ? (v > 0.5 ? "Yes" : "No") : num(v),
+    plot(
+      a.map(value),
+      36,
+      channels[p.field] + unit,
+      aqua,
+      (v) => (p.field === 3 ? (v > 0.5 ? "Yes" : "No") : num(v)),
+      p.field === 3,
     );
     plot(a.map(pace), 153, "Lap time · seconds", gold, (v) => num(v, 0));
     s +=

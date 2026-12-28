@@ -108,7 +108,7 @@ def anatomy(html):
     html = html.replace('<div id="mclInfo">', '<div id="amrInfo" hidden><p class="model-note">Exterior by <a href="https://commons.wikimedia.org/wiki/File:Aston_Martin_F1_AMR23_2023.stl">Redgrund</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Rescaled, grouped and repainted. Internal systems are teaching models. <a href="https://www.astonmartin.com/en/our-world/brand-stories/the-best-aston-martin-f1-season-yet">Season results</a></p></div><div id="mclInfo">')
     for key, (slug, title, label1, label2, label3, metal, signal, desc) in PARTS.items():
         subject, observation = STUDIES[key]
-        html = html.replace(f'<details id="{key}"><summary>', f'<details id="{key}"><summary><img width="864" height="486" loading="lazy" src="../assets/evolution/studies/{key}.webp" alt=""><span>')
+        html = html.replace(f'<details id="{key}"><summary>', f'<details id="{key}"><summary><img width="480" height="270" loading="lazy" decoding="async" src="../assets/evolution/studies/cards/{key}.webp" data-full="../assets/evolution/studies/{key}.webp" alt=""><span>')
         card = f'''<div class="inspection"><h3>{subject}</h3><p>{observation}</p></div><div class="component-study"><figure>
 <svg viewBox="0 0 420 208" role="img" aria-label="{label1}, {label2} and {label3}. Schematic.">
 <path d="{metal}" fill="#2b415a" stroke="#b6c3d4" stroke-width="2" fill-rule="evenodd"/>

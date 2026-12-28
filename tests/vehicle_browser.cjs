@@ -103,6 +103,9 @@ module.exports = async function check(browser) {
   await page.click("#clearV");
   assert.equal(await page.locator(".experiment").count(), 36);
   await page.fill("#lookFor", "wind tunnel");
+  await page.reload();
+  await page.waitForSelector("#quick");
+  assert.equal(await page.inputValue("#lookFor"), "wind tunnel");
   assert.equal(await page.locator(".experiment").count(), 1);
   await page.fill("#quick", "40");
   assert.match(await page.innerText("#quickF"), /4\.00×/);
@@ -110,19 +113,26 @@ module.exports = async function check(browser) {
   await page.waitForSelector("#windNote:visible");
   assert.equal(await page.inputValue("#flowSpeed"), "40");
   assert.match(await page.innerText("#rigEq"), /Issue 19/);
+  await page.waitForSelector("#windPlan:visible");
+  assert.equal(await page.isVisible("#openRig"), false);
+  const split = await page.textContent("#planFront");
   const drag = await page.locator("#balanceRig b").first().textContent();
   await page.selectOption("#wingMode", "straight");
   assert.ok(
     Number(await page.locator("#balanceRig b").first().textContent()) <
       Number(drag),
   );
+  assert.notEqual(await page.textContent("#planFront"), split);
   await page.click("#windTabs button:last-child");
+  assert.equal(await page.isVisible("#windPlan"), false);
+  assert(await page.isEnabled("#surveyX"));
   await page.fill("#rInz", ".75");
   assert.match(await page.innerText("#probeOut"), /slower/);
   await fit();
   await page.click("#windTabs button:first-child");
   await page.selectOption("#flowSpeed", "0");
   await page.click("#windSave");
+  assert.equal(await page.textContent("#planFront"), "Front —");
   assert.doesNotMatch(await page.innerText("#windNote"), /NaN|Infinity/);
   const [file] = await Promise.all([
     page.waitForEvent("download"),
@@ -151,6 +161,7 @@ module.exports = async function check(browser) {
   ]) {
     await page.goto(base + "labs/?lab=" + id);
     await page.waitForSelector("#drawV svg");
+    assert.equal(await page.inputValue("#experimentPicker"), id);
     if (id === "STR-01") {
       await page.click("#meshV summary");
       assert.equal(await page.locator("#meshResults tbody tr").count(), 4);
@@ -158,6 +169,9 @@ module.exports = async function check(browser) {
     }
     await fit();
     await page.setViewportSize({ width: 390, height: 850 });
+    await page.click("#miniButtonV");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "chartV");
+    assert(await page.getAttribute("#scrubV", "aria-valuetext"));
     if (id === "OBS-02") {
       assert.equal(await page.inputValue("#scrubV"), "0");
       await page.selectOption("#knobwhich", "1");
@@ -269,6 +283,11 @@ module.exports = async function check(browser) {
     await page.goto(base + "labs/?lab=" + id);
     await page.waitForSelector("#xJson:enabled");
     await fit();
+    assert.equal(await page.locator("#xTable tr").count(), 0);
+    await page.click("details:has(#xTable) summary");
+    await page.waitForSelector("#xTable tbody tr");
+    await page.click("details:has(#xTable) summary");
+    await page.waitForSelector("#xTable tr", { state: "detached" });
     const initial = await page.innerText("#statsV");
     await page.click("#presetX");
     if (id === "DS-01") {
@@ -312,6 +331,9 @@ module.exports = async function check(browser) {
       assert.match(await page.innerText("#statsV"), /mph/);
       await page.selectOption("#event", "1");
       assert.ok(await page.isDisabled("#rainX"));
+      await page.selectOption("#field", "3");
+      const labels = await page.locator("#diagramX text").allTextContents();
+      assert(labels.includes("Yes") && labels.includes("No"), "Fixed dry/rain scale");
     } else {
       await page.selectOption("#venue", "Melbourne");
       await page.fill("#minimum", "4");

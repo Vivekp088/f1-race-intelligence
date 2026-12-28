@@ -298,20 +298,50 @@ const catalog = [
   ],
 ];
 const item = catalog.find((r) => r[0] === id);
-if (item?.[6]) location.replace(item[6]);
-else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
-  document.getElementById("lapTools").hidden = false;
-  await import("./bench.js" + rev);
-} else if (
-  item &&
-  (id.startsWith("DS-") || ["PWR-04", "TEL-07", "OBS-03"].includes(id))
-) {
-  const { investigate } = await import("./investigate.js" + rev);
-  await investigate(outlet, item, catalog);
-} else if (item) {
-  const { open } = await import("./vehicle.js" + rev);
-  await open(outlet, item, catalog);
-} else {
+function picker() {
+  const select = document.getElementById("experimentPicker");
+  const groups = new Map();
+  for (const [key, category, name] of catalog) {
+    if (!groups.has(category)) {
+      const group = document.createElement("optgroup");
+      group.label = category;
+      groups.set(category, group);
+      select.append(group);
+    }
+    groups.get(category).append(new Option(name, key, key === id, key === id));
+  }
+  select.onchange = () => {
+    const next = catalog.find((row) => row[0] === select.value);
+    if (next) location.assign(next[6] || "?lab=" + next[0]);
+  };
+  window.addEventListener("pageshow", () => {
+    select.value = id;
+  });
+  document.querySelector("#experiments a").hash = "choose";
+  document.getElementById("experiments").hidden = false;
+}
+
+async function load() {
+  if (!item) return directory();
+  if (item[6]) return location.replace(item[6]);
+  picker();
+  if (/^(TEL-0[1-5]|DYN-02)$/.test(id)) {
+    outlet.replaceChildren();
+    document.getElementById("lapTools").hidden = false;
+    await import("./bench.js" + rev);
+  } else if (
+    id.startsWith("DS-") ||
+    ["PWR-04", "TEL-07", "OBS-03"].includes(id)
+  ) {
+    const { investigate } = await import("./investigate.js" + rev);
+    await investigate(outlet, item);
+  } else {
+    const { open } = await import("./vehicle.js" + rev);
+    await open(outlet, item);
+  }
+}
+
+async function directory() {
   const { base, force } = await import("./aero.mjs" + rev);
   outlet.innerHTML = `
  <header class="labsIntro">
@@ -421,9 +451,9 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
     };
     if (!cases[k])
       return (
-        '<img src="../assets/evolution/studies/' +
+        '<img src="../assets/evolution/studies/cards/' +
         k +
-        '.webp" loading="lazy" alt="" width="864" height="486">'
+        '.webp" loading="lazy" decoding="async" fetchpriority="low" alt="" width="480" height="270">'
       );
     const d = cases[k],
       wing = k === "wing";
@@ -431,13 +461,22 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
   }
   for (const k of new Set(catalog.map((c) => c[1])))
     $("labKind").add(new Option(k, k));
+  // Keep filters scoped to this history entry. A search never enters a URL.
+  const saved = history.state?.labFilters;
+  if (saved && typeof saved.text === "string") {
+    if (catalog.some((row) => row[1] === saved.kind))
+      $("labKind").value = saved.kind;
+    $("lookFor").value = saved.text.slice(0, 64);
+  }
   $("labKind").onchange = show;
-  $("clearV").onclick = () => {
+  $("clearV").onclick = (event) => {
     $("labKind").value = "All";
     $("lookFor").value = "";
-    show();
+    show(event);
   };
-  function show() {
+  // Reuse the same nodes while filtering, keeping the decoded artwork.
+  const cards = new Map();
+  function show(event) {
     const kind = $("labKind").value;
     const term = $("lookFor").value.trim().toLowerCase();
     const hits = catalog.filter(
@@ -447,16 +486,44 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
     );
     $("foundV").textContent =
       hits.length + " of " + catalog.length + " activities";
-    $("shelf").innerHTML = hits
-      .map(
-        ([key, group, name, desc, img, mode, href]) =>
-          `<a class="experiment" href="${href || "?lab=" + key}"><div class="tileArt">${art(img)}</div><div><small>${group}</small><h3>${name} <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></h3><p>${desc}</p><span class="evidence">${mode}</span></div></a>`,
-      )
-      .join("");
+    if (event) {
+      // Browsers may throttle history writes during rapid typing.
+      try {
+        history.replaceState(
+          {
+            ...history.state,
+            labFilters: { kind, text: $("lookFor").value },
+          },
+          "",
+        );
+      } catch {
+        // Filtering remains usable without history access.
+      }
+    }
+    const fragment = document.createDocumentFragment();
+    for (const [key, group, name, desc, img, mode, href] of hits) {
+      if (!cards.has(key)) {
+        const tpl = document.createElement("template");
+        tpl.innerHTML = `<a class="experiment" href="${href || "?lab=" + key}"><div class="tileArt">${art(img)}</div><div><small>${group}</small><h3>${name} <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></h3><p>${desc}</p><span class="evidence">${mode}</span></div></a>`;
+        cards.set(key, tpl.content.firstElementChild);
+      }
+      fragment.append(cards.get(key));
+    }
+    $("shelf").replaceChildren(fragment);
     $("empty").textContent = hits.length
       ? ""
       : "No experiments match. Try another topic or choose All.";
   }
   $("lookFor").oninput = show;
   show();
+  if (location.hash === "#choose") $("choose").scrollIntoView();
+}
+
+try {
+  await load();
+} catch {
+  document.getElementById("lapTools").hidden = true;
+  outlet.innerHTML =
+    '<section class="vehicleDocs"><h1>Engineering Labs</h1><p role="alert">The experiment files could not load. Check your connection and try again.</p><button type="button">Retry</button> · <a href="./">All experiments</a> · <a href="../learn/">Read the guides</a></section>';
+  outlet.querySelector("button").onclick = () => location.reload();
 }

@@ -1,5 +1,5 @@
 #bench {
-  width: min(100% - clamp(32px, 5vw, 96px), 1900px);
+  width: var(--rail, calc(100% - 32px));
   margin: clamp(20px, 3vw, 44px) auto;
   font:
     500 1rem/1.56 Manrope,
@@ -43,7 +43,6 @@
 }
 #bench .b-head,
 #bench .b-actions,
-#experiments,
 #keys,
 #next {
   display: flex;
@@ -56,7 +55,7 @@
   align-items: center;
   gap: 16px;
 }
-#bench :is(input, select, button, #experiments a, #next a) {
+#bench :is(input, select, button, #next a) {
   box-sizing: border-box;
   color: var(--ink);
   border: 1px solid var(--edge);
@@ -83,24 +82,9 @@
     sans-serif;
   min-width: 0;
 }
-#bench #experiments {
-  padding: 5px;
-  gap: 4px;
-  margin: 24px 0 30px;
-  background: var(--panel);
-  border-radius: 12px;
-  border: 1px solid var(--line);
-}
-#bench #experiments a {
-  flex: 1 0 auto;
-  text-decoration: none;
-  text-align: center;
-  border-color: transparent;
-}
-#bench :is(button, #experiments a, #next a):hover {
+#bench :is(button, #next a):hover {
   border-color: var(--action);
 }
-#bench #experiments [aria-current="page"],
 #bench #config {
   background: var(--action);
   color: var(--on-action);
@@ -327,15 +311,6 @@
     padding: 10px 7px;
     font-size: 0.81rem;
   }
-  #bench #experiments {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin: 18px auto;
-  }
-  #bench #experiments a {
-    padding: 12px 4px;
-    font-size: 0.84rem;
-  }
   #bench #readings {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
@@ -378,8 +353,7 @@
 #bench .labsIntro {display:grid;grid-template-columns: .8fr 1.65fr;gap:clamp(18px,3vw,62px);align-items:center}
 #bench .labsIntro h1{font-size:clamp(3.65rem,6vw,7.6rem);line-height:.94;max-width:11ch}
 #bench .labsIntro p{margin:14px 0 19px;font-size:clamp(1rem,1.17vw,1.32rem);max-width:45ch;color:var(--dim)}
-#bench .labsIntro a,#bench .directoryBack{font-weight:750;color:var(--action);text-underline-offset:4px}
-#bench .directoryBack{display:inline-block;margin:0 0 14px}
+#bench .labsIntro a{font-weight:750;color:var(--action);text-underline-offset:4px}
 #bench .firstRun{background:radial-gradient(ellipse at 23% 50%,#314059 0,transparent 52%),#101825;color:#f7f9ff;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;border-radius:18px;overflow:hidden;gap:0;min-width:0;border:1px solid #35415b}
 #bench .illustrated{display:grid;align-items:center;position:relative;height:100%;background-image:linear-gradient(90deg,#bddcfc0c 1px,transparent 1px),linear-gradient(#bddcfc0c 1px,transparent 1px);background-size:32px 32px}
 #bench .illustrated img{width:112%;margin-left:-6%;max-width:none;height:auto;filter:drop-shadow(0 16px 8px #030c1770)}
@@ -453,7 +427,7 @@
 #bench #warnV:empty{display:none}
 #bench .vehicleDocs{margin-top:16px}
 #bench .vehicleDocs p{max-width:100ch;margin-top:14px}
-#bench .vehicleDocs summary{cursor:pointer;font-weight:800;min-height:28px}
+#bench .vehicleDocs summary{box-sizing:border-box;cursor:pointer;font-weight:800;min-height:44px;padding-block:9px}
 #dataV{max-height:400px;overflow:auto;margin:14px auto}
 #dataV th,#dataV td{padding:8px 14px;text-align:right;white-space:nowrap}
 #dataV th{position:sticky;top:0;background:var(--paper)}
@@ -506,3 +480,31 @@
 #bench .frontPlot{background:#111c2a;max-width:680px;border-radius:14px}
 #bench .frontPlot svg{display:block;width:100%}
 #bench .vScene #statsV b{overflow-wrap:anywhere}
+
+/* Shared picker and results navigation for all experiment workspaces. */
+#bench #experiments {margin:0 0 20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#bench .returnLab a {display:inline-flex;align-items:center;min-height:44px}
+#bench .returnLab select {min-width:0}
+#bench #lapTools > .b-head {margin-bottom:18px}
+#bench .vSetup {grid-template-columns:minmax(0,1fr)}
+#bench .vSetup > * {min-width:0}
+#bench .vSwitch label {max-width:100%}
+#bench :is(#chartV,#chartX) {scroll-margin-top:12px}
+#bench .vScene:focus-visible {outline:3px solid var(--ring);outline-offset:3px}
+#bench #shelf .experiment:focus-visible {outline:3px solid var(--ring);outline-offset:4px}
+#bench .vKnobs input[type=range] {touch-action:pan-y}
+@media (max-width: 880px) {
+  #bench #experiments {gap:4px;padding-bottom:12px;margin-bottom:16px}
+  #bench #experiments label {gap:6px}
+  #bench #experiments select {width:100%;padding-inline:10px}
+}
+@media (max-width: 480px) {
+  #bench {margin-top:8px}
+  #bench #lapTitle {font-size:clamp(27px,8vw,36px);flex:1;min-width:0}
+  #bench #lapTools > .b-head {flex-wrap:nowrap;gap:8px}
+  #bench #units {padding-inline:6px}
+  #bench .vSwitch label,#bench .vSwitch select {width:100%}
+  #bench #parameters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #bench #parameters label:only-child {grid-column:1/-1}
+  #bench #parameters :is(input, select) {padding-inline:6px}
+}

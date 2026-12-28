@@ -247,3 +247,32 @@ html:has(#displayCase[open]) {overflow:hidden}
  #assembly #benchCar>#tourPanel[hidden],#assembly #benchCar>#probeControls[hidden]{display:none}
  #assembly #probeControls {gap:10px;padding:14px}
 }
+
+/* Keep the same instruments usable when a GPU context is unavailable. */
+#assembly #windNote.flatTunnel {
+  box-sizing:border-box;
+  padding:clamp(12px,2vw,24px);
+  background:var(--panel);
+  border:1px solid var(--edge);
+  border-radius:16px;
+  scroll-margin-top:16px;
+}
+#assembly #windPlan {
+  margin-top:12px;
+  padding:10px;
+  border-radius:12px;
+  color:#e6f3ff;
+  background:#101c2b;
+}
+#assembly #windPlan svg {display:block;width:100%;max-height:240px}
+#assembly #windPlan p {margin:4px 4px 8px;color:inherit;font-size:14px}
+#assembly #windNote :is(input[type=range],button) {min-height:44px}
+#assembly #windNote input[type=range] {touch-action:pan-y}
+#assembly #windNote.flatTunnel #scales {padding:12px}
+#assembly #windNote.flatTunnel .flow-row {gap:10px}
+#assembly #windTabs [aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--action)}
+#assembly #windTabs button {min-width:0;min-height:44px;white-space:normal}
+@media(max-width:420px) {
+  #assembly #windNote #windTabs button {padding:6px 2px;font-size:13px}
+  #assembly #windNote #balanceRig b {font-size:15px}
+}

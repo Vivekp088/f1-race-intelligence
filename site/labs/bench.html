@@ -1,17 +1,16 @@
 <div id="bench">
-  <div id="startLab"></div>
-  <div id="lapTools" hidden>
-  <a class="directoryBack" href="./">← All experiments</a>
-  <div class="b-head">
-    <h1>Engineering <span>Labs</span></h1>
-    <div class="b-actions">
-      <label>Find an experiment<input type="search" id="filter-labs" placeholder="Try fuel or braking" maxlength="60"></label>
-      <label>Display<select id="units"><option value="metric">Metric</option><option value="us">US</option></select></label>
-    </div>
+  <div id="experiments" class="returnLab" hidden>
+    <a href="./">← All experiments</a>
+    <label>Change experiment<select id="experimentPicker"></select></label>
   </div>
-  <nav id="experiments" aria-label="Experiments"></nav>
+  <div id="startLab"><p role="status">Opening Engineering Labs…</p></div>
+  <noscript>Enable JavaScript to run experiments or read the <a href="../learn/telemetry/">telemetry guide</a>.</noscript>
+  <div id="lapTools" hidden>
+  <div class="b-head">
+    <h1 id="lapTitle"></h1>
+    <label>Display<select id="units"><option value="metric">Metric</option><option value="us">US</option></select></label>
+  </div>
   <p id="lab-message" role="status">Loading the experiment…</p>
-  <noscript>Use JavaScript for the interactive plots or open the <a href="../learn/telemetry/">telemetry guide</a>.</noscript>
   <article id="work" hidden>
     <div class="b-head">
       <div><p id="identity"></p><h2 id="question"></h2></div>

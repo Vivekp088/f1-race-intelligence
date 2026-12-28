@@ -102,6 +102,62 @@ export function connect(year) {
     track = $("surveyX").parentElement;
   const rake = $("probeRake"),
     slice = $("flowSlice");
+  // Side view when the WebGL surface is unavailable. The indicators use
+  // the same front/rear fractions as the computed forces and JSON export.
+  const plan = document.createElement("div");
+  plan.id = "windPlan";
+  plan.hidden = true;
+  plan.innerHTML = `<svg viewBox="0 0 520 190" role="img" aria-label="Axle load split diagram. Read the share of front and rear downforce.">
+    <defs>
+      <pattern id="rigGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#94c9ed" stroke-opacity=".11" fill="none"/></pattern>
+      <linearGradient id="rigPaint" x2="0" y2="1"><stop stop-color="#ffc460"/><stop offset="1" stop-color="#f54b31"/></linearGradient>
+      <g id="tunnelWheel"><circle r="35" fill="#090d14" stroke="#95aac0" stroke-width="2"/><circle r="28" fill="none" stroke="#f8bd50" stroke-width="2"/><circle r="21" fill="#253349" stroke="#8594ad"/><circle r="8" fill="#121922" stroke="#94b2c9"/><circle r="3" fill="#c9d8ee"/></g>
+    </defs>
+    <rect width="520" height="190" fill="url(#rigGrid)"/>
+    <path d="M13 164H507" stroke="#a5b8ca" stroke-width="3"/>
+    <g stroke="#a5b8ca" stroke-width="2" stroke-linejoin="round">
+      <path d="M58 140L168 112 212 108 235 121 276 89 325 106 394 128 453 137 440 150H124Z" fill="url(#rigPaint)"/>
+      <path d="M48 140L75 138 81 150 44 150ZM160 152L336 145 396 138 437 147 382 155H134Z" fill="#334962"/>
+      <path d="M211 111L233 99H257L268 111M436 130L430 90 470 80 463 99 445 100 447 130" fill="none" stroke-width="5"/>
+      <path d="M207 126Q220 118 256 120L332 134 228 141Z" fill="#182539"/>
+    </g>
+    <use href="#tunnelWheel" x="132" y="128"/><use href="#tunnelWheel" x="398" y="128"/>
+    <g id="axleArrows">
+      <path fill="#66e3ff" d="M127 0H137V57H147L132 76 117 57H127Z"/>
+      <path fill="#ffbd5c" d="M393 0H403V57H413L398 76 383 57H393Z"/>
+    </g>
+    <g font-family="Manrope, sans-serif" font-weight="800" font-size="20" text-anchor="middle">
+      <text fill="#66e3ff" x="132" y="25" id="planFront"></text>
+      <text fill="#ffbd5c" x="398" y="25" id="planRear"></text>
+    </g>
+  </svg><p>Arrows show the share of downforce at each axle. Change wing trim in Setup and watch the balance shift.</p>`;
+  $("windTabs").before(plan);
+  let flat = false;
+  const only3D = ["flowSlice", "openRig", "probeRake"].map((id) =>
+    $(id).closest("label"),
+  );
+  function diagram(F) {
+    const split = F.balance;
+    const parts = split == null ? [0, 0] : [split, 100 - split];
+    [...$("axleArrows").children].forEach((arrow, i) => {
+      const fraction = parts[i] / 100;
+      arrow.setAttribute(
+        "transform",
+        "translate(0," +
+          (92 - 60 * fraction) +
+          ") scale(1," +
+          (60 * fraction) / 76 +
+          ")",
+      );
+    });
+    $("planFront").textContent =
+      split == null ? "Front —" : "Front " + rounded(parts[0]) + "%";
+    $("planRear").textContent =
+      split == null ? "Rear —" : "Rear " + rounded(parts[1]) + "%";
+    plan.hidden = !$("traverse").hidden;
+    track.hidden = $("traverse").hidden;
+    $("surveyX").disabled = false;
+  }
   function tab(i) {
     Array.from($("windTabs").children).forEach((b, j) =>
       b.setAttribute("aria-pressed", String(i === j)),
@@ -122,7 +178,11 @@ export function connect(year) {
     }
   }
   Array.from($("windTabs").children).forEach(
-    (b, i) => (b.onclick = () => tab(i)),
+    (b, i) =>
+      (b.onclick = () => {
+        tab(i);
+        if (flat) render();
+      }),
   );
   let ref = {
       p: { ...base, speed: read("flowSpeed") },
@@ -211,6 +271,7 @@ export function connect(year) {
           "</small></div>",
       )
       .join("");
+    if (flat) diagram(F);
     note.state = {
       p,
       F,
@@ -247,15 +308,30 @@ export function connect(year) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
-  tab(params.get("study") === "wake" ? 2 : params.get("study") === "forces" ? 1 : 0);
+  tab(
+    params.get("study") === "wake"
+      ? 2
+      : params.get("study") === "forces"
+        ? 1
+        : 0,
+  );
   render();
   return {
     attach() {
+      flat = false;
+      plan.hidden = true;
+      for (const control of only3D) control.hidden = false;
+      track.hidden = false;
+      note.classList.remove("flatTunnel");
       slot.after(note);
       $("windRun").hidden = false;
     },
     fallback() {
+      flat = true;
+      for (const control of only3D) control.hidden = true;
+      note.classList.add("flatTunnel");
       panel.after(note);
+      render();
       note.hidden = false;
       $("windRun").hidden = true;
       $("tunnelLesson").textContent =

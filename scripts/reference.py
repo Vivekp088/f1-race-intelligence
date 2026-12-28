@@ -86,6 +86,8 @@ def build(out, data):
         )
         if route.startswith("car/") or route in ("learn/practice-runs/index.html", "learn/pit-wall/index.html", "learn/tyres/index.html", "learn/facts/index.html", "learn/research/index.html", "car/index.html"):
             css.append("evolution/laboratory.css")
+        if route == "walkthrough.html":
+            css.append("quick.css")
         if route == "about/index.html":
             css.append("evolution/guide.css")
         if route == "car/history/index.html":

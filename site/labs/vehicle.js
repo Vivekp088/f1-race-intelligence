@@ -194,7 +194,7 @@ function download(name, text, type) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-export async function open(outlet, item, catalog) {
+export async function open(outlet, item) {
   const [id, category, name, task, , kind] = item,
     obs = id === "OBS-01";
   const extra = !settings[id];
@@ -234,10 +234,10 @@ export async function open(outlet, item, catalog) {
   document.title = name + " · Engineering Labs · F1 Race Intelligence";
   outlet.className = "vehicleBench";
   // Names and asset paths are from the local catalog only. Recorded fields use textContent.
-  outlet.innerHTML = `<div class="returnLab"><a href="./">← All experiments</a><label>Change experiment<select id="switchV"></select></label></div>
+  outlet.innerHTML = `
  <header><small>${category} · ${id} · ${kind}</small><h1>${name}</h1><p>${intro}</p></header>
  <div class="vGrid">
- <section class="vScene" aria-label="Interactive instrument">
+ <section class="vScene" id="chartV" tabindex="-1" aria-label="Interactive instrument">
  <div id="statsV"></div>
  <div id="drawV"></div>
  ${id === "STR-01" ? '<details id="meshV"><summary>Check bending with finite elements</summary><p>We solve the same beam four times with shorter elements. Compare bending alone against the formula. The total sag above also includes core shear.</p><div id="meshResults"></div></details>' : ""}
@@ -247,6 +247,7 @@ export async function open(outlet, item, catalog) {
  <div id="traceLab"></div><p id="captionV"></p>
  </section>
  <section class="vSetup" aria-label="Experiment controls">
+ <button id="miniButtonV" type="button" aria-controls="chartV"><span id="miniV"></span><b>Chart ↑</b></button>
  <h2>${obs ? "Inspect a signal" : "Try a setup"}</h2>
  <p>${tryIt}</p>
  <div class="vButtons"><button id="presetV">${preset}</button><button id="resetV">Reset</button>${obs ? "" : '<button id="pinV">Set reference</button>'}</div>
@@ -259,12 +260,6 @@ export async function open(outlet, item, catalog) {
  <details class="vehicleDocs"><summary>How it works · equations and limits</summary><p>${equation}</p><p id="checksV"></p><p><a href="${more}">${title} ↗</a> · <a href="${id === "OBS-02" ? "signals" : extra ? "circuit" : "vehicle"}.ipynb" download>Student notebook ↓</a></p></details>
  <details class="vehicleDocs"><summary>Numerical table</summary><div tabindex="0" role="region" aria-label="Scrollable results" id="dataV"></div></details>
  <div class="returnLab"><a href="./">All labs</a><a href="${more}">${title} →</a></div>`;
-  for (const row of catalog)
-    $("switchV").add(new Option(row[2], row[0], false, row[0] === id));
-  $("switchV").onchange = () => {
-    const i = catalog[$("switchV").selectedIndex];
-    location.href = i[6] || "?lab=" + i[0];
-  };
   const play = $("playV"),
     slider = $("scrubV"),
     chs = $("channelV");
@@ -313,6 +308,13 @@ export async function open(outlet, item, catalog) {
     play.textContent = "Play";
     play.setAttribute("aria-pressed", "false");
   }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+  });
+  $("miniButtonV").onclick = () => {
+    $("chartV").focus({ preventScroll: true });
+    $("chartV").scrollIntoView({ block: "start" });
+  };
   function frame() {
     const i = slider.valueAsNumber,
       row = R.rows[i];
@@ -347,6 +349,10 @@ export async function open(outlet, item, catalog) {
         R.evidence[i] +
         (R.gaps[i] ? " · archive gap" : "");
     }
+    slider.setAttribute(
+      "aria-valuetext",
+      $("clockV").textContent + " · " + $("stateV").textContent,
+    );
     seek(i);
   }
   slider.oninput = () => {
@@ -461,6 +467,7 @@ export async function open(outlet, item, catalog) {
       "stateV",
       "captionV",
       "checksV",
+      "miniV",
     ])
       $(id).replaceChildren();
     if (extra) {
@@ -504,14 +511,19 @@ export async function open(outlet, item, catalog) {
         "</svg>";
     }
     if (!R) {
-      $("drawV").textContent =
+      $("meshResults")?.replaceChildren();
+      $("miniV").textContent = $("drawV").textContent =
         "Outside model limits. Adjust a control or reset.";
       table();
       return;
     }
     if (id === "SIM-03") $("knobsecond").closest("label").hidden = p.plan < 2;
+    slider.max = R.rows.length - 1;
     if (R.initial != null) slider.value = R.initial;
     $("warnV").textContent = R.warning || "";
+    $("miniV").textContent = Object.entries(R.stats)
+      .map(([key, value]) => key + " " + num(value))
+      .join(" · ");
     $("statsV").innerHTML = Object.entries(R.stats)
       .map(
         ([key, value]) =>
@@ -593,7 +605,6 @@ export async function open(outlet, item, catalog) {
         .slice(1)
         .map((text, i) => new Option(text, i + 1, false, i + 1 === channel)),
     );
-    slider.max = R.rows.length - 1;
     if (reset && R.initial == null)
       slider.value =
         obs || id === "OBS-02"

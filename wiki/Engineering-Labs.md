@@ -4,6 +4,8 @@ In the review build, open **Labs** from the main menu. Try changing the air spee
 
 Use the arrow next to **Labs** to open an experiment directly. On a phone, open **Menu** and scroll or filter by name. Each tool describes a question to try, the controls and what its data can support.
 
+Use **Change experiment** above the chart to switch to a different topic. The Back button restores your last directory search. On a phone, the compact summary on the simulation controls returns you to the plot. If the wind tunnel cannot use 3D graphics, compare the two axle loads in the side view, then open the wake map.
+
 ## Inspect the car
 
 Choose **Garage** and either the McLaren MCL39 or Aston Martin AMR23. Rotate the car, select a system and turn on **Isolate**. In **Sensors and cameras**, the marker follows your viewpoint. **Replay a signal** opens an archived session. Change from engine speed to gear and look for an upshift. A camera marker describes where a camera could fit. No camera recording is supplied.

@@ -233,6 +233,17 @@
   // Invalidate the previous viewer when the versioned entry changes.
   moduleUrl.search = entry.search;
   if (boot) {
+    // Upgrade a small system card only when its disclosure actually opens.
+    for (const img of document.querySelectorAll("#assembly summary img[data-full]")) {
+      const panel = img.closest("details");
+      function expand() {
+        if (!panel.open) return;
+        img.src = img.dataset.full;
+        panel.removeEventListener("toggle", expand);
+      }
+      panel.addEventListener("toggle", expand);
+      expand();
+    }
     boot.hidden = false;
     const preview = document.getElementById("posterCar");
     const year = new URLSearchParams(location.search).get("car");
@@ -280,6 +291,11 @@
       try {
         rig ??= (await import(new URL("rig.mjs" + entry.search, entry))).connect(current);
         rig.attach();
+        // The wind tunnel also has a fully local 2D instrument panel. Avoid
+        // loading the 3D engine and car meshes when the GPU is unavailable.
+        const context = document.getElementById("machine")
+          .getContext("webgl2", { alpha: true, antialias: true });
+        if (!context) throw new Error("WebGL 2 unavailable");
         const { mount } = await import(moduleUrl);
         await mount(current==="amr23" ? current : Number(current));
         const preset = new URLSearchParams(location.search).get("view");
@@ -295,11 +311,21 @@
       } catch {
         boot.closest(".turntable").hidden = false;
         boot.disabled = false;
-        if(new URLSearchParams(location.search).get("view")==="tunnel")rig?.fallback();
+        const tunnel = new URLSearchParams(location.search).get("view") === "tunnel";
+        if (tunnel && rig) {
+          rig.fallback();
+          view.value = "tunnel";
+          markTab();
+          const bench = document.getElementById("windNote");
+          bench.tabIndex = -1;
+          bench.focus({ preventScroll: true });
+          bench.scrollIntoView({ block: "start" });
+        }
         document.getElementById("posterCar").hidden=false;
         document.getElementById("benchCar").hidden = true;
-        status.textContent =
-          "The 3D view needs WebGL 2 and local model files. All eleven system guides are available below.";
+        status.textContent = tunnel && rig
+          ? "3D is unavailable. The 2D wind tunnel below uses the same calculations."
+          : "The 3D view needs WebGL 2 and local model files. All eleven system guides are available below.";
       }
     };
     if(year===current || new URLSearchParams(location.search).has("view")) boot.click();
