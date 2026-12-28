@@ -7,11 +7,13 @@ import re
 from hashlib import sha256
 
 if __package__:
+    from .garage import garage_pages, photograph, photo_inventory
     from .research import research_pages, tire_bench, data_notes, field_links
     from .car_history import gallery, credits as photo_credits
     from .anatomy import anatomy, field_notes
     from .trackside import lap_demo, tyre_guide
 else:
+    from garage import garage_pages, photograph, photo_inventory
     from research import research_pages, tire_bench, data_notes, field_links
     from car_history import gallery, credits as photo_credits
     from anatomy import anatomy, field_notes
@@ -26,9 +28,6 @@ GROUPS = {
         ("Circuit Passport", "studio.html?view=passport"),
     ],
     "analyze.html": [
-        ("Race Studio", "studio.html"),
-        ("Replay and telemetry", "replay.html"),
-        ("Compare drivers", "app/"),
         ("Compare finishes", "#race-files"),
         ("Strategy", "studio.html?view=strategy"),
     ],
@@ -83,7 +82,7 @@ def build(out, data):
             if legacy
             else []
         )
-        if route in ("learn/tyres/index.html", "learn/facts/index.html", "learn/research/index.html", "car/index.html"):
+        if route.startswith("car/") or route in ("learn/practice-runs/index.html", "learn/pit-wall/index.html", "learn/tyres/index.html", "learn/facts/index.html", "learn/research/index.html", "car/index.html"):
             css.append("evolution/laboratory.css")
         if route == "car/history/index.html":
             css.append("evolution/history.css")
@@ -223,7 +222,8 @@ def build(out, data):
         )
         if route == "resources.html":
             intro = """<div id="resources" class="ri-directory">
-<section id="about"><h2>Getting started</h2><a href="walkthrough.html">Follow a race lap</a><a href="demo/">Historical demo</a><a href="#getting-started">Installation</a></section>
+<section id="about"><h2>Getting started</h2><a href="walkthrough.html">Follow a race lap</a><a href="#getting-started">Installation</a></section>
+<section id="demos"><h2>Try a demo</h2><a href="demo/">Historical demo</a><a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Bahrain pit window</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Suzuka speed traces</a><a href="car/?view=tunnel#benchCar">Wind tunnel</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/historical_demo.py">Python dashboard</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/historical-demo.md">Deployment guide</a></section>
 <section><h2>Downloads</h2><a download href="data/f1-2027-weekends.ics">2027 calendar</a><a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a></section>
 <section><h2>Data and methodology</h2><a href="credits.html">Data sources and coverage</a><a href="credits.html#timing-tools">Compare timing sources</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a></section>
 <section><h2>Development</h2><a href="https://github.com/Vivekp088/f1-race-intelligence/tree/main/docs">Developer documentation</a><a href="#community">Contribute</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/CHANGELOG.md">Release notes</a></section>
@@ -265,7 +265,7 @@ def build(out, data):
         if route == "analyze.html":
             intro = intro.replace("<nav ", '<nav id="features" ')
             panel = (
-                '<p class="reader">Use replay to follow cars through a lap. Open the <a href="app/">workspace</a> for pace, stints and race control. This is not a live race stream.</p>'
+                '<nav class="analysis-start" aria-label="Choose an analysis"><a href="app/"><b>Race Workspace →</b>Load a race and compare clean laps, tire stints and sectors.</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR"><b>Compare a lap →</b>See where Norris gained speed at Suzuka.</a><a href="studio.html?view=director"><b>Race Director →</b>The replay uses saved timing. It is not a live race stream.</a></nav>'
                 + panel
             )
         publish(
@@ -292,10 +292,13 @@ def build(out, data):
     library(out, articles, topics, terms, sources, publish)
     assembly = (out / "assets/evolution/assembly.html").read_text(encoding="utf-8")
     assembly = assembly.replace("../../assets/", "../assets/").replace('href="../power/', 'href="../learn/power/').replace('href="../telemetry/', 'href="../learn/telemetry/')
+    livery = photograph(2025, "McLaren MCL39", photo_inventory()["2025"], "../")
+    assembly = assembly.replace('<div id="mclInfo">', '<div id="mclInfo">' + livery)
     publish("car/index.html", "3D car atlas", '<div class="vehicle">' + anatomy(assembly) + tyre_guide(out, "../") + "</div>",
-            desc="Compare six cars across five seasons, isolate eleven systems and explore the wind tunnel and the 2026 tire compounds.")
+            desc="Inspect the MCL39 and AMR23, isolate eleven systems and explore the wind tunnel and the 2026 tire compounds.")
     publish("car/history/index.html", "Cars through the years", gallery(),
             scripts=("evolution/history",), desc="See the winningest F1 constructors and their cars from 1950 to 2026. Compare two seasons by win rate.")
+    garage_pages(publish)
     sitemap = out / "sitemap.xml"
     xml = sitemap.read_text(encoding="utf-8")
     extra = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls if u not in xml)
@@ -424,8 +427,9 @@ def library(out, articles, topics, terms, sources, publish):
 <p class="lead">Pick one driver. Follow their lap times, watch their tires and see why a pit stop can win a race.</p>
 <a class="go" href="first-race/">Watch your first race</a></div>
 <a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Papaya and black McLaren racing car">
-<span>Explore five generations of F1 cars →</span></a></div>
-<nav class="lab-links" aria-label="Engineering features"><a href="tyres/">Tires</a><a href="research/">R&amp;D</a><a href="facts/">F1 facts</a><a href="history/#eras">Winning cars</a><a href="engineer/#tunnel">Wind tunnel</a><a href="telemetry/#data-link">Car to pit wall</a><a href="strategy/#simulation">Strategy simulator</a></nav>
+<span>Explore the 3D Garage →</span></a></div>
+
+<nav class="lesson-path" aria-label="Weekend field guide"><a href="practice-runs/"><b>Practice</b>Read an aero rake</a><a href="../car/checks/"><b>Qualifying</b>Follow the FIA checks</a><a href="pit-wall/"><b>Race day</b>Make a pit call</a></nav>
 <div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tires, brakes or pit stops"></label>
 <nav class="topicLinks" aria-label="Reference tools"><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
 </div><span id="matches" role="status"></span>"""

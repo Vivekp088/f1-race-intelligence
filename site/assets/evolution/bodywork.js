@@ -67,6 +67,23 @@ export async function bodywork(aston = false) {
         metalness: /rim|titanium|exhaust/.test(name) ? 0.65 : /paint/.test(name) ? 0.32 : 0.06,
         roughness: /paint|visor/.test(name) ? 0.26 : 0.6,
       });
+      if (!aston && n.name === "BODY" && name === "ext_paint_primary") {
+        // Papaya shoulder above a carbon sweep, applied to the mesh in model space.
+        const pos=geo.attributes.position;
+        const tones=new Float32Array(pos.count*3);
+        const carbon=new T.Color(0x171a21), papaya=new T.Color(0xff7800);
+        const tint=new T.Color();
+        for(let i=0;i<pos.count;i++) {
+          const x=pos.getX(i), y=pos.getY(i), z=Math.abs(pos.getZ(i));
+          const sweep=y-.31-.16*Math.max(0,x+.45);
+          const black=(z>.20 && x>-.98 && sweep<0) || (x>-.24 && y>.84) || (x< -1.38 && z<.05);
+          tint.copy(black?carbon:papaya).toArray(tones,i*3);
+        }
+        geo.setAttribute("color",new T.BufferAttribute(tones,3));
+        mat.vertexColors=true;
+        mat.color.set(0xffffff);
+      }
+      if (!aston && name === "indicator_lights") mat.emissive.set(0x27bd7e);
       if (aston && n.name==="Bodywork") {
         // Distinguish the exposed carbon floor from the upper shell.
         const pos=geo.attributes.position;

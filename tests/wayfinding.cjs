@@ -51,7 +51,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         "Season",
         "Race Studio",
         "Explore",
-        "Car Engineering",
+        "Garage",
         "Learn",
         "Resources",
       ]);

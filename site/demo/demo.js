@@ -493,6 +493,14 @@
   }
   if (window.F1DemoV03) window.F1DemoV03.init();
   if (window.F1DemoMoments) window.F1DemoMoments.init();
+  function updateStudioLink() {
+    const entry = $("race-select").selectedOptions?.[0];
+    const race = window.Archive?.races.find(r => String(r.meeting) === entry?.dataset.meetingKey);
+    if ($("workStudio")) $("workStudio").href = race ? "../studio.html?session=" + race.id : "../studio.html";
+  }
+  $("race-select").addEventListener("change", updateStudioLink);
+  $("workStudio")?.addEventListener("click", updateStudioLink);
+  updateStudioLink();
   const shared = new URLSearchParams(location.search);
   if (shared.get("open") === "1" &&
       [...$("race-select").options].some(option => option.value === shared.get("race"))) {

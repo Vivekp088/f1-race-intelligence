@@ -13,13 +13,15 @@ SECTIONS = {
     ],
     "Race Studio": [
         ("Race Director", "studio.html"),
+        ("Race Workspace", "app/"),
+        ("Race archive", "app/#historical-library"),
         ("Replay", "replay.html?mode=ghost"),
         ("Telemetry", "replay.html"),
         ("Strategy", "studio.html?view=strategy"),
         ("Driver comparison", "studio.html?view=dna"),
         ("Race investigation", "studio.html?view=detective"),
         ("Lap heatmap", "studio.html?view=heat"),
-        ("Race archive", "app/"),
+
         ("Race walkthrough", "walkthrough.html"),
         ("Finish comparison", "analyze.html#race-files"),
         ("Championship", "studio.html?view=title"),
@@ -31,10 +33,13 @@ SECTIONS = {
         ("Circuit Passport", "circuits/?round=1"),
         ("My passport", "studio.html?view=passport"),
     ],
-    "Car Engineering": [
+    "Garage": [
         ("3D car atlas", "car/"),
         ("Anatomy tour", "car/?car=amr23&amp;view=anatomy#benchCar"),
         ("Cars through the years", "car/history/"),
+        ("Cockpit and cameras", "car/cockpit/"),
+        ("FIA checks", "car/checks/"),
+        ("Design eras", "car/eras/"),
         ("Component guide", "car/#components"),
         ("Research &amp; development", "learn/research/"),
         ("Tires · C1 to C5", "car/#compounds"),
@@ -44,6 +49,8 @@ SECTIONS = {
         ("F1 Explained", "learn/"),
         ("Tire lab and history", "learn/tyres/"),
         ("F1 facts", "learn/facts/"),
+        ("Free practice", "learn/practice-runs/"),
+        ("Pit wall", "learn/pit-wall/"),
         ("First race", "learn/first-race/"),
         ("Undercut and overcut", "learn/strategy/"),
         ("Reading telemetry", "learn/telemetry/"),
@@ -53,6 +60,7 @@ SECTIONS = {
     ],
     "Resources": [
         ("Resource directory", "resources.html"),
+        ("Demos", "resources.html#demos"),
         ("Data and methodology", "credits.html"),
         ("Downloads", "app/#power-report"),
         ("Installation", "resources.html#getting-started"),
@@ -73,7 +81,7 @@ def header(path, title, prefix):
     if path.startswith("learn/") and not active:
         active = "Learn"
     if path.startswith("demo/"):
-        active = "Race Studio"
+        active = "Resources"
     links = []
     for label, items in SECTIONS.items():
         first = prefix + items[0][1]
@@ -90,6 +98,18 @@ def header(path, title, prefix):
         if active and title != active:
             trail += f' / <a href="{prefix}{SECTIONS[active][0][1]}">{active}</a>'
         trail += " / " + escape(title) + "</div>"
+    if path.startswith("car/") or path in {"learn/research/index.html", "learn/tyres/index.html"}:
+        tools = [
+            ("Anatomy", "car/"), ("Cockpit", "car/cockpit/"),
+            ("Blueprint", "car/?view=blueprint#benchCar"), ("Wind tunnel", "car/?view=tunnel#benchCar"),
+            ("Tires", "learn/tyres/"), ("R&amp;D", "learn/research/"), ("FIA checks", "car/checks/"),
+            ("Design eras", "car/eras/"), ("History", "car/history/"),
+        ]
+        trail += '<nav class="garage-tabs" aria-label="Garage tools">'
+        for name, url in tools:
+            mark = ' aria-current="page"' if url == path.removesuffix("index.html") else ""
+            trail += f'<a href="{prefix}{url}"{mark}>{name}</a>'
+        trail += '</nav>'
     return f"""<header class="mast" id="ri-top">
 <a class="ri-word" href="{prefix or "./"}" aria-label="F1 Race Intelligence home"><img src="{prefix}assets/mark.svg" alt="" width="38" height="38">Race Intelligence</a>
 <button id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation menu">Menu</button>
@@ -136,7 +156,7 @@ def install(out):
         if old:
             controls = ""
             if path == "studio.html":
-                controls = '<div class="ri-tools"><a href="replay.html" id="ghost">Telemetry</a><button id="command">Jump ⌘K</button></div>'
+                controls = '<div class="ri-tools"><button id="command">Jump ⌘K</button></div>'
                 head, trail = bar.rsplit("</dialog>", 1)
                 bar = head + '</dialog><div class="studio-path">' + trail + controls + '</div>'
             html = html[: old.start()] + bar + html[old.end() :]

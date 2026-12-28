@@ -91,18 +91,21 @@
     });
     get(".ri-sectors").setAttribute("aria-label", "Recorded sector times in seconds");
     host.append(card);
+    const unit = get(".ri-speed span");
     let previous, lastSector = -1;
     return function update(sample, sector, state, g) {
       if (sector !== lastSector) {
         cells.forEach((el, i) => el.classList.toggle("ri-current", i === sector));
         lastSector = sector;
       }
-      if (sample === previous && previous != null) return;
+      const labelUnit = root.RaceUnits?.speedLabel() || "km/h";
+      if (sample === previous && previous != null && unit.textContent === labelUnit) return;
       previous = sample;
       gLabel.textContent = sample && Number.isFinite(g)
         ? (g >= 0.05 ? "+" : "") + (Math.abs(g) < 0.05 ? 0 : g).toFixed(1) + " g" : "—";
       const v = reading(sample, year);
-      speed.textContent = v.speed == null ? (state === "Finish" ? "FIN" : "—") : Math.round(v.speed);
+      unit.textContent = labelUnit;
+      speed.textContent = v.speed == null ? (state === "Finish" ? "FIN" : "—") : Math.round(root.RaceUnits?.speed(v.speed) ?? v.speed);
       arc.setAttribute("stroke-dasharray", (v.speed || 0) / 4.5 + " 100");
       gear.textContent = v.gear === 0 ? "N" : v.gear ?? "—";
       if (rpm) {

@@ -3,17 +3,8 @@
   const $ = (id) => document.getElementById(id),
     out = $("out"),
     query = new URLSearchParams(location.search);
-  const views = {
-    director: "Race director",
-    map: "Circuit 3D",
-    heat: "Lap heatmap",
-    strategy: "Strategy",
-    dna: "Driver DNA",
-    title: "Championship",
-    globe: "World tour",
-    detective: "Race detective",
-    passport: "My passport",
-  };
+  const views = window.StudioViews;
+  window.addEventListener("unitschange", () => go(view));
   let view = Object.hasOwn(views, query.get("view"))
       ? query.get("view")
       : "director",
@@ -174,14 +165,23 @@
   const contextLabel=document.createElement("small");
   const toLap=document.createElement("a"), toRace=document.createElement("a");
   toLap.textContent="Telemetry";toRace.textContent="Replay";
-  context.append(contextLabel,toLap,toRace);
+  const workspace=document.createElement("a");
+  workspace.textContent="Workspace";
+  workspace.id="tab-workspace";
+  toLap.id="tab-telemetry";
+  toRace.id="tab-replay";
+  context.append(contextLabel);
+  function setReplayTargets(params) {
+    toLap.href="replay.html?"+params;
+    toRace.href=toLap.href+"&mode=ghost";
+    workspace.href="app/?"+new URLSearchParams({race:Archive.id(race),open:1});
+  }
   function syncContext(codes,lap){
     if (codes) lineup=[...new Set(codes.filter(k=>race.drivers.some(([c])=>k===c)))].slice(0,5);
     for(const [key] of race.drivers)if(lineup.length<2&&!lineup.includes(key))lineup.push(key);
     if(Number.isInteger(lap)&&lap>0&&lap<=race.laps)chosenLap=lap;
     const params=new URLSearchParams({session:race.id,drivers:lineup.join(","),lap:chosenLap});
-    toLap.href="replay.html?"+params;
-    toRace.href=toLap.href+"&mode=ghost";
+    setReplayTargets(params);
     contextLabel.textContent=shown(race)+" · Race · "+lineup.join(" / ")+" · Lap "+chosenLap+" · "+(pack?"Saved timing":"Results");
   }
   syncContext(lineup, Number(query.get("lap")));
@@ -243,6 +243,7 @@
   $("tabs").innerHTML = Object.entries(views)
     .map(([id, label]) => button("tab-" + id, label))
     .join("");
+  $("tab-director").after(workspace,toLap,toRace);
   for (const id in views) action("tab-" + id, () => go(id));
   function palette() {
     const q = $("search").value.toLowerCase();
@@ -298,7 +299,7 @@
     for (const el of [$("race").parentElement, $("bookmark")])
       el.hidden = ["globe", "map"].includes(view);
     $("race").value = race.id;
-    $("ghost").href = "replay.html?session=" + race.id + "&mode=ghost";
+    syncContext();
     for (const id in views)
       $("tab-" + id).setAttribute("aria-pressed", view === id);
     const tab = $("tab-" + view);
@@ -353,10 +354,8 @@
         race.date +
         (weather
           ? "  ·  " +
-            weather[0] +
-            "°C air  /  " +
-            weather[1] +
-            "°C track near the start"
+            RaceUnits.temperature(weather[0]) + " air  /  " +
+            RaceUnits.temperature(weather[1]) + " track near the start"
           : "") +
         (sessionOnly ? " · Temporary session" : "");
       await {
@@ -1644,7 +1643,7 @@
       const factor=850/Math.min(canvas.clientWidth,canvas.clientHeight)*180/Math.PI/proj.scale();
       orbit(pointer[2],-dx*factor,dy*factor)
     };
-    const km = (d) => Math.round(6371 * d).toLocaleString() + " km";
+    const km = d => RaceUnits.length(6371*d);
     const name = (i) => (i === 18 ? "Austin, Texas" : places[i][3]);
     let follow = false;
     const ends = new Map();
@@ -1790,14 +1789,12 @@
       if(i<24 && window.venues[i]){
         const link=document.createElement("a");
         link.href="circuits/?round="+(i+1);
-        link.textContent="2027 layout · "+window.venues[i][2].toFixed(3)+" km · "+window.venues[i][3]+" turns";
+        link.textContent="2027 layout · "+RaceUnits.length(window.venues[i][2],3)+" · "+window.venues[i][3]+" turns";
         venue.append(document.createElement("br"),link)
       }
       geography.before(venue);
       circuitGeography(geography, pt);
-      $("ghost").href = r.id
-        ? "replay.html?session=" + r.id + "&mode=ghost"
-        : "replay.html";
+      setReplayTargets(r.id ? "session="+r.id : "");
       $("descend").onclick = (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || reduced) return;
         e.preventDefault();
@@ -1833,10 +1830,8 @@
       const label = $("weather");
       label.textContent = w
         ? "At the start · " +
-          w[0] +
-          "°C air · " +
-          w[1] +
-          "°C track" +
+          RaceUnits.temperature(w[0]) + " air · " +
+          RaceUnits.temperature(w[1]) + " track" +
           (w[2] ? " · Rain" : "")
         : r.id
           ? "No archived weather"
@@ -1858,8 +1853,7 @@
             const code = c.weather_code;
             label.textContent =
               "Now · " +
-              c.temperature_2m +
-              "°C · " +
+              RaceUnits.temperature(c.temperature_2m) + " · " +
               (code === 0
                 ? "Clear"
                 : code <= 3
@@ -2328,7 +2322,7 @@
     action("reference", () => {
       cancel();
       custom = null;
-      $("ghost").href="replay.html?session="+race.id;
+      syncContext();
       $("readout").textContent = "";
       build();
     });
@@ -2374,7 +2368,7 @@
             $("travel").value = 0;
             $("readout").textContent = "";
             $("pickLap").open = false;
-            $("ghost").href = "replay.html?session=" + r.id + "&lap=" + lap;
+            setReplayTargets("session="+r.id+"&lap="+lap);
             build();
           } catch {
             failed();

@@ -17,6 +17,7 @@
     <script defer src="assets/guide.js"></script>
     <script defer src="assets/openings.js"></script>
     <script defer src="assets/ghost.js"></script>
+    <script defer src="assets/tools.js"></script>
     <script defer src="replay.js"></script>
   <link rel="stylesheet" href="assets/evolution/base.css">
   <script defer src="assets/evolution/context.js"></script>
@@ -38,13 +39,14 @@
       <div class="title">
         <div>
           <small>OPENF1 &nbsp; / &nbsp; RACE ARCHIVE</small>
-          <h1>Telemetry <em>replay.</em></h1>
+          <h1>Race <em>Studio</em></h1>
         </div>
-        <div class="switch" role="group" aria-label="Replay mode">
-          <button id="single" aria-pressed="true">Single lap</button
-          ><button id="ghost" aria-pressed="false">Ghost race</button>
-        </div>
+        <label class="unit-picker">Units<select id="units"><option value="metric">Metric</option><option value="us">US · mi</option></select></label>
       </div>
+      <nav id="race-tools" class="studio-tools" aria-label="Studio tools">
+          <button id="single" aria-pressed="true">Telemetry</button
+          ><button id="ghost" aria-pressed="false">Replay</button>
+      </nav>
       <form id="line">
         <label>Season<select id="year"></select></label
         ><label>Grand Prix<select id="race"></select></label>
@@ -118,22 +120,22 @@
             <select id="speed" aria-label="Playback speed"></select
             ><button id="copy">Copy link</button>
           </div>
-          <aside>
+          <aside><div class="readouts">
             <div class="heading">
               <strong id="board"></strong><small id="position"></small>
             </div>
-            <div id="drivers"></div>
+            <div id="drivers"></div></div><div class="traces">
             <div class="heading">
               <strong id="chart"></strong><small id="unit"></small>
             </div>
             <div id="traceControls">
-<label>Channel <select id="signal"><option value="speed">Speed · km/h</option><option value="throttle">Throttle · %</option><option value="brake">Brake · on/off</option><option value="n_gear">Gear</option><option value="rpm">Engine · rpm</option><option value="drs">DRS · open</option></select></label>
+<label>Channel <select id="signal"><option value="speed">Speed · km/h</option><option value="accel">Longitudinal G · estimated</option><option value="throttle">Throttle · %</option><option value="brake">Brake · on/off</option><option value="n_gear">Gear</option><option value="rpm">Engine · rpm</option><option value="drs">DRS · open</option></select></label>
 <label>Zoom <select id="traceZoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
 </div><canvas id="pace" width="1000" height="370" aria-label="Lap comparison. Use the playback slider to inspect the values."></canvas>
 <small id="cuts"></small><div><a id="toDirector">Race Director</a> · <a id="toStrategy">Strategy</a></div>
             <div id="delta"></div>
             <a class="ri-example" href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Compare DRS at Suzuka · 2025 lap 24 →</a>
-          </aside>
+          </div></aside>
         </div>
         <div id="moments" hidden>
           <button hidden id="skip">Skip timing interruption →</button

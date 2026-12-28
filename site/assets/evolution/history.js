@@ -70,7 +70,7 @@
     results.id="yearResults";
     el("yearResults").replaceWith(results);
     const open = el("openCarYear");
-    const inGarage = [2016,2020,2023,2025,2026].includes(r.year);
+    const inGarage = Number(r.year) === 2025;
     open.textContent = inGarage ? "Explore in 3D" : "Compare regulations";
     open.href = inGarage ? "../?car=" + Number(r.year) + "#assembly" : "../../learn/history/#eras";
     const url = new URL(location.href);

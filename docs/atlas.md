@@ -10,11 +10,11 @@ Download [LC25](https://librecorsa.org/cars/lc25-r2/model/lc25.glb) as `lc25.glb
 
 ## Studying different seasons
 
-Choose [2016](../site/assets/evolution/2016.jpg), 2020, 2023 or 2026 to load a procedural illustration in `heritage.js`. The illustrations compare wing, cockpit, floor and wheel layouts. They use independent geometry and simplified colors. For instance, the open cockpit predates the halo. Use the 2025 option to inspect the licensed mesh. The internal parts in every view are schematic.
+The [design eras](https://vivekp088.github.io/f1-race-intelligence/car/eras/) gallery pairs changes in the rulebook with winning cars and period photographs. Compare the open cockpit of the 2016 W07 with a later halo. The 3D selector offers two separately sourced exterior reconstructions. Older links to 2016, 2020, 2023 and 2026 illustrations still work. Those diagrams use simplified geometry. For complete season rankings use the [history table](https://vivekp088.github.io/f1-race-intelligence/car/history/).
 
 Choose **Isolate** to start at the power unit or open a component guide and select **Isolate in 3D** after starting the viewer. Each of the eleven diagrams also works without WebGL. **Reset** restores the original camera and visibility.
 
-[Wind tunnel](https://vivekp088.github.io/f1-race-intelligence/car/?car=2025&view=tunnel#assembly) illustrates airflow paths over a rolling road. The animation runs briefly, respects reduced motion and has no numerical CFD interpretation. The [testing limits](https://vivekp088.github.io/f1-race-intelligence/learn/engineer/#tunnel) use the first three 2026 testing periods. The [one-lap undercut](https://vivekp088.github.io/f1-race-intelligence/learn/strategy/#simulation) assumes equal pit losses. A positive answer means the modeled gain exceeds the gap and the time lost to traffic and warm-up.
+[Wind tunnel](https://vivekp088.github.io/f1-race-intelligence/car/?car=2025&view=tunnel#assembly) illustrates airflow paths over a rolling road. Play or pause the moving road and particle paths. Reduced motion starts paused. Air speed adjusts both the motion and the reference dynamic pressure (½ × 1.2 kg/m³ × speed²). This is a teaching aid. It does not solve the flow around the car or predict downforce. The [testing limits](https://vivekp088.github.io/f1-race-intelligence/learn/engineer/#tunnel) use the first three 2026 testing periods. The [one-lap undercut](https://vivekp088.github.io/f1-race-intelligence/learn/strategy/#simulation) assumes equal pit losses. A positive answer means the modeled gain exceeds the gap and the time lost to traffic and warm-up.
 
 ## 2023 Aston Martin AMR23
 
@@ -49,7 +49,7 @@ Use the normal website build to generate `dist/pages`. Run `python -m http.serve
 
 ## Using the viewer
 
-Press Explore in 3D or tap the car. The static preview returns if the graphics context drops. The six views share one camera and one assembly. Reset restores the assembled view. The old Learn assembly bookmark still works. The tire selector uses [Pirelli’s 2026 opening nominations](https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/).
+Press Explore in 3D or tap the car. The static preview returns if the graphics context drops. Driver view and the roll hoop camera look forward from the 2025 reconstruction. Use [Cockpit](https://vivekp088.github.io/f1-race-intelligence/car/cockpit/) to locate the wheel, controls and camera housings. Paint, cameras and internals are illustrative. The reference photograph shows the race livery. Reset restores the assembled view. The old Learn assembly bookmark still works. The tire selector uses [Pirelli’s 2026 opening nominations](https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/).
 
 ## Reading Driver DNA
 

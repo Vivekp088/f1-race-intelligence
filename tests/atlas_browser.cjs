@@ -197,6 +197,17 @@ const base = "http://127.0.0.1:8927/";
         assert.equal(await card.locator(".ri-tire").innerText(), "Medium · stint lap 10");
         assert.equal(await p.locator("#signal option[value=drs]").isDisabled(), true);
         assert.equal(await card.locator(".ri-actuator b").innerText(), "Not recorded");
+        await seek(7.5);
+        const baseSpeed = Number(await card.locator(".ri-speed strong").innerText());
+        await p.selectOption("#units", "us");
+        assert.equal(await card.locator(".ri-speed span").innerText(), "mph");
+        assert.ok(Math.abs(Number(await card.locator(".ri-speed strong").innerText()) - baseSpeed / 1.609344) < 1);
+        await p.selectOption("#signal", "accel");
+        assert.match(await p.innerText("#unit"), /estimated/);
+        await p.click("#expand");
+        assert.ok(await p.evaluate(() => document.getElementById("pace").getBoundingClientRect().top >=
+          document.getElementById("traceControls").getBoundingClientRect().bottom - 1));
+        await p.selectOption("#units", "metric");
         await fit();
       }
       if (width === 390 || width === 1280) {

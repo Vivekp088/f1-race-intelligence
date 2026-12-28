@@ -421,3 +421,8 @@ pit and race status flags, and joined the extract to OpenF1 session 10014.
 Car interiors, learning diagrams and the annotation layer are independent
 illustrations. The exterior and photo credits above and in the image archive
 continue to apply.
+
+Garage updates
+The 2025 reconstruction adds simplified body colors, cockpit and roll hoop
+camera positions and illustrative airflow. The MCL39 and wheel credits above
+apply. Garage reference photos reuse the entries in data/car-photos.json.

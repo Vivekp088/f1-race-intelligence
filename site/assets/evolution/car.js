@@ -1,6 +1,6 @@
 // Licensed exterior and independent illustrative internal systems.
-import { heritage, tunnel } from "./heritage.js";
-import { bodywork, annotate } from "./bodywork.js?v=anatomy";
+import { heritage, tunnel } from "./heritage.js?v=road2";
+import { bodywork, annotate } from "./bodywork.js?v=garage";
 import * as T from "../three.module.min.js";
 
 // Broad reflection cards and a contact shadow. No network textures.
@@ -447,7 +447,23 @@ export async function mount(year = 2025) {
 
   for (const item of el("assembly").querySelectorAll("details"))
     select.add(new Option(item.querySelector("summary").textContent, item.id));
-  let windEnd = 0;
+  const pilot = new T.PerspectiveCamera(68,1,.012,30);
+  const inCar = () => mode.value==="driver" || mode.value==="onboard";
+  const windRun=el("windRun"),flowSpeed=el("flowSpeed");
+  let moving=false, travel=0;
+  function airflow(run) {
+    moving=run;
+    windRun.textContent=run?"Pause airflow":"Run airflow";
+    windRun.setAttribute("aria-pressed",String(run));
+    const speed = Number(flowSpeed.value);
+    el("windLoad").textContent="Dynamic pressure · "+Math.round(.5*1.2*speed*speed)+" Pa";
+    redraw();
+  }
+  windRun.onclick=()=>airflow(!moving);
+  flowSpeed.onchange=()=>airflow(moving);
+  function leaveCar() {
+    if(inCar()) {mode.value="showroom";zoom.value=100;update()}
+  }
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
   function redraw() {
     if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw);
@@ -462,13 +478,13 @@ export async function mount(year = 2025) {
     if (!visible || document.hidden || panel.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
     flow.visible=mode.value==="tunnel" && !isolate.checked;
     el("windNote").hidden = !flow.visible;
-    const remaining = windEnd - performance.now();
-    if (flow.visible && !reduced.matches && remaining > 0) {
+    if (flow.visible && moving) {
+      travel += elapsed * Number(flowSpeed.value) * .000024;
       for (const line of flow.children) {
         if (!line.isLine) continue;
         const distances = line.geometry.getAttribute("lineDistance");
         for (let i = 0; i < distances.count; i++)
-          distances.array[i] = line.userData.base[i] + remaining * 0.0008;
+          distances.array[i] = line.userData.base[i] - travel % (line.material.dashSize+line.material.gapSize);
         distances.needsUpdate = true;
       }
       redraw();
@@ -553,7 +569,16 @@ export async function mount(year = 2025) {
       }
     }
     studio.shadow.visible = !anatomy && !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
-    renderer.render(scene, camera);
+    if (inCar()) {
+      const driver=mode.value==="driver";
+      pilot.position.set(driver?-.40:.06,driver?.765:1.15,0);
+      pilot.lookAt(-1.65,driver?.42:.48,0);
+      pilot.aspect=a;
+      pilot.fov=driver?66:76;
+      pilot.zoom=zoom.valueAsNumber/100*Math.min(1,a*1.25);
+      pilot.updateProjectionMatrix();
+    }
+    renderer.render(scene, inCar()?pilot:camera);
     overlay.toggleAttribute("hidden", !(blue || anatomy && !isolate.checked));
     el("dimension").hidden = !blue || year!==2025;
     if (blue || anatomy && !isolate.checked) annotate(overlay, parts, camera, select.value, anatomy);
@@ -661,7 +686,7 @@ export async function mount(year = 2025) {
     else study.removeAttribute("href");
     el("dimension").hidden=year!==2025||mode.value!=="blueprint";
     if (!select.value) isolate.checked = false;
-    help.textContent = select.value
+    help.textContent = inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : select.value
       ? el(select.value).querySelector("p").textContent
       : "Drag to orbit or use the arrow keys. Select a part on the car or choose a component.";
     redraw();
@@ -686,6 +711,7 @@ export async function mount(year = 2025) {
     "input",
     (e) => {
       if ([mode,select,isolate,cut].includes(e.target)) picker.value="";
+      if ([select,isolate,amount].includes(e.target)) leaveCar();
       if (e.target===cut) isolate.checked=false;
       if (e.target === isolate && isolate.checked && !select.value) select.value="engine";
       if (e.target === mode) {
@@ -693,8 +719,11 @@ export async function mount(year = 2025) {
           select.value=route[0][0];amount.value=82;cut.checked=false;isolate.checked=false;
           step(0);return;
         }
+        if(inCar()) {
+          select.value="";zoom.value=100;
+        }
         if(mode.value==="tunnel"){
-          windEnd = performance.now() + 3800;
+          airflow(!reduced.matches);
           select.value = "";
           zoom.value = 95;
           pointTo(1.28, 0.2);
@@ -736,6 +765,7 @@ export async function mount(year = 2025) {
     (e) => {
       const angle = e.target.dataset.angle;
       if (angle) {
+        leaveCar();
         pointTo(
           angle === "top" ? Math.PI / 2 : (Number(angle) * Math.PI) / 180,
           angle === "top" ? Math.PI / 2 : 0,
@@ -755,6 +785,7 @@ export async function mount(year = 2025) {
     opts,
   );
   canvas.onkeydown = (e) => {
+    if(e.key.startsWith("Arrow")) leaveCar();
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     destination = null;
     switch (e.key) {
@@ -785,6 +816,7 @@ export async function mount(year = 2025) {
     redraw();
   };
   canvas.onpointerdown = (e) => {
+    leaveCar();
     if (e.isPrimary) {
       destination = null;
       drag = [e.clientX, e.clientY, az, elevation];

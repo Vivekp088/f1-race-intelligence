@@ -1,5 +1,13 @@
 # F1 Explained
 
+## From the tunnel to a pit stop
+
+Follow [practice runs](https://vivekp088.github.io/f1-race-intelligence/learn/practice-runs/), [scrutineering](https://vivekp088.github.io/f1-race-intelligence/car/checks/) and [the pit wall](https://vivekp088.github.io/f1-race-intelligence/learn/pit-wall/). The diagrams separate pressure sampling, legality checks and the order of a stop. The 2025 China examples use that season’s FIA limits. The links on each page identify the source and season.
+
+[Compare a saved lap](https://vivekp088.github.io/f1-race-intelligence/replay.html?session=11436&lap=24&drivers=VER,PIA,ANT,RUS,NOR). Select **Longitudinal G** to plot acceleration and braking. The calculation uses changes in recorded speed divided by elapsed time and standard gravity. Gaps in coverage stay blank. The public samples do not include a dedicated accelerometer channel. [TracingInsights](https://tracinginsights.com/analysis/peak-g-forces/) also describes derived G values. No lateral or vertical loads are inferred here.
+
+Use the Units selector in Race Studio or Telemetry to change displayed speed, supported distance readouts and temperatures. The preference is stored locally when available. Original data, calculations, published rules, track specifications and source documents keep their original units.
+
 Build with Python 3.11 using `python scripts/build_site.py`. Serve `dist/pages` with a static HTTP server. Learn uses the existing base path. Each slug produces its own index file and canonical URL. Search or read any of the twelve articles. The glossary and all explanations remain readable without scripts. Optional investigations under `learn/practice/` use JavaScript and keep progress on the device.
 
 ## Publishing and compatibility
