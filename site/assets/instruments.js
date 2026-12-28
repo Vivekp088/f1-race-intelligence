@@ -141,6 +141,8 @@
     const code=lines[0].split(",")[1];
     const car=cars.find(c=>c.code===code);
     if(!car)throw Error("Load the driver in this file first.");
+    if (!Number.isFinite(car.duration) || car.duration <= 0)
+      throw Error("Load a lap with a valid lap duration before importing sensor data.");
     let last=-1;
     const rows=lines.map(line=>{
       const [id,driver,lap,...fields]=line.split(",");
