@@ -619,3 +619,11 @@ footer {
     min-height: calc(100svh - 112px);
   }
 }
+
+#sensorImport {border-block:1px solid #8896a74d;padding-block:10px;margin-block:10px;min-width:0;font-size:14px}
+#sensorImport summary {font-weight:bold;cursor:pointer;padding:6px 0}
+#sensorImport code {display:block;white-space:normal;overflow-wrap:anywhere}
+#sensorImport input {max-width:100%;min-width:0;font-size:14px;box-sizing:border-box}
+#sensorImport label {display:grid;gap:6px}
+#sensorStatus {display:block;margin-top:8px}
+#sensorReadout {font-size:14px;font-variant-numeric:tabular-nums}

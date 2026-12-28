@@ -132,7 +132,30 @@
     if (key === "drs") return !v.drs || v.drs === "—" ? null : Number(v.drs === "Open");
     return v[key];
   }
-  const api = {longitudinalG, tireAt, create, reading, channelValue, drs};
+  // A local CSV is deliberately strict. Do not associate a file with a
+  // different session, driver or lap, or silently substitute an estimate.
+  function sensorTrace(text, session, cars) {
+    const lines=text.trim().split(/\r?\n/);
+    if(lines.shift()!=="session,driver,lap,t_s,longitudinal_g,lateral_g" || lines.length<2 || lines.length>60000)
+      throw Error("Use the exact CSV header and between 2 and 60,000 samples.");
+    const code=lines[0].split(",")[1];
+    const car=cars.find(c=>c.code===code);
+    if(!car)throw Error("Load the driver in this file first.");
+    let last=-1;
+    const rows=lines.map(line=>{
+      const [id,driver,lap,...fields]=line.split(",");
+      if(id!==String(session)||driver!==code||lap!==String(car.single.n))
+        throw Error("Each row must match one loaded driver, session and lap.");
+      const [t,longG,latG]=fields.map(Number);
+      if(fields.length!==3 || fields.some(s=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) ||
+          t<0 || t<=last || t>car.duration || Math.abs(longG)>10 || Math.abs(latG)>10)
+        throw Error("Expect increasing lap seconds and readings within ±10 g.");
+      last=t;
+      return {t,longG,latG};
+    });
+    return {car,rows};
+  }
+  const api = {sensorTrace,longitudinalG, tireAt, create, reading, channelValue, drs};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.RaceInstruments = api;
 })(globalThis);

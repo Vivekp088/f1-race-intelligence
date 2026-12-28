@@ -772,3 +772,7 @@ select:disabled {
 .tour #arrival h2 {margin-block:14px}
 .tour #arrival p {margin:8px 0}
 @media(min-width:980px){.split.tour {grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr)}.tourbar {gap:14px;margin-bottom:20px}}
+
+#caption #heightTrace {display:grid;gap:6px;margin:12px auto 16px;max-width:980px;text-align:left;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+#heightTrace svg {display:block;width:100%;height:76px;border-block:1px solid #8193a454}
+#heightNow {font-weight:700}

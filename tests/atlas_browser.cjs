@@ -140,6 +140,8 @@ const base = "http://127.0.0.1:8927/";
         await p.click("#homeCar");
         assert(baseline.equals(await frame()));
       }
+      assert.equal(await p.locator("#compounds,.tyre-guide").count(),0);
+      await p.goto(base+"learn/tyres/");
       for (const [start, role] of [[1,"Soft"], [2,"Medium"], [3,"Hard"]]) {
         await p.click('[data-start="' + start + '"]');
         assert.equal(await p.getAttribute(".tyres li:nth-child(3)", "data-role"), role);
@@ -204,6 +206,17 @@ const base = "http://127.0.0.1:8927/";
         assert.ok(Math.abs(Number(await card.locator(".ri-speed strong").innerText()) - baseSpeed / 1.609344) < 1);
         await p.selectOption("#signal", "accel");
         assert.match(await p.innerText("#unit"), /estimated/);
+        await p.click("#sensorImport summary");
+        await p.setInputFiles("#sensorFile", {
+          name:"test.csv",mimeType:"text/csv",
+          buffer:Buffer.from("session,driver,lap,t_s,longitudinal_g,lateral_g\n11436,VER,24,7,-2,1\n11436,VER,24,8,0,0")
+        });
+        await p.waitForSelector("#sensorReadout:visible");
+        assert.equal(await p.inputValue("#signal"),"latG");
+        assert.match(await p.innerText("#sensorReadout"), /1.00 g lateral/);
+        await p.click("#sensorClear");
+        assert.equal(await p.inputValue("#signal"),"accel");
+        await p.click("#sensorImport summary");
         await p.click("#expand");
         assert.ok(await p.evaluate(() => document.getElementById("pace").getBoundingClientRect().top >=
           document.getElementById("traceControls").getBoundingClientRect().bottom - 1));
@@ -215,7 +228,10 @@ const base = "http://127.0.0.1:8927/";
         await p.waitForSelector("#three");
         assert.equal(await p.inputValue("#camera"), "stationary");
         assert.match(await p.innerText("#lapInstruments .ri-tire"), /Hard · stint lap 16/);
+        await p.waitForSelector("#heightTrace");
         await p.locator("#travel").fill("420");
+        await p.waitForFunction(()=>document.querySelector("#heightCursor").getAttribute("transform")!=="translate(0 0)");
+        assert.match(await p.innerText("#heightNow"), / m$/);
         await p.waitForFunction(() => document.querySelector(".ri-force")?.textContent.endsWith(" g"));
         await p.click("#rotate");
         await p.waitForFunction(() => document.querySelector("#travel").valueAsNumber > 420);
@@ -226,6 +242,9 @@ const base = "http://127.0.0.1:8927/";
         await p.waitForSelector("#three");
         await p.selectOption("#camera", "stationary");
         await p.waitForSelector("#three");
+        await p.selectOption("#venue","5");
+        await p.waitForSelector("#heightTrace");
+        assert.match(await p.innerText("#heightTrace"), /3.6 m range/);
         await fit();
       }
       await p.goto(base + "explore.html");
@@ -276,10 +295,26 @@ const base = "http://127.0.0.1:8927/";
         assert.match(await center.innerText(), /90.000°N/);
         for (let n = 0; n < 75; n++) await p.keyboard.press("ArrowRight");
         assert.doesNotMatch(await center.innerText(), /NaN/);
+        await p.goto(base+"car/cockpit/#instruments");
+        assert.equal(await p.locator("#instruments svg a").count(),21);
+        await p.click('[data-bank="sensor"]');
+        await p.click('a[href="#station-09"]');
+        assert(await p.isVisible("#station-09 p"));
+        await fit();
         for (const year of [2016, 2020, 2023, 2026]) {
           await p.goto(base + "car/?car=" + year + "&view=tunnel#assembly");
           await p.waitForSelector("#machine:visible");
           await p.waitForSelector("#windNote:visible");
+          if(year===2026){
+            await p.selectOption("#flowSpeed","50");
+            await p.click("#windSave");
+            await p.selectOption("#flowSpeed","30");
+            assert.match(await p.innerText("#windDelta"),/-64.0%/);
+            await p.selectOption("#flowSlice","wake");
+            assert(await p.isChecked("#probeRake"));
+            await p.fill("#surveyX","3.50");
+            assert.match(await p.innerText("#rakeValue"),/1.00 m/);
+          }
           assert.equal(await p.getAttribute("#garage [aria-current]", "data-year"), String(year));
           assert.equal(await p.locator("#assembly details .component-study svg").count(), 11);
           await p.tap("#brakes summary");

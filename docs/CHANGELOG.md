@@ -4,6 +4,10 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Explore eleven illustrated assemblies, revised wheel and cockpit details on both licensed cars, and 21 camera and sensor locations in the Garage. The compound selector now lives in Tires.
+- Run an airflow demonstration with yaw, a moving belt, selectable flow regions, a pressure rake and reference pressure comparison. Follow real FIA decisions alongside the 2026 inspection procedure.
+- Follow a synchronized elevation profile in Circuit 3D. Align an optional local accelerometer recording in single-lap telemetry.
+
 - Open Workspace, Telemetry and Replay from the same tool row. Change display units while paused and compare estimated longitudinal G across five drivers.
 - Use the Garage to inspect the cockpit, control airflow, compare design eras and follow an FIA inspection.
 - Follow illustrated practice and pit wall guides from test runs through race strategy. Find the historical demos in Resources.

@@ -294,8 +294,8 @@ def build(out, data):
     assembly = assembly.replace("../../assets/", "../assets/").replace('href="../power/', 'href="../learn/power/').replace('href="../telemetry/', 'href="../learn/telemetry/')
     livery = photograph(2025, "McLaren MCL39", photo_inventory()["2025"], "../")
     assembly = assembly.replace('<div id="mclInfo">', '<div id="mclInfo">' + livery)
-    publish("car/index.html", "3D car atlas", '<div class="vehicle">' + anatomy(assembly) + tyre_guide(out, "../") + "</div>",
-            desc="Inspect the MCL39 and AMR23, isolate eleven systems and explore the wind tunnel and the 2026 tire compounds.")
+    publish("car/index.html", "3D car atlas", '<div class="vehicle">' + anatomy(assembly) + "</div>",
+            desc="Inspect the MCL39 and AMR23, isolate eleven systems and explore the wind tunnel and the instrument map.")
     publish("car/history/index.html", "Cars through the years", gallery(),
             scripts=("evolution/history",), desc="See the winningest F1 constructors and their cars from 1950 to 2026. Compare two seasons by win rate.")
     garage_pages(publish)
@@ -332,7 +332,7 @@ def library(out, articles, topics, terms, sources, publish):
             content += '<p id="assembly"><a class="go" href="../../car/">Open the 3D car atlas →</a></p>'
 
         if slug == "tyres":
-            content += '<nav class="lab-links" aria-label="Tire topics"><a href="#stint-lab">Compare 20 drivers</a><a href="#tire-eras">Tire history</a><a href="../../car/#compounds">C1–C5 selector</a></nav>'
+            content += '<nav class="lab-links" aria-label="Tire topics"><a href="#stint-lab">Compare 20 drivers</a><a href="#tire-eras">Tire history</a><a href="#compounds">C1–C5 selector</a></nav>'
             extra_guide = tyre_guide(out, "../../")
         for index, (heading, *paras) in enumerate(a["sections"]):
             if slug == "first-race" and index == 1:
@@ -340,7 +340,7 @@ def library(out, articles, topics, terms, sources, publish):
             content += f"<h2>{esc(heading)}</h2>" + "".join("<p>" + esc(x) + "</p>" for x in paras)
         extra = field_notes(slug)
         if slug == "tyres":
-            extra = tire_bench(out) + extra_guide
+            extra = (out / "assets/evolution/compounds.html").read_text(encoding="utf-8") + tire_bench(out) + extra_guide
         content += '</div><div class="race-notes">'
         race = a["race"]
         drivers, start, end = sessions[race]
@@ -350,7 +350,7 @@ def library(out, articles, topics, terms, sources, publish):
         content = content.replace('class="reader paired"', f'class="reader paired" data-topic="{esc(slug)}"')
         content = content.replace('<div class="race-notes">', '<div class="race-notes">'+ plate, 1)
         if slug == "strategy":
-            content += '<p><a href="../../car/#compounds">Compare C1–C5 tire nominations</a></p>'
+            content += '<p><a href="../tyres/#compounds">Compare C1–C5 tire nominations</a></p>'
 
         mode = "&amp;mode=ghost&amp;to=" + str(end) if end != start else ""
         url = f"../../replay.html?session={race}&amp;drivers={drivers}&amp;lap={start}" + mode

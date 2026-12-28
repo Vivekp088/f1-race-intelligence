@@ -42,7 +42,7 @@ SECTIONS = {
         ("Design eras", "car/eras/"),
         ("Component guide", "car/#components"),
         ("Research &amp; development", "learn/research/"),
-        ("Tires · C1 to C5", "car/#compounds"),
+        ("Tires · C1 to C5", "learn/tyres/#compounds"),
         ("How the car works", "learn/car/"),
     ],
     "Learn": [

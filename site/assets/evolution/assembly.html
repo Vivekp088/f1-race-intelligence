@@ -17,7 +17,16 @@
 <div class="car-frame"><canvas id="machine" tabindex="0" aria-label="Race car. Arrow keys orbit. Plus and minus zoom. Choose a component."></canvas><svg id="drawing" hidden aria-hidden="true"></svg></div>
 <div id="windNote" hidden>
 <div class="flow-row"><button type="button" id="windRun">Run airflow</button><label>Air speed <select id="flowSpeed"><option value="20">20 m/s</option><option value="30" selected>30 m/s</option><option value="40">40 m/s</option><option value="50">50 m/s</option></select></label></div>
-<output id="windLoad"></output><p>Calculated from air density 1.20 kg/m³ and speed. The moving air paths and road are illustrative.</p>
+<div class="flow-row">
+<label>Flow plane <select id="flowSlice"><option value="all">Full section</option><option value="body">Centerline</option><option value="floor">Underfloor</option><option value="wake">Wake survey</option></select></label>
+<label>Yaw <output id="yawValue" for="windYaw">0°</output><input type="range" id="windYaw" min="-8" max="8" value="0"></label>
+<label><input type="checkbox" checked id="beltRoll">Moving road</label>
+<label><input type="checkbox" id="openRig">Hide housing</label>
+<label><input type="checkbox" id="probeRake">Probe rake</label>
+<label>Traverse <output id="rakeValue" for="surveyX"></output><input type="range" id="surveyX" min="2.75" max="3.80" value="3.05" step="0.05"></label></div>
+<div class="flow-row"><output id="windLoad"></output><button type="button" id="windSave">Set reference</button></div>
+<output id="windDelta"></output><p id="tunnelLesson"></p>
+<p>Teaching rig · Cyan shows external flow, amber the floor and blue the wake survey. Pressure uses ½ × 1.20 kg/m³ × speed². Doubling speed quadruples this reference. The paths are illustrative. Belt and probe settings move the hardware without computing new loads.</p>
 <a href="../learn/engineer/#tunnel">How sensors measure load</a> · <a href="../learn/practice-runs/">Track testing</a></div>
 <p id="dimension" hidden>Wheelbase limits · <a href="https://www.fia.com/system/files/documents/fia_2025_formula_1_technical_regulations_-_issue_02_-_2025-02-26.pdf#page=15">2025 §3.4.2</a> 3,600 mm · 2026 §C2.3.3 3,400 mm. Axle to axle, not overall length.</p><div class="poses">
 <label>Assembly <input type="range" id="spread" min="0" max="100" value="0"></label>
@@ -33,12 +42,14 @@
 <p class="model-source">Independent reconstruction with simplified paint. Internal parts and assembly paths are illustrative. Model by <a href="https://sketchfab.com/3d-models/f1-2025-mclaren-mcl39-c6194270002b401bb25be7e35ab56e34">shunqi</a>, adapted by LibreCorsa and Race Intelligence with steering wheel by DeX · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="../assets/evolution/LICENSES.txt">Changes and credits</a></p>
 <p>The 2026 rules cap wheelbase at 3,400 mm at legality setup. This model retains the earlier proportions. See <a href="https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_19_-_2026-06-25.pdf#page=12">FIA C2.3.3</a> and <a href="../power/">changes to the power unit</a>.</p>
 </div><h2 id="components">Car anatomy</h2>
+<p>Open a 3D study to see how the part works, then isolate the system on the car. These illustrations show typical construction. The article numbers refer to 2025.</p>
+<nav class="lab-links" aria-label="Component references"><a href="cockpit/#instruments">Explore sensors and cameras</a><a href="../learn/tyres/#compounds">Tire guide</a><a href="checks/">2026 FIA inspections</a></nav>
 <div class="guide-grid">
 <details id="aero"><summary>Aerodynamics</summary><p>The front wing directs air around the front wheels and towards the floor. Under the car, shaped tunnels accelerate flow. The diffuser lets it expand again. The rear wing adds rear load, but more wing can cost straight-line speed. Ride height affects the floor, so an aggressive setup can lose grip over bumps. See Article 3.</p></details>
 <details id="engine"><summary>Power unit</summary><p>The turbocharged V6 behind the driver turns the crankshaft. Exhaust gas drives a turbine connected to a compressor. Packing this assembly tightly helps the body taper towards the rear, but makes heat harder to remove. Trackside speed alone cannot identify engine output. See Article 5.</p></details>
 <details id="arms"><summary>Suspension and steering</summary><p>Upper and lower wishbones locate each upright. A separate link turns the front wheel. Spring and damper motion controls ride height as load builds. A stiff platform can help the floor work consistently while making a kerb harder to ride. See Article 10.</p></details>
 <details id="brakes"><summary>Brakes</summary><p>A caliper clamps a carbon disc inside each wheel, converting motion to heat. Air ducts cool the brakes. Too little airflow risks overheating, too much can leave the brakes cold on the next approach. A public brake flag cannot tell you disc temperature or pedal force. See Article 11.</p></details>
-<details id="rubber"><summary>Wheels and tires</summary><p>The four contact patches transmit braking, cornering and acceleration forces. A tire working hard in a long corner has less grip left for acceleration. Wheel loads and slip also heat the rubber, so a rapid opening lap can compromise a stint. See Article 10.</p></details>
+<details id="rubber"><summary>Wheel assembly</summary><p>The four contact patches transmit braking, cornering and acceleration forces. A tire working hard in a long corner has less grip left for acceleration. Wheel loads and slip also heat the rubber, so a rapid opening lap can compromise a stint. See Article 10.</p></details>
 <details id="energy"><summary>Energy recovery</summary><p>The motor-generator coupled to the crankshaft can recover energy on deceleration. The energy store inside the survival cell can supply it for acceleration later. Spending more on one straight leaves less for the next. The 2025 turbo-linked MGU-H was removed for 2026. See Articles 5 and 8.</p></details>
 <details id="cell"><summary>Chassis</summary><p>The carbon composite survival cell surrounds the driver and takes suspension loads. Layers oriented in different directions carry different loads. Designers balance stiffness and mass while satisfying impact requirements. A light panel and a load-bearing cell have different jobs. See Articles 12 and 15.</p></details>
 <details id="electronics"><summary>Electronics</summary><p>Near the cockpit, control units process signals from sensors and the steering wheel. Engineers compare time-aligned channels to diagnose an unexpected speed change. A low sample rate can hide short events. A driver’s switch settings cannot be recovered from a speed trace alone. See Article 8.</p></details>
@@ -47,20 +58,4 @@
 <details id="safety"><summary>Safety structures</summary><p>The halo transfers impact loads through mounting points into the survival cell. The front crash structure absorbs energy by deforming. These parts constrain cockpit access, visibility and packaging. The illustration cannot predict crash behaviour. See Articles 12 and 13.</p></details>
 </div>
 <p><a href="https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf">FIA technical regulations · 2025 issue 3</a> · <a href="../telemetry/">Read the traces</a></p>
-</section>
-
-<section id="compounds">
-<h2>What does C3 mean?</h2>
-<p>The number identifies the dry compound. The color tells you its role that weekend. In 2026 the range runs from C1, the hardest, to C5, the softest. Follow C3 across the first three Grands Prix.</p>
-<div class="tyre-choices" role="group" aria-label="2026 tire nominations" hidden>
-<button data-start="3" aria-pressed="true">Melbourne</button>
-<button data-start="2" aria-pressed="false">Shanghai</button>
-<button data-start="1" aria-pressed="false">Suzuka</button>
-</div>
-<ol class="tyres" aria-label="Slick compounds from hardest to softest">
-<li>C1</li><li>C2</li><li>C3</li><li>C4</li><li>C5</li>
-</ol>
-<p id="nomination" aria-live="polite">C3 was the hard in Melbourne, the medium in Shanghai and the soft in Suzuka.</p>
-<p>A softer compound can give an immediate grip advantage, but heat and wear can erase it. A harder tire can extend a stint if the driver brings it up to temperature. Wet-weather tires use a separate scale.</p>
-<a href="../learn/strategy/">Read the strategy guide</a> · <a href="https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/">Pirelli nominations</a>
 </section>

@@ -321,3 +321,41 @@
     calculate();
   }
 }
+
+(() => {
+  if (document.getElementById("bootCar") && location.hash === "#compounds")
+    location.replace("../learn/tyres/#compounds");
+  const root = document.getElementById("instruments");
+  if (!root) return;
+  const controls = root.querySelector(".probe-controls");
+  const notes = [...root.querySelectorAll("details")];
+  const pins = [...root.querySelectorAll("svg a")];
+  function show(station) {
+    for (const button of controls.children)
+      button.setAttribute("aria-pressed", String(station.classList.contains(button.dataset.bank)));
+    notes.forEach((note,i) => {
+      const active = note === station;
+      note.hidden = note.className !== station.className;
+      note.open = active;
+      pins[i].classList.toggle("selected",active);
+      pins[i].classList.toggle("muted",note.hidden);
+    });
+    // Bring the open reading into view without moving the car away.
+    const list = station.parentElement;
+    requestAnimationFrame(()=>{if(station.open) list.scrollTop = station.offsetTop;});
+  }
+  controls.hidden = false;
+  for (const button of controls.children)
+    button.onclick = () => show(notes.find(note=>note.classList.contains(button.dataset.bank)));
+  notes.forEach((note,i) => {
+    pins[i].addEventListener("click", e => {
+      e.preventDefault();
+      show(note);
+      history.replaceState(history.state, "", "#" + note.id);
+    });
+    note.addEventListener("toggle",()=>{ if(note.open && !pins[i].classList.contains("selected")) show(note); });
+  });
+  const fromLink = () => show(notes.find(note => "#"+note.id===location.hash) || notes[0]);
+  fromLink();
+  window.addEventListener("hashchange", fromLink);
+})();

@@ -1,5 +1,6 @@
 // Reader specific to the offline-validated, quantized formula.glb. No external buffers.
 import * as T from "../three.module.min.js";
+import { graphics } from "./detailing.js";
 export async function bodywork(aston = false) {
   const response = await fetch(new URL(aston ? "amr23.glb" : "formula.glb", import.meta.url));
   if (!response.ok) throw Error("Missing assembly");
@@ -75,7 +76,7 @@ export async function bodywork(aston = false) {
         const tint=new T.Color();
         for(let i=0;i<pos.count;i++) {
           const x=pos.getX(i), y=pos.getY(i), z=Math.abs(pos.getZ(i));
-          const sweep=y-.31-.16*Math.max(0,x+.45);
+          const sweep=y-.25-.095*Math.max(0,x+.45);
           const black=(z>.20 && x>-.98 && sweep<0) || (x>-.24 && y>.84) || (x< -1.38 && z<.05);
           tint.copy(black?carbon:papaya).toArray(tones,i*3);
         }
@@ -89,15 +90,20 @@ export async function bodywork(aston = false) {
         const pos=geo.attributes.position;
         const tones=[];
         for(let i=0;i<pos.count;i++) {
-          const y=pos.getY(i);
+          const y=pos.getY(i),x=pos.getX(i),z=Math.abs(pos.getZ(i));
           const factor=Math.max(0,Math.min(1,(y-.251)/.067));
           const tint=new T.Color(0x202731).lerp(color,factor);
+          if (z>.29 && x>-.85 && x<1.6){
+            const seam=y-.302-.028*(x+.25);
+            if(Math.abs(seam)<.018)tint.lerp(new T.Color(0xc9eb39),1-Math.abs(seam)/.018);
+          }
           tones.push(tint.r,tint.g,tint.b);
         }
         geo.setAttribute("color",new T.Float32BufferAttribute(tones,3));
         mat.vertexColors=true;
         mat.color.set(0xffffff);
       }
+      if (mat.vertexColors) graphics(geo,mat,aston);
       const m = new T.Mesh(geo, mat);
       m.name = n.name + " / " + name;
       let key = "cell",

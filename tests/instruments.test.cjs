@@ -61,3 +61,13 @@ test("Tire compound and stint lap require exactly one matching driver run", () =
   assert.equal(tireAt(stints,4,26),null);
   assert.equal(tireAt(null,81,26),null);
 });
+
+test("CSV channels bind to one loaded session, driver and lap without filling gaps",()=>{
+  const {sensorTrace}=require("../site/assets/instruments.js");
+  const car={code:"NOR",single:{n:24},duration:96};
+  const parse=rows=>sensorTrace("session,driver,lap,t_s,longitudinal_g,lateral_g\n10006,NOR,24,0,0,0\n"+rows,10006,[car]);
+  assert.deepEqual(parse("10006,NOR,24,2,-3.1,.7").rows[1],{t:2,longG:-3.1,latG:.7});
+  for(const bad of ["1,NOR,24,2,1,1","10006,VER,24,2,1,1","10006,NOR,2,2,1,1",
+    "10006,NOR,24,0,1,1","10006,NOR,24,2,,1","10006,NOR,24,97,1,1",
+    "10006,NOR,24,2,NaN,1","10006,NOR,24,2,11,1"]) assert.throws(()=>parse(bad));
+});

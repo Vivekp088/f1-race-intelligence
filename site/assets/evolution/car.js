@@ -1,6 +1,8 @@
 // Licensed exterior and independent illustrative internal systems.
-import { heritage, tunnel } from "./heritage.js?v=road2";
-import { bodywork, annotate } from "./bodywork.js?v=garage";
+import { heritage } from "./heritage.js?v=study";
+import { details } from "./detailing.js";
+import { tunnel } from "./tunnel.js";
+import { bodywork, annotate } from "./bodywork.js?v=study";
 import * as T from "../three.module.min.js";
 
 // Broad reflection cards and a contact shadow. No network textures.
@@ -408,7 +410,8 @@ export async function mount(year = 2025) {
   const flow = tunnel();
   flow.visible = false;
   scene.add(flow);
-  root.add(...outer);
+  const hardware=year===2025||aston?details(aston):[];
+  root.add(...outer, ...hardware);
   const inner = build(root,year);
   if(year!==2025 && !aston) {
     const axle={2016:1.71,2020:1.84,2023:1.79,2026:1.69}[year];
@@ -428,7 +431,7 @@ export async function mount(year = 2025) {
       root.remove(part); part.geometry.dispose(); part.material.dispose();
     }
   }
-  const parts = [...outer, ...inner.filter(m=>m.parent)],
+  const parts = [...outer,...hardware, ...inner.filter(m=>m.parent)],
     ray = new T.Raycaster();
   let az = 0.935,
     elevation = 0.44,
@@ -450,14 +453,45 @@ export async function mount(year = 2025) {
   const pilot = new T.PerspectiveCamera(68,1,.012,30);
   const inCar = () => mode.value==="driver" || mode.value==="onboard";
   const windRun=el("windRun"),flowSpeed=el("flowSpeed");
-  let moving=false, travel=0;
+  const yaw=el("windYaw"),slice=el("flowSlice"),survey=el("surveyX"),
+    rake=el("probeRake"),openRig=el("openRig"),rolling=el("beltRoll");
+  let moving=false, travel=0, reference;
+  const explanations={
+    all:"The inlet screen straightens the air. The overhead balance measures loads through the support. A moving belt reproduces the road passing beneath the car.",
+    body:"The cyan streaks show the center flow lifting above the nose, cockpit and rear wing. Change yaw and use Overhead to see a crosswind displace the wake.",
+    floor:"The amber streaks pass under the floor and rise at the diffuser. A stationary belt allows a thicker slow boundary layer to build up. A real test would measure that change with pressure taps.",
+    wake:"The rear rake samples pressure at many points. Move it downstream, repeat at the same speed and compare the pressure deficit to see how quickly the wake recovers."
+  };
+  function readRig() {
+    const speed=Number(flowSpeed.value);
+    const pressure=.6*speed*speed;
+    el("windLoad").textContent="Dynamic pressure · "+Math.round(pressure)+" Pa";
+    el("yawValue").textContent=yaw.value+"°";
+    el("rakeValue").textContent=(survey.valueAsNumber-2.5).toFixed(2)+" m aft";
+    survey.disabled=!rake.checked;
+    el("tunnelLesson").textContent=explanations[slice.value];
+    el("windDelta").textContent=reference ?
+      "Reference · "+reference.speed+" m/s at "+reference.yaw+"° · "+reference.pressure+" Pa. Pressure change "+(100*(pressure/reference.pressure-1)).toFixed(1)+"%." : "";
+    redraw();
+  }
+  el("windSave").onclick=()=>{
+    const speed=Number(flowSpeed.value);
+    reference={speed,yaw:yaw.value,pressure:.6*speed*speed};
+    readRig();
+  };
+  for (const control of [yaw,slice,rake,survey,openRig,rolling]) control.oninput=()=>{
+    if(control===slice) {
+      rake.checked=slice.value==="wake";
+      if(slice.value==="floor")pointTo(1.52,.035);
+      if(slice.value==="wake")pointTo(2.2,.22);
+    }
+    readRig();
+  };
   function airflow(run) {
     moving=run;
     windRun.textContent=run?"Pause airflow":"Run airflow";
     windRun.setAttribute("aria-pressed",String(run));
-    const speed = Number(flowSpeed.value);
-    el("windLoad").textContent="Dynamic pressure · "+Math.round(.5*1.2*speed*speed)+" Pa";
-    redraw();
+    readRig();
   }
   windRun.onclick=()=>airflow(!moving);
   flowSpeed.onchange=()=>airflow(moving);
@@ -478,16 +512,13 @@ export async function mount(year = 2025) {
     if (!visible || document.hidden || panel.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
     flow.visible=mode.value==="tunnel" && !isolate.checked;
     el("windNote").hidden = !flow.visible;
-    if (flow.visible && moving) {
-      travel += elapsed * Number(flowSpeed.value) * .000024;
-      for (const line of flow.children) {
-        if (!line.isLine) continue;
-        const distances = line.geometry.getAttribute("lineDistance");
-        for (let i = 0; i < distances.count; i++)
-          distances.array[i] = line.userData.base[i] - travel % (line.material.dashSize+line.material.gapSize);
-        distances.needsUpdate = true;
+    if (flow.visible) {
+      if(moving) {
+        travel += elapsed * Number(flowSpeed.value) * .000075;
+        redraw();
       }
-      redraw();
+      flow.userData.update(travel, yaw.valueAsNumber, slice.value, survey.valueAsNumber,
+        rake.checked, openRig.checked, rolling.checked);
     }
     const blue = mode.value === "blueprint";
     const anatomy = mode.value === "anatomy";
@@ -495,7 +526,9 @@ export async function mount(year = 2025) {
     if (destination) {
       const [a, e] = destination;
       const da = Math.atan2(Math.sin(a - az), Math.cos(a - az));
-      if (reduced.matches || Math.abs(da) + Math.abs(e - elevation) < 0.003) {
+      // Project a blueprint directly in its final pose. Rendering every
+      // intermediate wireframe stalls software WebGL on dense exteriors.
+      if (blue || reduced.matches || Math.abs(da) + Math.abs(e - elevation) < 0.003) {
         az = a;
         elevation = e;
         destination = null;
@@ -506,7 +539,7 @@ export async function mount(year = 2025) {
     }
     const target = amount.valueAsNumber / 100;
     spread =
-      reduced.matches || Math.abs(target - spread) < 0.002
+      blue || reduced.matches || Math.abs(target - spread) < 0.002
         ? target
         : spread + (target - spread) * ease;
     const a = canvas.clientWidth / canvas.clientHeight;
@@ -515,7 +548,7 @@ export async function mount(year = 2025) {
       radius * (0.32 + Math.abs(Math.sin(elevation)) * 0.77),
       radius / a,
     );
-    const field = blue || (anatomy && !isolate.checked)
+    const field = flow.visible ? Math.max(2.04 + Math.abs(Math.sin(elevation))*.34,4.91/a)*100/zoom.valueAsNumber : blue || (anatomy && !isolate.checked)
       ? Math.max(1.35, 3.05 / a) * (canvas.clientWidth < 550 ? 1.58 : 1.22) * (100/zoom.valueAsNumber) * (1+spread*.35)
       : h;
     Object.assign(camera, {
@@ -535,7 +568,7 @@ export async function mount(year = 2025) {
       const { key, cover, home, axis } = m.userData;
       const internal = !m.userData.external;
       m.visible = isolate.checked
-        ? (picker.value ? pieces.get(picker.value) === m : key === select.value)
+        ? (picker.value ? pieces.get(picker.value) === m || m.userData.attachment===picker.value : key === select.value)
         : internal
           ? cut.checked ||
             systems ||
@@ -571,8 +604,8 @@ export async function mount(year = 2025) {
     studio.shadow.visible = !anatomy && !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
     if (inCar()) {
       const driver=mode.value==="driver";
-      pilot.position.set(driver?-.40:.06,driver?.765:1.15,0);
-      pilot.lookAt(-1.65,driver?.42:.48,0);
+      pilot.position.set(driver?-.40:.06,driver?(aston?.865:.765):(aston?1.29:1.15),0);
+      pilot.lookAt(-1.65,driver?(aston?.51:.42):.48,0);
       pilot.aspect=a;
       pilot.fov=driver?66:76;
       pilot.zoom=zoom.valueAsNumber/100*Math.min(1,a*1.25);
@@ -583,7 +616,7 @@ export async function mount(year = 2025) {
     el("dimension").hidden = !blue || year!==2025;
     if (blue || anatomy && !isolate.checked) annotate(overlay, parts, camera, select.value, anatomy);
     if (spread !== target || destination) redraw();
-    else lastFrame=0;
+    else if (!flow.visible || !moving) lastFrame=0;
   }
 
   const signal = new AbortController(),
@@ -726,7 +759,7 @@ export async function mount(year = 2025) {
           airflow(!reduced.matches);
           select.value = "";
           zoom.value = 95;
-          pointTo(1.28, 0.2);
+          pointTo(1.28, 0.29);
         }
         amount.value = mode.value === "exploded" ? 90 : 0;
         cut.checked = mode.value === "cutaway";
@@ -918,8 +951,8 @@ export async function mount(year = 2025) {
       signal.abort();
       cancelAnimationFrame(raf);
       for (const m of parts) m.geometry.dispose();
-      for (const mat of new Set(parts.map((m) => m.material))) mat.dispose();
-      flow.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});
+      for (const mat of new Set(parts.map((m) => m.material))) {mat.map?.dispose();mat.dispose();}
+      flow.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});
       studio.dispose();
       renderer.dispose();
     },
