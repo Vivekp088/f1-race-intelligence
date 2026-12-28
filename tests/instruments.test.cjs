@@ -71,3 +71,13 @@ test("CSV channels bind to one loaded session, driver and lap without filling ga
     "10006,NOR,24,0,1,1","10006,NOR,24,2,,1","10006,NOR,24,97,1,1",
     "10006,NOR,24,2,NaN,1","10006,NOR,24,2,11,1"]) assert.throws(()=>parse(bad));
 });
+
+test("CSV import requires a known positive lap duration before bounding samples", () => {
+  const {sensorTrace} = require("../site/assets/instruments.js");
+  const csv = "session,driver,lap,t_s,longitudinal_g,lateral_g\n10006,NOR,24,0,0,0\n10006,NOR,24,96,1,1";
+  const parse = duration => sensorTrace(csv, 10006, [{code:"NOR", single:{n:24}, duration}]);
+  for (const duration of [undefined, NaN, Infinity, null, 0, -1, "96"])
+    assert.throws(() => parse(duration), /lap duration/);
+  assert.equal(parse(96).rows[1].t, 96);
+  assert.throws(() => parse(95.99), /increasing lap seconds/);
+});
