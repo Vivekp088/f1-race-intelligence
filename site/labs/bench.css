@@ -355,9 +355,8 @@
 #bench .labsIntro p{margin:14px 0 19px;font-size:clamp(1rem,1.17vw,1.32rem);max-width:45ch;color:var(--dim)}
 #bench .labsIntro a{font-weight:750;color:var(--action);text-underline-offset:4px}
 #bench .firstRun{background:radial-gradient(ellipse at 23% 50%,#314059 0,transparent 52%),#101825;color:#f7f9ff;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;border-radius:18px;overflow:hidden;gap:0;min-width:0;border:1px solid #35415b}
-#bench .illustrated{display:grid;align-items:center;position:relative;height:100%;background-image:linear-gradient(90deg,#bddcfc0c 1px,transparent 1px),linear-gradient(#bddcfc0c 1px,transparent 1px);background-size:32px 32px}
-#bench .illustrated img{width:112%;margin-left:-6%;max-width:none;height:auto;filter:drop-shadow(0 16px 8px #030c1770)}
-#bench .illustrated small{position:absolute;top:16px;left:18px;color:#a6c7e4}
+#bench .illustrated {min-width:0;padding:clamp(14px,1.8vw,30px)}
+#bench #dragCurve {font:500 14px Plex,monospace;cursor:crosshair;max-width:530px;margin:0 auto}
 #bench .dial{position:relative;padding:clamp(18px,2vw,36px);padding-left:10px}
 #bench .dial h2{margin-top:5px;color:inherit}
 #bench .dial p{font-size:1rem;color:#c4d0e1;margin-top:9px}
@@ -366,12 +365,10 @@
 #bench .dial label,#bench .forceRow{display:grid;grid-template-columns:1fr auto;color:inherit;font-size:.94rem;font-weight:700}
 #bench .dial output{font-variant-numeric:tabular-nums;background:transparent;color:#fff}
 #bench #quick{grid-column:1/-1;background:none;accent-color:#7de6fc;width:100%;padding:0;margin:0;border:none}
-#bench .gauge{height:6px;border-radius:4px;background:#445068;margin:9px 0 22px}
-#bench .gauge i{display:block;background:#ffbc55;height:100%;border-radius:inherit}
 #bench .tryHead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:15px;padding-top:clamp(30px,3vw,60px);border-top:1px solid var(--line);margin:clamp(28px,3vw,52px) 0 20px}
 #bench .keyText{font-size:.95rem;margin:18px 0 26px;max-width:100ch}
 @media(max-width:1080px){#bench .labsIntro{grid-template-columns:1fr}#bench .labsIntro h1{max-width:none}#bench .labsIntro p{max-width:65ch}}
-@media(max-width:680px){#bench .firstRun{grid-template-columns:1fr}#bench .illustrated{height:48vw}#bench .illustrated img{width:93%;margin:2% auto 0}#bench .dial{padding:20px}#bench #domains button{padding:8px 10px}#bench .tryHead label{width:100%}#bench .illustrated small{top:8px;left:12px}}
+@media(max-width:680px){#bench .firstRun{grid-template-columns:1fr}#bench .illustrated{padding:15px 10px 0}#bench .dial{padding:14px 18px 20px}#bench #domains button{padding:8px 10px}#bench .tryHead label{width:100%}}
 
 /* A drawing and chart share time or position across the engineering studies. */
 #bench .vehicleBench{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -491,7 +488,6 @@
 }
 #bench .tileArt :is(img,svg){display:block;height:100%;width:100%;object-fit:cover}
 #bench .tileArt svg {padding:5%;box-sizing:border-box}
-#bench .tileArt img[src$="assembly.webp"] {object-fit:contain}
 #bench #foundV {font-size:.92rem}
 @media(max-width:440px) {
   #bench #shelf .experiment {grid-template-columns:clamp(74px,21vw,92px) minmax(0,1fr);padding:12px;gap:10px 12px}
@@ -543,4 +539,29 @@
   #bench #parameters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #bench #parameters label:only-child {grid-column:1/-1}
   #bench #parameters :is(input, select) {padding-inline:6px}
+}
+
+/* Keep the first experiment's reference fixed as the current value changes. */
+#bench .firstRun {
+  background:radial-gradient(ellipse at 22% 41%,#304d64,transparent 55%),
+             linear-gradient(128deg,#162532,#101825 65%,#111e2e);
+}
+#bench .dial #quickF {color:#ffce7e}
+#bench .dial .gaugeKey i {
+  display:inline-block;vertical-align:middle;width:11px;height:11px;
+  border:2px solid white;border-radius:50%;margin-right:2px;
+}
+#bench .dial .gaugeKey {
+  color:#d5dfec;font:500 .81rem/1.45 Plex,monospace;
+  display:block;margin:6px 0 16px;font-variant-numeric:tabular-nums;
+}
+#bench #shelf .experiment {
+  background:linear-gradient(110deg,color-mix(in srgb,var(--telemetry) 5%,var(--panel)),var(--panel) 70%);
+}
+#bench #shelf .experiment:is(:hover,:focus-visible) h4 {
+  text-decoration:underline;text-underline-offset:3px;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #bench .experiment h4 svg {transition:transform 140ms ease-out}
+  #bench .experiment:is(:hover,:focus-visible) h4 svg {transform:translate(2px,-2px)}
 }

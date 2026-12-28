@@ -13,19 +13,13 @@
 @font-face {
   font-family: Plex;
   src: url(ibm-plex-mono.woff2) format("woff2");
-  font-weight: 500;
+  font-weight: 400 500;
   font-display: swap;
 }
 @font-face {
   font-family: Barlow;
   src: url(barlow-condensed700.woff2) format("woff2");
   font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: Plex;
-  src: url(ibm-plex-mono400.woff2) format("woff2");
-  font-weight: 400;
   font-display: swap;
 }
 :root {

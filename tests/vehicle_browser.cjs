@@ -120,7 +120,18 @@ module.exports = async function check(browser) {
   assert.equal(await page.inputValue("#lookFor"), "wind tunnel");
   assert.equal(await page.locator(".experiment").count(), 1);
   assert.match(await page.locator(".experiment").getAttribute("href"), /study=wake/);
+  const reference = await page.textContent("#quickRef");
+  assert.match(reference, /^[0-9]+ N$/);
+  assert.ok((await page.textContent("#quickF")).startsWith(reference));
+  const baselineY = Number(await page.getAttribute("#dragPoint", "cy"));
+  await page.locator("#dragCurve").click();
+  assert.ok(Number(await page.inputValue("#quick")) > 20);
+  await page.locator("#quick").press("Home");
+  assert.match(await page.innerText("#quickF"), /^0 N/);
   await page.fill("#quick", "40");
+  assert.ok(Number(await page.getAttribute("#dragPoint", "cy")) < baselineY);
+  assert.equal(await page.textContent("#quickRef"), reference);
+  assert.equal(await page.getAttribute("#quick", "aria-valuetext"), "40 meters per second");
   assert.match(await page.innerText("#quickF"), /4\.00×/);
   await page.click("#intoRig");
   await page.waitForSelector("#windNote:visible");

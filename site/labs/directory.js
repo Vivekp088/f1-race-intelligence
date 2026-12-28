@@ -343,20 +343,48 @@ async function load() {
 
 async function directory() {
   const { base, force } = await import("./aero.mjs" + rev);
+  const drag = (speed) => force({ ...base, speed }).drag;
+  const scale = drag(50);
+  const x = (speed) => 56 + 5.6 * speed;
+  const y = (speed) => 170 - (132 * drag(speed)) / scale;
+  const curve = Array.from({ length: 51 }, (_, v) => x(v) + " " + y(v).toFixed(2)).join(" L");
   outlet.innerHTML = `
  <header class="labsIntro">
  <div><h1>Engineering <span>Labs</span></h1>
  <p>Change a car setup and compare the results, or use recorded laps to see where a driver gained time.</p>
  <a href="#choose">Browse experiments ↓</a></div>
  <section class="firstRun">
- <div class="illustrated"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Illustration of a McLaren MCL39" fetchpriority="high">
- <small>SIMULATED</small></div>
+ <div class="illustrated">
+ <svg id="dragCurve" viewBox="0 0 360 214" aria-hidden="true">
+   <defs><linearGradient id="forceWash" x1="0" x2="0" y1="0" y2="1">
+   <stop stop-color="#4acbff" stop-opacity=".4"/><stop offset="1" stop-color="#4acbff" stop-opacity=".02"/>
+   </linearGradient></defs>
+   <g fill="#d1e1f2">
+     <text x="18" y="18" fill="#85e4ff">SIMULATED</text><text x="336" y="18" text-anchor="end">Drag (N)</text>
+     <path d="M56 38H336M56 104H336M56 170H336" stroke="#8eaec4" stroke-opacity=".52" fill="none"/>
+     <g text-anchor="end">
+       <text x="48" y="43">${Math.round(scale)}</text>
+       <text x="48" y="109">${Math.round(scale / 2)}</text>
+       <text x="48" y="175">0</text>
+     </g>
+     <g text-anchor="middle">
+       ${[0, 10, 20, 30, 40, 50].map((v) => '<text x="' + x(v) + '" y="189">' + v + '</text>').join("")}
+       <text x="196" y="211">Air speed (m/s)</text>
+     </g>
+   </g>
+   <path d="M${curve} L336 170 Z" fill="url(#forceWash)"/>
+   <path d="M${curve}" stroke="#76e1ff" fill="none" stroke-width="3.5"/>
+   <circle cx="${x(20)}" cy="${y(20)}" r="10" fill="#101825" stroke="#fff" stroke-width="2"/>
+   <path id="dragGuide" fill="none" stroke="#ffbc55" stroke-width="1.5" stroke-dasharray="4 3"/>
+   <circle id="dragPoint" r="6" fill="#ffbc55" stroke="#101825" stroke-width="2"/>
+ </svg>
+ </div>
  <div class="dial">
  <h2>Double the air speed</h2>
- <p>Move from 20 to 40 m/s. How much harder does the air push back?</p>
+ <p>Move the slider from 20 to 40 m/s. Does drag double too?</p>
  <label>Air speed <output id="quickV" for="quick"></output><input type="range" id="quick" min="0" max="50" step="1" value="20"></label>
  <div class="forceRow">Drag <output id="quickF" for="quick"></output></div>
- <div class="gauge"><i></i></div>
+ <small class="gaugeKey"><i aria-hidden="true"></i> Reference at 20 m/s · <span id="quickRef"></span></small>
  <a href="${garage}&study=forces&from=quick#benchCar" id="intoRig">Run in the wind tunnel →</a>
  </div></section></header>
  <div class="tryHead" id="choose"><h2>Choose a lab</h2><span id="foundV" role="status"></span></div>
@@ -367,23 +395,38 @@ async function directory() {
  <section id="shelf" aria-label="Available experiments"></section><p id="empty" role="status"></p>
  <details class="readingKey"><summary>Student notebooks · download a Python project</summary><p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a> · <a href="vehicle.ipynb" download>Vehicle notebook ↓</a> · <a href="circuit.ipynb" download>Simulation notebook ↓</a> · <a href="signals.ipynb" download>Sensor notebook ↓</a> · <a href="instruments.ipynb" download>Engines and signals ↓</a> · <a href="science.ipynb" download>Race data ↓</a> · <a href="podium.ipynb" download>Podium model ↓</a></p></details>`;
   const $ = (k) => document.getElementById(k);
+  $("quickRef").textContent = Math.round(drag(20)) + " N";
   const change = () => {
-    const v = $("quick").valueAsNumber,
-      drag = (speed) => force({ ...base, speed }).drag;
+    const v = $("quick").valueAsNumber;
     $("quickV").textContent = v + " m/s";
+    $("quick").setAttribute("aria-valuetext", v + " meters per second");
 
     $("quickF").textContent =
       Math.round(drag(v)) + " N · " + ((v / 20) ** 2).toFixed(2) + "×";
-    outlet.querySelector(".gauge i").style.width = 100 * (v / 50) ** 2 + "%";
+    $("dragPoint").setAttribute("cx", x(v));
+    $("dragPoint").setAttribute("cy", y(v));
+    $("dragGuide").setAttribute("d", "M56 " + y(v) + "H" + x(v) + "V170");
     $("intoRig").href = garage + "&study=forces&speed=" + v + "#benchCar";
+  };
+  // The slider provides keyboard and touch access to exactly the same speeds.
+  $("dragCurve").onclick = (event) => {
+    const matrix = $("dragCurve").getScreenCTM();
+    if (!matrix) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    $("quick").value = Math.round((point.x - x(0)) / (x(1) - x(0)));
+    change();
   };
   $("quick").oninput = change;
   change();
   function art(k) {
-    if (k === "whole")
-      return '<img src="../assets/evolution/assembly.webp" loading="lazy" alt="" width="1440" height="720">';
-
     const art = {
+      whole:
+        '<g stroke-width="3" stroke-linejoin="round"><path fill="#778ba0" d="M31 11H53V95H31ZM297 20H328V86H297Z"/>' +
+        '<path d="M85 19L130 53L85 87V19M280 17L235 53L280 89V17" stroke="#abc1db"/>' +
+        '<path d="M32 50L148 38Q153 15 187 16L267 42L317 47V59L267 64L187 90Q153 91 148 68L32 56Z" fill="#ff9432"/>' +
+        '<path d="M155 34L209 33L273 53L209 73H155Z" fill="#162b41"/><path d="M177 53H282" stroke="#ff9432" stroke-width="9"/>' +
+        '<g stroke="#9cb2c8" fill="#0f1826"><rect x="67" y="5" width="38" height="21" rx="6"/><rect x="67" y="80" width="38" height="21" rx="6"/><rect x="261" y="5" width="42" height="23" rx="6"/><rect x="261" y="78" width="42" height="23" rx="6"/></g>' +
+        '<ellipse cx="161" cy="53" rx="20" ry="13" fill="#102136" stroke="#7fe1f7"/></g>',
       alerts:
         '<path d="M10 67H350" stroke="#8fa1b8" stroke-dasharray="8 8"/><path d="M10 77L43 58L78 76L110 53L137 77L164 65L184 69L202 12L224 76L267 54L295 75L350 57" stroke="#66e2ff"/><circle cx="202" cy="12" r="10" fill="#ffbe61"/>',
       packets:

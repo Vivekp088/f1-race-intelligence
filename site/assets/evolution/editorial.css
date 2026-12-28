@@ -934,3 +934,28 @@ a {
 @media (max-width:480px) {
   .paired .race-notes table {font-size:clamp(10px,3vw,13px)}
 }
+
+/* Keep comparison plots on a solid background. Color belongs on the entry points. */
+.publication .front, .publication .pit-intro {
+  background: radial-gradient(ellipse 47% 65% at 34% 50%,color-mix(in srgb,var(--action) 7%,transparent),transparent);
+}
+.publication .paths {
+  gap:clamp(12px,1.4vw,24px);
+}
+.publication .paths a {
+  background:linear-gradient(108deg,color-mix(in srgb,var(--learning) 8%,var(--panel)),var(--panel) 70%);
+  padding:clamp(12px,1.25vw,22px);
+  border:1px solid color-mix(in srgb,var(--edge) 60%,transparent);
+  border-radius:14px;
+}
+.publication .paths a:is(:hover,:focus-visible), .publication .lesson-path a:focus-visible {
+  border-color:var(--action);
+}
+.publication .paths a:is(:hover,:focus-visible) b {
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+@media (max-width:900px) {
+  .publication .paths a {gap:10px}
+  .publication .paths b {font-size:17px}
+}

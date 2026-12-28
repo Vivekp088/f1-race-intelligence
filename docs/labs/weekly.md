@@ -1,6 +1,6 @@
-# Friday lab review
+# Lab verification checklist
 
-The recurring review starts Friday, January 1, 2027 at about 8 a.m. New York time. The owner's scheduled task runs separately from GitHub Actions. It can prepare changes on `staging/engineering-labs` and refresh the owner-only review site. It has no production release step. A clone can run the same checks locally.
+These checks run on demand. The previous Friday maintenance proposal has been retired. See the [release plan](rollout.md) for the separate three-day cadence after owner approval. The existing script name remains compatible with local commands. It has no timer or deployment permissions.
 
 ## Start with all 34 IDs
 
@@ -46,9 +46,9 @@ node --test tests/*.test.cjs
 python -m pip_audit --no-deps --disable-pip -r requirements/macos-intel-lock.txt
 
 # After preparing the complete site as described above
-node scripts/checks/responsive.cjs dist/friday-layouts
-python scripts/checks/labs_weekly.py --layouts dist/friday-layouts
-python scripts/checks/labs_weekly.py --layouts dist/friday-layouts --json > dist/friday-evidence.json
+node scripts/checks/responsive.cjs dist/lab-layouts
+python scripts/checks/labs_weekly.py --layouts dist/lab-layouts
+python scripts/checks/labs_weekly.py --layouts dist/lab-layouts --json > dist/lab-evidence.json
 ```
 
 The evidence check expects 16 unique width/theme pairs and two accessibility scans per ID. It checks browser failures, missing files, layout errors and the fingerprints of the files loaded by each route against the current build. Use `--build` to check an immutable snapshot. Compare the per-ID artifact lists with the previous run to locate changes. A new shared stylesheet may affect every route. File comparisons do not measure model accuracy or prove that remote sources are current.

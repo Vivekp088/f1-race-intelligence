@@ -62,6 +62,18 @@ async function check(browser) {
     assert.equal(await page.inputValue("#experimentPicker"), id);
     assert.equal(await page.locator("#experimentPicker option").count(), 36);
     console.log(id, await page.locator("#readings b").allTextContents());
+    if (id === "DYN-02") {
+      const dots = page.locator('#plot svg circle[visibility="visible"]');
+      await page.locator("#seek").press("End");
+      assert.equal(await dots.count(), 2);
+      const positions = await dots.evaluateAll((els) =>
+        els.map((el) => [el.getAttribute("cx"), el.getAttribute("cy")]),
+      );
+      assert.equal(positions[0][0], positions[1][0]);
+      await page.locator("#plot svg").click();
+      assert.notEqual(await dots.first().getAttribute("cx"), positions[0][0]);
+      assert.equal(await page.getAttribute("#seek", "aria-valuetext"), await page.textContent("#sample"));
+    }
     if (id === "TEL-01")
       assert.equal(
         await page.locator("#readings b").first().textContent(),

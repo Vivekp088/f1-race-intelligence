@@ -132,34 +132,53 @@ export function plot(
     y1: top,
     y2: floor,
   });
-  const mark = svg(root, "circle", {
-    r: 5,
-    stroke: "#10161f",
-    "stroke-width": 2,
-    fill: "#fff",
-  });
+  // Show each channel's own intersection. A gap must not look like zero.
+  const markers = names.map((_, i) =>
+    svg(root, "circle", {
+      r: i ? 4 : 6,
+      stroke: "#10161f",
+      "stroke-width": 2,
+      fill: i ? amber : cyan,
+    }),
+  );
+  const xs = rows.map((row) => X(row.x));
+  const ordered = xs.every((x, i) => !i || x >= xs[i - 1]);
+  let last = -1;
   function move(e) {
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
-      root.getScreenCTM().inverse(),
-    );
+    const transform = root.getScreenCTM();
+    if (!transform) return;
+    const { x } = new DOMPoint(e.clientX, e.clientY).matrixTransform(transform.inverse());
     let k = 0;
-    rows.forEach((r, i) => {
-      if (Math.abs(X(r.x) - p.x) < Math.abs(X(rows[k].x) - p.x)) k = i;
-    });
-    pick(k);
+    if (ordered) {
+      let hi = xs.length - 1;
+      while (k < hi) {
+        const mid = Math.floor((k + hi) / 2);
+        if (xs[mid] < x) k = mid + 1;
+        else hi = mid;
+      }
+      if (k && Math.abs(x - xs[k - 1]) <= Math.abs(xs[k] - x)) k--;
+      while (k && xs[k] === xs[k - 1]) k--;
+    } else {
+      for (let j = 1; j < xs.length; j++)
+        if (Math.abs(xs[j] - x) < Math.abs(xs[k] - x)) k = j;
+    }
+    if (last !== k) pick(k);
   }
   root.onclick = move;
   root.onpointermove = (e) => {
     if (e.pointerType === "mouse") move(e);
   };
   return (i) => {
-    const p = rows[i],
-      x = X(p.x);
-    cursor.setAttribute("x1", x);
-    cursor.setAttribute("x2", x);
-    mark.setAttribute("cx", x);
-    mark.setAttribute("cy", Y(p.y[0] ?? 0));
-    mark.setAttribute("visibility", p.y[0] == null ? "hidden" : "visible");
+    last = i;
+    cursor.setAttribute("x1", xs[i]);
+    cursor.setAttribute("x2", xs[i]);
+    markers.forEach((marker, channel) => {
+      const y = rows[i].y[channel];
+      marker.setAttribute("visibility", Number.isFinite(y) ? "visible" : "hidden");
+      if (!Number.isFinite(y)) return;
+      marker.setAttribute("cx", xs[i]);
+      marker.setAttribute("cy", Y(y));
+    });
   };
 }
 export function circuit(el, layout, marks, rows) {

@@ -436,7 +436,7 @@ def library(out, articles, topics, terms, sources, publish):
     head = """<section class="reading primer">
 <div class="pit-intro"><div><h1>F1 Explained</h1>
 <p class="lead">Follow one driver, read the timing screen and see how a pit stop can change the race.</p>
-<a class="go" href="first-race/">Watch your first race</a></div>
+<a class="go" href="first-race/">Start with the basics</a></div>
 <a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Papaya and black McLaren racing car">
 <span>Explore the 3D Garage →</span></a></div>
 
