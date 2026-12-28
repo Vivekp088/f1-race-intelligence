@@ -89,7 +89,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         "Learn",
         "Resources",
       ]);
-      await p.click('.actions a[href="about/"]');
+      await p.click('.endnote a[href="about/"]');
       await p.waitForURL("**/about/");
       await fit();
       for (const btn of await p.locator(".itinerary button").all()) {
@@ -124,6 +124,11 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       );
       await p.keyboard.press("Escape");
       await p.click("#ri-open");
+      assert.equal(await p.locator("#ri-results a").count(), 7);
+      await p.fill("#ri-search", "g-force");
+      assert((await p.locator("#ri-results a").first().getAttribute("href")).endsWith("replay.html"));
+      await p.fill("#ri-search", "tyres");
+      assert.match(await p.innerText("#ri-results"), /tire/i);
       await p.fill("#ri-search", "undercut");
       await p.click("#ri-results a");
       await p.waitForURL("**/learn/strategy/");
@@ -134,6 +139,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         "resources.html#getting-started",
         "walkthrough.html",
         "learn/car/",
+        "car/checks/",
         "studio.html?view=strategy",
         "replay.html",
         "grid/",
@@ -145,6 +151,29 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         await p.goto(base + dest);
         await fit();
         assert.equal(await p.locator("#ri-top").count(), 1, dest);
+        assert.doesNotMatch(await p.innerText(".ri-trail"), /&amp;|&#/);
+        if (["car/checks/", "studio.html?view=strategy", "replay.html"].includes(dest)) {
+          const toggle = p.locator("#tool-switch");
+          await toggle.waitFor({ state: "attached" });
+          const nav = p.locator("#" + await toggle.getAttribute("aria-controls"));
+          assert.equal(await toggle.isVisible(), width <= 760);
+          assert.equal(await nav.isVisible(), width > 760);
+          if (width <= 760) {
+            await toggle.focus();
+            await p.keyboard.press("Enter");
+            assert(await nav.isVisible());
+            await fit();
+            await p.keyboard.press("Escape");
+            assert(!await nav.isVisible());
+            assert(await toggle.evaluate(b => document.activeElement === b));
+            if (dest === "replay.html") {
+              await toggle.tap();
+              await p.tap("#ghost");
+              assert.match(await toggle.innerText(), /Replay/);
+              assert(!await nav.isVisible());
+            }
+          }
+        }
         if (dest === "standings/") {
           assert.equal(await p.locator('.standings-table-wrap[tabindex="0"][role="region"]').count(), 2);
         }

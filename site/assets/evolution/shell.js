@@ -23,15 +23,20 @@
   empty.textContent = "No matches. Try a shorter name.";
   menu.prepend(menuFilter, empty);
   const topics = [...menu.querySelectorAll(".ri-group")];
+  function wordsOf(text) {
+    return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/\btyre/g, "tire").replace(/[^a-z0-9]+/g, " ").trim();
+  }
   function narrow() {
-    const query = menuFilter.value.trim().toLowerCase();
+    const query = wordsOf(menuFilter.value).split(" ");
     let any = false;
     for (const topic of topics) {
       const name = topic.querySelector("a").textContent.toLowerCase();
-      let shown = name.includes(query);
+      let shown = query.every(w => name.includes(w));
       for (const link of topic.querySelectorAll(".ri-compact a")) {
         const label = link.closest("section")?.querySelector("strong")?.textContent || "";
-        link.hidden = !(name + " " + label + " " + link.textContent).toLowerCase().includes(query);
+        const text = wordsOf(name + " " + label + " " + link.textContent);
+        link.hidden = !query.every(w => text.includes(w));
         shown ||= !link.hidden;
       }
       for (const section of topic.querySelectorAll(".ri-compact section")) {
@@ -103,9 +108,79 @@
     },
     true,
   );
-  const pages = new Map(
-    [...menu.querySelectorAll("a")].map((a) => [a.href, a.textContent]),
-  );
+  // Reuse the same links, button handlers and race context in both layouts.
+  // Without scripting the original navigation stays expanded.
+  const tools = document.querySelector(".studio-tools, .garage-tabs");
+  if (tools) {
+    const phone = matchMedia("(max-width: 760px)");
+    const switcher = document.createElement("button");
+    switcher.type = "button";
+    switcher.className = "ri-switch";
+    switcher.id = "tool-switch";
+    switcher.setAttribute("aria-controls", tools.id);
+    const hint = document.createElement("span");
+    const current = document.createElement("strong");
+    hint.textContent = tools.id === "garage-tools" ? "Garage" : "View";
+    switcher.append(hint, current);
+    const selected = () => tools.querySelector('[aria-current="page"],[aria-pressed="true"]');
+    function sync() {
+      const label = selected()?.textContent.trim() || tools.getAttribute("aria-label");
+      if (current.textContent !== label) current.textContent = label;
+    }
+    function fold() {
+      switcher.setAttribute("aria-expanded", "false");
+    }
+    fold();
+    sync();
+    tools.before(switcher);
+    new MutationObserver(sync).observe(tools, {
+      childList: true, subtree: true, attributeFilter: ["aria-pressed", "aria-current"],
+    });
+    switcher.onclick = () => {
+      if (switcher.getAttribute("aria-expanded") === "true") return fold();
+      switcher.setAttribute("aria-expanded", "true");
+      if (switcher.matches(":focus-visible")) selected()?.focus({preventScroll:true});
+    };
+    tools.addEventListener("click", (e) => {
+      if (!phone.matches || !e.target.closest("a,button")) return;
+      fold();
+      switcher.focus({preventScroll:true});
+    });
+    const outsideTools = (event) => {
+      if (!switcher.contains(event.target) && !tools.contains(event.target)) fold();
+    };
+    document.addEventListener("click", outsideTools);
+    document.addEventListener("focusin", outsideTools);
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || switcher.getAttribute("aria-expanded") !== "true") return;
+      fold();
+      switcher.focus();
+    });
+    phone.addEventListener("change", () => {
+      const focus = document.activeElement;
+      fold();
+      if (phone.matches && tools.contains(focus)) switcher.focus();
+      if (!phone.matches && focus === switcher) selected()?.focus();
+    });
+  }
+
+  const pages = new Map();
+  const entrances = new Map();
+  const terms = new Map();
+  const index = (href, label, extra = "") => {
+    pages.set(href, label);
+    terms.set(href, wordsOf((terms.get(href) || "") + " " + label + " " + extra));
+  };
+  for (const group of topics) {
+    const parent = group.querySelector("a");
+    const section = parent.textContent;
+    entrances.set(parent.href, section);
+    index(parent.href, section);
+    for (const a of group.querySelectorAll(".ri-compact a")) {
+      const field = a.closest("section")?.querySelector("strong")?.textContent || "";
+      index(a.href, a.textContent, section + " " + field);
+    }
+  }
   const base = new URL("../../", document.currentScript.src);
   for (const [path,name] of [
     ["labs/","Engineering Labs · all experiments"],
@@ -126,22 +201,52 @@
     ["learn/research/#rules","R&D • FIA regulation changes, car development"],
     ["learn/facts/","F1 fun facts and history"],
     ["car/#components","Car anatomy and components"]
-  ]) pages.set(new URL(path,base).href,name);
+  ]) index(new URL(path,base).href, name);
+  for (const [link, aliases] of [
+    ["replay.html", "g force g-force acceleration speed trace"],
+    ["learn/tyres/", "compound slick wet degradation"],
+    ["car/checks/", "scrutineering weight plank inspection penalties"],
+    ["car/cockpit/", "steering wheel onboard cameras"],
+    ["learn/pit-wall/", "pit lane pit stop"],
+    ["app/", "historical race data reports"],
+    ["learn/practice-runs/", "aero rake flow vis"],
+    ["labs/?lab=DYN-03", "friction ellipse"],
+    ["labs/?lab=DS-02", "machine learning prediction"],
+  ]) {
+    const key = new URL(link, base).href;
+    if (pages.has(key)) terms.set(key, terms.get(key) + " " + aliases);
+  }
   let loaded = false;
   function filter() {
-    const words = find.value.trim().toLowerCase().replace(/\btyre/g, "tire").split(/\s+/);
+    const query = wordsOf(find.value);
+    const words = query.split(" ");
+    const hits = query ? [...pages].filter(([href]) =>
+      words.every(word => terms.get(href).includes(word))) : [...entrances];
+    // Rank exact names ahead of section or synonym matches.
+    if (query) {
+      const rank = ([, name]) => {
+        const label = wordsOf(name);
+        return label === query ? 0 : label.startsWith(query) ? 1 : label.includes(query) ? 2 : 3;
+      };
+      hits.sort((a,b) => rank(a) - rank(b));
+    }
     results.replaceChildren();
-    for (const [href, name] of pages)
-      if (words.every((w) => name.toLowerCase().includes(w))) {
-        const a = document.createElement("a");
-        a.href = href;
-        a.textContent = name;
-        a.onclick = () => dialog.close();
-        results.append(a);
-      }
-    if (!results.childElementCount)
-      results.textContent = "No matches. Try strategy or telemetry.";
+    for (const [href, name] of hits) {
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = name;
+      a.onclick = () => dialog.close();
+      results.append(a);
+    }
+    if (!hits.length) results.textContent = "No matches. Try strategy or telemetry.";
+    results.scrollTop = 0;
   }
+  find.onkeydown = (event) => {
+    if (event.key === "Enter" && !event.isComposing && results.firstElementChild) {
+      event.preventDefault();
+      results.firstElementChild.click();
+    }
+  };
   find.oninput = filter;
   open.hidden = false;
   open.onclick = async () => {
@@ -158,11 +263,10 @@
       for (const [key, item] of Object.entries(data))
         if (/^[a-z0-9-]+$/.test(key)) {
           const url = new URL("learn/" + key + "/", base).href;
-          if (typeof item?.title === "string" && !pages.has(url))
-            pages.set(url, item.title);
+          if (typeof item?.title === "string") index(url, pages.get(url) || item.title, "Learn " + item.title);
         }
       loaded = true;
-      filter();
+      if (dialog.open && find.value && document.activeElement === find) filter();
     } catch {
       /* Primary destinations are also searchable offline. */
     }

@@ -64,7 +64,7 @@
       for (const group of document.querySelectorAll(".catalogue section"))
         group.hidden = !group.querySelector("a:not([hidden])");
       by("matches").textContent = found
-        ? found + " matches"
+        ? search.value.trim() ? found + (found === 1 ? " match" : " matches") : ""
         : "No matches. Try tire, engine or gap.";
     };
   }

@@ -38,6 +38,7 @@ const { chromium } = require("playwright"),
       await fit();
       assert.match(await p.innerText("#readout"), /Lap 14/);
       await p.selectOption("select[aria-label='Seek to event']", { index: 1 });
+      if (width <= 760) await p.click("#tool-switch");
       await p.click("#tab-strategy");
       await p.waitForSelector(".gap-window");
       await fit();
@@ -63,6 +64,7 @@ const { chromium } = require("playwright"),
       });
       assert.equal(await p.locator("#answer a").count(), 0);
       assert.match(await p.innerText("#answer"), /valid whole/);
+      if (width <= 760) await p.click("#tool-switch");
       await p.click("#tab-heat");
       await p.fill("#rowFilter", "RUS");
       assert.equal(await p.locator("#grid tbody tr:visible").count(), 1);

@@ -1,6 +1,6 @@
 """Shared, build-time site directory. Keep the analytical pages directly addressable."""
 
-from html import escape
+from html import escape, unescape
 import re
 from hashlib import sha256
 
@@ -172,10 +172,10 @@ def header(path, title, prefix):
         links.append(f'<div class="ri-group">{group}</div>')
     trail = ""
     if path != "index.html":
-        trail = f'<div class="ri-trail"><a href="{prefix or "./"}">Home</a>'
+        trail = f'<nav class="ri-trail" aria-label="Breadcrumb"><a href="{prefix or "./"}">Home</a>'
         if active and title != active and active != "Labs":
             trail += f' / <a href="{prefix}{SECTIONS[active][0][1]}">{active}</a>'
-        trail += " / " + escape(title) + "</div>"
+        trail += " / " + escape(title) + "</nav>"
     if path.startswith("car/") or path in {"learn/research/index.html", "learn/tyres/index.html"}:
         tools = [
             ("Anatomy", "car/"), ("Cockpit", "car/cockpit/"),
@@ -183,7 +183,7 @@ def header(path, title, prefix):
             ("Tires", "learn/tyres/"), ("R&amp;D", "learn/research/"), ("FIA checks", "car/checks/"),
             ("Design eras", "car/eras/"), ("History", "car/history/"),
         ]
-        trail += '<nav class="garage-tabs" aria-label="Garage tools">'
+        trail += '<nav id="garage-tools" class="garage-tabs" aria-label="Garage tools">'
         for name, url in tools:
             mark = ' aria-current="page"' if url == path.removesuffix("index.html") else ""
             trail += f'<a href="{prefix}{url}"{mark}>{name}</a>'
@@ -194,7 +194,7 @@ def header(path, title, prefix):
 <nav class="demo-nav" id="site-nav" aria-label="Main">{"".join(links)}</nav>
 <div class="ri-actions"><button id="ri-open" aria-label="Search site" aria-haspopup="dialog" hidden></button></div></header>
 <dialog id="ri-dialog" aria-label="Site search"><form method="dialog"><button>Close</button></form>
-<label for="ri-search">Find a tool or topic</label><input type="search" id="ri-search" autofocus>
+<label for="ri-search">Find a tool or topic</label><input type="search" id="ri-search" autocomplete="off" maxlength="80" placeholder="Try tires, strategy or lap time" autofocus>
 <div id="ri-results"></div></dialog>{trail}"""
 
 
@@ -222,7 +222,7 @@ def install(out):
         includes = "".join(f'<link rel="stylesheet" href="{version(s)}">' for s in css)
         includes += "".join(f'<script defer src="{version(s)}"></script>' for s in js)
         html = html.replace("</head>", includes + "</head>", 1)
-        title = re.search(r"<title>(.*?)</title>", html, re.S)[1].split("·")[0].strip()
+        title = unescape(re.search(r"<title>(.*?)</title>", html, re.S)[1].split("·")[0].strip())
         if path == "learn/car/index.html":
             title = "How the car works"
         bar = header(path, title, root)

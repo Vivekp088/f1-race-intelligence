@@ -378,16 +378,6 @@ a {
 .reader .flow{stroke-dasharray:16 9;animation:transfer 1.2s linear 3}
 @keyframes transfer{to{stroke-dashoffset:-50}}
 }
-.academy.catalogue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:clamp(20px,3vw,40px)}
-.academy.catalogue section{display:contents}
-.academy.catalogue h2{display:none}
-.academy.catalogue a{display:flex;flex-direction:column;align-items:stretch;border:0;gap:12px;padding:0;min-width:0}
-.academy.catalogue .preview{border-radius:12px;overflow:hidden;background:#101720}
-.preview .lesson-plate{margin:0}
-.preview figcaption{display:none}
-.academy.catalogue a:hover .preview{outline:2px solid var(--learning)}
-.academy.catalogue a b{font-size:20px;line-height:1.4;letter-spacing:-.025em}
-.academy.catalogue a small{color:var(--dim);font-size:14px}
 .catalogue a b {
   display: block;
   margin-bottom: 4px;
@@ -753,10 +743,7 @@ a {
 .pit-search .topicLinks {gap:8px;flex-wrap:wrap;margin:0}
 .publication .pit-search .topicLinks a {margin:0;padding:9px 12px;font-size:15px;min-height:44px}
 .primer .academy {margin-top:16px;gap:32px clamp(20px,2vw,40px)}
-.primer .academy a:not([hidden]) {gap:8px;min-width:0;padding:0;border:0}
 .primer .academy a[hidden],.primer .academy section[hidden] {display:none}
-.primer .academy small {margin-top:6px}
-.primer .academy .preview {width:100%}
 .publication .paired .lead {line-height:1.52;margin:0 0 16px}
 .publication .paired h2 {margin:28px 0 8px}
 .publication .paired p:not(.lead) {font-size:clamp(16px,1.06vw,24px);line-height:1.65;margin:4px 0 14px}
@@ -823,7 +810,6 @@ a {
 @media(max-width:599px){
   .vehicle-title h1 {flex-basis:100%}
   .vehicle-title a {padding-block:8px}
-  .primer .academy {grid-template-columns:1fr}
   #assembly .poses {display:flex;width:100%;gap:4px}
   #assembly .poses button {flex:1 auto;padding-inline:8px;font-size:14px}
   .pair-clock span {order:3;flex-basis:100%}
@@ -841,12 +827,36 @@ a {
 }
 
 /* Learning and the engineering garage */
-.publication .academy.catalogue {margin-block:32px 64px;gap:44px clamp(24px,3vw,48px)}
-.publication .academy.catalogue a:not([hidden]) {display:flex;gap:12px;padding:0;align-items:stretch}
-.publication .academy.catalogue a[hidden] {display:none}
-.publication .academy.catalogue .preview {margin-bottom:4px}
-.publication .academy.catalogue a b {margin:0;line-height:1.35}
-.publication .pit-search {gap:24px;margin:28px 0;padding-top:28px}
+.publication .pit-search {gap:16px;margin:22px 0 12px;padding-top:20px}
+.publication .academy.catalogue {
+  margin:24px 0 44px;
+  gap:32px clamp(24px,3vw,52px);
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.publication .academy h2 {
+  display:flex;gap:12px;align-items:center;
+  font:700 clamp(19px,1.45vw,28px)/1.25 Grotesk,system-ui;
+  margin:0 0 16px;letter-spacing:-.026em;color:var(--ink)
+}
+.publication .academy h2 img {opacity:.84;flex:none}
+:root[data-theme="dark"] .academy h2 img {filter:invert(1)}
+.publication .academy.catalogue a:not([hidden]) {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;min-height:48px;padding:12px 0;min-width:0;
+}
+.publication .academy a b {
+  margin:0;font:550 clamp(16px,1.05vw,20px)/1.5 Manrope,system-ui;
+}
+.publication .academy a::after {
+  content:"";width:7px;height:7px;border:solid var(--dim);border-width:1.5px 1.5px 0 0;
+  transform:rotate(45deg);margin-right:6px;flex:none
+}
+.publication .academy a:is(:focus-visible,:hover) b {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1040px){.publication .academy.catalogue{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){
+  .publication .academy.catalogue {grid-template-columns:minmax(0,1fr);gap:26px}
+  .publication .academy h2 {margin-bottom:10px}
+}
 .lab-links,#garage,.system-pick {display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .lab-links {margin-top:32px;gap:8px 24px}
 .lab-links a,.all-years,.component-study a,#study {padding-block:12px;display:inline-block;color:var(--learning)}
@@ -901,7 +911,6 @@ a {
   #assembly .poses label:has([type=range]) {flex:1 0 100%}
   #assembly .poses input[type=range] {min-width:0;width:auto;flex:1}
   .pit-math {padding:16px;font-size:15px}
-  .primer .academy.catalogue {gap:40px}
 }
 
 #assembly .system-pick .part-detail {flex:1 1 280px;max-width:340px;gap:8px}
