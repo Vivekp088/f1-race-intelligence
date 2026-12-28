@@ -98,6 +98,18 @@ module.exports = async function check(browser) {
   );
   assert.equal(await page.locator(".ri-group > a:visible").count(), 7);
   await page.setViewportSize({ width: 390, height: 810 });
+  assert.equal(await page.innerText("#foundV"), "34 labs · 2 car views");
+  assert.equal(await page.locator("#shelf h3").count(), 9);
+  assert.ok((await page.locator("#shelf").boundingBox()).height < 8000);
+  await page.fill("#lookFor", "grip tyre");
+  assert.equal(await page.locator(".experiment").count(), 1);
+  assert.equal(await page.locator(".experiment").getAttribute("href"), "?lab=DYN-03");
+  await page.fill("#lookFor", "DS-02");
+  assert.equal(await page.locator(".experiment").getAttribute("href"), "?lab=DS-02");
+  await page.fill("#lookFor", "missing-activity");
+  assert.equal(await page.locator("#shelf h3").count(), 0);
+  assert.match(await page.innerText("#empty"), /No experiments/);
+  await page.click("#clearV");
   await page.selectOption("#labKind", "Vehicle dynamics");
   assert.equal(await page.locator(".experiment").count(), 4);
   await page.click("#clearV");
@@ -107,6 +119,7 @@ module.exports = async function check(browser) {
   await page.waitForSelector("#quick");
   assert.equal(await page.inputValue("#lookFor"), "wind tunnel");
   assert.equal(await page.locator(".experiment").count(), 1);
+  assert.match(await page.locator(".experiment").getAttribute("href"), /study=wake/);
   await page.fill("#quick", "40");
   assert.match(await page.innerText("#quickF"), /4\.00×/);
   await page.click("#intoRig");
@@ -115,6 +128,7 @@ module.exports = async function check(browser) {
   assert.match(await page.innerText("#rigEq"), /Issue 19/);
   await page.waitForSelector("#windPlan:visible");
   assert.equal(await page.isVisible("#openRig"), false);
+  assert.ok(await page.isVisible("#trim"));
   const split = await page.textContent("#planFront");
   const drag = await page.locator("#balanceRig b").first().textContent();
   await page.selectOption("#wingMode", "straight");
@@ -139,6 +153,9 @@ module.exports = async function check(browser) {
     page.click("#windExport"),
   ]);
   assert.equal(JSON.parse(fs.readFileSync(await file.path())).F.load, 0);
+  await page.goto(base + "labs/?lab=AERO-02");
+  await page.waitForSelector("#traverse:visible");
+  assert.ok(await page.isVisible("#surveyX"));
   for (const id of [
     "DYN-01",
     "DYN-03",

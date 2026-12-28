@@ -369,19 +369,7 @@
 #bench .gauge{height:6px;border-radius:4px;background:#445068;margin:9px 0 22px}
 #bench .gauge i{display:block;background:#ffbc55;height:100%;border-radius:inherit}
 #bench .tryHead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:15px;padding-top:clamp(30px,3vw,60px);border-top:1px solid var(--line);margin:clamp(28px,3vw,52px) 0 20px}
-#bench .tryHead label{width:min(100%,310px)}
-#bench #domains{display:flex;gap:8px;flex-wrap:wrap}
-#bench #domains [aria-pressed=true]{color:var(--on-action);background:var(--action);border-color:transparent}
-#bench #shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:clamp(16px,1.5vw,28px)}
-#bench #shelf .experiment{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);display:block}
-#bench #shelf .experiment:is(:hover,:focus-visible){border-color:var(--action)}
-#bench .experiment div+div{padding:18px 20px 22px}
-#bench .experiment h3{font-size:1.32rem;display:flex;justify-content:space-between;gap:6px;margin:6px 0}
-#bench .experiment h3 svg{color:var(--action);flex:none;width:19px;height:19px;margin:4px 0 0}
-#bench .experiment :is(small,p),#bench .keyText{color:var(--dim)}
 #bench .keyText{font-size:.95rem;margin:18px 0 26px;max-width:100ch}
-#bench .tileArt{height:clamp(128px,11.5vw,215px);background:repeating-linear-gradient(90deg,#182231,#182231 1px,transparent 1px,transparent 33px),repeating-linear-gradient(#182231,#182231 1px,#101722 1px,#101722 33px)}
-#bench .tileArt :is(img,svg){height:100%;width:100%;object-fit:contain}
 @media(max-width:1080px){#bench .labsIntro{grid-template-columns:1fr}#bench .labsIntro h1{max-width:none}#bench .labsIntro p{max-width:65ch}}
 @media(max-width:680px){#bench .firstRun{grid-template-columns:1fr}#bench .illustrated{height:48vw}#bench .illustrated img{width:93%;margin:2% auto 0}#bench .dial{padding:20px}#bench #domains button{padding:8px 10px}#bench .tryHead label{width:100%}#bench .illustrated small{top:8px;left:12px}}
 
@@ -447,25 +435,70 @@
  #bench .vehicleBench .vKnobs label{gap:0 6px}
 }
 
-#bench .tryHead {align-items:center;justify-content:flex-start;gap:12px 24px;margin-bottom:22px}
+#bench .tryHead {align-items:center;justify-content:flex-start;gap:6px 16px;margin-bottom:14px}
 #foundV{color:var(--dim);font-weight:600}
 #bench #domains{display:grid;grid-template-columns:minmax(180px,1fr) minmax(185px,1.65fr) auto;align-items:end;gap:16px;width:min(100%,950px)}
 #bench #domains :is(input,select,button){height:48px;margin:0;min-width:0;font-size:16px}
-#bench .readingKey{margin:12px 0 24px;padding:0;border:none;color:var(--dim);font-size:15px}
+#bench .readingKey{margin:4px 0 18px;padding:0;border:none;color:var(--dim);font-size:15px}
 #bench .readingKey summary {cursor:pointer;padding:10px 0;min-height:44px}
 #bench .readingKey p{margin:4px 0 12px;max-width:90ch}
-#bench #shelf{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,1.6vw,32px)}
-#bench #shelf .experiment{display:flex;flex-direction:column;min-width:0}
-#bench #shelf .experiment div+div{display:flex;flex-direction:column;align-items:stretch;flex:1;padding:clamp(16px,1.3vw,26px);gap:10px}
-#bench #shelf .experiment h3 {margin:0;line-height:1.25;letter-spacing:-.02em}
-#bench #shelf .experiment p {margin-bottom:8px;line-height:1.55}
-#bench #shelf .experiment .evidence{margin-top:auto;font-size:14px;padding-top:12px;border-top:1px solid var(--line);font-weight:700}
-#bench .tileArt{height:auto;aspect-ratio:16/9;overflow:hidden}
-#bench .tileArt :is(svg,img){display:block}
-@media(max-width:1280px){#bench #shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:940px){#bench #shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep each subject together and let the illustration identify the study. */
+#bench #shelf > section {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));
+  gap:14px;
+  margin-bottom:clamp(26px,2.4vw,42px);
+}
+#bench #shelf h3 {
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  font-size:clamp(1.23rem,1.46vw,1.56rem);
+  gap:18px;
+}
+#bench #shelf h3::after {content:"";flex:1;height:1px;background:var(--edge)}
+#bench #shelf .experiment {
+  min-width:0;
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:14px;
+  color:var(--ink);
+  text-decoration:none;
+  display:grid;
+  grid-template-columns:clamp(96px,9vw,144px) minmax(0,1fr);
+  align-content:start;
+  align-items:center;
+  gap:12px 16px;
+  padding:clamp(14px,1vw,20px);
+}
+#bench #shelf .experiment:is(:hover,:focus-visible) {border-color:var(--action)}
+#bench .experiment h4 {
+  display:flex;justify-content:space-between;align-items:baseline;
+  gap:5px;font:700 clamp(1.13rem,1.22vw,1.35rem)/1.2 Grotesk,sans-serif;
+  letter-spacing:-.02em;color:var(--ink);margin:0 0 5px;
+}
+#bench .experiment h4 svg {flex:none;color:var(--action);width:16px;height:16px}
+#bench #shelf .experiment p {
+  grid-column:1/-1;font-size:clamp(.96rem,1.02vw,1.05rem);
+  line-height:1.45;color:var(--dim);max-width:64ch;
+}
+#bench .evidence {display:block;color:var(--dim);font-size:.85rem;line-height:1.35}
+#bench .tileArt {
+  width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:8px;
+  background:repeating-linear-gradient(90deg,#182231,#182231 1px,transparent 1px,transparent 18px),
+             repeating-linear-gradient(#182231,#182231 1px,#101722 1px,#101722 18px)
+}
+#bench .tileArt :is(img,svg){display:block;height:100%;width:100%;object-fit:cover}
+#bench .tileArt svg {padding:5%;box-sizing:border-box}
+#bench .tileArt img[src$="assembly.webp"] {object-fit:contain}
+#bench #foundV {font-size:.92rem}
+@media(max-width:440px) {
+  #bench #shelf .experiment {grid-template-columns:clamp(74px,21vw,92px) minmax(0,1fr);padding:12px;gap:10px 12px}
+  #bench #shelf > section {gap:10px}
+  #bench .evidence {font-size:.8rem}
+}
 @media(max-width:680px){#bench #domains{grid-template-columns:minmax(0,1fr) auto;gap:10px}#domains label:nth-child(2){grid-column:1/-1;grid-row:2}#bench #domains button{font-size:14px}}
-@media(max-width:590px){#bench #shelf{grid-template-columns:minmax(0,1fr)}}
 #bench #meshV{padding:12px 0}
 #bench #meshV summary{font-weight:750;cursor:pointer;padding:10px 0}
 #bench #meshV table{width:100%;font-size:clamp(.79rem,1.3vw,1rem);text-align:right;font-variant-numeric:tabular-nums}
@@ -494,8 +527,11 @@
 #bench #shelf .experiment:focus-visible {outline:3px solid var(--ring);outline-offset:4px}
 #bench .vKnobs input[type=range] {touch-action:pan-y}
 @media (max-width: 880px) {
-  #bench #experiments {gap:4px;padding-bottom:12px;margin-bottom:16px}
-  #bench #experiments label {gap:6px}
+  #bench #experiments {display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding-bottom:10px;margin-bottom:12px}
+  #bench #experiments[hidden] {display:none}
+  #bench #experiments label {min-width:0;gap:0}
+  #bench #experiments label span {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+  #bench .vehicleBench header {margin:14px 0}
   #bench #experiments select {width:100%;padding-inline:10px}
 }
 @media (max-width: 480px) {

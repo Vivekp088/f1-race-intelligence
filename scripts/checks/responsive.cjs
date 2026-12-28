@@ -5,6 +5,7 @@
 const fs = require("node:fs"),
   path = require("node:path"),
   { chromium } = require("playwright"),
+  { createHash } = require("node:crypto"),
   z = require("node:zlib");
 const root = path.resolve(process.env.PAGES || "dist/pages"),
   base = "https://vivekp088.github.io/f1-race-intelligence/";
@@ -33,6 +34,7 @@ const todo = routes.filter((r) =>
 );
 if (!todo.length) throw Error("No matching routes");
 const gzip = {},
+  hashes = new Map(),
   axe = process.env.AXE || require.resolve("axe-core/axe.min.js");
 const wset = [320, 390, 768, 1024, 1280, 1440, 1920, 2560];
 let passes = 0,
@@ -50,6 +52,8 @@ async function check(browser, route) {
   const rec = {
     route,
     tests: [],
+    scans: [],
+    assets: {},
     errors: [],
     missing: [],
     issues: [],
@@ -92,6 +96,13 @@ async function check(browser, route) {
     gzip[file] ??= /\.(css|html|m?js|json|svg|txt|b64)$/.test(file)
       ? z.gzipSync(fs.readFileSync(file)).length
       : bytes;
+    // Fingerprint the build that was actually exercised, including JS entry
+    // points and local data. A later weekly pass rejects stale layout reports.
+    if (route.startsWith("labs/")) {
+      if (!hashes.has(file))
+        hashes.set(file, createHash("sha256").update(fs.readFileSync(file)).digest("hex"));
+      rec.assets[path.relative(root, file).split(path.sep).join("/")] = hashes.get(file);
+    }
     rec.requests.push([rel, gzip[file]]);
     rec.sourceBytes += bytes;
     rec.approxGzip += gzip[file];
@@ -111,6 +122,11 @@ async function check(browser, route) {
             ? "#save:enabled"
             : "#saveV:enabled,#xJson:enabled",
       );
+      if (/^AERO-0[12]$/.test(id)) {
+        await p.waitForSelector(id === "AERO-01" ? "#trim" : "#traverse");
+      } else if ((await p.inputValue("#experimentPicker")) !== id) {
+        throw Error("Loaded the wrong experiment for " + id);
+      }
     } else if (route === "labs/") await p.waitForSelector("#quick");
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(170);
@@ -260,6 +276,7 @@ async function check(browser, route) {
                   .map((n) => [n.target, n.failureSummary.slice(0, 230)]),
               })),
             );
+            rec.scans.push([w, theme]);
             scans++;
             if (issues.length) rec.issues.push([w, issues]);
           }

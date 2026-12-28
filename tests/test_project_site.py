@@ -34,13 +34,21 @@ class ProjectSiteTests(unittest.TestCase):
         paths = list(ROOT.glob("*.py"))
         for folder in ("scripts", "components", "services", "utils", "views"):
             paths.extend((ROOT / folder).rglob("*.py"))
+        paths.extend((ROOT / "site/labs").glob("*.ipynb"))
         for path in paths:
-            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            source = path.read_text(encoding="utf-8")
+            if path.suffix == ".ipynb":
+                cells = json.loads(source)["cells"]
+                source = "\n".join("".join(cell["source"]) for cell in cells if cell["cell_type"] == "code")
+            for node in ast.walk(ast.parse(source, filename=str(path))):
+                if isinstance(node, ast.Attribute):
+                    self.assertNotIn(node.attr, {"ImageMath", "_imagingmath"}, path)
                 if isinstance(node, (ast.Import, ast.ImportFrom)):
                     prefix = (node.module or "") + "." if isinstance(node, ast.ImportFrom) else ""
                     names = [prefix + target.name for target in node.names]
                     for name in names:
-                        self.assertNotIn(name.split(".")[:2], [["PIL", "ImageMath"], ["PIL", "_imagingmath"]], path)
+                        api = ".".join(name.split(".")[:2])
+                        self.assertNotIn(api, {"PIL.ImageMath", "PIL._imagingmath", "PIL.*"}, path)
 
 
     @classmethod

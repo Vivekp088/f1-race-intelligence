@@ -33,6 +33,8 @@ The [Garage](https://vivekp088.github.io/f1-race-intelligence/car/) pairs eleven
 
 Choose **Labs** in the review build. Double the air speed, take your setup into the virtual wind tunnel or open a saved lap. The [experiment guide](docs/labs/phase-2.md) explains how to compare two runs. The [module register](docs/labs/tracker.md) tracks all 34 requirements. Use About for four guided tours. The [simulation guide](docs/labs/phase-3.md) explains racing lines, pit windows, engineering trade-offs and the sensor experiments. Try a [Python investigation](site/labs/signals.ipynb) with an exported run. The [Phase 4 student guide](docs/labs/phase-4.md) covers the remaining eight experiments. Rewrite the championship rules, test a podium model against later races or investigate a signal dropout. Three new notebooks include reference answers. See the [Phase 5 review](docs/labs/phase-5.md) for mobile layouts, accessibility checks, loading measurements and instructions for repeat testing. Public release awaits owner approval.
 
+See the [weekly maintenance guide](docs/labs/weekly.md) for per-module source checks and build verification.
+
 ## Follow a weekend
 
 1. Run the [wind tunnel](https://vivekp088.github.io/f1-race-intelligence/car/?car=2025&view=tunnel#assembly) and double air speed. Check the change in dynamic pressure.

@@ -5,168 +5,6 @@ const outlet = document.getElementById("startLab");
 const garage = "../car/?car=2026&view=tunnel";
 const catalog = [
   [
-    "DS-01",
-    "Data science",
-    "Points calculator",
-    "Could the same results crown a different champion? Rewrite the scoring rules.",
-    "score",
-    "Recorded + simulated",
-  ],
-  [
-    "DS-04",
-    "Data science",
-    "Weather and tires",
-    "Replay a shower in Melbourne. Find the lap when drivers change tires.",
-    "rain",
-    "Recorded + derived",
-  ],
-  [
-    "DS-03",
-    "Data science",
-    "Teammate pace",
-    "Give teammates the same conditions. See which laps make a fair comparison.",
-    "duel",
-    "Recorded + derived",
-  ],
-  [
-    "DS-02",
-    "Data science",
-    "Podium predictions",
-    "Make a pick before revealing the finish. See how a model learns from past races.",
-    "odds",
-    "Estimated + recorded",
-  ],
-  [
-    "DS-05",
-    "Data science",
-    "Data playground",
-    "Ask a question about 93 Grands Prix. Build your own chart and take the data home.",
-    "groups",
-    "Recorded + derived",
-  ],
-  [
-    "PWR-04",
-    "Powertrain",
-    "Engine eras",
-    "Compare 77 seasons. See how a V10 and a hybrid V6 make power.",
-    "engine",
-    "Recorded + simulated",
-  ],
-  [
-    "TEL-07",
-    "Telemetry",
-    "Engine sound",
-    "Read an engine sound as a picture. Find the shift and estimate RPM.",
-    "sound",
-    "Derived + estimated",
-  ],
-  [
-    "OBS-03",
-    "Inside the car",
-    "Packet detective",
-    "Lose a few messages on the way to the garage. Can you still spot a fault?",
-    "electronics",
-    "Recorded + simulated",
-  ],
-  [
-    "SIM-03",
-    "Race strategy",
-    "Pit strategy",
-    "Try one or two stops over 320 possible Bahrain races.",
-    "fuel",
-    "Recorded + simulated",
-  ],
-  [
-    "TEL-06",
-    "Race strategy",
-    "Qualifying traffic",
-    "Find a gap in the queue before time runs out.",
-    "line",
-    "Estimated + simulated",
-  ],
-  [
-    "THM-02",
-    "Heat and structures",
-    "Cooling ducts",
-    "Size an air passage and compare cooling with pressure loss.",
-    "cooling",
-    "Simulated",
-  ],
-  [
-    "STR-02",
-    "Heat and structures",
-    "Panel design",
-    "Find the lightest sandwich panel under a bending limit.",
-    "safety",
-    "Simulated",
-  ],
-  [
-    "OBS-02",
-    "Inside the car",
-    "Sensor alerts",
-    "Add a fault to an archived copy. Can a trained detector catch it?",
-    "electronics",
-    "Derived + simulated",
-  ],
-  [
-    "SIM-01",
-    "Lap simulation",
-    "Racing lines",
-    "Compare four lines on the same track. Does the shortest path win?",
-    "line",
-    "Simulated",
-  ],
-  [
-    "SIM-02",
-    "Lap simulation",
-    "Lap time",
-    "Find the point where you need to brake. Add grip or power and watch it move.",
-    "delta",
-    "Simulated",
-  ],
-  [
-    "SIM-04",
-    "Lap simulation",
-    "Circuit profile",
-    "Compare braking, acceleration and recovery across 24 reference layouts.",
-    "line",
-    "Derived + simulated",
-  ],
-  [
-    "PWR-02",
-    "Powertrain",
-    "Energy deployment",
-    "Choose a battery budget and search for the quickest boost plan.",
-    "energy",
-    "Simulated",
-  ],
-  [
-    "AERO-03",
-    "Aerodynamics",
-    "Aero upgrades",
-    "Compare extra drag with corner grip. Find the strongest trade-offs.",
-    "wing",
-    "Simulated",
-  ],
-  [
-    "AERO-02",
-    "Aerodynamics",
-    "Wind tunnel",
-    "Move the probe behind a car to see how the wake spreads.",
-    "aero",
-    "3D · Simulated",
-    garage + "#benchCar",
-  ],
-  [
-    "AERO-01",
-    "Aerodynamics",
-    "Active wings",
-    "Flatten both wings and compare drag with the grip you give up.",
-    "wing",
-    "Simulated",
-    garage + "&study=forces#benchCar",
-  ],
-  [
     "car",
     "Inside the car",
     "3D car anatomy",
@@ -188,9 +26,51 @@ const catalog = [
     "OBS-01",
     "Inside the car",
     "Sensors to pit wall",
-    "Replay a recorded Suzuka lap one sample at a time. Follow a signal from the car to the team.",
+    "Trace one sensor signal from a Suzuka lap to the garage.",
     "electronics",
     "Recorded + derived",
+  ],
+  [
+    "OBS-02",
+    "Inside the car",
+    "Sensor alerts",
+    "Add a fault to an archived copy. Can a trained detector catch it?",
+    "alerts",
+    "Derived + simulated",
+  ],
+  [
+    "OBS-03",
+    "Inside the car",
+    "Packet detective",
+    "Lose a few messages on the way to the garage. Can you still spot a fault?",
+    "packets",
+    "Recorded + simulated",
+  ],
+  [
+    "AERO-02",
+    "Aerodynamics",
+    "Wind tunnel",
+    "Move the probe behind a car to see how the wake spreads.",
+    "aero",
+    "3D · Simulated",
+    garage + "&study=wake#benchCar",
+  ],
+  [
+    "AERO-01",
+    "Aerodynamics",
+    "Active wings",
+    "Flatten both wings and compare drag with the grip you give up.",
+    "wing",
+    "Simulated",
+    garage + "&study=forces#benchCar",
+  ],
+  [
+    "AERO-03",
+    "Aerodynamics",
+    "Aero upgrades",
+    "Compare extra drag with corner grip. Find the strongest trade-offs.",
+    "polar",
+    "Simulated",
   ],
   [
     "DYN-01",
@@ -201,11 +81,19 @@ const catalog = [
     "Simulated",
   ],
   [
+    "DYN-02",
+    "Vehicle dynamics",
+    "Braking distance",
+    "Find out how much sooner you need to brake on a faster straight.",
+    "brakes",
+    "Simulated",
+  ],
+  [
     "DYN-03",
     "Vehicle dynamics",
     "Tire grip",
     "Brake and turn together. See which combinations exceed one tire’s grip.",
-    "rubber",
+    "grip",
     "Simulated",
   ],
   [
@@ -214,6 +102,142 @@ const catalog = [
     "Weight transfer",
     "Move weight between four wheels under braking and turning.",
     "cell",
+    "Simulated",
+  ],
+  [
+    "TEL-01",
+    "Telemetry",
+    "Lap delta",
+    "Spot where Norris gained or lost time against Verstappen at Suzuka.",
+    "delta",
+    "Recorded + derived",
+  ],
+  [
+    "TEL-02",
+    "Telemetry",
+    "Braking zones",
+    "Compare two drivers’ braking points and entry speeds.",
+    "brake",
+    "Recorded + derived",
+  ],
+  [
+    "TEL-03",
+    "Telemetry",
+    "Lift and coast",
+    "Look for the gap between lifting off the throttle and braking.",
+    "lift",
+    "Derived",
+  ],
+  [
+    "TEL-04",
+    "Telemetry",
+    "Tire trend",
+    "Fit a line through a set of laps to see whether the driver lost pace.",
+    "trend",
+    "Estimated",
+  ],
+  [
+    "TEL-05",
+    "Telemetry",
+    "Fuel effect",
+    "Try different fuel assumptions on the same laps. Does the tire trend change?",
+    "fuel",
+    "Estimated + simulated",
+  ],
+  [
+    "TEL-07",
+    "Telemetry",
+    "Engine sound",
+    "Read an engine sound as a picture. Find the shift and estimate RPM.",
+    "sound",
+    "Derived + estimated",
+  ],
+  [
+    "SIM-03",
+    "Race strategy",
+    "Pit strategy",
+    "Try one or two stops over 320 possible Bahrain races.",
+    "stints",
+    "Recorded + simulated",
+  ],
+  [
+    "TEL-06",
+    "Race strategy",
+    "Qualifying traffic",
+    "Find a gap in the queue before time runs out.",
+    "traffic",
+    "Estimated + simulated",
+  ],
+  [
+    "DS-01",
+    "Data science",
+    "Points calculator",
+    "Could the same results crown a different champion? Rewrite the scoring rules.",
+    "score",
+    "Recorded + simulated",
+  ],
+  [
+    "DS-02",
+    "Data science",
+    "Podium predictions",
+    "Make a pick before revealing the finish. See how a model learns from past races.",
+    "odds",
+    "Estimated + recorded",
+  ],
+  [
+    "DS-03",
+    "Data science",
+    "Teammate pace",
+    "Give teammates the same conditions. See which laps make a fair comparison.",
+    "duel",
+    "Recorded + derived",
+  ],
+  [
+    "DS-04",
+    "Data science",
+    "Weather and tires",
+    "Replay a shower in Melbourne. Find the lap when drivers change tires.",
+    "rain",
+    "Recorded + derived",
+  ],
+  [
+    "DS-05",
+    "Data science",
+    "Data playground",
+    "Ask a question about 93 Grands Prix. Build your own chart and take the data home.",
+    "groups",
+    "Recorded + derived",
+  ],
+  [
+    "SIM-01",
+    "Lap simulation",
+    "Racing lines",
+    "Compare four lines on the same track. Does the shortest path win?",
+    "corner",
+    "Simulated",
+  ],
+  [
+    "SIM-02",
+    "Lap simulation",
+    "Lap time",
+    "Find the point where you need to brake. Add grip or power and watch it move.",
+    "pace",
+    "Simulated",
+  ],
+  [
+    "SIM-04",
+    "Lap simulation",
+    "Circuit profile",
+    "Compare braking, acceleration and recovery across 24 reference layouts.",
+    "line",
+    "Derived + simulated",
+  ],
+  [
+    "PWR-02",
+    "Powertrain",
+    "Energy deployment",
+    "Choose a battery budget and search for the quickest boost plan.",
+    "boost",
     "Simulated",
   ],
   [
@@ -233,11 +257,35 @@ const catalog = [
     "Simulated",
   ],
   [
+    "PWR-04",
+    "Powertrain",
+    "Engine eras",
+    "Compare 77 seasons. See how a V10 and a hybrid V6 make power.",
+    "engine",
+    "Recorded + simulated",
+  ],
+  [
     "THM-01",
     "Heat and structures",
     "Brake cooling",
     "Test cooling passages against a series of hot braking zones.",
-    "brakes",
+    "heat",
+    "Simulated",
+  ],
+  [
+    "THM-02",
+    "Heat and structures",
+    "Cooling ducts",
+    "Size an air passage and compare cooling with pressure loss.",
+    "cooling",
+    "Simulated",
+  ],
+  [
+    "STR-02",
+    "Heat and structures",
+    "Panel design",
+    "Find the lightest sandwich panel under a bending limit.",
+    "beam",
     "Simulated",
   ],
   [
@@ -247,54 +295,6 @@ const catalog = [
     "Use fiber angles and a honeycomb core to make a lighter, stiffer panel.",
     "safety",
     "Simulated",
-  ],
-  [
-    "DYN-02",
-    "Vehicle dynamics",
-    "Braking distance",
-    "Find out how much sooner you need to brake on a faster straight.",
-    "brakes",
-    "Simulated",
-  ],
-  [
-    "TEL-01",
-    "Telemetry",
-    "Lap delta",
-    "Spot where Norris gained or lost time against Verstappen at Suzuka.",
-    "delta",
-    "Recorded + derived",
-  ],
-  [
-    "TEL-02",
-    "Telemetry",
-    "Braking zones",
-    "Compare where two drivers hit the brakes and their speeds through each zone.",
-    "brake",
-    "Recorded + derived",
-  ],
-  [
-    "TEL-03",
-    "Telemetry",
-    "Lift and coast",
-    "Look for the gap between lifting off the throttle and braking.",
-    "lift",
-    "Derived",
-  ],
-  [
-    "TEL-04",
-    "Telemetry",
-    "Tire trend",
-    "Fit a line through a set of laps to see whether the driver lost pace.",
-    "rubber",
-    "Estimated",
-  ],
-  [
-    "TEL-05",
-    "Telemetry",
-    "Fuel effect",
-    "Try different fuel assumptions on the same laps. Does the tire trend change?",
-    "fuel",
-    "Estimated + simulated",
   ],
 ];
 const item = catalog.find((r) => r[0] === id);
@@ -346,20 +346,20 @@ async function directory() {
   outlet.innerHTML = `
  <header class="labsIntro">
  <div><h1>Engineering <span>Labs</span></h1>
- <p>Try a car setup, change one thing and see what happens. You can also use recorded laps to investigate decisions drivers made on track.</p>
+ <p>Change a car setup and compare the results, or use recorded laps to see where a driver gained time.</p>
  <a href="#choose">Browse experiments ↓</a></div>
  <section class="firstRun">
  <div class="illustrated"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Illustration of a McLaren MCL39" fetchpriority="high">
  <small>SIMULATED</small></div>
  <div class="dial">
- <b>Try it here</b><h2>Double the air speed</h2>
- <p>Drag is the force that holds the car back. Move from 20 to 40 m/s. Watch what happens to drag.</p>
+ <h2>Double the air speed</h2>
+ <p>Move from 20 to 40 m/s. How much harder does the air push back?</p>
  <label>Air speed <output id="quickV" for="quick"></output><input type="range" id="quick" min="0" max="50" step="1" value="20"></label>
  <div class="forceRow">Drag <output id="quickF" for="quick"></output></div>
  <div class="gauge"><i></i></div>
  <a href="${garage}&study=forces&from=quick#benchCar" id="intoRig">Run in the wind tunnel →</a>
  </div></section></header>
- <div class="tryHead" id="choose"><h2>Choose an experiment</h2><span id="foundV" role="status"></span></div>
+ <div class="tryHead" id="choose"><h2>Choose a lab</h2><span id="foundV" role="status"></span></div>
  <div id="domains"><label>Topic<select id="labKind"><option value="All">All topics</option></select></label>
  <label>Search Labs<input type="search" id="lookFor" maxlength="64" placeholder="Try grip, braking or sensors"></label>
  <button id="clearV">Clear filters</button></div>
@@ -384,6 +384,31 @@ async function directory() {
       return '<img src="../assets/evolution/assembly.webp" loading="lazy" alt="" width="1440" height="720">';
 
     const art = {
+      alerts:
+        '<path d="M10 67H350" stroke="#8fa1b8" stroke-dasharray="8 8"/><path d="M10 77L43 58L78 76L110 53L137 77L164 65L184 69L202 12L224 76L267 54L295 75L350 57" stroke="#66e2ff"/><circle cx="202" cy="12" r="10" fill="#ffbe61"/>',
+      packets:
+        '<path d="M20 26H340M20 82H100M172 82H300" stroke="#66e2ff" stroke-width="22" stroke-dasharray="31 10"/><path d="M103 82H166" stroke="#ffbe61" stroke-dasharray="10 9"/>',
+      corner:
+        '<path d="M5 78Q113 85 167 43T350 47" stroke="#354b62" stroke-width="56"/><path d="M4 58C174 108 113 -18 350 52" stroke="#66e2ff"/><path d="M5 92C155 87 170 -5 350 31" stroke="#ffbe61"/>',
+      pace:
+        '<path d="M10 18L59 7L84 89L105 92Q170 20 257 14L281 78Q318 23 350 15" stroke="#66e2ff"/><path d="M59 94V7 M257 94V15" stroke="#ffbe61" stroke-dasharray="6 7"/>',
+      stints:
+        '<g stroke-width="19"><path d="M15 20H115M15 54H160M15 88H205" stroke="#ffbe61"/><path d="M127 20H345M172 54H345M217 88H345" stroke="#66e2ff"/></g>',
+      traffic:
+        '<path d="M32 18h150M68 51h150M160 84h150" stroke="#66e2ff" stroke-width="14"/><path d="M181 18h16M218 51h16M309 84h16" stroke="#ffbe61" stroke-width="14"/>',
+      heat:
+        '<path d="M8 95Q56 9 71 9Q108 70 138 77Q177 3 191 3Q220 59 250 67Q290 14 305 14Q333 69 352 73" stroke="#ffbe61"/><path d="M8 95Q56 31 71 31Q88 87 138 91Q177 22 191 22Q213 88 250 90Q290 32 305 32Q322 87 352 91" stroke="#66e2ff"/>',
+      grip:
+        '<ellipse cx="180" cy="53" rx="80" ry="48" stroke="#66e2ff"/><path d="M180 0V106M73 53H287" stroke="#71869b" stroke-width="3"/><path d="M180 53L233 24" stroke="#ffbe61"/><circle cx="233" cy="24" r="8" fill="#ffbe61"/>',
+      boost:
+        '<path d="M14 91H37V33H93V91H164V7H211V91H266V52H330V91H350" stroke="#66e2ff"/><path d="M14 12H37L93 32H164L211 64H266L330 80H350" stroke="#ffbe61"/>',
+      beam:
+        '<path d="M20 32H340" stroke="#90a5ba" stroke-dasharray="9 9"/><path d="M20 32Q180 122 340 32" stroke="#66e2ff" stroke-width="10"/><path d="M180 0V59M164 43L180 59L196 43M27 49L10 79H44ZM333 49L316 79H350Z" stroke="#ffbe61"/>',
+      polar:
+        '<path d="M26 98Q45 14 331 10" stroke="#66e2ff"/><path d="M65 68h1M123 80h1M209 61h1M241 29h1M292 69h1M104 39h1M161 29h1" stroke="#ffbe61" stroke-width="14" stroke-linecap="round"/>',
+      trend:
+        '<path d="M24 89L336 19" stroke="#ffbe61"/><path d="M35 93h1M66 68h1M104 70h1M132 48h1M161 68h1M192 32h1M226 55h1M272 27h1M314 34h1" stroke="#66e2ff" stroke-width="14" stroke-linecap="round"/>',
+
       score:
         '<path d="M60 20h241M60 42h163M60 64h146M60 86h75" stroke="#66e2ff" stroke-width="12"/><path d="M60 29h205M60 51h189M60 73h113M60 95h94" stroke="#ffbe61" stroke-width="5"/>',
       rain: '<path d="M0 18H76V62H195V20H310V46H360" stroke="#66e2ff" stroke-width="3" fill="#6ae2ff1a"/><path d="M0 66L37 51L70 65L123 84L137 61L183 75L198 19L220 73L260 52L290 81L319 31L360 39" stroke="#ffbe61" stroke-width="3"/>',
@@ -434,7 +459,7 @@ async function directory() {
     };
     if (art[k])
       return (
-        '<svg viewBox="0 0 360 106" fill="none" aria-hidden="true">' +
+        '<svg viewBox="-4 -6 368 118" fill="none" stroke-width="6" aria-hidden="true">' +
         art[k] +
         "</svg>"
       );
@@ -457,7 +482,7 @@ async function directory() {
       );
     const d = cases[k],
       wing = k === "wing";
-    return `<svg viewBox="0 0 360 106" aria-hidden="true"><g fill="none" stroke-width="3.5" stroke-linejoin="round"><path stroke="#ffbf62" transform="${wing ? "translate(2 -25) scale(.92 .94)" : "translate(3 33) scale(1 .61)"}" d="${d}"/><path stroke="#62e4fc" fill="${wing ? "#2f4957" : "none"}" d="${d}"/></g></svg>`;
+    return `<svg viewBox="-4 -6 368 118" aria-hidden="true"><g fill="none" stroke-width="3.5" stroke-linejoin="round"><path stroke="#ffbf62" transform="${wing ? "translate(2 -25) scale(.92 .94)" : "translate(3 33) scale(1 .61)"}" d="${d}"/><path stroke="#62e4fc" fill="${wing ? "#2f4957" : "none"}" d="${d}"/></g></svg>`;
   }
   for (const k of new Set(catalog.map((c) => c[1])))
     $("labKind").add(new Option(k, k));
@@ -474,18 +499,41 @@ async function directory() {
     $("lookFor").value = "";
     show(event);
   };
+  const aliases = {
+    "AERO-01": "wing flap",
+    "OBS-02": "anomaly isolation forest",
+    "TEL-07": "audio pitch",
+    "THM-01": "brake temperature",
+    "DS-02": "machine learning classification",
+    "DYN-03": "friction ellipse",
+    "PWR-01": "SOC ERS recovery",
+    "SIM-03": "Monte Carlo pitstop",
+    "STR-01": "fiber finite element FEA",
+  };
+  const normalize = (s) => s.toLowerCase().replace(/\btyre/g, "tire")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+  const search = new Map(catalog.map(row => [
+    row[0], normalize(row.slice(0, 6).join(" ") + " " + (aliases[row[0]] || "")),
+  ]));
   // Reuse the same nodes while filtering, keeping the decoded artwork.
   const cards = new Map();
   function show(event) {
     const kind = $("labKind").value;
-    const term = $("lookFor").value.trim().toLowerCase();
+    const query = normalize($("lookFor").value);
+    const terms = query.split(" ");
+    const code = /^([a-z]+) ?(\d{2})$/.exec(query);
+    const target = code && code[1].toUpperCase() + "-" + code[2];
     const hits = catalog.filter(
       (c) =>
         (kind === "All" || kind === c[1]) &&
-        c.slice(0, 6).join(" ").toLowerCase().includes(term),
+        (target ? c[0] === target : terms.every(term => search.get(c[0]).includes(term))),
     );
-    $("foundV").textContent =
-      hits.length + " of " + catalog.length + " activities";
+    const labs = hits.filter(([key]) => /^[A-Z]+-\d{2}$/.test(key)).length;
+    const views = hits.length - labs;
+    $("foundV").textContent = [
+      labs && (labs === 1 ? "1 lab" : labs + " labs"),
+      views && (views === 1 ? "1 car view" : views + " car views"),
+    ].filter(Boolean).join(" · ");
     if (event) {
       // Browsers may throttle history writes during rapid typing.
       try {
@@ -501,13 +549,21 @@ async function directory() {
       }
     }
     const fragment = document.createDocumentFragment();
+    let section;
     for (const [key, group, name, desc, img, mode, href] of hits) {
+      if (section?.firstChild.textContent !== group) {
+        section = document.createElement("section");
+        const title = document.createElement("h3");
+        title.textContent = group;
+        section.append(title);
+        fragment.append(section);
+      }
       if (!cards.has(key)) {
         const tpl = document.createElement("template");
-        tpl.innerHTML = `<a class="experiment" href="${href || "?lab=" + key}"><div class="tileArt">${art(img)}</div><div><small>${group}</small><h3>${name} <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></h3><p>${desc}</p><span class="evidence">${mode}</span></div></a>`;
+        tpl.innerHTML = `<a class="experiment" href="${href || "?lab=" + key}"><div class="tileArt">${art(img)}</div><div><h4>${name} <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></h4><span class="evidence">${mode}</span></div><p>${desc}</p></a>`;
         cards.set(key, tpl.content.firstElementChild);
       }
-      fragment.append(cards.get(key));
+      section.append(cards.get(key));
     }
     $("shelf").replaceChildren(fragment);
     $("empty").textContent = hits.length
