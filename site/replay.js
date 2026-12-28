@@ -2,6 +2,29 @@
   "use strict";
   const $ = (id) => document.getElementById(id),
     q = new URLSearchParams(location.search);
+  const links = {};
+  for (const [key,title] of Object.entries(StudioViews)) {
+    const a = links[key] = document.createElement("a");
+    a.textContent=title;
+    a.href="studio.html?view="+key;
+    if(key==="director") $("single").before(a);
+    else $("race-tools").append(a);
+  }
+  const workspace=document.createElement("a");
+  workspace.href="app/";
+  workspace.textContent="Workspace";
+  $("single").before(workspace);
+  function displayUnits() {
+    const speed = $("signal").options[0], label = "Speed · "+RaceUnits.speedLabel();
+    if (speed.textContent !== label) speed.textContent = label;
+    const method = $("method");
+    const next = method.textContent.replace(/0–(450 km\/h|280 mph)/,"0–"+Math.round(RaceUnits.speed(450))+" "+RaceUnits.speedLabel());
+    if (next !== method.textContent) method.textContent = next;
+  }
+  window.addEventListener("unitschange",()=>{
+    displayUnits();
+    if($("drivers").childElementCount) {graph();paint(elapsed||0)}
+  });
   const colors = ["#ff5148", "#f8f8ff", "#46d8ff", "#ffcc47", "#c597ff"];
   const picks = ["a", "b", "c", "d", "e"].map($);
   const chosen = () => picks.map((p) => p.value).filter(Boolean);
@@ -544,6 +567,7 @@
   }
   let windowStart=0, windowSpan=1;
   function graph() {
+    displayUnits();
     const channel=$("signal").value;
     const binary = channel === "brake" || channel === "drs";
     windowSpan=mode?span:span/Number($("traceZoom").value);
@@ -561,10 +585,10 @@
           .flatMap((c) => c.laps.map((l) => l.end - l.start))
           .sort((a, b) => a - b)
       : [];
-    const lo = mode ? Math.floor(durations[0] - 2) : 0;
+    const lo = mode ? Math.floor(durations[0] - 2) : channel==="accel" ? -6 : 0;
     const hi = mode
       ? Math.ceil(durations[Math.floor(durations.length * 0.95)] + 3)
-      : ({speed:450,throttle:100,brake:1,n_gear:8,rpm:15000,drs:1})[channel];
+      : ({speed:450,accel:6,throttle:100,brake:1,n_gear:8,rpm:15000,drs:1})[channel];
     ctx.font = "25px Inter,sans-serif";
     ctx.fillStyle = "#aaaab4";
     for (let j = 0; j < 5; j++) {
@@ -578,7 +602,7 @@
         continue;
       }
       const value = lo + ((hi - lo) * j) / 4;
-      ctx.fillText(!mode && channel === "rpm" ? (value / 1000) + "k" : Math.round(value), 6, y + 7, 68);
+      ctx.fillText(!mode && channel === "rpm" ? (value / 1000) + "k" : Math.round(!mode && channel==="speed" ? RaceUnits.speed(value) : value), 6, y + 7, 68);
     }
     const start = mode ? model.marks[0].n : windowStart,
       last = mode ? model.marks.at(-1).n : windowStart+windowSpan;
@@ -610,11 +634,11 @@
         });
       } else {
         let prev;
-        for(const p of d.samples){
-          const raw = RaceInstruments.channelValue(p, channel, race.year);
+        for(const [index,p] of d.samples.entries()){
+          const raw = channel==="accel" ? RaceInstruments.longitudinalG(d.samples,index) : RaceInstruments.channelValue(p, channel, race.year);
           if(raw==null||!Number.isFinite(+raw)){prev=null;continue}
           const v=+raw;
-          if(v<0||v>hi){prev=null;continue}
+          if(v<lo||v>hi){prev=null;continue}
           if(!prev||p.t-prev.t>1)ctx.moveTo(x(p.t),y(v));
           else{
             if(binary||channel==="n_gear")ctx.lineTo(x(p.t),y(prev.v));
@@ -731,6 +755,8 @@
     const currentLap=mode?model.marks[Math.max(0,m)].n:+$("lap").value;
     if($("toDirector").dataset.lap!==String(currentLap)||$("toDirector").dataset.seq!==String(seq)){
       const args=new URLSearchParams({session:race.id,lap:currentLap,drivers:chosen().join(",")});
+      for(const [key,a] of Object.entries(links)) a.href="studio.html?view="+key+"&"+args;
+      workspace.href="app/?"+new URLSearchParams({race:Archive.id(race),open:1});
       $("toDirector").href="studio.html?view=director&"+args;
       $("toDirector").dataset.lap=currentLap;
       $("toDirector").dataset.seq=seq;

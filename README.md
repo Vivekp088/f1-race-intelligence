@@ -6,14 +6,14 @@
 
 The Race, Decoded.
 
-[Start F1 Explained](https://vivekp088.github.io/f1-race-intelligence/learn/) · [Inside the car](https://vivekp088.github.io/f1-race-intelligence/car/?car=amr23&view=anatomy#benchCar) · [Tire lab](https://vivekp088.github.io/f1-race-intelligence/learn/tyres/#stint-lab) · [R&D](https://vivekp088.github.io/f1-race-intelligence/learn/research/) · [Watch along](https://vivekp088.github.io/f1-race-intelligence/learn/watch-along/) · [Learning data and reproduction](docs/learning.md)
+[Start F1 Explained](https://vivekp088.github.io/f1-race-intelligence/learn/) · [Garage](https://vivekp088.github.io/f1-race-intelligence/car/) · [Tire lab](https://vivekp088.github.io/f1-race-intelligence/learn/tyres/#stint-lab) · [R&D](https://vivekp088.github.io/f1-race-intelligence/learn/research/) · [Watch along](https://vivekp088.github.io/f1-race-intelligence/learn/watch-along/) · [Learning data and reproduction](docs/learning.md)
 
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![MIT License](https://img.shields.io/badge/License-MIT-2EA44F)](LICENSE)
 [![Python checks](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml)
 
-**[Try the Historical Demo](https://vivekp088.github.io/f1-race-intelligence/demo/)** ·
+**[Open Race Workspace](https://vivekp088.github.io/f1-race-intelligence/app/)** ·
 [Project Website](https://vivekp088.github.io/f1-race-intelligence/) ·
 [Documentation](docs/README.md) ·
 [Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) ·
@@ -26,7 +26,14 @@ The Race, Decoded.
 
 The [public site](https://vivekp088.github.io/f1-race-intelligence/) runs in your browser. Check the [calendar](https://vivekp088.github.io/f1-race-intelligence/calendar.html), [explore the grid](https://vivekp088.github.io/f1-race-intelligence/explore.html) or [analyze a finish](https://vivekp088.github.io/f1-race-intelligence/analyze.html). Historical tools use published data and coverage varies by session. The optional Python dashboard runs separately.
 
-The [engineering atlas](https://vivekp088.github.io/f1-race-intelligence/car/) opens with eleven system guides. Try isolating a front wing on the [2023 Aston Martin](https://vivekp088.github.io/f1-race-intelligence/car/?car=amr23#assembly) or exploring the 2025 McLaren. [Cars through the years](https://vivekp088.github.io/f1-race-intelligence/car/history/?year=1988&compare=2023) compares the constructors with the most wins in each season from 1950 through 2026. [Model limits and local tests](docs/atlas.md) · [Sources and credits](https://vivekp088.github.io/f1-race-intelligence/credits.html)
+The [Garage](https://vivekp088.github.io/f1-race-intelligence/car/) opens with eleven system guides. Try isolating a front wing on the [2023 Aston Martin](https://vivekp088.github.io/f1-race-intelligence/car/?car=amr23#assembly) or exploring the 2025 McLaren. [Cars through the years](https://vivekp088.github.io/f1-race-intelligence/car/history/?year=1988&compare=2023) compares the constructors with the most wins in each season from 1950 through 2026. [Model limits and local tests](docs/atlas.md) · [Sources and credits](https://vivekp088.github.io/f1-race-intelligence/credits.html)
+
+## Follow a weekend
+
+1. Run the [wind tunnel](https://vivekp088.github.io/f1-race-intelligence/car/?car=2025&view=tunnel#assembly) and double air speed. Check the change in dynamic pressure.
+2. Follow the [practice program](https://vivekp088.github.io/f1-race-intelligence/learn/practice-runs/) from the first aero rake readings to qualifying. Inspect the [FIA checklist](https://vivekp088.github.io/f1-race-intelligence/car/checks/).
+3. Open the [pit wall](https://vivekp088.github.io/f1-race-intelligence/learn/pit-wall/) and test the strategy call. Switch between Workspace, Telemetry and Replay in [Race Studio](https://vivekp088.github.io/f1-race-intelligence/studio.html).
+4. See [worked examples](https://vivekp088.github.io/f1-race-intelligence/resources.html) or [review the layout changes](docs/review/garage/README.md).
 
 ## Take the director’s seat
 

@@ -26,3 +26,12 @@ Use GitHub's **Report a vulnerability / private vulnerability reporting** contro
 ## Data safety
 
 Only public historical examples and synthetic fixtures should be in the repository. Keep provider media, paid timing streams, voice recordings, third-party graphics and private datasets out of source control unless explicit redistribution rights exist.
+
+## Image processing
+
+The optional Python stack includes Pillow. Keep image processing limited to trusted
+project assets. Avoid Pillow ImageMath and its native helper (GHSA-rr9w-vmjp-9cg9).
+The static site runs without a Python image processor. The import regression check
+guards against adding direct uses to application code. It cannot audit dependencies.
+Keep the advisory open until a patched version is available, the Intel Mac lock is
+regenerated, and the dependency audit and dashboard tests pass.

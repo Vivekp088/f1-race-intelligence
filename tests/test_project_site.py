@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from html.parser import HTMLParser
+import ast
 import hashlib
 import json
 import re
@@ -28,6 +29,20 @@ class Markup(HTMLParser):
 
 
 class ProjectSiteTests(unittest.TestCase):
+    def test_no_pillow_image_math_imports(self):
+        """Guard against introducing the affected Pillow image-expression API."""
+        paths = list(ROOT.glob("*.py"))
+        for folder in ("scripts", "components", "services", "utils", "views"):
+            paths.extend((ROOT / folder).rglob("*.py"))
+        for path in paths:
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    prefix = (node.module or "") + "." if isinstance(node, ast.ImportFrom) else ""
+                    names = [prefix + target.name for target in node.names]
+                    for name in names:
+                        self.assertNotIn(name.split(".")[:2], [["PIL", "ImageMath"], ["PIL", "_imagingmath"]], path)
+
+
     @classmethod
     def setUpClass(cls) -> None:
         build()

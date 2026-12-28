@@ -580,3 +580,113 @@ body:has(#tabs) main {padding-top:12px}
   #out .tour .tourbar select {min-width:0;width:100%}
   body:has(#tabs) #tabs button {font-size:clamp(11px,3.25vw,14px)}
 }
+
+/* Same tool order at every width, including the two replay modes. */
+body .garage-tabs,body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-tools {
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;
+  align-items:stretch;margin:14px auto 20px;padding:6px;box-sizing:border-box;
+  border:1px solid var(--edge);background:var(--paper);border-radius:12px;
+  overflow:visible;color:var(--ink);width:100%;
+}
+body .garage-tabs {width:var(--rail);grid-template-columns:repeat(9,minmax(0,1fr))}
+body :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is(a,button) {
+  display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;
+  background:transparent;color:var(--ink);white-space:normal;text-align:center;
+  padding:6px 2px;border:0;border-radius:7px;letter-spacing:normal;
+  text-decoration:none;line-height:1.22;font:750 clamp(13px,.84vw,18px)/1.22 Manrope,system-ui;
+}
+body :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is(a,button):hover {box-shadow:inset 0 0 0 1px var(--action)}
+body :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is([aria-pressed=true],[aria-current=page]) {
+  color:var(--on-action);background:var(--action)
+}
+#assembly #garage a[hidden] {display:none!important}
+#assembly .vehicle-title h1 {font-size:clamp(32px,3.4vw,72px)}
+#assembly #garage {margin:14px auto 10px}
+#assembly #eraFacts {max-width:85ch;margin:8px auto 16px}
+#assembly #benchCar .poses:first-of-type {margin-top:0}
+#assembly #windNote button {min-height:44px}
+body:has(#tabs) #out :is(.unit-picker, .unit-picker select),
+body:has(#broadcast) .title .unit-picker,body:has(#tabs) .bar .unit-picker {display:grid;gap:4px;font:700 13px/1.3 Manrope,system-ui;color:var(--ink)}
+body:has(#broadcast) .title .unit-picker select,body:has(#tabs) .bar .unit-picker select {
+  color:var(--ink);background-color:var(--paper);border:1px solid var(--edge);border-radius:8px;padding-inline:12px;
+}
+body:has(#tabs) main .bar,body:has(#broadcast) .title {align-items:end;gap:12px;flex-wrap:wrap}
+body:has(#broadcast) .title small {display:none}
+body:has(#broadcast) .title>div:first-child {flex:1;margin-right:auto}
+#broadcast aside :is(.traces,.readouts) {min-width:0;width:100%}
+#broadcast .studio aside {justify-content:start;gap:16px}
+#broadcast.wide .studio aside {grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+#broadcast .traces .heading {margin-bottom:10px}
+#broadcast .traces #pace {display:block;width:100%;height:auto}
+#broadcast .traces :is(#cuts,#delta) {display:block;margin:10px 0;line-height:1.55}
+#broadcast .traces #traceControls {display:flex;gap:10px;flex-wrap:wrap}
+#traceControls label,#traceControls select {min-width:0;max-width:100%}
+#broadcast .traces #traceControls label {display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+body:has(#broadcast) #broadcast .traces a {color:#ff837f;display:inline-block;min-height:32px;line-height:1.6}
+#race-main .workspace-head {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px}
+#race-main .workspace-head h1 {margin:0 0 12px}
+#race-main .demo-intro {max-width:68ch;margin:0;color:var(--ink)}
+#race-main .workspace-jumps {display:flex;flex-wrap:wrap;gap:10px}
+.workspace-jumps a,.analysis-start a,.lesson-path a,.publication main .reader:not(.paired)>ul>li {
+  display:grid;gap:6px;align-content:center;text-decoration:none;
+  background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:12px;
+  padding:clamp(14px,1.3vw,26px);line-height:1.5;min-height:44px;min-width:0;
+}
+.workspace-jumps a {font-size:15px;font-weight:750}
+.workspace-jumps a:last-child {background:var(--action);color:var(--on-action)}
+.workspace-jumps a:hover,.analysis-start a:hover,.lesson-path a:hover {border-color:var(--action);text-decoration:underline}
+.analysis-start,.lesson-path,.publication main article.reader:not(.paired)>ul {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,32px);
+  list-style:none;padding:0;margin-block:24px;max-width:none;
+}
+.analysis-start b,.lesson-path b {color:var(--action);font-size:clamp(17px,1.15vw,24px)}
+.publication main .analysis-start,.publication main article.reader:not(.paired) {width:var(--rail);max-width:none;margin-inline:auto}
+.publication main .reader:not(.paired)>ul>li {margin:0;max-width:none}
+.publication main .reader:not(.paired)>ul>li a {display:block}
+.publication main:has(.analysis-start) .chapterBand {padding-block:20px}
+.publication main:has(.analysis-start) .finish-section {padding-top:28px}
+#main.shell>footer {max-width:none;width:100%;text-align:center}
+#race-main .notice {margin:12px 0 24px}
+#race-main :is(.more-guide,#searchArchive,.data-panel,.reportLinks) {margin-block:16px;min-width:0}
+#race-main .workspace-foot {margin:24px auto;text-align:center}
+#race-main .workspace-foot a {color:var(--action);text-decoration:underline}
+@media(min-width:960px){
+  main#content:has(>.eyebrow):has(>.bench) {display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:12px clamp(20px,3vw,70px);align-items:start}
+  main#content:has(>.eyebrow)>* {grid-column:1;min-width:0;margin-block:4px}
+  main#content:has(>.eyebrow)>.bench {grid-column:2;grid-row:1/span 9;max-width:none}
+  main#content:has(>.eyebrow)>.bench svg {max-width:100%}
+  .publication main .reader:has(#timing-tools) {columns:2;column-gap:5vw}
+  .publication main .reader:has(#timing-tools)>:is(h1,a) {column-span:all;display:block}
+  .publication main .reader:has(#timing-tools) h2 {break-after:avoid}
+  .publication main .reader:has(#timing-tools) :is(p,li) {break-inside:avoid}
+}
+@media(max-width:1399px){
+  body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-tools {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:990px){body .garage-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:870px){
+  body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-tools {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .analysis-start,.lesson-path,.publication main article.reader:not(.paired)>ul {grid-template-columns:1fr}
+}
+@media(max-width:440px){
+  body :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is(a,button) {font-size:clamp(11px,3.2vw,14px)}
+  #broadcast .traces #traceControls label {display:grid;flex:1 1 120px}
+  #race-main .workspace-jumps a {flex:1;text-align:center;padding:10px}
+}
+body:has(#tabs) #tabs.studio-tools button:not([aria-pressed=true]),
+body:has(#tabs) .bar .unit-picker #units {color:var(--ink);-webkit-text-fill-color:var(--ink);background-color:var(--paper);color-scheme:inherit}
+body:has(#tabs) #tabs.studio-tools button {font:750 clamp(13px,.84vw,18px)/1.22 Manrope,system-ui;white-space:normal;min-width:0;padding:6px 2px}
+@media(max-width:440px){body:has(#tabs) #tabs.studio-tools button {font-size:clamp(11px,3.2vw,14px)}}
+.publication .field-guide .checks label input[type=checkbox] {width:22px;height:22px;min-height:0;margin:3px 0;padding:0;flex:none}
+.publication .field-guide .checks label span {min-width:0;flex:1}
+#assembly #windNote {text-align:left;font-size:15px;line-height:1.55}
+#assembly .flow-row {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+#assembly #windLoad {font-weight:800;font-variant-numeric:tabular-nums}
+#assembly #windNote p {margin-block:6px}
+#assembly #windRun {background:var(--action);color:var(--on-action)}
+#assembly #mclInfo:not([hidden]) {max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px 3vw;align-content:center}
+#assembly #mclInfo figure {margin:0;grid-row:1/4}
+#assembly #mclInfo figure img {width:100%;border-radius:12px}
+#assembly #mclInfo figcaption {font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+#assembly #mclInfo p {margin:0}
+@media(max-width:800px){#assembly #mclInfo:not([hidden]) {display:flex;flex-direction:column}}

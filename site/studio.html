@@ -33,7 +33,8 @@
     <script defer src="assets/ghost.js"></script>
     <script defer src="assets/earth.js"></script>
     <script defer src="assets/circuits.js"></script>
-    <script defer src="assets/bearing.js"></script><script defer src="assets/studio.js"></script>
+    <script defer src="assets/bearing.js"></script><script defer src="assets/tools.js"></script>
+    <script defer src="assets/studio.js"></script>
   <link rel="stylesheet" href="assets/evolution/base.css">
   <script defer src="assets/evolution/context.js"></script>
 </head>
@@ -47,11 +48,11 @@
     <main>
       <div class="bar">
         <h1>Race <em>Studio</em></h1>
-        <label>Archive<select id="race"></select></label
+        <label class="unit-picker">Units<select id="units"><option value="metric">Metric</option><option value="us">US · mi</option></select></label><label>Archive<select id="race"></select></label
         ><button id="bookmark">☆ Save</button><button id="share">Share</button
         ><button id="pdf">Print</button>
       </div>
-      <nav id="tabs" aria-label="Studio tools"></nav>
+      <nav id="tabs" class="studio-tools" aria-label="Studio tools"></nav>
       <div role="status" id="status">Loading saved timing…</div>
       <section id="out"></section>
       <footer>

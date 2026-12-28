@@ -520,5 +520,14 @@ export function tunnel() {
   );
   belt.position.y = -0.024;
   g.add(belt);
+  // Painted lines on the rolling road provide a fixed direction cue during orbit.
+  for (const z of [-1.11,1.11]) {
+    const edge = new T.Line(new T.BufferGeometry().setFromPoints([
+      new T.Vector3(-3,-.005,z), new T.Vector3(3,-.005,z)
+    ]),new T.LineDashedMaterial({color:0x92aabe,dashSize:.09,gapSize:.10}));
+    edge.computeLineDistances();
+    edge.userData.base=edge.geometry.getAttribute("lineDistance").array.slice();
+    g.add(edge);
+  }
   return g;
 }

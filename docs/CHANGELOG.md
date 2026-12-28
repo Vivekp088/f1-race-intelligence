@@ -4,6 +4,11 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Open Workspace, Telemetry and Replay from the same tool row. Change display units while paused and compare estimated longitudinal G across five drivers.
+- Use the Garage to inspect the cockpit, control airflow, compare design eras and follow an FIA inspection.
+- Follow illustrated practice and pit wall guides from test runs through race strategy. Find the historical demos in Resources.
+- Align the site across viewport sizes and repair the expanded traces panel, light controls and workspace links.
+
 - Learn uses the available screen width. On large screens the diagram and race evidence sit beside the explanation. Narrow screens read in one column.
 - Compare tire age and compound across 20 drivers in the [Bahrain tire lab](learning.md#checking-the-bahrain-tire-study). Explore eight tire milestones, 26 regulation changes and eight illustrated stories.
 - Inspect eleven systems in the annotated car tour. Expand the viewer, follow the callouts, isolate the power unit and inspect the new cooling, recovery and transmission details.

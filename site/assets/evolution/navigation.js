@@ -239,6 +239,24 @@
     const entries = [...document.querySelectorAll("#garage a[data-year]")];
     const chosen = entries.find(a=>a.dataset.year===year) || entries.find(a=>a.dataset.year==="2025");
     const current = chosen.dataset.year;
+    chosen.hidden = false;
+    const tabs = document.querySelector(".garage-tabs");
+    const view = document.getElementById("carView");
+    function markTab() {
+      if (!tabs) return;
+      const active = ["blueprint","tunnel"].includes(view.value) ? view.value : null;
+      for (const a of tabs.querySelectorAll("a")) {
+        const url = new URL(a.href);
+        if (!url.pathname.endsWith("/car/")) continue;
+        if (url.searchParams.get("view") === active) a.setAttribute("aria-current","page");
+        else a.removeAttribute("aria-current");
+        url.searchParams.set("car",current);
+        a.href = url.href;
+      }
+    }
+    document.getElementById("benchCar").addEventListener("input",()=>queueMicrotask(markTab));
+    document.getElementById("benchCar").addEventListener("click",()=>queueMicrotask(markTab));
+    markTab();
     chosen.setAttribute("aria-current","page");
     const facts = document.getElementById("eraFacts");
     facts.textContent=chosen.dataset.description;
@@ -262,7 +280,7 @@
         const { mount } = await import(moduleUrl);
         await mount(current==="amr23" ? current : Number(current));
         const preset = new URLSearchParams(location.search).get("view");
-        if(["tunnel","anatomy","cutaway","exploded","blueprint"].includes(preset)){
+        if(["driver","onboard","tunnel","anatomy","cutaway","exploded","blueprint"].includes(preset)){
           const select=document.getElementById("carView");
           select.value=preset;select.dispatchEvent(new Event("input",{bubbles:true}));
         }
@@ -280,7 +298,7 @@
           "The 3D view needs WebGL 2 and local model files. All eleven system guides are available below.";
       }
     };
-    if(year===current) boot.click();
+    if(year===current || new URLSearchParams(location.search).has("view")) boot.click();
   }
 }
 
