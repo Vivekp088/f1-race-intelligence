@@ -690,3 +690,28 @@ body:has(#tabs) #tabs.studio-tools button {font:750 clamp(13px,.84vw,18px)/1.22 
 #assembly #mclInfo figcaption {font-size:14px;margin-top:6px;overflow-wrap:anywhere}
 #assembly #mclInfo p {margin:0}
 @media(max-width:800px){#assembly #mclInfo:not([hidden]) {display:flex;flex-direction:column}}
+
+/* A section and its links stay together in the compact menu and on desktop. */
+#ri-top :is(.ri-labs,.ri-flyout) section {display:block;padding:0;margin:0;min-width:0;background:none;border:0;align-self:start}
+#ri-top :is(.ri-labs,.ri-flyout) strong {display:block;padding:8px 10px 4px;font:700 13px/1.35 Manrope,sans-serif;color:var(--dim)}
+#ri-top .ri-flyout>div a {padding:8px 10px;white-space:normal;line-height:1.3;min-height:44px;font-size:15px}
+@media(min-width:1161px){
+ #ri-top .ri-group:has(.ri-flyout){position:static}
+ #ri-top details.ri-flyout > div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px;right:5%;left:auto;width:min(810px,85vw);padding:16px 20px 20px;max-height:calc(100dvh - 100px);overscroll-behavior:contain;border:1px solid var(--edge);box-shadow:0 18px 54px #0004}
+ #ri-top .ri-flyout .ri-all{grid-column:1/-1;color:var(--action);font-weight:800;border-bottom:1px solid var(--edge);border-radius:0}
+ #ri-top .ri-flyout section:nth-child(n+5){border-top:1px solid var(--edge);padding-top:6px}
+}
+@media(max-width:1160px){
+ #ri-top .ri-compact.ri-labs{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px}
+ #ri-top .ri-compact.ri-labs a{color:var(--ink);min-height:44px;line-height:1.4}
+}
+#ri-top #ri-filter,#ri-top #ri-empty {display:none}
+#ri-top #site-nav [hidden] {display:none}
+@media(max-width:1160px){
+ #ri-top #ri-filter {display:block;position:sticky;inset-block-start:0;flex:none;z-index:3;width:100%;min-width:0;min-height:46px;font:500 16px/1.3 Manrope,system-ui;padding:8px 12px;background:var(--paper);border:1px solid var(--edge);border-radius:8px;color:var(--ink);box-shadow:0 0 0 10px var(--panel)}
+ #ri-top #ri-filter::placeholder{color:var(--dim)}
+ #ri-top #ri-empty:not([hidden]) {display:block;padding:14px 8px;font-weight:500}
+ #ri-top #site-nav{scroll-padding-top:72px}
+ #ri-top .ri-compact.ri-labs {grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px}
+ #ri-top .ri-compact.ri-labs a{overflow-wrap:anywhere}
+}

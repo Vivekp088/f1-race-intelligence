@@ -1,6 +1,6 @@
 // Only allow catalog entries to select a module. Never interpret URL values as HTML or paths.
 const revision = new URL(import.meta.url).search;
-const [M, draw, { trace }] = await Promise.all(
+const [M, draw, { trace, fingerprint }] = await Promise.all(
   ["models", "plots", "adapter"].map(
     (x) => import("./" + x + ".mjs" + revision),
   ),
@@ -214,15 +214,6 @@ const placeholders = {
   limitations: limits,
   evidence_mode: "simulated",
 };
-async function fingerprint(input) {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(input),
-  );
-  return Array.from(new Uint8Array(digest), (v) =>
-    v.toString(16).padStart(2, "0"),
-  ).join("");
-}
 async function request(path, kind) {
   const response = await fetch(path, { signal: AbortSignal.timeout(12000) });
   if (!response.ok) throw Error("Missing saved session");

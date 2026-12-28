@@ -4,6 +4,32 @@ import * as T from "../three.module.min.js";
 // draw call so the wheel hardware stays with its wheel during disassembly.
 export function details(aston) {
   const meshes = [];
+  let type;
+  function lettering() {
+    if (type) return type;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    ctx.translate(256, 256);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffe455";
+    ctx.font = "italic 900 35px sans-serif";
+    for (const [text, start] of [
+      ["P ZERO", 0],
+      ["PIRELLI", Math.PI],
+    ]) {
+      for (const [i, letter] of [...text].entries()) {
+        ctx.save();
+        ctx.rotate(start + (i - (text.length - 1) / 2) * 0.122);
+        ctx.fillText(letter, 0, -216);
+        ctx.restore();
+      }
+    }
+    type = new T.CanvasTexture(canvas);
+    type.colorSpace = T.SRGBColorSpace;
+    type.anisotropy = 4;
+    return type;
+  }
   let positions = [],
     normals = [],
     colors = [];
@@ -67,7 +93,29 @@ export function details(aston) {
           z + sign * d,
           c,
         );
-      ring(aston ? 0.32 : 0.302, 0.007, 0.002, aston ? 0xffc11d : 0xf72f33);
+      ring(aston ? 0.317 : 0.302, 0.004, 0.005, 0xe1bc44);
+      ring(aston ? 0.353 : 0.331, 0.0025, -0.004, 0x34363d);
+      // The outer surface of each authored tire sits slightly beyond the rim.
+      const face = new T.Mesh(
+        new T.RingGeometry(rim + 0.008, rim + 0.082, 96),
+        new T.MeshStandardMaterial({
+          map: lettering(),
+          transparent: true,
+          alphaTest: 0.27,
+          roughness: 0.84,
+          side: T.DoubleSide,
+        }),
+      );
+      face.position.set(x, y, z + sign * (aston ? 0.008 : 0.023));
+      if (sign < 0) face.rotation.y = Math.PI;
+      face.userData = {
+        key: "rubber",
+        attachment: "WHEEL_" + (sign === 1 ? "L" : "R") + (rear ? "R" : "F"),
+        home: face.position.clone(),
+        external: true,
+        axis: new T.Vector3(0, 0, sign * 0.76),
+      };
+      meshes.push(face);
       ring(rim, 0.005, 0.003, steel);
       hub(rim - 0.004, 0.002, 0x252b32);
       for (const r of [0.09, 0.17, rim - 0.018])
@@ -156,6 +204,18 @@ export function details(aston) {
     box(-0.675, 0.576 + dy, s * 0.038, 0.005, 0.009, 0.002, accent);
   }
   finish("electronics", [-0.12, 0.54, 0]);
+  // Camera pods, glass and stalks. Illustrative, always tied to the electrical group.
+  const roof = aston ? 1.225 : 1.075;
+  box(0.067, roof, 0, 0.115, 0.062, 0.27, carbon);
+  for (const side of [-1, 1]) {
+    box(0.055, roof, side * 0.13, 0.109, 0.058, 0.077, carbon);
+    knob(-0.004, roof, side * 0.13, 0.024, steel);
+    knob(-0.011, roof, side * 0.13, 0.017, 0x132f46);
+    box(-2.24, 0.29 + dy, side * 0.128, 0.11, 0.052, 0.059, carbon);
+    knob(-2.296, 0.29 + dy, side * 0.128, 0.021, steel);
+    knob(-2.302, 0.29 + dy, side * 0.128, 0.014, 0x133752);
+  }
+  finish("electronics", [0, 0.46, 0], true);
   const tail = aston ? 2.418 : 2.49;
   box(tail, 0.312, 0, 0.019, 0.134, 0.082, carbon);
   for (let r = 0; r < 6; r++)
@@ -165,48 +225,174 @@ export function details(aston) {
   return meshes;
 }
 
-// Wrap a number panel and shoulder stripe around the modeled side profile.
-// Decal texture multiplies the paint, leaving the lower carbon unaltered.
+// Original paint masks in an X/Y side projection, mirrored and re-lettered
+// on the far bank. No team texture files or UV maps are imported.
 export function graphics(geo, mat, aston) {
   const canvas = document.createElement("canvas");
   canvas.width = 2048;
-  canvas.height = 512;
+  canvas.height = 1024;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "white";
-  ctx.fillRect(0, 0, 2048, 512);
-  for (const sign of [1, -1]) {
-    ctx.save();
-    ctx.translate(1024, 0);
-    ctx.scale(sign, 1);
-    ctx.translate(-1024, 0);
-    ctx.fillStyle = aston ? "#335e60" : "#1a202a";
-    ctx.beginPath();
-    ctx.moveTo(56, 366);
-    ctx.bezierCurveTo(415, 416, 531, 362, 962, 225);
-    ctx.lineTo(964, 228);
-    ctx.bezierCurveTo(570, 369, 464, 428, 56, 366);
-    ctx.fill();
-    ctx.font = "italic 900 82px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = aston ? "#081b1e" : "#0f121a";
-    ctx.fillText(aston ? "14" : "4", 439, 256);
-    ctx.font = "italic 800 37px sans-serif";
-    ctx.fillText(aston ? "ASTON MARTIN" : "McLaren", 432, 339);
-    ctx.restore();
-  }
-  const uv = [],
-    p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i),
-      y = p.getY(i),
-      z = p.getZ(i);
-    const u = Math.max(0.005, Math.min(0.995, (x + 0.66) / 2.48));
-    uv.push(
-      z < 0 ? 1 - u * 0.5 : u * 0.5,
-      Math.max(0, Math.min(1, (y - 0.03) / 1.22)),
-    );
+  ctx.scale(0.5, 0.5);
+  const ink = "#141820",
+    orange = "#ff8000",
+    green = "#006d68";
+  const tint = ctx.createLinearGradient(0, 15, 0, 1024);
+  for (const [u, c] of aston
+    ? [
+        [0, "#14968b"],
+        [0.53, green],
+        [0.9, "#004540"],
+        [1, "#002d31"],
+      ]
+    : [
+        [0, "#ff9c26"],
+        [0.57, orange],
+        [0.93, "#ff6900"],
+        [1, "#ee5600"],
+      ])
+    tint.addColorStop(u, c);
+  const path = (d, c) => {
+    ctx.fillStyle = c;
+    ctx.fill(new Path2D(d));
+  };
+  for (const outside of [false, true])
+    for (const s of [1, -1]) {
+      ctx.save();
+      ctx.translate(0, outside ? 1024 : 0);
+      ctx.translate(s === 1 ? 0 : 4096, 0);
+      ctx.scale(s, 1);
+      ctx.beginPath();
+      ctx.rect(0, 0, 2048, 1024);
+      ctx.clip();
+      ctx.fillStyle = tint;
+      ctx.fillRect(0, 0, 2048, 1024);
+      if (aston) {
+        path("M0 774Q454 786 1090 795L1650 728L2048 750V1024H0Z", ink);
+        path(
+          "M0 764L722 769L1070 779L1586 722L1835 737L1591 733L1080 798L640 776L0 777Z",
+          "#cce738",
+        );
+        path("M0 400H376L82 888H0Z", "#0b2835");
+        path("M1760 0H2048V750L1844 550Z", "#101d2b");
+      } else {
+        path("M0 975L226 812L450 765L0 876Z", ink);
+        path(
+          "M0 0H2048V268L1565 341L1390 247L1124 295L856 467L676 517L421 577L0 754Z",
+          ink,
+        );
+        path("M844 516Q1023 408 1165 402L1501 483L1242 708L988 710Z", ink);
+        path(
+          "M0 775L997 734L1273 640L1545 355L1536 464L1278 712L994 769L0 845Z",
+          "#12161e",
+        );
+        path("M0 831L750 767L981 768L1201 728L944 803L0 853Z", "#282e37");
+        path("M1381 558L1567 404L1772 451L1633 636L1381 689Z", orange);
+        path("M1720 539L1921 245H2048V563L1841 649Z", ink);
+        path("M0 863L1070 759L944 1024H0Z", "#151a20");
+        path("M0 846L873 772L1079 741L995 762L0 854Z", "#44bad1");
+      }
+      // Type is laid on both sides in model space. It is never an official logo pack.
+      const text = (x, y, t, size, color, italic = false) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s, 1.65);
+        ctx.fillStyle = color;
+        ctx.textAlign = "center";
+        ctx.font = (italic ? "italic " : "") + "bold " + size + "px sans-serif";
+        ctx.fillText(t, 0, 0);
+        ctx.restore();
+      };
+      if (aston) {
+        if (outside) {
+          text(1152, 653, "cognizant", 44, "white");
+          text(926, 560, "JCB", 32, "#f9db63");
+        } else {
+          text(1214, 371, "aramco", 53, "white");
+          text(1450, 484, "14", 46, "white", true);
+          text(649, 607, "BOSS", 30, "white");
+        }
+      } else {
+        path("M914 228L1278 183L1489 287L1288 425L1056 396Z", ink);
+        if (outside) {
+          text(1073, 650, "OKX", 48, "white");
+          text(941, 580, "DELL", 28, ink);
+        } else {
+          text(1236, 350, "Chrome", 45, "#fff");
+          text(1451, 587, "4", 64, ink, true);
+          text(693, 612, "McLaren", 21, "white", true);
+          text(1200, 459, "DP WORLD", 17, "white");
+        }
+      }
+      ctx.restore();
+    }
+  // Project the nose from above on its own patch of the atlas. The
+  // race number reads from the front without mirroring across the seam.
+  ctx.save();
+  ctx.fillStyle = aston ? green : orange;
+  ctx.fillRect(0, 0, 715, 204);
+  ctx.translate(375, 102);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = aston ? "#f6fbfb" : ink;
+  ctx.textAlign = "center";
+  ctx.font = "italic 900 94px sans-serif";
+  ctx.fillText(aston ? "14" : "4", 0, 20, 114);
+  ctx.font = "bold 24px sans-serif";
+  ctx.fillText(aston ? "BOSS" : "OKX", 0, -104);
+  ctx.fillStyle = aston ? "#ccf84c" : "#fff";
+  ctx.beginPath();
+  ctx.moveTo(-32, 90);
+  ctx.lineTo(30, 90);
+  ctx.lineTo(15, 99);
+  ctx.lineTo(-19, 99);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  // Each face belongs to one panel. Keep the centerline continuous and mask
+  // the inboard surfaces so sidepod lettering never repeats on the engine cover.
+  const flat = geo.toNonIndexed();
+  geo.dispose();
+  geo.setIndex(null);
+  geo.setAttribute("position", flat.attributes.position);
+  geo.setAttribute("normal", flat.attributes.normal);
+  const positions = geo.attributes.position,
+    uv = new Float32Array(positions.count * 2);
+  for (let i = 0; i < positions.count; i += 3) {
+    const z =
+      (positions.getZ(i) + positions.getZ(i + 1) + positions.getZ(i + 2)) / 3;
+    const ax =
+      (positions.getX(i) + positions.getX(i + 1) + positions.getX(i + 2)) / 3;
+    const nose =
+      ax < -1.09 &&
+      ax > -2.64 &&
+      Math.abs(z) < 0.2 &&
+      geo.attributes.normal.getY(i) +
+        geo.attributes.normal.getY(i + 1) +
+        geo.attributes.normal.getY(i + 2) >
+        1.65;
+    const pod = Math.abs(z) > (aston ? 0.55 : 0.59);
+    for (let j = i; j < i + 3; j++) {
+      const x = positions.getX(j),
+        y = positions.getY(j);
+      if (nose) {
+        uv[2 * j] = T.MathUtils.clamp(375 + (x + 1.94) * 382, 10, 700) / 4096;
+        uv[2 * j + 1] =
+          1 - T.MathUtils.clamp(102 + positions.getZ(j) * 382, 8, 196) / 2048;
+        continue;
+      }
+      let u = T.MathUtils.clamp((x + 3) / 6, 0.001, 0.999),
+        v = T.MathUtils.clamp(y / 1.32, 0.003, 0.997);
+      if (x < -1.1 && x > -2.65 && !aston) {
+        u = 0.32;
+        v = 0.39 + 0.012 * Math.min(1, Math.abs(positions.getZ(j)) * 11);
+      }
+      uv[j * 2] = z < 0 ? 1 - 0.5 * u : 0.5 * u;
+      uv[j * 2 + 1] = (v + (pod ? 0 : 1)) * 0.5;
+    }
   }
   geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  mat.color.set(0xffffff);
+  mat.metalness = aston ? 0.44 : 0.22;
+  mat.roughness = aston ? 0.24 : 0.34;
   mat.map = new T.CanvasTexture(canvas);
   mat.map.colorSpace = T.SRGBColorSpace;
   mat.map.anisotropy = 4;

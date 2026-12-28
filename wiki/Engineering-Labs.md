@@ -1,6 +1,20 @@
 # Engineering Labs
 
-In the review build, open **Learn → Engineering Labs**. Choose Lap delta and move the cursor. The map uses sector progress reconstructed from speed. Compare the measured clock at a sector line with a calculated split. Gray intervals are missing or tied.
+In the review build, open **Labs** from the main menu. Try changing the air speed from 20 to 40 m/s. Drag quadruples because both the mass flow and the speed change of the air scale with speed in this model. Open the wind tunnel to keep the setting and compare the two wing positions. In **Wake map**, move the probe across the section and watch the pressure change. These are illustrative calculations.
+
+Use the arrow next to **Labs** to open an experiment directly. On a phone, open **Menu** and scroll or filter by name. Each tool describes a question to try, the controls and what its data can support.
+
+## Inspect the car
+
+Choose **Garage** and either the McLaren MCL39 or Aston Martin AMR23. Rotate the car, select a system and turn on **Isolate**. In **Sensors and cameras**, the marker follows your viewpoint. **Replay a signal** opens an archived session. Change from engine speed to gear and look for an upshift. A camera marker describes where a camera could fit. No camera recording is supplied.
+
+## Build a comparison
+
+Choose **Carbon sandwich** and set a reference. Double the core depth. Record the change in sag and mass. Open the mesh check to see how a 1D solver approaches the exact bending solution. Save the JSON and use the notebook to verify your run. Try the same approach with brake cooling or ride height.
+
+## Investigate a real lap
+
+Choose Lap delta and move the cursor. The map uses sector progress reconstructed from speed. Compare the measured clock at a sector line with a calculated split. Gray intervals are missing or tied.
 
 Next, try Braking zones or Lift and coast. Neither switch data nor a brief throttle release reveals driver intent. In Tire trend, find a stint with at least five unflagged laps. Fuel effect keeps that observed fit and changes only stated assumptions. Braking physics starts from hypothetical inputs.
 

@@ -38,3 +38,10 @@ The first six tools use the archived inputs and independent checks in the [verif
 |DS-01, DS-03, DS-04, DS-05|F1DB, Jolpica, OpenF1, FastF1 and Open-Meteo. Record source dates for every join. Score historical classifications separately from scenarios. Expose unmatched rows and exclusions in notebook results.|
 |DS-02|[Chronological splits](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html) and [Brier loss](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html). Split by race weekend to prevent drivers in the same race crossing the train and test boundary. Compare against an explicitly dated baseline.|
 |OBS-01, OBS-02, OBS-03|[OpenTelemetry event times](https://opentelemetry.io/docs/specs/otel/logs/data-model/), replay metadata and the Isolation Forest reference. Keep event and receipt times distinct. Use original event IDs to score injected dropouts on held-out replays.|
+
+## Phase 2 review additions
+
+- [FIA 2026 technical regulations, Issue 19](https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_19_-_2026-06-25.pdf). Versioned wing positions and electrical constraints. The assumed aerodynamic coefficients and prescribed lap are independent examples.
+- [NASA RP-1351](https://ntrs.nasa.gov/citations/19950009349) for laminate mechanics and [TU Delft beam elements](https://teachbooks.tudelft.nl/computational-modelling/structural_linear/euler_bernouilli.html) for the Hermite bending formulation. The solver, drawings, arrays and example material values are local. No third-party solver or CAD service is required.
+- [MCL39 technical specification](https://www.mclaren.com/racing/formula-1/2025/mcl39-technical-specification/) and [AMR23](https://www.astonmartinf1.com/en-GB/AMR23) provide public context. The team galleries inform livery placement only. Exterior licenses and modifications remain listed in the viewer.
+- OBS-01 uses the existing OpenF1 session 10006 snapshot. Check the build manifest before decoding. No new feed or redistribution license is assumed.

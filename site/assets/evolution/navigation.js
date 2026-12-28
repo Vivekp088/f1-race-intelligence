@@ -283,7 +283,7 @@
         const { mount } = await import(moduleUrl);
         await mount(current==="amr23" ? current : Number(current));
         const preset = new URLSearchParams(location.search).get("view");
-        if(["driver","onboard","tunnel","crank","anatomy","cutaway","exploded","blueprint"].includes(preset)){
+        if(["driver","onboard","tunnel","crank","sensors","anatomy","cutaway","exploded","blueprint"].includes(preset)){
           const select=document.getElementById("carView");
           select.value=preset;select.dispatchEvent(new Event("input",{bubbles:true}));
         }

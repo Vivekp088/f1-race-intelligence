@@ -7,7 +7,7 @@
 <p id="carMessage" role="status"></p>
 <dialog id="displayCase" aria-label="Expanded car viewer"></dialog>
 <div id="benchCar" hidden>
-<label>View <select id="carView"><option value="showroom">Showroom</option><option value="anatomy">Anatomy tour</option><option value="crank">Inside the V6</option><option value="exploded">Exploded assembly</option><option value="cutaway">Cutaway</option><option value="blueprint">Blueprint</option><option value="systems">System focus</option><option value="driver">Driver view</option><option value="onboard">Roll hoop camera</option><option value="tunnel">Wind tunnel</option></select></label>
+<label>View <select id="carView"><option value="showroom">Showroom</option><option value="anatomy">Anatomy tour</option><option value="crank">Inside the V6</option><option value="sensors">Sensors and cameras</option><option value="exploded">Exploded assembly</option><option value="cutaway">Cutaway</option><option value="blueprint">Blueprint</option><option value="systems">System focus</option><option value="driver">Driver view</option><option value="onboard">Roll hoop camera</option><option value="tunnel">Wind tunnel</option></select></label>
 <div class="poses" role="group" aria-label="Camera">
 <button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Rear</button><button data-angle="top">Overhead</button><button id="homeCar">Reset</button><button id="fullCar" type="button">Expand</button>
 </div>
@@ -22,7 +22,14 @@
 <label><input type="checkbox" id="oneBank"> Near bank only</label>
 <label><input type="checkbox" id="cylinderCut" checked> Cut barrels</label>
 <p id="strokeText"></p><a href="../labs/">More experiments</a></div>
-<div class="car-frame"><canvas id="machine" tabindex="0" aria-label="Race car. Arrow keys orbit. Plus and minus zoom. Choose a component."></canvas><svg id="drawing" hidden aria-hidden="true"></svg></div>
+<div id="probeControls" hidden>
+<small>ILLUSTRATIVE · 2026 GUIDE</small>
+<label>Station <select id="probePick"></select></label>
+<div class="stepTools"><button type="button" id="prevProbe" aria-label="Previous instrument">←</button><strong id="probeCount"></strong><button type="button" id="nextProbe" aria-label="Next instrument">→</button></div>
+<p id="probeCaption"></p>
+<a id="instrumentMore" href="cockpit/#instruments">Instrument map</a><a href="../labs/?lab=OBS-01">Replay a signal</a>
+</div>
+<div class="car-frame"><canvas id="machine" tabindex="0" aria-label="Race car. Arrow keys orbit. Plus and minus zoom. Choose a component."></canvas><svg id="drawing" hidden aria-hidden="true"></svg><div id="pointerTag" hidden></div></div>
 <div id="windNote" hidden>
 <div id="scales"></div><div id="windTabs"></div><div id="chamber">
 <div class="flow-row"><button type="button" id="windRun">Run airflow</button><label>Air speed <select id="flowSpeed"><option value="20">20 m/s</option><option value="30" selected>30 m/s</option><option value="40">40 m/s</option><option value="50">50 m/s</option></select></label></div>

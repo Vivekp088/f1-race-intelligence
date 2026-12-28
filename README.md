@@ -16,7 +16,7 @@ The Race, Decoded.
 **[Open Race Workspace](https://vivekp088.github.io/f1-race-intelligence/app/)** ·
 [Project Website](https://vivekp088.github.io/f1-race-intelligence/) ·
 [Documentation](docs/README.md) ·
-[Engineering Labs](docs/labs/README.md) ·
+[Engineering Labs · staging review](docs/labs/phase-2.md) ·
 [Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) ·
 [Install](#get-started) ·
 [Contribute](.github/CONTRIBUTING.md)
@@ -28,6 +28,10 @@ The Race, Decoded.
 The [public site](https://vivekp088.github.io/f1-race-intelligence/) runs in your browser. Check the [calendar](https://vivekp088.github.io/f1-race-intelligence/calendar.html), [explore the grid](https://vivekp088.github.io/f1-race-intelligence/explore.html) or [analyze a finish](https://vivekp088.github.io/f1-race-intelligence/analyze.html). Historical tools use published data and coverage varies by session. The optional Python dashboard runs separately.
 
 The [Garage](https://vivekp088.github.io/f1-race-intelligence/car/) pairs eleven 3D component studies with a selectable [sensor and camera map](https://vivekp088.github.io/f1-race-intelligence/car/cockpit/#instruments). Set a pressure reference in the [wind tunnel](https://vivekp088.github.io/f1-race-intelligence/car/?view=tunnel#assembly), then examine [2026 inspection records](https://vivekp088.github.io/f1-race-intelligence/car/checks/). Try isolating a front wing on the [2023 Aston Martin](https://vivekp088.github.io/f1-race-intelligence/car/?car=amr23#assembly) or exploring the 2025 McLaren. [Cars through the years](https://vivekp088.github.io/f1-race-intelligence/car/history/?year=1988&compare=2023) compares the constructors with the most wins in each season from 1950 through 2026. [Model limits and local tests](docs/atlas.md) · [Sources and credits](https://vivekp088.github.io/f1-race-intelligence/credits.html)
+
+## Try Engineering Labs on staging
+
+Choose **Labs** in the review build. Double the air speed, take your setup into the virtual wind tunnel or open a saved lap. The [experiment guide](docs/labs/phase-2.md) explains how to compare two runs. The [module register](docs/labs/tracker.md) tracks all 34 requirements. Public release awaits owner approval.
 
 ## Follow a weekend
 

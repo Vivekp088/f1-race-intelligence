@@ -35,6 +35,8 @@ SECTIONS = {
     ],
     "Garage": [
         ("3D car atlas", "car/"),
+        ("McLaren MCL39 · 2025", "car/?car=2025&amp;view=showroom#benchCar"),
+        ("Aston Martin AMR23 · 2023", "car/?car=amr23&amp;view=showroom#benchCar"),
         ("Anatomy tour", "car/?car=amr23&amp;view=anatomy#benchCar"),
         ("Cars through the years", "car/history/"),
         ("Cockpit and cameras", "car/cockpit/"),
@@ -70,6 +72,51 @@ SECTIONS = {
 }
 
 
+# The site menu stays usable without loading a lab module or the 3D renderer.
+LAB_GROUPS = {
+    "Inside the car": [
+        ("3D anatomy", "car/?car=2025&view=anatomy#benchCar"),
+        ("Inside the V6", "car/?car=2025&view=crank#benchCar"),
+        ("Sensors to pit wall", "labs/?lab=OBS-01"),
+        ("Camera positions", "car/?car=2025&view=sensors#benchCar"),
+    ],
+    "Aerodynamics": [
+        ("Wind tunnel", "car/?car=2026&view=tunnel#benchCar"),
+        ("Active wings", "car/?car=2026&view=tunnel&study=forces#benchCar"),
+        ("Wake survey", "car/?car=2026&view=tunnel&study=wake#benchCar"),
+    ],
+    "Vehicle dynamics": [
+        ("Suspension and ride", "labs/?lab=DYN-01"),
+        ("Braking distance", "labs/?lab=DYN-02"),
+        ("Tire grip", "labs/?lab=DYN-03"),
+        ("Weight transfer", "labs/?lab=DYN-04"),
+    ],
+    "Telemetry": [
+        ("Lap delta", "labs/?lab=TEL-01"),
+        ("Braking zones", "labs/?lab=TEL-02"),
+        ("Lift and coast", "labs/?lab=TEL-03"),
+        ("Tire trend", "labs/?lab=TEL-04"),
+        ("Fuel effect", "labs/?lab=TEL-05"),
+    ],
+    "Powertrain": [
+        ("Hybrid energy", "labs/?lab=PWR-01"),
+        ("Gears and acceleration", "labs/?lab=PWR-03"),
+    ],
+    "Heat and structures": [
+        ("Brake cooling", "labs/?lab=THM-01"),
+        ("Carbon sandwich", "labs/?lab=STR-01"),
+    ],
+}
+
+
+def lab_menu(prefix):
+    sections = []
+    for name, items in LAB_GROUPS.items():
+        links = "".join(f'<a href="{prefix}{escape(url)}">{text}</a>' for text, url in items)
+        sections.append(f'<section><strong>{name}</strong>{links}</section>')
+    return "".join(sections)
+
+
 def header(path, title, prefix):
     active = next(
         (
@@ -89,7 +136,12 @@ def header(path, title, prefix):
         state = ' aria-current="true"' if active == label else ""
         children = "".join(f'<a href="{prefix}{url}">{name}</a>' for name, url in items)
         group = f'<a href="{first}"{state}>{label}</a>'
-        if len(items) > 1:
+        if label == "Labs":
+            grouped = lab_menu(prefix)
+            group += f'<div class="ri-compact ri-labs">{grouped}</div>'
+            group += (f'<details class="ri-flyout"><summary aria-label="Labs destinations"></summary>'
+                      f'<div><a class="ri-all" href="{first}">All engineering labs →</a>{grouped}</div></details>')
+        elif len(items) > 1:
             group += '<div class="ri-compact">' + children + "</div>"
             group += f'<details><summary aria-label="{label} destinations"></summary><div>{children}</div></details>'
         links.append(f'<div class="ri-group">{group}</div>')

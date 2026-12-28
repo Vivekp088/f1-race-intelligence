@@ -7,6 +7,50 @@
     find = document.querySelector("#ri-search"),
     results = document.querySelector("#ri-results");
   if (!bar) return;
+  // Keep every compact destination one tap from the open menu. Filtering
+  // stays on the device and never changes the desktop disclosure contents.
+  const compact = window.matchMedia("(max-width: 1160px)");
+  const menuFilter = document.createElement("input");
+  menuFilter.type = "search";
+  menuFilter.id = "ri-filter";
+  menuFilter.autocomplete = "off";
+  menuFilter.placeholder = "Filter menu · try Labs or tires";
+  menuFilter.setAttribute("aria-label", "Filter menu links");
+  const empty = document.createElement("span");
+  empty.id = "ri-empty";
+  empty.setAttribute("role", "status");
+  empty.hidden = true;
+  empty.textContent = "No matches. Try a shorter name.";
+  menu.prepend(menuFilter, empty);
+  const topics = [...menu.querySelectorAll(".ri-group")];
+  function narrow() {
+    const query = menuFilter.value.trim().toLowerCase();
+    let any = false;
+    for (const topic of topics) {
+      const name = topic.querySelector("a").textContent.toLowerCase();
+      let shown = name.includes(query);
+      for (const link of topic.querySelectorAll(".ri-compact a")) {
+        const label = link.closest("section")?.querySelector("strong")?.textContent || "";
+        link.hidden = !(name + " " + label + " " + link.textContent).toLowerCase().includes(query);
+        shown ||= !link.hidden;
+      }
+      for (const section of topic.querySelectorAll(".ri-compact section")) {
+        section.hidden = !section.querySelector("a:not([hidden])");
+      }
+      topic.hidden = !shown;
+      any ||= shown;
+    }
+    empty.hidden = any;
+    menu.scrollTop = 0;
+  }
+  function clearFilter() {
+    if (!menuFilter.value) return;
+    menuFilter.value = "";
+    narrow();
+  }
+  menuFilter.addEventListener("input", narrow);
+  compact.addEventListener("change", clearFilter);
+  button.addEventListener("click", () => { clearFilter(); menu.scrollTop = 0; });
   const groups = [...menu.querySelectorAll("details")];
   function collapse(except) {
     for (const d of groups) if (d !== except) d.open = false;

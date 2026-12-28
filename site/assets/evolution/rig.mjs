@@ -247,7 +247,7 @@ export function connect(year) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
-  tab(params.get("study") === "forces" ? 1 : 0);
+  tab(params.get("study") === "wake" ? 2 : params.get("study") === "forces" ? 1 : 0);
   render();
   return {
     attach() {

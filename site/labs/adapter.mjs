@@ -23,3 +23,13 @@ export function trace(raw, car, instruments, year, prepare) {
     car.splits.map((x) => x / 1000),
   );
 }
+
+export async function fingerprint(input) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(input),
+  );
+  return Array.from(new Uint8Array(digest), (v) =>
+    v.toString(16).padStart(2, "0"),
+  ).join("");
+}

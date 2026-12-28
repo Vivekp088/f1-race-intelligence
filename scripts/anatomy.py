@@ -3,6 +3,11 @@
 from html import escape
 import re
 
+if __package__:
+    from .instrumentation import STATIONS
+else:
+    from instrumentation import STATIONS
+
 FIA = "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_f_operational_-_iss_06_-_2026-02-27.pdf"
 TECH = "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_19_-_2026-06-25.pdf"
 TEAM = "https://www.mercedesamgf1.com/news/"
@@ -85,6 +90,11 @@ STUDIES = {
 
 
 def anatomy(html):
+    stations = "".join(
+        f'<option value="{code}" data-lesson="{escape(text)}">{code} · {escape(label)}</option>'
+        for code, _, _, label, text in STATIONS
+    )
+    html = html.replace('id="probePick"></select>', 'id="probePick">' + stations + '</select>')
     choices = []
     for year, code, name, wins, races, note in CARS:
         text = f"{wins} wins in {races} Grands Prix · {wins / races:.1%}. {note}"

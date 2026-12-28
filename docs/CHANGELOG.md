@@ -4,7 +4,8 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
-- Engineering Labs review batch adds six browser experiments, calculation exports, input fingerprints and a Python project. Existing Replay and Bahrain inputs are reused.
+- Phase 2 on staging adds ten modules. Open Labs from the header, try the airspeed control or choose a tool from the grouped menu. The Garage now includes a moving V6, camera and sensor markers, distinct liveries and a wake probe with a 2D fallback. Added seven vehicle simulations, recorded signal playback and a second student notebook.
+- Phase 1 on staging adds six browser experiments, calculation exports, input fingerprints and a Python project. Existing Replay and Bahrain inputs are reused.
 
 - Explore eleven illustrated assemblies, revised wheel and cockpit details on both licensed cars, and 21 camera and sensor locations in the Garage. The compound selector now lives in Tires.
 - Run an airflow demonstration with yaw, a moving belt, selectable flow regions, a pressure rake and reference pressure comparison. Follow real FIA decisions alongside the 2026 inspection procedure.

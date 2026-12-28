@@ -320,6 +320,10 @@ const base = "http://127.0.0.1:8927/";
             await p.click("#crankNext");
             await p.waitForFunction(()=>document.querySelector("#crankAngle").textContent==="180°");
             await p.check("#oneBank");
+            await p.selectOption("#carView","sensors");
+            assert.equal(await p.locator("#probePick option").count(),21);
+            await p.selectOption("#probePick","02");
+            await p.waitForFunction(()=>document.querySelector("#pointerTag").textContent.startsWith("02"));
             await fit();
           }
           assert.equal(await p.getAttribute("#garage [aria-current]", "data-year"), String(year));

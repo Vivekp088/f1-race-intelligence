@@ -1,9 +1,9 @@
 // Licensed exterior and independent illustrative internal systems.
 import { heritage } from "./heritage.js?v=rig2";
 import { engineStudy } from "./crank.mjs";
-import { details } from "./detailing.js";
+import { details } from "./detailing.js?v=paint6";
 import { tunnel } from "./tunnel.js?v=rig2";
-import { bodywork, annotate } from "./bodywork.js?v=rig2";
+import { bodywork, annotate } from "./bodywork.js?v=paint6";
 import * as T from "../three.module.min.js";
 
 // Broad reflection cards and a contact shadow. No network textures.
@@ -490,6 +490,34 @@ export async function mount(year = 2025) {
   function redraw() {
     if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw);
   }
+  // Illustration-space anchors. They refer to areas, never measured team coordinates.
+  const pick=el("probePick"),tag=el("pointerTag");
+  const mounts={
+    C1:[-.85,.65,0],C2:[-2.24,.29,.13],C3:[-.02,.84,.173],C4:[.067,1.075,0],
+    C5:[-1.12,.59,0],C6:[2.42,.36,0],H:[-.36,.78,0],
+    "01":[-1.68,.65,0],"02":[-1.78,.36,.8],"03":[-1.78,.48,-.87],"04":[-1.45,.25,.39],
+    "05":[-1.15,.33,0],"06":[-.36,.17,.09],"07":[-.31,.74,.09],"08":[.06,.32,0],
+    "09":[.53,.42,.58],"10":[.74,.58,0],"11":[1.45,.35,0],"12":[1.17,.54,.7],
+    "13":[2.13,.82,.19],"14":[-.84,.69,.08]
+  };
+  const requested=new URLSearchParams(location.search).get('station')
+  pick.value=Object.hasOwn(mounts,requested)?requested:"C4";
+  const anchor=new T.Vector3();
+  function locate(){
+    const [x,y,z]=mounts[pick.value];
+    const c=pick.value;
+    const roof=c==="C4",rear=c==="C6";
+    anchor.set(rear&&year===2025?2.49:x, y+(aston&&y>.27&&!rear?(roof?.15:.072):0),z);
+    el("probeCaption").textContent=pick.selectedOptions[0].dataset.lesson;
+    el("instrumentMore").href="cockpit/#station-"+pick.value;
+    el("probeCount").textContent=(pick.selectedIndex+1)+" / "+pick.length;
+    tag.textContent=pick.selectedOptions[0].textContent;
+    pointTo(z<0?-1.16:(x>1.7?1.95:1.16),.32);
+  }
+  pick.onchange=locate;
+  for(const [id,dir] of [["prevProbe",-1],["nextProbe",1]])el(id).onclick=()=>{
+    pick.selectedIndex=(pick.selectedIndex+dir+pick.length)%pick.length;locate()
+  }
   let lastFrame=0, machine, play=false, degrees=30;
   const hand=el("crankPhase"),run=el("crankRun");
   function runCycle(on){
@@ -539,7 +567,7 @@ export async function mount(year = 2025) {
     const aim=flow.visible && rigState?.p.straight?1:0;
     flapMove=reduced.matches || Math.abs(aim-flapMove)<.003 ? aim : flapMove+(aim-flapMove)*ease;
     if(flapMove!==aim)redraw();
-    const motor=mode.value==="crank";
+    const motor=mode.value==="crank",instrument=mode.value==="sensors";
     root.visible=!motor;
     if(motor) rotateEngine(elapsed);
     if(machine)machine.rig.visible=motor;
@@ -642,6 +670,14 @@ export async function mount(year = 2025) {
       pilot.updateProjectionMatrix();
     }
     renderer.render(scene, inCar()?pilot:camera);
+    tag.hidden=!instrument;
+    if(instrument){
+      const at=anchor.clone().project(camera);
+      const x=(at.x+1)*50,y=(1-at.y)*50;
+      tag.hidden=x<0||x>100||y<0||y>100;
+      tag.style.left=x+"%";tag.style.top=y+"%";
+      tag.classList.toggle("reverseTag",x>50);
+    }
     overlay.toggleAttribute("hidden", !(blue || anatomy && !isolate.checked));
     el("dimension").hidden = !blue || year!==2025;
     if (blue || anatomy && !isolate.checked) annotate(overlay, parts, camera, select.value, anatomy);
@@ -748,6 +784,7 @@ export async function mount(year = 2025) {
   },opts);
   function update() {
     const current=route.findIndex(r=>r[0]===select.value);
+    el("probeControls").hidden=mode.value!=="sensors";
     el("crankControls").hidden=mode.value!=="crank";
     if(el("crankControls").hidden && play)runCycle(false);
     Array.from(el("tourKeys").children).forEach((b,i)=>b.setAttribute("aria-pressed",String(current===i)))
@@ -762,7 +799,7 @@ export async function mount(year = 2025) {
     else study.removeAttribute("href");
     el("dimension").hidden=year!==2025||mode.value!=="blueprint";
     if (!select.value) isolate.checked = false;
-    help.textContent = mode.value==="crank" ? "The gold crown marks cylinder one. The camshafts turn once per two crank revolutions. Drag to rotate, then step through the strokes. Generic slider-crank geometry, simplified valve motion and phasing. No team dimensions or firing order." : inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : select.value
+    help.textContent = mode.value==="sensors" ? "Locations mark representative zones. This guide uses the 2026 camera rules across different reference models. It does not identify the equipment installed on a particular race weekend." : mode.value==="crank" ? "The gold crown marks cylinder one. The camshafts turn once per two crank revolutions. Drag to rotate, then step through the strokes. Generic slider-crank geometry, simplified valve motion and phasing. No team dimensions or firing order." : inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : select.value
       ? el(select.value).querySelector("p").textContent
       : "Drag to orbit or use the arrow keys. Select a part on the car or choose a component.";
     redraw();
@@ -791,6 +828,10 @@ export async function mount(year = 2025) {
       if (e.target===cut) isolate.checked=false;
       if (e.target === isolate && isolate.checked && !select.value) select.value="engine";
       if (e.target === mode) {
+        if(!["crank","sensors","tunnel","anatomy"].includes(mode.value))isolate.checked=false;
+        if(mode.value==="sensors"){
+          select.value="";zoom.value=100;isolate.checked=false;locate()
+        }
         if(mode.value==="crank"){
           select.value="";zoom.value=100;isolate.checked=false;
           pointTo(.98,.36);runCycle(!reduced.matches);
@@ -807,7 +848,7 @@ export async function mount(year = 2025) {
           airflow(!reduced.matches);
           select.value = "";
           zoom.value = 95;
-          pointTo(1.28, 0.29);
+          if(slice.value==="wake"){rake.checked=true;pointTo(2.31,.21)}else pointTo(1.28, 0.29);
         }
         amount.value = mode.value === "exploded" ? 90 : 0;
         cut.checked = mode.value === "cutaway";
@@ -921,7 +962,7 @@ export async function mount(year = 2025) {
     if (!drag || !e.isPrimary) return;
     const [x, y] = drag;
     drag = null;
-    if (mode.value==="crank" || Math.hypot(e.clientX - x, e.clientY - y) > 5) return;
+    if (["crank","sensors"].includes(mode.value) || Math.hypot(e.clientX - x, e.clientY - y) > 5) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(
       new T.Vector2(

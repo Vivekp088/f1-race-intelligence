@@ -32,6 +32,25 @@ module.exports = async function check(browser) {
   async function fit() {
     for (const colorScheme of ["dark", "light"]) {
       await page.emulateMedia({ colorScheme });
+      await page.evaluate(
+        (t) => (document.documentElement.dataset.theme = t),
+        colorScheme,
+      );
+      if (process.env.AXE) {
+        await page.addScriptTag({ path: process.env.AXE });
+        const result = await page.evaluate(async () =>
+          (
+            await window.axe.run({
+              runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"],
+            })
+          ).violations.map((v) => [
+            v.id,
+            v.nodes.slice(0, 4).map((n) => n.target),
+          ]),
+        );
+        if (result.length)
+          errors.push(JSON.stringify([page.url(), colorScheme, result]));
+      }
       for (const width of [320, 390, 430, 768, 1024, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: 820 });
         assert.equal(
@@ -47,6 +66,33 @@ module.exports = async function check(browser) {
   await page.goto(base + "labs/");
   await page.waitForSelector("#quick");
   await fit();
+  await page.click(".ri-flyout summary");
+  const targets = await page
+    .locator(".ri-flyout section a")
+    .evaluateAll((a) => a.map((x) => x.href));
+  assert.equal(new Set(targets).size, 20);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 810 });
+  await page.click("#nav-toggle");
+  assert.deepEqual(
+    await page
+      .locator(".ri-labs section a:visible")
+      .evaluateAll((a) => a.map((x) => x.href)),
+    targets,
+  );
+  await page.keyboard.press("Escape");
+  await page.click("#nav-toggle");
+  await page.fill("#ri-filter", "wake survey");
+  assert.equal(await page.locator(".ri-compact a:visible").count(), 1);
+  await page.fill("#ri-filter", "zxy-not-a-page");
+  assert(await page.isVisible("#ri-empty"));
+  await page.fill("#ri-filter", "labs");
+  assert.equal(await page.locator(".ri-labs a:visible").count(), 20);
+  await page.keyboard.press("Escape");
+  await page.selectOption("#labKind", "Vehicle dynamics");
+  assert.equal(await page.locator(".experiment").count(), 4);
+  await page.click("#clearV");
+  assert.equal(await page.locator(".experiment").count(), 18);
   await page.fill("#lookFor", "wind tunnel");
   assert.equal(await page.locator(".experiment").count(), 1);
   await page.fill("#quick", "40");
@@ -74,9 +120,78 @@ module.exports = async function check(browser) {
     page.click("#windExport"),
   ]);
   assert.equal(JSON.parse(fs.readFileSync(await file.path())).F.load, 0);
+  for (const id of [
+    "DYN-01",
+    "DYN-03",
+    "DYN-04",
+    "PWR-01",
+    "PWR-03",
+    "THM-01",
+    "STR-01",
+    "OBS-01",
+  ]) {
+    await page.goto(base + "labs/?lab=" + id);
+    await page.waitForSelector("#drawV svg");
+    if (id === "STR-01") {
+      await page.click("#meshV summary");
+      assert.equal(await page.locator("#meshResults tbody tr").count(), 4);
+      assert.equal(await page.locator("#meshResults circle").count(), 32);
+    }
+    await fit();
+    await page.setViewportSize({ width: 390, height: 850 });
+    const before = await page.innerText("#statsV");
+    await page.click("#presetV");
+    assert.notEqual(await page.innerText("#statsV"), before, id);
+    await page.selectOption("#channelV", { index: 1 });
+    await page.fill("#scrubV", "0");
+    await page.click("#playV");
+    await page.waitForFunction(
+      () => document.querySelector("#scrubV").valueAsNumber > 0,
+    );
+    await page.fill("#scrubV", "2");
+    assert.equal(await page.innerText("#playV"), "Play");
+    if (id === "OBS-01") {
+      await page.selectOption("#pilotV", "1");
+      await page.selectOption("#stationV", "6");
+      assert.match(
+        await page.getAttribute("#stationLink", "href"),
+        /station=C2/,
+      );
+    } else await page.click("#pinV");
+    await page.locator(".vehicleDocs summary").last().click();
+    await page.waitForSelector("#dataV tbody tr");
+    assert.doesNotMatch(
+      await page.innerText("#dataV"),
+      /NaN|Infinity|undefined/,
+    );
+    const [json] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("#saveV"),
+    ]);
+    const record = JSON.parse(fs.readFileSync(await json.path()));
+    assert.equal(record.id, id);
+    if (id === "OBS-01")
+      assert.ok(
+        !record.rows && record.derived && record.input_sha256.length === 64,
+      );
+    else assert.ok(record.rows.length > 2 && record.reference);
+    await page.click("#resetV");
+    assert.equal(await page.innerText("#statsV"), before);
+  }
+  await page.route("**/assets/suzuka-10006-24.json", async (route) =>
+    route.fulfill({ contentType: "application/json", body: "{}" }),
+  );
+  await page.goto(base + "labs/?lab=OBS-01");
+  await page
+    .getByText("Could not verify the saved session.", { exact: false })
+    .first()
+    .waitFor();
+  assert.equal(await page.locator("#saveV").count(), 0);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log("Labs directory, WebGL fallback and tunnel comparison passed");
+  console.log(
+    "Labs menu, 8 workbenches, WebGL fallback and tunnel comparison passed",
+  );
 };
 if (require.main === module)
   (async () => {

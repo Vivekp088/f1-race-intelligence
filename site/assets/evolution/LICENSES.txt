@@ -426,3 +426,13 @@ Garage updates
 The 2025 reconstruction adds simplified body colors, cockpit and roll hoop
 camera positions and illustrative airflow. The MCL39 and wheel credits above
 apply. Garage reference photos reuse the entries in data/car-photos.json.
+
+Phase 2 study liveries and instruments
+Additional surface masks, tire sidewalls, lettering, camera housings,
+sensor annotations and cutaway animations by Race Intelligence. The
+MCL39 and AMR23 use the respective exterior credits and licenses above.
+The markings and colors reference the team launch galleries, with original
+drawing and lettering. No photographs were incorporated into the meshes.
+Names and marks belong to their owners. No endorsement is implied.
+https://www.mclaren.com/racing/formula-1/2025/mcl39-launch/
+https://www.astonmartinf1.com/en-GB/news/gallery/in-pictures-amr23-launch

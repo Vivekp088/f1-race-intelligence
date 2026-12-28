@@ -224,3 +224,26 @@ html:has(#displayCase[open]) {overflow:hidden}
 #assembly #crankControls p {font-size:15px;line-height:1.6;margin-block:8px}
 #assembly #crankControls .stepTools {flex-wrap:wrap}
 #assembly #benchCar:has(#crankControls:not([hidden])) :is(.system-pick,.poses:has(#spread)) {display:none}
+#assembly #probeControls:not([hidden]) {background:var(--panel);padding:18px;border:1px solid var(--edge);border-radius:12px;text-align:left;display:grid;gap:12px;min-width:0}
+#assembly #probeControls label {display:grid;gap:6px;width:100%;min-width:0}
+#assembly #probeControls select {width:100%;font-size:15px;min-width:0}
+#assembly #probeControls p{margin:0;font-size:16px}
+#assembly #probeControls .stepTools{display:flex;align-items:center;justify-content:space-between}
+#assembly #benchCar:has(#probeControls:not([hidden])) :is(.system-pick,.poses:has(#spread)){display:none}
+#assembly #pointerTag{position:absolute;pointer-events:none;z-index:3;color:#fff;background:#0e1d2bf7;font-size:clamp(12px,1.05vw,16px);padding:7px 10px;border:1px solid #6bdff0;border-radius:6px;max-width:44%;transform:translate(0,-170%);text-align:left}
+#assembly #pointerTag.reverseTag{transform:translate(-100%,-170%)}
+#pointerTag::before {content:"";position:absolute;left:0;height:72%;top:100%;border-left:2px solid #7eedff}
+#pointerTag::after {content:"";position:absolute;left:-5px;top:calc(170% - 6px);width:12px;height:12px;background:#63ebf5;box-shadow:0 0 0 4px #00101caa,0 0 0 6px #5addfcaa;border-radius:50%}
+#pointerTag.reverseTag::before {left:auto;right:0}
+#pointerTag.reverseTag::after {left:auto;right:-5px}
+@media(max-width:600px){#assembly #pointerTag{transform:translate(0,-142%);padding:4px 6px;font-size:11px}#assembly #pointerTag.reverseTag{transform:translate(-100%,-142%)}#pointerTag::before{height:42%}#pointerTag::after{top:calc(142% - 6px)}}
+/* Keep the item under examination beside its controls in reading order. */
+@media(max-width:1209px) {
+ #assembly #benchCar:not([hidden]) {display:flex;flex-direction:column;gap:14px;align-items:stretch;min-width:0}
+ #assembly #benchCar>.car-frame {order:-1;width:100%;margin-block:0}
+ #assembly #benchCar>label:first-child,#assembly #benchCar>.poses:first-of-type{order:-2}
+ #assembly #benchCar>.poses {gap:8px;flex-wrap:wrap}
+ #assembly #benchCar>.poses button {min-height:44px;flex:auto}
+ #assembly #benchCar>#tourPanel[hidden],#assembly #benchCar>#probeControls[hidden]{display:none}
+ #assembly #probeControls {gap:10px;padding:14px}
+}

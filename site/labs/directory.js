@@ -27,9 +27,82 @@ const catalog = [
     "Inside the car",
     "3D car anatomy",
     "Take the body off. Follow the path from the engine to the rear wheels.",
-    "engine",
+    "whole",
     "11 systems",
     "../car/?car=2025&view=anatomy#benchCar",
+  ],
+  [
+    "v6",
+    "Inside the car",
+    "Inside the V6",
+    "Turn the crank by hand and see how the pistons drive the shaft.",
+    "engine",
+    "3D · Illustrative",
+    "../car/?car=2025&view=crank#benchCar",
+  ],
+  [
+    "OBS-01",
+    "Inside the car",
+    "Sensors to pit wall",
+    "Replay a recorded Suzuka lap one sample at a time. Follow a signal from the car to the team.",
+    "electronics",
+    "Recorded + derived",
+  ],
+  [
+    "DYN-01",
+    "Vehicle dynamics",
+    "Suspension and ride height",
+    "Drive across repeated bumps. Find the frequency that makes the car bounce.",
+    "arms",
+    "Simulated",
+  ],
+  [
+    "DYN-03",
+    "Vehicle dynamics",
+    "Tire grip",
+    "Brake and turn together. See which combinations exceed one tire’s grip.",
+    "rubber",
+    "Simulated",
+  ],
+  [
+    "DYN-04",
+    "Vehicle dynamics",
+    "Weight transfer",
+    "Move weight between four wheels under braking and turning.",
+    "cell",
+    "Simulated",
+  ],
+  [
+    "PWR-01",
+    "Powertrain",
+    "Hybrid energy",
+    "Can you reach the final straight with energy to spare?",
+    "energy",
+    "Simulated",
+  ],
+  [
+    "PWR-03",
+    "Powertrain",
+    "Gears and acceleration",
+    "Choose a ratio that gets you furthest in 15 seconds.",
+    "drive",
+    "Simulated",
+  ],
+  [
+    "THM-01",
+    "Heat and structures",
+    "Brake cooling",
+    "Test cooling passages against a series of hot braking zones.",
+    "brakes",
+    "Simulated",
+  ],
+  [
+    "STR-01",
+    "Heat and structures",
+    "Carbon sandwich",
+    "Use fiber angles and a honeycomb core to make a lighter, stiffer panel.",
+    "safety",
+    "Simulated",
   ],
   [
     "DYN-02",
@@ -106,11 +179,13 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
  <div class="gauge"><i></i></div>
  <a href="${garage}&study=forces&from=quick#benchCar" id="intoRig">Run in the wind tunnel →</a>
  </div></section></header>
- <div class="tryHead" id="choose"><h2>Choose an experiment</h2><label>Search Labs<input id="lookFor" type="search" maxlength="64" placeholder="Try wings, tires or brakes"></label></div>
- <div id="domains" role="group" aria-label="Filter experiments"></div>
- <p class="keyText">Recorded values come from past sessions. Derived values use math on those records. Estimates depend on assumptions. Simulations let you test a hypothetical car.</p>
+ <div class="tryHead" id="choose"><h2>Choose an experiment</h2><span id="foundV" role="status"></span></div>
+ <div id="domains"><label>Topic<select id="labKind"><option value="All">All topics</option></select></label>
+ <label>Search Labs<input type="search" id="lookFor" maxlength="64" placeholder="Try grip, braking or sensors"></label>
+ <button id="clearV">Clear filters</button></div>
+ <details class="readingKey"><summary>What do the data labels mean?</summary><p>Recorded values come from past sessions. Derived results use math on those records. Estimates rely on assumptions. Simulations let you test a hypothetical car. Illustrations explain how components fit together.</p></details>
  <section id="shelf" aria-label="Available experiments"></section><p id="empty" role="status"></p>
- <p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a></p>`;
+ <p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a> · <a href="vehicle.ipynb" download>Vehicle notebook ↓</a></p>`;
   const $ = (k) => document.getElementById(k);
   const change = () => {
     const v = $("quick").valueAsNumber,
@@ -125,6 +200,9 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
   $("quick").oninput = change;
   change();
   function art(k) {
+    if (k === "whole")
+      return '<img src="../assets/evolution/assembly.webp" loading="lazy" alt="" width="1440" height="720">';
+
     const cases = {
       wing: "M20 92Q44 46 210 48 Q256 53 327 14 Q263 78 205 83 Q57 81 20 92Z",
       brake: "M14 14H105L151 86H189L245 26H347",
@@ -143,29 +221,28 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
       wing = k === "wing";
     return `<svg viewBox="0 0 360 106" aria-hidden="true"><g fill="none" stroke-width="3.5" stroke-linejoin="round"><path stroke="#ffbf62" transform="${wing ? "translate(2 -25) scale(.92 .94)" : "translate(3 33) scale(1 .61)"}" d="${d}"/><path stroke="#62e4fc" fill="${wing ? "#2f4957" : "none"}" d="${d}"/></g></svg>`;
   }
-  let kind = "All";
-  for (const k of [kind, ...new Set(catalog.map((c) => c[1]))]) {
-    const b = document.createElement("button");
-    b.textContent = k;
-    b.onclick = () => {
-      kind = k;
-      show();
-    };
-    $("domains").append(b);
-  }
+  for (const k of new Set(catalog.map((c) => c[1])))
+    $("labKind").add(new Option(k, k));
+  $("labKind").onchange = show;
+  $("clearV").onclick = () => {
+    $("labKind").value = "All";
+    $("lookFor").value = "";
+    show();
+  };
   function show() {
-    for (const b of $("domains").children)
-      b.setAttribute("aria-pressed", b.textContent === kind);
+    const kind = $("labKind").value;
     const term = $("lookFor").value.trim().toLowerCase();
     const hits = catalog.filter(
       (c) =>
         (kind === "All" || kind === c[1]) &&
         c.slice(0, 6).join(" ").toLowerCase().includes(term),
     );
+    $("foundV").textContent =
+      hits.length + " of " + catalog.length + " activities";
     $("shelf").innerHTML = hits
       .map(
         ([key, group, name, desc, img, mode, href]) =>
-          `<a class="experiment" href="${href || "?lab=" + key}"><div class="tileArt">${art(img)}</div><div><small>${group} · ${mode}</small><h3>${name} <span aria-hidden="true">↗</span></h3><p>${desc}</p></div></a>`,
+          `<a class="experiment" href="${href || "?lab=" + key}"><div class="tileArt">${art(img)}</div><div><small>${group}</small><h3>${name} <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></h3><p>${desc}</p><span class="evidence">${mode}</span></div></a>`,
       )
       .join("");
     $("empty").textContent = hits.length

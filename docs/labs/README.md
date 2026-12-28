@@ -37,7 +37,7 @@ flowchart LR
 ```
 
 1. Phase 0 inventories sources, risk and costs. Phase 1A aligns laps, then evaluates braking and coasting. Phase 1B fits single stints before fuel sensitivity. The independent braking benchmark anchors later recovery and thermal work. Verify the combined first batch in a draft review.
-2. Phase 2 starts with forces, grip, load and suspension before modifying the Garage viewer. Build the gear, recovery, thermal, laminate and instrumentation exercises independently. Use analytical benchmarks before optional solvers.
+2. Phase 2 integrates the [vehicle workbenches](phase-2.md), Garage and recorded signal exercises. Compare numerical solutions against analytical benchmarks. Only the one-dimensional bending check uses finite elements.
 3. Phase 3 gates lap time on a closed path, grip and aero. Compare upgrades and deployment only after lap convergence. Duct, sandwich, anomaly, race strategy, traffic and circuit profiling have separate gates in the tracker.
 4. Phase 4 uses chronological evaluations, season rules, matched drivers, UTC weather, historical engines, bounded local audio, incident investigations and reproducible student projects. Phase 5 closes cross-browser, accessibility, security, performance, documentation and hosted checks.
 
@@ -52,6 +52,8 @@ Rollback before publication means closing the draft and retaining the last appro
 - [All 34 requirements and outstanding work](tracker.md)
 - [Sources, rights and method selection](sources.md)
 - [Python investigation and solutions](../../site/labs/project.ipynb)
+- [Vehicle experiments and checks](../../site/labs/vehicle.ipynb)
+- Run `node --test tests/vehicle_models.cjs` for the physics checks. Run `node tests/vehicle_browser.cjs` after building the site for both theme layouts, menu parity, wind tunnel fallback and all eight workbenches. The wider browser suite runs both groups of experiments.
 - [Verification log](verification.md)
 
 Build on Python 3.11 or newer with `python scripts/build_site.py`. Serve the generated tree locally with `python -m http.server 8000 --bind 127.0.0.1 --directory dist/pages`. Open `http://127.0.0.1:8000/labs/`. For remote review use HTTPS for the browser digest API. Test the built inputs with `node --test tests/learn.test.cjs`, then `node tests/labs_browser.cjs` with Playwright on NODE_PATH. Run `python -m pytest tests/test_labs.py` to check the manifest and execute the plain Python notebook cells. Run the broader suite using the logo and standings preparation in the existing Pages job.
