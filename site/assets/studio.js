@@ -77,7 +77,7 @@
     );
   };
   const color = {
-    SOFT: "#ff5047",
+    SOFT: "#ff7772",
     MEDIUM: "#ffcc42",
     HARD: "#eee",
     INTERMEDIATE: "#43d091",
@@ -2417,6 +2417,7 @@
       const token = ++serial;
       history.replaceState(null, "", url());
       cleanup();
+      cleanup = () => {};
       const i = +$("venue").value,
         l = layouts[i],
         stage = $("stage"),
@@ -2440,6 +2441,12 @@
       $("rate").disabled = $("camera").value === "2d";
       if ($("camera").value === "2d") return;
       try {
+        // Use the renderer's own canvas for detection. A failed context should
+        // cost no Three.js, archived lap or scenery requests.
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
+        if (!context) throw new Error("WebGL 2 unavailable");
+        cleanup = () => context.getExtension("WEBGL_lose_context")?.loseContext();
         // The venue reference can be from a different year than the archive selector.
         const source = !custom && Archive.races.find(r => pos(r) === i && r.year === l.year);
         const [T, series, area, archive] = await Promise.all([
@@ -2449,10 +2456,13 @@
           source ? Archive.snapshot(source).catch(() => null) : null,
         ]);
         if (gen !== generation || token !== serial) return;
-        const renderer = new T.WebGLRenderer({ antialias: true }),
+        const renderer = new T.WebGLRenderer({ canvas, context, antialias: true }),
           scene = new T.Scene(),
-          camera = new T.PerspectiveCamera(48, 1, 0.15, 4500),
-          canvas = renderer.domElement;
+          camera = new T.PerspectiveCamera(48, 1, 0.15, 4500);
+        cleanup = () => {
+          renderer.dispose();
+          renderer.forceContextLoss?.();
+        };
         canvas.id = "three";
         const quality=$("quality3").value;
         renderer.setPixelRatio(Math.min(devicePixelRatio,quality==="low"?.75:quality==="high"?2:quality==="medium"?1:1.25));
@@ -2750,6 +2760,11 @@
         };
         controls();
         stage.replaceChildren(canvas);
+        // While paused, schedule one frame only when a control or size changes.
+        function requestDraw() {
+          if (raf == null && gen === generation && token === serial)
+            raf = requestAnimationFrame(animate);
+        }
         const sizeScene = () => {
           const width = canvas.clientWidth,
             h = canvas.clientHeight;
@@ -2757,6 +2772,7 @@
           camera.aspect = width / h;
           camera.updateProjectionMatrix();
           renderer.setSize(width, h, false);
+          requestDraw();
         };
         sizeScene();
         const resize = new ResizeObserver(sizeScene);
@@ -2778,25 +2794,31 @@
               Math.min(1.56, tilt + (e.clientY - drag[1]) * 0.005),
             );
             drag = [e.clientX, e.clientY];
+            requestDraw();
           }
         };
         canvas.onlostpointercapture = () => (drag = null);
         canvas.onwheel = (e) => {
           e.preventDefault();
           radius = Math.max(35, Math.min(1800, radius + e.deltaY));
+          requestDraw();
         };
         $("travel").oninput = (e) => {
           pause();
           p = +e.target.value / 1000;
+          requestDraw();
         };
         action("rotate", () => {
           playing = !playing;
           $("rotate").textContent = playing ? "Pause" : "Play";
+          prev = performance.now();
+          requestDraw();
         });
         action("light", () => {
           night = !night;
           $("light").textContent = night ? "Day" : "Night";
           controls();
+          requestDraw();
         });
         caption.innerHTML =
           "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. Stint lap counts laps on this run. On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
@@ -2837,7 +2859,13 @@
         let lastUpdate = -Infinity,
           previousFrame;
         function animate(now) {
-          if(document.hidden){prev=now;raf=requestAnimationFrame(animate);return;}
+          raf = null;
+          if (gen !== generation || token !== serial) return;
+          if (document.hidden) {
+            prev = now;
+            if (playing) requestDraw();
+            return;
+          }
           const dt = Math.min(.15, (now - prev) / 1000);
           prev = now;
           if (playing && !document.hidden) {
@@ -2854,10 +2882,7 @@
             canvas.width,
             canvas.height,
           ].join("/");
-          if (!playing && frame === previousFrame) {
-            raf = requestAnimationFrame(animate);
-            return;
-          }
+          if (!playing && frame === previousFrame) return;
           previousFrame = frame;
           const t = p * duration,
             ms = t * 1000;
@@ -2952,7 +2977,7 @@
               perfStart=now;perfFrames=0;
             }
           }else{perfStart=now;perfFrames=0;}
-          raf = requestAnimationFrame(animate);
+          if (playing) requestDraw();
         }
         cleanup = () => {
           cancelAnimationFrame(raf);
@@ -2964,9 +2989,10 @@
           });
           renderer.dispose();
           renderer.forceContextLoss?.();
-          $("travel") && ($("travel").oninput = null);
+          if ($("travel")) $("travel").oninput = null;
+          for (const id of ["rotate", "light"]) if ($(id)) $(id).onclick = null;
         };
-        animate(prev);
+        requestDraw();
       } catch (e) {
         if (gen !== generation || token !== serial) return;
         cleanup();

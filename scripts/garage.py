@@ -16,8 +16,9 @@ PARC = "https://www.fia.com/news/fia-insights-parc-life-how-fias-parc-ferme-regu
 TECH26 = "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_19_-_2026-06-25.pdf"
 
 
-def photograph(year, name, photo, prefix="../../"):
-    return f"""<figure><img src="{prefix}assets/car-history/{year}.jpg" loading="lazy" alt="{escape(name)}">
+def photograph(year, name, photo, prefix="../../", *, cover=False):
+    asset = f"{year}.jpg" if cover else f"cards/{year}.webp"
+    return f"""<figure><img src="{prefix}assets/car-history/{asset}" loading="lazy" decoding="async" alt="{escape(name)}">
 <figcaption>{year} · {escape(name)} · <a href="{escape(photo['file'])}">{escape(photo['author'])}</a>
  / <a href="{escape(photo['url'])}">{escape(photo['license'])}</a></figcaption></figure>"""
 
@@ -52,7 +53,7 @@ def garage_pages(publish):
     publish("car/eras/index.html", "Design eras", f"""<div class="reading workshop field-guide"><h1>Design eras</h1>
 <p class="lead">Which cars won when the rules changed? Start with a photograph, then follow the engineering decision.</p>
 <p>From the <a href="../../learn/research/">R&amp;D timeline</a>, these seasons had a constructor win more than half the Grands Prix. The photo shows a representative car. Wins count the whole constructor, including any other chassis it raced.</p>
-<div class="research-intro">{photograph(2016, archive[2016]['car'], photos['2016'])}
+<div class="research-intro">{photograph(2016, archive[2016]['car'], photos['2016'], cover=True)}
 <div><span class="eyeline">Before the change · 2016</span><h2>Look above the cockpit</h2><p>The W07 won 19 of 21 races. Its cockpit was open. Under the wider 2017 rules the front wing span grew from 1,650 to 1,800 mm. The halo became mandatory in 2018. Follow those two steps in the photos to separate the changes.</p>
 <a href="../history/?year=2016&amp;compare=2018">Compare the W07 and W09</a> · <a href="https://www.formula1.com/en/latest/article/f1-faster-cars-cockpit-protection-set-for-2017.6PhSaGfUmEm9qyeEZB7wqN">2017 dimensions</a></div></div>
 <div class="field-panels era-plates">{''.join(eras)}</div></div>""")

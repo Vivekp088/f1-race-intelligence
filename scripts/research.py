@@ -145,7 +145,7 @@ def research_pages(publish):
     def picture(year):
         photo = photos[str(year)]
         name = esc(archive[year]["car"])
-        return f"""<figure><img loading="lazy" src="../../assets/car-history/{year}.jpg" alt="{name}">
+        return f"""<figure><img loading="lazy" decoding="async" src="../../assets/car-history/cards/{year}.webp" alt="{name}">
 <figcaption>{name} · <a href="{esc(photo['file'])}">{esc(photo['author'])}</a> /
 <a href="{esc(photo['url'])}">{esc(photo['license'])}</a></figcaption></figure>"""
 

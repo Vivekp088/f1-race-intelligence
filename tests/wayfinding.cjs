@@ -33,6 +33,14 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       });
       const fit = async () => {
         await p.evaluate(() => document.fonts.ready);
+        if (width <= 768) {
+          const small = await p.locator(
+            "main :is(select, input:not([type]), input[type=search], input[type=text], input[type=number]):visible",
+          ).evaluateAll((els) => els
+            .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16)
+            .map((e) => e.id || e.name || e.tagName));
+          assert.deepEqual(small, [], "Small mobile fields on " + p.url());
+        }
         if (width >= 1161) {
           assert(
             await p.evaluate(() => {
@@ -122,6 +130,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       await fit();
       for (const dest of [
         "calendar.html",
+        "analyze.html",
         "resources.html#getting-started",
         "walkthrough.html",
         "learn/car/",
@@ -136,6 +145,12 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         await p.goto(base + dest);
         await fit();
         assert.equal(await p.locator("#ri-top").count(), 1, dest);
+        if (dest === "standings/") {
+          assert.equal(await p.locator('.standings-table-wrap[tabindex="0"][role="region"]').count(), 2);
+        }
+        if (dest === "circuits/") {
+          assert(await p.getByRole("button", { name: /^Enlarge map/ }).isVisible());
+        }
         if (dest.startsWith("resources"))
           assert(await p.locator("#tab-mac").isVisible());
         if (dest === "walkthrough.html")

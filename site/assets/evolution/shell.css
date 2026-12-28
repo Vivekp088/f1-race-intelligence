@@ -722,3 +722,40 @@ body:has(#tabs) #tabs.studio-tools button {font:750 clamp(13px,.84vw,18px)/1.22 
  #ri-top .ri-group > a{padding-inline:6px}
  #ri-top .ri-actions{gap:8px}
 }
+
+/* Legacy archive pages share the same text and focus tokens as Learn. */
+:root[data-theme="light"] .passport-main :is(.passport-subtitle,.passport-all-heading p,.passport-credit) {
+  color:var(--dim);
+}
+:root[data-theme="light"] .passport-main .passport-credit a {color:var(--learning)}
+.standings-table-wrap:focus-visible,#roster:focus-visible {outline:3px solid var(--ring);outline-offset:3px}
+:root[data-theme="light"] body :is(.titleRow h1,.chapterBand h1,.finish-heading h2,#season-title,.season-metrics strong,#roster .gridRow strong) {color:var(--ink)}
+body :is(.passport-map-actions,.passport-session,.world-session-row,.hero-tabs,.platform-tabs,#code-output,.standings-tabs) button {
+  min-height:44px;
+}
+body :is(.calendar-links,.finish-heading,.statHeading,.world-times-head,.standings-credits-bar) > a,
+#atlas .switches a,.publication .start-actions .text-link {
+  display:inline-flex;align-items:center;min-height:44px;
+}
+
+/* Keep native edit controls legible at phone zoom, including touch tablets.
+   Sliders, checkboxes and toggles keep their component-specific sizing. */
+@media(max-width:768px),(pointer:coarse) {
+  body :is(select,textarea,input:not([type]),input:is([type=search],[type=text],[type=number],[type=date],[type=time])) {
+    font-size:16px !important;
+    min-height:44px;
+    max-width:100%;
+    min-width:0;
+  }
+}
+@media(max-width:768px) {
+  .publication main:has(.analysis-start) .chapterBand {display:grid;gap:14px;padding-block:16px}
+  .publication main:has(.analysis-start) .chapterBand :is(h1,.topicLinks) {margin:0}
+  .publication main .analysis-start {margin-block:8px 24px;gap:12px}
+  body:has(#tabs) .bar:has(#race:not([hidden])) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  body:has(#tabs) .bar h1 {grid-column:span 2;align-self:center}
+  body:has(#tabs) .bar .unit-picker {grid-column:3}
+  body:has(#tabs) .bar label:has(#race) {grid-column:1/-1}
+  body:has(#tabs) .bar :is(button,select) {width:100%;min-width:0}
+  body:has(#tabs) .bar .unit-picker select,body:has(#broadcast) .title .unit-picker select {padding-inline:5px}
+}

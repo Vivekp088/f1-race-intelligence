@@ -92,7 +92,7 @@
       item.append(element("span","",display(season.sessionDateTimeParts(race,kind.key,city()))));
       const button = element("button","passport-reminder","Add to calendar ↓");
       button.type = "button";
-      button.setAttribute("aria-label","Download " + race.name + " " + kind.label + " reminder");
+      button.setAttribute("aria-label","Add to calendar ↓ " + race.name + " " + kind.label);
       button.addEventListener("click",() => downloadReminder(race,kind.key));
       item.append(button);
       list.append(item);

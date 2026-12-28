@@ -85,7 +85,7 @@
         <div><span class="standings-kicker">COMPLETE CLASSIFICATION</span><h2 id="standings-list-heading">Drivers’ standings</h2></div>
         <div class="standings-table-meta" id="standings-count">—</div>
       </div>
-      <div class="standings-table-wrap">
+      <div class="standings-table-wrap" tabindex="0" role="region" aria-labelledby="standings-list-heading">
         <table class="standings-table">
           <caption class="sr-only">The selected season's published championship position, points and points differences. Note that points gaps are calculated from a single snapshot.</caption>
           <thead><tr>
@@ -130,7 +130,7 @@
         </div>
         <div class="history-comparison">
           <div class="history-mini-header"><strong>Published standings at selected round</strong><span id="history-comparison-context">All published results</span></div>
-          <div class="standings-table-wrap">
+          <div class="standings-table-wrap" tabindex="0" role="region" aria-label="Standings at selected round">
             <table class="standings-table history-table">
               <thead><tr><th scope="col">P</th><th scope="col">Driver / Team</th><th class="standings-numeric" scope="col">POINTS</th><th class="standings-numeric" scope="col">GAP TO LEADER</th></tr></thead>
               <tbody id="history-round-body"></tbody>
