@@ -92,6 +92,11 @@ def install(out, publish):
         "I pit entry, O pit exit, S safety car, X flagged timing. All excluded.",
         "Race position does not measure traffic.",
     )
+    courses = json.loads((assets / "places.json").read_bytes())
+    sources["circuits"] = {
+        "files": {k: digest(assets / k) for k in ("layouts.js", "circuits.js")},
+        "names": [str(place[3]) for place in courses[:24]],
+    }
     path = labs / "sessions.json"
     path.write_text(json.dumps(sources, separators=(",", ":")), encoding="utf-8")
     template = labs / "bench.html"

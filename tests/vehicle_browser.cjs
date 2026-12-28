@@ -70,7 +70,7 @@ module.exports = async function check(browser) {
   const targets = await page
     .locator(".ri-flyout section a")
     .evaluateAll((a) => a.map((x) => x.href));
-  assert.equal(new Set(targets).size, 20);
+  assert.equal(new Set(targets).size, 25);
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 810 });
   await page.click("#nav-toggle");
@@ -87,7 +87,7 @@ module.exports = async function check(browser) {
   await page.fill("#ri-filter", "zxy-not-a-page");
   assert(await page.isVisible("#ri-empty"));
   await page.fill("#ri-filter", "labs");
-  assert.equal(await page.locator(".ri-labs a:visible").count(), 20);
+  assert.equal(await page.locator(".ri-labs a:visible").count(), 25);
   await page.keyboard.press("Escape");
   await page.click("#nav-toggle");
   assert.equal(await page.locator(".ri-group > a:visible").count(), 7);
@@ -101,7 +101,7 @@ module.exports = async function check(browser) {
   await page.selectOption("#labKind", "Vehicle dynamics");
   assert.equal(await page.locator(".experiment").count(), 4);
   await page.click("#clearV");
-  assert.equal(await page.locator(".experiment").count(), 18);
+  assert.equal(await page.locator(".experiment").count(), 23);
   await page.fill("#lookFor", "wind tunnel");
   assert.equal(await page.locator(".experiment").count(), 1);
   await page.fill("#quick", "40");
@@ -138,6 +138,11 @@ module.exports = async function check(browser) {
     "THM-01",
     "STR-01",
     "OBS-01",
+    "SIM-01",
+    "SIM-02",
+    "SIM-04",
+    "AERO-03",
+    "PWR-02",
   ]) {
     await page.goto(base + "labs/?lab=" + id);
     await page.waitForSelector("#drawV svg");
@@ -199,7 +204,7 @@ module.exports = async function check(browser) {
   assert.deepEqual(errors, []);
   await page.close();
   console.log(
-    "Labs menu, 8 workbenches, WebGL fallback and tunnel comparison passed",
+    "Labs menu, vehicle and race workbenches, WebGL fallback and tunnel comparison passed",
   );
 };
 if (require.main === module)

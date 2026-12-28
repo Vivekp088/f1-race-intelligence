@@ -5,6 +5,46 @@ const outlet = document.getElementById("startLab");
 const garage = "../car/?car=2026&view=tunnel";
 const catalog = [
   [
+    "SIM-01",
+    "Lap simulation",
+    "Racing lines",
+    "Compare four lines on the same track. Does the shortest path win?",
+    "line",
+    "Simulated",
+  ],
+  [
+    "SIM-02",
+    "Lap simulation",
+    "Lap time",
+    "Find the point where you need to brake. Add grip or power and watch it move.",
+    "delta",
+    "Simulated",
+  ],
+  [
+    "SIM-04",
+    "Lap simulation",
+    "Circuit profile",
+    "Compare braking, acceleration and recovery across 24 reference layouts.",
+    "line",
+    "Derived + simulated",
+  ],
+  [
+    "PWR-02",
+    "Powertrain",
+    "Energy deployment",
+    "Choose a battery budget and search for the quickest boost plan.",
+    "energy",
+    "Simulated",
+  ],
+  [
+    "AERO-03",
+    "Aerodynamics",
+    "Aero upgrades",
+    "Compare extra drag with corner grip. Find the strongest trade-offs.",
+    "wing",
+    "Simulated",
+  ],
+  [
     "AERO-02",
     "Aerodynamics",
     "Wind tunnel",
@@ -185,7 +225,7 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
  <button id="clearV">Clear filters</button></div>
  <details class="readingKey"><summary>What do the data labels mean?</summary><p>Recorded values come from past sessions. Derived results use math on those records. Estimates rely on assumptions. Simulations let you test a hypothetical car. Illustrations explain how components fit together.</p></details>
  <section id="shelf" aria-label="Available experiments"></section><p id="empty" role="status"></p>
- <p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a> · <a href="vehicle.ipynb" download>Vehicle notebook ↓</a></p>`;
+ <p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a> · <a href="vehicle.ipynb" download>Vehicle notebook ↓</a> · <a href="circuit.ipynb" download>Simulation notebook ↓</a></p>`;
   const $ = (k) => document.getElementById(k);
   const change = () => {
     const v = $("quick").valueAsNumber,
@@ -204,6 +244,7 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
       return '<img src="../assets/evolution/assembly.webp" loading="lazy" alt="" width="1440" height="720">';
 
     const cases = {
+      line: "M35 62C40 5 80 3 135 30S230 6 289 20Q366 34 304 70C247 95 196 60 150 84S10 105 35 62Z",
       wing: "M20 92Q44 46 210 48 Q256 53 327 14 Q263 78 205 83 Q57 81 20 92Z",
       brake: "M14 14H105L151 86H189L245 26H347",
       delta:

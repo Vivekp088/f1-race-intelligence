@@ -19,3 +19,7 @@ Choose Lap delta and move the cursor. The map uses sector progress reconstructed
 Next, try Braking zones or Lift and coast. Neither switch data nor a brief throttle release reveals driver intent. In Tire trend, find a stint with at least five unflagged laps. Fuel effect keeps that observed fit and changes only stated assumptions. Braking physics starts from hypothetical inputs.
 
 Use **Save run** to preserve settings and **Export CSV** to take calculations into an analysis tool. Open **Sources and reproducibility** to download the Python exercises. Start with the constant-braking benchmark, then compare against drag. See [[Race Studio]] for saved-race replay.
+
+## Tour the site and simulate a lap
+
+Open **Resources → About and site guide** for four three-step tours and the full feature index. In **Labs → Racing lines**, select Shortest and set a reference. Switch to Quickest and click a corner on the diagram. Export the trajectory and try the lap simulation notebook. Compare brake work for two circuits with **Circuit profile** from World Tour or Circuit Passport. The profile uses a reference map. Only the original teaching courses have modeled boundaries.

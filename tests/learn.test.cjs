@@ -56,3 +56,4 @@ test("Every chapter has sources, an activity and valid glossary targets", () => 
 // Exercise the integrated learning experiments in the existing Pages job.
 require("./lab_models.cjs");
 require("./vehicle_models.cjs");
+require("./lap_models.cjs");

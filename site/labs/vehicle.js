@@ -121,15 +121,16 @@ function plot(R, B, ch, k, obs) {
       Number(n.toPrecision(3)) +
       "</text>";
   }
-  for (let i = 0; i <= 4; i++) {
-    const t = left + (i * (right - left)) / 4;
+  const ticks = w < 500 ? 3 : 4;
+  for (let i = 0; i <= ticks; i++) {
+    const t = left + (i * (right - left)) / ticks;
     svg +=
       '<text x="' +
       x(t) +
       '" y="182" text-anchor="' +
-      (i === 4 ? "end" : "middle") +
+      (i === ticks ? "end" : "middle") +
       '">' +
-      Number(t.toFixed(2)) +
+      Number(t.toFixed(Math.abs(t) >= 100 ? 0 : 2)) +
       "</text>";
   }
   sets.forEach((r) => {
@@ -196,9 +197,30 @@ function download(name, text, type) {
 export async function open(outlet, item, catalog) {
   const [id, category, name, task, , kind] = item,
     obs = id === "OBS-01";
-  const [intro, tryIt, preset, alt, equation, more, title] = notes[id];
-  const controls = settings[id];
-  let p = defaults(id),
+  const extra = !settings[id];
+  const [mod, illustration] = extra
+    ? await Promise.all([
+        import("./studies.mjs" + rev),
+        import("./study-art.mjs" + rev),
+      ])
+    : [];
+  const study = mod?.studies[id];
+  let dataset;
+  try {
+    if (extra) dataset = await mod.inputs(id, rev);
+  } catch {
+    outlet.innerHTML =
+      'This experiment is unavailable because its input could not be verified. <a href="./">All labs</a>';
+    return;
+  }
+  const [intro, tryIt, preset, alt, equation, more, title] =
+    study?.notes || notes[id];
+  const controls = study?.params || settings[id];
+  const initial = () =>
+    extra
+      ? Object.fromEntries(controls.map((r) => [r[0], r[6]]))
+      : defaults(id);
+  let p = initial(),
     R,
     B,
     baseline = { ...p },
@@ -229,11 +251,12 @@ export async function open(outlet, item, catalog) {
  <p>${tryIt}</p>
  <div class="vButtons"><button id="presetV">${preset}</button><button id="resetV">Reset</button>${obs ? "" : '<button id="pinV">Set reference</button>'}</div>
  ${obs ? '<label>Lap 24<select id="pilotV"><option value="0">Verstappen · 2025</option><option value="1">Norris · 2025</option></select></label><label>Sensor or camera<select id="stationV"></select></label><p id="stationText"></p><a id="stationLink">Inspect in 3D →</a>' : ""}
- <div class="vKnobs">${controls.map(([k, label, , lo, hi, step, v]) => '<label for="knob' + k + '">' + label + ' <output id="val' + k + '" for="knob' + k + '"></output><input id="knob' + k + '" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + v + '" type="range"></label>').join("")}</div>
+ <div class="vKnobs">${controls.map(([k, label, , lo, hi, step, v, names]) => (names ? '<label class="chooseKnob" for="knob' + k + '">' + label + '<select id="knob' + k + '"></select></label>' : '<label for="knob' + k + '">' + label + ' <output id="val' + k + '" for="knob' + k + '"></output><input id="knob' + k + '" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + v + '" type="range"></label>')).join("")}</div>
  <p role="status" id="warnV"></p>
  <div class="vButtons"><button id="saveV">${obs ? "Export quality report" : "Save run · JSON"}</button>${obs ? "" : '<button id="csvV">Series · CSV</button>'}</div>
  </section></div>
- <details class="vehicleDocs"><summary>How it works · equations and limits</summary><p>${equation}</p><p id="checksV"></p><p><a href="${more}">${title} ↗</a> · <a href="vehicle.ipynb" download>Student notebook ↓</a></p></details>
+ ${extra ? '<section class="vehicleDocs" id="comparison"><h2>Compare results</h2><div id="compareV"></div></section>' : ""}
+ <details class="vehicleDocs"><summary>How it works · equations and limits</summary><p>${equation}</p><p id="checksV"></p><p><a href="${more}">${title} ↗</a> · <a href="${extra ? "circuit" : "vehicle"}.ipynb" download>Student notebook ↓</a></p></details>
  <details class="vehicleDocs"><summary>Numerical table</summary><div tabindex="0" role="region" aria-label="Scrollable results" id="dataV"></div></details>
  <div class="returnLab"><a href="./">All labs</a><a href="${more}">${title} →</a></div>`;
   for (const row of catalog)
@@ -294,7 +317,9 @@ export async function open(outlet, item, catalog) {
     const i = slider.valueAsNumber,
       row = R.rows[i];
     $("clockV").textContent = R.columns[0] + " · " + num(row[0]);
-    $("drawV").innerHTML = art(id, p, R, i, station);
+    $("drawV").innerHTML = extra
+      ? illustration.scene(id, p, R, i)
+      : art(id, p, R, i, station);
     const Q = R.quality?.[i];
     $("stateV").textContent =
       R.columns[channel] +
@@ -335,6 +360,10 @@ export async function open(outlet, item, catalog) {
             R.rows[i + 1][0] <= R.rows[initial][0] + seconds
           )
             i++;
+        } else if (R.map) {
+          const end = R.rows.at(-1)[4],
+            clock = R.rows[initial][4] + (seconds * end) / 8;
+          while (i < R.rows.length - 1 && R.rows[i + 1][4] <= clock) i++;
         } else
           i = Math.min(
             R.rows.length - 1,
@@ -394,13 +423,16 @@ export async function open(outlet, item, catalog) {
   }
   function render(reset = false) {
     stop();
-    for (const [key, , unit] of controls) {
+    for (const [key, , unit, , , , , names] of controls) {
       $("knob" + key).value = p[key];
-      $("val" + key).textContent = num(p[key]) + " " + unit;
+      if (!names) $("val" + key).textContent = num(p[key]) + " " + unit;
     }
     try {
-      R = simulate(id, p, frames);
-      if (!obs) B = simulate(id, baseline);
+      R = extra ? mod.trial(id, p, dataset?.records) : simulate(id, p, frames);
+      if (!obs && !B)
+        B = extra
+          ? mod.trial(id, baseline, dataset?.records)
+          : simulate(id, baseline);
     } catch (e) {
       R = null;
       $("warnV").textContent = e.message;
@@ -417,6 +449,15 @@ export async function open(outlet, item, catalog) {
       "checksV",
     ])
       $(id).replaceChildren();
+    if (extra) {
+      illustration.report($("compareV"), R);
+      if (R?.coverage) {
+        const a = document.createElement("a");
+        a.href = "../circuits/?round=" + (p.track + 1);
+        a.textContent = "Open " + R.coverage.name + " in Circuit Passport →";
+        $("compareV").append(a);
+      }
+    }
     if (id === "STR-01" && R) {
       const final = R.meshes.at(-1);
       $("meshResults").innerHTML =
@@ -473,12 +514,36 @@ export async function open(outlet, item, catalog) {
       $("stationLink").href =
         "../car/?car=2025&view=sensors&station=" + part + "#benchCar";
     }
+    if (extra && R.map) {
+      const el = $("drawV");
+      el.title =
+        "Select a location on the circuit to inspect the nearest station";
+      el.onclick = (e) => {
+        if (!R?.art) return;
+        const svg = el.firstElementChild,
+          pt = svg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+        const ds = R.art.pts.map(([x, y]) => Math.hypot(x - q.x, y - q.y));
+        slider.value = ds.indexOf(Math.min(...ds));
+        slider.oninput();
+      };
+    }
     $("captionV").textContent =
       R.columns[0] +
       " → · " +
       (obs
         ? "Historical replay · Suzuka 2025 · Lap 24. Gaps break the trace."
-        : "Simulated · Δ compares this run with your reference. Playback compresses or stretches to 8 seconds.");
+        : R.caption ||
+          (R.map
+            ? "Select a point on the circuit or drag the slider. " +
+              (R.alternatives
+                ? "Gold · shortest, purple · smoothest, cyan · fastest."
+                : "Red · slowing, cyan · accelerating." +
+                  (id === "PWR-02" ? " Gold · assist." : "")) +
+              " Δ compares the pinned run. Playback takes 8 s."
+            : "Simulated · Δ compares this run with your reference. Playback compresses or stretches to 8 seconds."));
     $("checksV").textContent =
       R.errorMM != null
         ? "Maximum difference from the free vibration solution is " +
@@ -530,17 +595,21 @@ export async function open(outlet, item, catalog) {
       render();
     } else graph();
   };
-  for (const [key] of controls)
-    $("knob" + key).oninput = (e) => {
-      p[key] = e.target.valueAsNumber;
+  for (const [key, , , , , , , names] of controls) {
+    const el = $("knob" + key);
+    if (names) names.forEach((v, i) => el.add(new Option(v, i)));
+    el.oninput = () => {
+      p[key] = names ? +el.value : el.valueAsNumber;
       render();
     };
+  }
   $("presetV").onclick = () => {
     Object.assign(p, alt);
     render(true);
   };
   $("resetV").onclick = () => {
-    p = defaults(id);
+    p = initial();
+    B = null;
     baseline = { ...p };
     station = 0;
     channel = 1;
@@ -554,6 +623,7 @@ export async function open(outlet, item, catalog) {
   if (!obs) {
     $("pinV").onclick = () => {
       baseline = { ...p };
+      B = null;
       render();
     };
     $("csvV").onclick = () =>
@@ -584,7 +654,24 @@ export async function open(outlet, item, catalog) {
                 pilot: $("pilotV").selectedOptions[0].textContent,
                 derived: R.stats,
               }
-            : { reference: baseline, comparison: B.stats, ...R }),
+            : {
+                reference: baseline,
+                comparison: B.stats,
+                ...R,
+                ...(extra
+                  ? {
+                      map: undefined,
+                      alternatives: undefined,
+                      edges: undefined,
+                      input_sha256: dataset?.files,
+                      choices: Object.fromEntries(
+                        controls
+                          .filter((r) => r[7])
+                          .map((r) => [r[0], r[7][p[r[0]]]]),
+                      ),
+                    }
+                  : {}),
+              }),
         },
         null,
         2,

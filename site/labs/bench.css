@@ -496,3 +496,13 @@
 #bench #meshV summary{font-weight:750;cursor:pointer;padding:10px 0}
 #bench #meshV table{width:100%;font-size:clamp(.79rem,1.3vw,1rem);text-align:right;font-variant-numeric:tabular-nums}
 #bench #meshV svg{width:100%;display:block}
+#bench .vKnobs .chooseKnob{display:grid;grid-template-columns:1fr;gap:6px}
+#bench .vKnobs select{width:100%;min-width:0}
+#bench #compareV>div{overflow:auto;padding:4px;max-height:22rem;margin-top:14px}
+#bench #compareV table{width:100%;min-width:max-content;border-collapse:collapse;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+#bench #compareV :is(td,th){padding:10px 14px;border-bottom:1px solid var(--edge);text-align:right;color:var(--ink)}
+#bench #compareV :is(th,td):first-child{text-align:left}
+#bench #compareV th{background:var(--paper);top:0;position:sticky}
+#bench .frontPlot{background:#111c2a;max-width:680px;border-radius:14px}
+#bench .frontPlot svg{display:block;width:100%}
+#bench .vScene #statsV b{overflow-wrap:anywhere}

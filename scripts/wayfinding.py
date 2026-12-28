@@ -84,6 +84,7 @@ LAB_GROUPS = {
     "Aerodynamics": [
         ("Wind tunnel", "car/?car=2026&view=tunnel#benchCar"),
         ("Active wings", "car/?car=2026&view=tunnel&study=forces#benchCar"),
+        ("Aero upgrades", "labs/?lab=AERO-03"),
         ("Wake survey", "car/?car=2026&view=tunnel&study=wake#benchCar"),
     ],
     "Vehicle dynamics": [
@@ -99,7 +100,13 @@ LAB_GROUPS = {
         ("Tire trend", "labs/?lab=TEL-04"),
         ("Fuel effect", "labs/?lab=TEL-05"),
     ],
+    "Lap simulation": [
+        ("Racing lines", "labs/?lab=SIM-01"),
+        ("Lap time", "labs/?lab=SIM-02"),
+        ("Circuit profile", "labs/?lab=SIM-04"),
+    ],
     "Powertrain": [
+        ("Energy deployment", "labs/?lab=PWR-02"),
         ("Hybrid energy", "labs/?lab=PWR-01"),
         ("Gears and acceleration", "labs/?lab=PWR-03"),
     ],

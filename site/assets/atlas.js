@@ -162,6 +162,7 @@
     $("atlasMap").querySelector("img").src =
       "assets/tracks/" + encodeURIComponent(r.track_id) + ".svg";
     if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&venue=" + index;
+    if ($("profileLink")) $("profileLink").href = "labs/?lab=SIM-04&round=" + Number(r.round);
     $("passportLink").href = "circuits/?round=" + Number(r.round);
     cancelAnimationFrame(frame);
     const travel = geoInterpolate(center, places[index]),

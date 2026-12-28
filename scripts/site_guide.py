@@ -59,7 +59,8 @@ def guide(course):
                              if "learn/" + item["slug"] + "/" not in pages)]
         if name == "Resources":
             rows = [*rows, ("Historical demo", "demo/"), ("Race results CSV", "assets/results.csv"),
-                    ("Lap analysis notebook", "labs/project.ipynb"), ("Vehicle notebook", "labs/vehicle.ipynb")]
+                    ("Lap analysis notebook", "labs/project.ipynb"), ("Vehicle notebook", "labs/vehicle.ipynb"),
+                    ("Lap simulation notebook", "labs/circuit.ipynb")]
         if name == "Garage":
             rows = [*rows, ("Blueprint", "car/?view=blueprint#benchCar")]
         if name == "Race Studio":
