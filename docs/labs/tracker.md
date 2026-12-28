@@ -1,0 +1,57 @@
+# Module register
+
+Revision 2.0.0 · 34 requirements in eight domains. Read with the [source register](sources.md) and [phase gates](README.md). “Tested” refers to local checks. See the linked PR for CI status. Public deployment requires owner review. No work in this register is live on main.
+
+## Phase 1
+
+|ID · module|Requires|Model|Source or input|Limit|Status · checks|Review · public deployment|Remaining|
+|---|---|---|---|---|---|---|---|
+|TEL-01 · Delta-time and mini-sector analyzer|Foundation|Distance quadrature and Δt(u)|Replay · Suzuka and Yas|Reference sector paths, clock gaps|Tested · Zero, additivity, timing holes passed|staging/engineering-labs · held|Device review, approval, hosted parity|
+|TEL-02 · Braking zone and corner performance|Foundation|Brake hysteresis, average Δv/Δt|Replay · Suzuka and Yas|No pressure, GPS or lateral g|Tested · Fixture bounds and channel loss passed|staging/engineering-labs · held|Device review, approval, hosted parity|
+|TEL-03 · Lift-and-coast detector|Foundation|Timed threshold to next brake|Replay · Suzuka and Yas|Ambiguous intent, coarse samples|Tested · Labeled coast, masks and cutoff sweep passed|staging/engineering-labs · held|Device review, approval, hosted parity|
+|TEL-04 · Tire degradation laboratory|Foundation|Median pair slope with leave-one-out range|Bahrain · TracingInsights and OpenF1|Pace includes traffic and fuel|Tested · Known slope and SciPy cross-check passed|staging/engineering-labs · held|Device review, approval, hosted parity|
+|TEL-05 · Fuel-effect sensitivity estimator|TEL-04|Assumed burn × mass penalty plus pace trend|Bahrain · same stint|Age and fuel confounded|Tested · Injected trend and nonidentifiability passed|staging/engineering-labs · held|Device review, approval, hosted parity|
+|DYN-02 · Braking physics simulator|Foundation|Midpoint drag quadrature plus closed form|Original SI scenario|Constant grip on a level road|Tested · Domain, units and logarithmic solution passed|staging/engineering-labs · held|Device review, approval, hosted parity|
+
+## Phase 2
+
+|ID · module|Requires|Model|Source or input|Limit|Status · checks|Review · public deployment|Remaining|
+|---|---|---|---|---|---|---|---|
+|AERO-01 · Active aerodynamics simulator|Foundation|½ρv²A times coefficient|FIA and assumed coefficients|No team polars|Proposed · not run|No PR · unscheduled|Implement and test · Quadratic scaling and rule version|
+|AERO-02 · Virtual wind tunnel and wake visualization|AERO-01|Parametric cross sections|Garage and OpenFOAM|Existing wake illustrative only|Proposed · not run|No PR · unscheduled|Implement and test · Accessible slices and solver gate|
+|DYN-01 · Ride-height and suspension dynamics|Foundation|Damped mass ODE|SciPy and road scenario|Bound aero curve first|Proposed · not run|No PR · unscheduled|Implement and test · Decay and analytical benchmark|
+|DYN-03 · Tire grip and friction ellipse|Foundation|Combined friction ellipse|Illustrative loads|No measured tire curves|Proposed · not run|No PR · unscheduled|Implement and test · Origin and envelope|
+|DYN-04 · Weight transfer and vehicle balance|Foundation|Quasi-static force moments|Vehicle geometry scenario|No compliance model|Proposed · not run|No PR · unscheduled|Implement and test · Weight conservation|
+|PWR-01 · Hybrid energy recovery and battery SoC|DYN-02|Efficiency and SoC balance|FIA limits and test speed trace|Actual deployment unknown|Proposed · not run|No PR · unscheduled|Implement and test · Energy residual and capacity|
+|PWR-03 · Gear ratio and acceleration simulator|Foundation|Wheel torque and velocity steps|Illustrative torque map|Shift model uncalibrated|Proposed · not run|No PR · unscheduled|Implement and test · Power units and ratio validation|
+|THM-01 · Brake thermal management and heat transfer|DYN-02|Heat balance with radiation|Original disc · SciPy|No real disc inputs|Proposed · not run|No PR · unscheduled|Implement and test · Newton cooling and refinement|
+|STR-01 · Composite sandwich structures and structural FEA|Foundation|Laminate matrices and beam deflection|NASA and CalculiX|No safety claims|Proposed · not run|No PR · unscheduled|Implement and test · Coupling, deflection and mesh gates|
+|OBS-01 · Sensor atlas and telemetry pipeline|Foundation|Ordered stream adapter|Garage and Replay|Placements generic|Proposed · not run|No PR · unscheduled|Implement and test · Dropped and disordered packets|
+
+## Phase 3
+
+|ID · module|Requires|Model|Source or input|Limit|Status · checks|Review · public deployment|Remaining|
+|---|---|---|---|---|---|---|---|
+|TEL-06 · Qualifying traffic optimizer|Foundation|Bounded release search|OpenF1 qualifying clock|Missing positions|Proposed · not run|No PR · unscheduled|Implement and test · Session bounds and collision fixture|
+|AERO-03 · Hypothetical aero upgrade development|AERO-01, SIM-02|Coefficient sweep and Pareto frontier|TUM lap simulation|Hypothetical gains|Proposed · not run|No PR · unscheduled|Implement and test · Baseline invariance and domains|
+|PWR-02 · Energy deployment optimizer|PWR-01, SIM-02|Constrained energy allocation|TUM lap simulation|No team SoC|Proposed · not run|No PR · unscheduled|Implement and test · Feasibility and repeatability|
+|SIM-01 · Racing-line optimizer|Foundation|Closed curvature optimization|TUM trajectory and track database|Track rights and widths|Proposed · not run|No PR · unscheduled|Implement and test · Circle, boundaries and closure|
+|SIM-02 · Quasi-steady-state lap time simulator|SIM-01, DYN-03, AERO-01|Forward and reverse speed passes|TUM lap simulation|No validated calibration|Proposed · not run|No PR · unscheduled|Implement and test · Analytical circle and mesh refinement|
+|SIM-03 · Race Strategy Simulator 2.0|TEL-04|Paired seeded Monte Carlo|TUM race simulation and Strategy|Counterfactual traffic|Proposed · not run|No PR · unscheduled|Implement and test · Equal strategy and legal windows|
+|SIM-04 · Circuit performance profiling|SIM-01, TEL-02|Curvature and braking indices|Passport and TUM tracks|Resolution-dependent|Proposed · not run|No PR · unscheduled|Implement and test · Missing coverage and units|
+|THM-02 · Cooling duct and thermal design trade-offs|THM-01, AERO-02|Heat transfer and pressure loss|Original ducts · OpenFOAM|No solved flow|Proposed · not run|No PR · unscheduled|Implement and test · Energy and correlation domains|
+|STR-02 · Structural optimization and materials comparison|STR-01|Stiffness-to-mass Pareto sweep|NASA material references|Illustrative failure assumptions|Proposed · not run|No PR · unscheduled|Implement and test · Identity and feasibility|
+|OBS-02 · Real-time-style telemetry anomaly detection|OBS-01|Median rules vs Isolation Forest|FastF1 and scikit-learn|No failure diagnosis|Proposed · not run|No PR · unscheduled|Implement and test · Chronological fault holdout|
+
+## Phase 4
+
+|ID · module|Requires|Model|Source or input|Limit|Status · checks|Review · public deployment|Remaining|
+|---|---|---|---|---|---|---|---|
+|TEL-07 · Engine frequency and RPM analyzer|Foundation|STFT and harmonic tracking|Local synthetic tones · SciPy|Ambiguous firing harmonics|Proposed · not run|No PR · unscheduled|Implement and test · Frequency recovery and file limits|
+|PWR-04 · Engine technology through the eras|Foundation|Era filters and rule lookup|FIA and Garage catalog|Variable source coverage|Proposed · not run|No PR · unscheduled|Implement and test · Historical references per claim|
+|DS-01 · Championship recalculator|Foundation|Season scoring with countback|F1DB and FIA|Exceptions and penalties|Proposed · not run|No PR · unscheduled|Implement and test · Official seasons and ties|
+|DS-02 · Podium prediction and model evaluation|Foundation|Logistic baseline with time split|F1DB and scikit-learn|Pre-race availability|Proposed · not run|No PR · unscheduled|Implement and test · Chronological holdout and calibration|
+|DS-03 · Explainable driver performance|Foundation|Matched pace statistics|Driver DNA and OpenF1|Teammate confounding|Proposed · not run|No PR · unscheduled|Implement and test · Sample overlap and small groups|
+|DS-04 · Weather and circuit condition analysis|Foundation|UTC joins and coverage|FastF1 and Open-Meteo|Reanalysis resolution|Proposed · not run|No PR · unscheduled|Implement and test · Missingness and clock offsets|
+|DS-05 · Motorsport data playground and project notebooks|Foundation|Bounded query over curated samples|F1DB and Jupyter|Dataset permissions|Proposed · not run|No PR · unscheduled|Implement and test · Execute notebook and verify fixtures|
+|OBS-03 · Telemetry reliability and incident investigation|OBS-02|Deterministic jitter and recovery|Replay and injected events|Missing data ambiguous|Proposed · not run|No PR · unscheduled|Implement and test · Seek, isolation and uncertainty|

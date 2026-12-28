@@ -4,6 +4,8 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Engineering Labs review batch adds six browser experiments, calculation exports, input fingerprints and a Python project. Existing Replay and Bahrain inputs are reused.
+
 - Explore eleven illustrated assemblies, revised wheel and cockpit details on both licensed cars, and 21 camera and sensor locations in the Garage. The compound selector now lives in Tires.
 - Run an airflow demonstration with yaw, a moving belt, selectable flow regions, a pressure rake and reference pressure comparison. Follow real FIA decisions alongside the 2026 inspection procedure.
 - Follow a synchronized elevation profile in Circuit 3D. Align an optional local accelerometer recording in single-lap telemetry.

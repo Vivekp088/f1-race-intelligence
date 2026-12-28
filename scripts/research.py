@@ -79,6 +79,7 @@ def tire_bench(out):
 <p id="lap-text" role="status">Piastri was 0.378 s quicker on lap 36. Fuel, traffic and driver inputs also affect lap time.</p>
 <a id="run-replay" href="../../replay.html?session=10014&amp;drivers=PIA,RUS&amp;lap=36">Replay lap 36</a>
 </div>
+<p><a href="../../labs/?lab=TEL-04">Fit a pace trend in Engineering Labs →</a></p>
 <details><summary>How to read this comparison</summary>
 <p>Each bar shows one set. Age includes previous use. Positions and track temperatures come from the corresponding driver’s lap record. Track temperature is the surface reading, not a sensor inside the tire.</p>
 <p>The comparison skips the standing start, pit entry and exit, Safety Car periods and laps flagged as deleted or unreliable. OpenF1 and TracingInsights give different lap-one times for all 20 drivers. The remaining 1,108 paired times agree to the millisecond. Sainz has 45 complete laps.</p>

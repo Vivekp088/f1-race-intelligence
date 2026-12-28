@@ -1,0 +1,109 @@
+"""Build the Labs route from the same verified inputs as Replay and Tires."""
+
+from hashlib import sha256
+import json
+import re
+
+if __package__:
+    from .bahrain_tires import REVISION, SOURCE
+    from .trackside import weekend
+else:
+    from bahrain_tires import REVISION, SOURCE
+    from trackside import weekend
+
+OPEN = "https://openf1.org/"
+TRACE = "https://github.com/TracingInsights-Archive/2025/blob/" + REVISION + "/LICENSE"
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def source(key, url, files, identity, units, sampling, coverage, transforms, missingness, limits):
+    return dict(
+        source_id=key,
+        source_url=url,
+        retrieved_at_utc=None,
+        source_version_or_commit=REVISION if key == "bahrain" else "content-addressed",
+        input_sha256=files,
+        license_or_terms_url=[OPEN, TRACE] if key == "bahrain" else [OPEN],
+        redistribution_status="Existing local snapshots only. Export calculations without raw series.",
+        session_identity=identity,
+        units=units,
+        time_basis="UTC, elapsed seconds from lap start",
+        sampling_resolution=sampling,
+        coverage=coverage,
+        transformations=transforms,
+        missingness=missingness,
+        limitations=limits + " Original retrieval clock unavailable.",
+        evidence_mode="recorded",
+    )
+
+
+def install(out, publish):
+    assets, labs = out / "assets", out / "labs"
+    sources = {}
+    notices = json.loads((assets / "notices.json").read_text(encoding="utf-8"))
+    index = (assets / "snapshots.js").read_text(encoding="utf-8")
+    for session, name, year, venue, key, drivers in [
+        (10006, "suzuka", 2025, "Suzuka", 46, {1: "VER", 4: "NOR"}),
+        (11436, "yas", 2026, "Yas Marina", 70, {3: "VER", 1: "NOR", 81: "PIA", 63: "RUS", 12: "ANT"}),
+    ]:
+        file = f"{name}-{session}-24.json"
+        pack = re.search(f'"{session}":"(laps-[a-f0-9]+.b64)"', index)[1]
+        laps = weekend(out, session)[0]
+        flags = notices[str(session)][0]
+        if not flags or any(
+            re.search(r"\b(?:SAFETY CAR|VSC|RED FLAG)\b", r[3]) and (r[1] is None or 21 <= r[1] <= 25) for r in flags
+        ):
+            raise ValueError(f"Review caution windows before including {session}")
+        if set(json.loads((assets / file).read_bytes())) != set(map(str, drivers)):
+            raise ValueError("Recheck driver mapping")
+        cars = []
+        for number, code in drivers.items():
+            lap, following = [r for r in laps if r[0] == number and r[1] in (24, 25)]
+            if lap[7] or following[7] or lap[1] != 24 or abs(lap[2] - sum(lap[3:6])) > 1:
+                raise ValueError("Require a complete non-pit lap and consistent sector times")
+            cars.append(dict(number=number, code=code, start=lap[8], ms=lap[2], splits=lap[3:6]))
+        manifest = source(
+            name,
+            OPEN + "docs/",
+            {p: digest(assets / p) for p in (file, pack, "notices.json", "layouts.js")},
+            f"{year} {venue} race {session} lap 24",
+            "ms, km/h, %, gear, binary brake",
+            "Irregular car samples, approximately 3.7 Hz",
+            list(drivers.values()),
+            "Session, car and lap join. Distance from speed, anchored to recorded sector times.",
+            "Over 1 s unavailable. No SC or pit laps selected.",
+            "Reference drawing only.",
+        )
+        sources[name] = dict(session=session, file=file, venue=venue, year=year, key=key, cars=cars, manifest=manifest)
+    # Identify the existing payload, not the entire HTML with mutable analytics and site navigation.
+    board = (out / "learn/tyres/index.html").read_text(encoding="utf-8").split('data-runs="')[1].split('"')[0]
+    sources["bahrain"] = source(
+        "bahrain",
+        SOURCE,
+        {"stint-board": sha256(board.encode()).hexdigest()},
+        "2025 Bahrain race 10014",
+        "ms, laps, °C, position",
+        "One record per lap",
+        "20 driver timelines with variable lengths",
+        "Existing validated OpenF1 and TracingInsights join",
+        "I pit entry, O pit exit, S safety car, X flagged timing. All excluded.",
+        "Race position does not measure traffic.",
+    )
+    path = labs / "sessions.json"
+    path.write_text(json.dumps(sources, separators=(",", ":")), encoding="utf-8")
+    template = labs / "bench.html"
+    body = template.read_text(encoding="utf-8")
+    template.unlink()
+    version = sha256(b"".join(p.read_bytes() for p in sorted(labs.iterdir()) if p.is_file())).hexdigest()[:12]
+    publish(
+        "labs/index.html",
+        "Engineering Labs",
+        body,
+        scripts=("ghost", "instruments", "tools"),
+        desc="Compare saved racing laps, test tire and fuel assumptions and simulate a braking zone.",
+        payload=f'<link rel="stylesheet" href="bench.css?v={version}">'
+        f'<script type="module" src="bench.js?v={version}"></script>',
+    )

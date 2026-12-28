@@ -47,6 +47,7 @@ SECTIONS = {
     ],
     "Learn": [
         ("F1 Explained", "learn/"),
+        ("Engineering Labs", "labs/"),
         ("Tire lab and history", "learn/tyres/"),
         ("F1 facts", "learn/facts/"),
         ("Free practice", "learn/practice-runs/"),

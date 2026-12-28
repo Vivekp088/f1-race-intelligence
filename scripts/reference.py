@@ -299,6 +299,11 @@ def build(out, data):
     publish("car/history/index.html", "Cars through the years", gallery(),
             scripts=("evolution/history",), desc="See the winningest F1 constructors and their cars from 1950 to 2026. Compare two seasons by win rate.")
     garage_pages(publish)
+    if __package__:
+        from . import labs
+    else:
+        import labs
+    labs.install(out, publish)
     sitemap = out / "sitemap.xml"
     xml = sitemap.read_text(encoding="utf-8")
     extra = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls if u not in xml)
@@ -431,7 +436,7 @@ def library(out, articles, topics, terms, sources, publish):
 
 <nav class="lesson-path" aria-label="Weekend field guide"><a href="practice-runs/"><b>Practice</b>Read an aero rake</a><a href="../car/checks/"><b>Qualifying</b>Follow the FIA checks</a><a href="pit-wall/"><b>Race day</b>Make a pit call</a></nav>
 <div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tires, brakes or pit stops"></label>
-<nav class="topicLinks" aria-label="Reference tools"><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
+<nav class="topicLinks" aria-label="Reference tools"><a href="../labs/">Engineering Labs</a><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
 </div><span id="matches" role="status"></span>"""
     for label, url, img, alt, words in [
         ("How rule changes reshape a car", "research/", "2016", "Mercedes W07 study", "research development R&D FIA rules testing engine regulations"),

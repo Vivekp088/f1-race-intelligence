@@ -1,0 +1,377 @@
+#bench {
+  width: min(100% - clamp(32px, 5vw, 96px), 1900px);
+  margin: clamp(20px, 3vw, 44px) auto;
+  font:
+    500 1rem/1.56 Manrope,
+    sans-serif;
+  --line: color-mix(in srgb, var(--edge) 68%, var(--paper));
+  --lab-dark: #10161f;
+  --blue: #66dcf4;
+  --gold: #ffbc55;
+}
+#bench [hidden],
+#bench :is(#notice, #lab-message):empty {
+  display: none;
+}
+#bench :is(h1, h2, h3, p) {
+  margin: 0;
+  color: inherit;
+  max-width: none;
+}
+#bench h1 {
+  font:
+    700 clamp(2.6rem, 5vw, 5rem)/1 Barlow,
+    sans-serif;
+  letter-spacing: -0.026em;
+  text-transform: uppercase;
+}
+#bench h1 span,
+#bench #identity {
+  color: var(--action);
+}
+#bench h2 {
+  font:
+    700 clamp(1.34rem, 2.25vw, 2.05rem)/1.22 Grotesk,
+    sans-serif;
+  letter-spacing: -0.038em;
+}
+#bench h3 {
+  font:
+    700 1.14rem/1.35 Grotesk,
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+#bench .b-head,
+#bench .b-actions,
+#experiments,
+#keys,
+#next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+#bench .b-head {
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+#bench :is(input, select, button, #experiments a, #next a) {
+  box-sizing: border-box;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  padding: 10px 14px;
+  min-height: 44px;
+  font:
+    700 0.9rem/1.35 Manrope,
+    sans-serif;
+  border-radius: 8px;
+  background: var(--panel);
+  cursor: pointer;
+  max-width: 100%;
+}
+#bench input[type="search"] {
+  cursor: text;
+  width: 100%;
+}
+#bench label {
+  display: grid;
+  gap: 5px;
+  color: var(--dim);
+  font:
+    700 0.81rem/1.4 Manrope,
+    sans-serif;
+  min-width: 0;
+}
+#bench #experiments {
+  padding: 5px;
+  gap: 4px;
+  margin: 24px 0 30px;
+  background: var(--panel);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+#bench #experiments a {
+  flex: 1 0 auto;
+  text-decoration: none;
+  text-align: center;
+  border-color: transparent;
+}
+#bench :is(button, #experiments a, #next a):hover {
+  border-color: var(--action);
+}
+#bench #experiments [aria-current="page"],
+#bench #config {
+  background: var(--action);
+  color: var(--on-action);
+  border-color: transparent;
+}
+#bench #identity,
+#bench #sample {
+  font:
+    500 0.81rem/1.55 Plex,
+    monospace;
+  letter-spacing: 0.025em;
+  margin-bottom: 6px;
+}
+#bench #parameters {
+  margin: 20px 0;
+  gap: 16px;
+}
+#bench #parameters label {
+  flex: 1 1 9rem;
+  max-width: 24rem;
+}
+#bench #parameters :is(input, select) {
+  width: 100%;
+}
+#bench #notice,
+#bench #lab-message {
+  margin: 16px 0;
+  color: var(--action);
+}
+#bench #readings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 20px 0;
+  gap: 12px;
+}
+#bench #readings div {
+  padding: 14px 18px;
+  border-inline-start: 3px solid var(--action);
+  background: var(--panel);
+  border-radius: 0 8px 8px 0;
+}
+#bench #readings div:nth-child(2) {
+  border-color: var(--telemetry);
+}
+#bench #readings div:nth-child(3) {
+  border-color: var(--strategy);
+}
+#bench #readings span {
+  font-size: 0.87rem;
+  color: var(--dim);
+}
+#bench #readings b {
+  display: block;
+  font:
+    700 clamp(1.38rem, 2.3vw, 2.3rem)/1.4 Grotesk,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+#board,
+.b-bottom {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.68fr) minmax(0, 1fr);
+}
+#board > section,
+.b-bottom > section {
+  min-width: 0;
+  padding: clamp(16px, 1.6vw, 26px);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+#board > section {
+  background: var(--lab-dark);
+  color: #f1f4f9;
+  display: flex;
+  flex-direction: column;
+}
+#bench #keys,
+#bench #figureNote,
+#bench #seekLabel {
+  color: #bbc6d6;
+  font-size: 0.85rem;
+  margin-top: 10px;
+  gap: 6px 20px;
+}
+#keys b:before {
+  content: "";
+  display: inline-block;
+  border-top: 3px solid currentColor;
+  width: 19px;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+#keys b:nth-child(2):before {
+  border-top-style: dashed;
+}
+#bench #seek {
+  width: 100%;
+  accent-color: #ff645e;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+#bench #sample {
+  color: #f4f6fc;
+  margin: 0;
+}
+#bench #plot,
+#bench #figure {
+  flex: 1;
+  display: grid;
+  align-items: center;
+}
+#bench svg {
+  display: block;
+  width: 100%;
+  margin: 10px auto;
+  max-height: 430px;
+  overflow: visible;
+}
+#bench #plot svg {
+  cursor: crosshair;
+}
+#bench #finding {
+  margin: 16px auto 28px;
+  padding: 14px 18px;
+  background: color-mix(in srgb, var(--telemetry) 8%, var(--panel));
+  border-radius: 10px;
+}
+#bench .b-bottom > section {
+  background: var(--panel);
+  font-size: 0.95rem;
+}
+#bench .b-bottom p {
+  margin: 12px 0;
+  max-width: 72ch;
+}
+#bench details {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+#bench summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 10px 0;
+}
+#bench code {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: var(--telemetry);
+  background: var(--paper);
+  font-size: 0.91rem;
+}
+#bench #next {
+  margin-top: 16px;
+  gap: 8px;
+}
+#bench #next a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+#bench .scroll {
+  overflow: auto;
+  max-height: 420px;
+  margin-top: 12px;
+}
+#bench table {
+  border-collapse: collapse;
+  text-align: right;
+  font:
+    400 0.86rem/1.45 Plex,
+    monospace;
+  color: inherit;
+  width: 100%;
+  white-space: nowrap;
+}
+#bench th,
+#bench td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 12px;
+}
+#bench th:first-child,
+#bench td:first-child {
+  text-align: left;
+}
+#bench th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  font:
+    700 0.81rem Manrope,
+    sans-serif;
+}
+#bench tr.current {
+  background: color-mix(in srgb, var(--telemetry) 14%, var(--panel));
+}
+@media (max-width: 920px) {
+  #board,
+  .b-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #bench #figure svg {
+    max-height: 250px;
+  }
+  #bench #parameters label {
+    max-width: none;
+  }
+}
+@media (max-width: 660px) {
+  #bench .b-actions {
+    gap: 8px;
+    width: 100%;
+  }
+  #bench .b-head label:first-child {
+    flex: 1;
+  }
+  #bench button {
+    flex: 1 1 auto;
+    padding: 10px 7px;
+    font-size: 0.81rem;
+  }
+  #bench #experiments {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 18px auto;
+  }
+  #bench #experiments a {
+    padding: 12px 4px;
+    font-size: 0.84rem;
+  }
+  #bench #readings {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #bench #readings div {
+    padding: 10px 12px;
+  }
+  #bench #readings div:first-child {
+    grid-column: 1/-1;
+  }
+  #bench #readings div:first-child b {
+    font-size: 1.7rem;
+  }
+  #bench #readings span {
+    font-size: 0.79rem;
+  }
+  #bench #parameters {
+    gap: 10px;
+  }
+  #bench #parameters label {
+    flex: 1 1 8rem;
+  }
+  #board > section,
+  .b-bottom > section {
+    padding: 14px;
+  }
+  #bench th,
+  #bench td {
+    padding: 9px 7px;
+  }
+}
+#bench button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+#bench #keys b {
+  font-family: Plex, monospace;
+  font-weight: 500;
+}

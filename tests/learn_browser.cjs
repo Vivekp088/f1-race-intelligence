@@ -254,6 +254,7 @@ const course = require("../site/learn/course.json");
       console.log(engine, width, "passed");
       await page.close();
     }
+    await require("./labs_browser.cjs")(browser);
   } finally {
     await browser.close();
   }

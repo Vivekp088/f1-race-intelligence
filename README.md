@@ -16,6 +16,7 @@ The Race, Decoded.
 **[Open Race Workspace](https://vivekp088.github.io/f1-race-intelligence/app/)** ·
 [Project Website](https://vivekp088.github.io/f1-race-intelligence/) ·
 [Documentation](docs/README.md) ·
+[Engineering Labs](docs/labs/README.md) ·
 [Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) ·
 [Install](#get-started) ·
 [Contribute](.github/CONTRIBUTING.md)

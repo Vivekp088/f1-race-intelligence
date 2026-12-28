@@ -52,3 +52,6 @@ test("Every chapter has sources, an activity and valid glossary targets", () => 
   }
   assert.ok(matches(" Virtual ", terms.VSC[0]));
 });
+
+// Exercise the integrated learning experiments in the existing Pages job.
+require("./lab_models.cjs");

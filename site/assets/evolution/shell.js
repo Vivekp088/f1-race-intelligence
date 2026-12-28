@@ -59,6 +59,12 @@
   );
   const base = new URL("../../", document.currentScript.src);
   for (const [path,name] of [
+    ["labs/?lab=TEL-01","Lap delta and mini-sectors"],
+    ["labs/?lab=TEL-02","Braking zones and corner speeds"],
+    ["labs/?lab=TEL-03","Lift and coast detector"],
+    ["labs/?lab=TEL-04","Tire degradation fit"],
+    ["labs/?lab=TEL-05","Fuel sensitivity"],
+    ["labs/?lab=DYN-02","Braking physics simulator"],
     ["learn/engineer/#tunnel","Wind tunnel and CFD allowances"],
     ["learn/history/#eras","Winning cars • W07 W11 RB19 MCL39 W17"],
     ["learn/telemetry/#data-link","Sensor data from car to pit wall"],
