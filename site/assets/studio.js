@@ -2486,10 +2486,11 @@
                   ),
               0,
             ) / distance;
-        const height = (v) =>
-          ((v - low) / Math.max(1, high - low)) *
-          (venues[i]?.[4] ?? (high - low) / 10) *
-          scale;
+        // A zero in the venue table can mask real, small changes in the
+        // reference lap. Z samples use decimeters. Keep a positive range.
+        const publishedRange=venues[i]?.[4];
+        const relief=publishedRange>0 ? publishedRange : (high-low)/10;
+        const height = v => (v-low)/Math.max(1, high-low)*relief*scale;
         const line = [],
           speeds = [],
           brakes = [],
@@ -2805,7 +2806,6 @@
             : "Surroundings unavailable.") +
           ' · <a href="assets/scenery-license.txt">Sources</a></small>';
         const us=RaceUnits.speedLabel()==="mph";
-        const relief=venues[i]?.[4] ?? (high-low)/10;
         const readHeight=h=>(h*(us?3.28084:1)).toFixed(1)+(us?" ft":" m");
         const profile=document.createElement("div");
         profile.id="heightTrace";
@@ -2815,7 +2815,7 @@
           '<polygon points="0,74 '+ridge+' 720,74" fill="#50b9d4" opacity=".19"/>'+
           '<polyline points="'+ridge+'" fill="none" stroke="#50b9d4" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
           '<path id="heightCursor" d="M0 0V74" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+
-          '<small>Reference lap height samples'+(venues[i]?.[4]!=null?' scaled to the published circuit range':'')+'. Nearby terrain is interpolated. Buildings and pit lane heights are modeled.</small>';
+          '<small>Reference lap height samples'+(publishedRange>0?' scaled to the published circuit range':' · range estimated from the lap itself')+'. Nearby terrain is interpolated. Buildings and pit lane heights are modeled.</small>';
         caption.prepend(profile);
         const cursor=profile.querySelector("path"), readingHeight=profile.querySelector("#heightNow");
         const samples = trace.map(row => ({ t: row[0] / 1000, speed: row[1] }));

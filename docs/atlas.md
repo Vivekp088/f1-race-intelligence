@@ -77,7 +77,7 @@ The [instrument map](https://vivekp088.github.io/f1-race-intelligence/car/cockpi
 
 The [inspection guide](https://vivekp088.github.io/f1-race-intelligence/car/checks/) uses the 2026 São Paulo race scrutineering report for actual sampling scope and links to the individual cases. The 2026 fuel sample and plank wear thresholds differ from those in the Vettel and Hamilton cases.
 
-Circuit 3D reads the seventh field of the saved reference lap, scales the height profile to the available venue range and derives ground height from nearby centerline samples. At crossings the ground follows the lower road. The timing cursor tracks the same sector progress as the car. Changing the telemetry lap retains the reference geometry. The modeled terrain outside the track is unsuitable for surveying, absolute altitude or engineering calculations.
+Circuit 3D reads the seventh field of the saved reference lap, scales the height profile to a positive published venue range or uses the lap’s measured range in decimeters and derives ground height from nearby centerline samples. At crossings the ground follows the lower road. The timing cursor tracks the same sector progress as the car. Changing the telemetry lap retains the reference geometry. The modeled terrain outside the track is unsuitable for surveying, absolute altitude or engineering calculations.
 
 ## Optional accelerometer data
 

@@ -526,7 +526,9 @@ export async function mount(year = 2025) {
     if (destination) {
       const [a, e] = destination;
       const da = Math.atan2(Math.sin(a - az), Math.cos(a - az));
-      if (reduced.matches || Math.abs(da) + Math.abs(e - elevation) < 0.003) {
+      // Project a blueprint directly in its final pose. Rendering every
+      // intermediate wireframe stalls software WebGL on dense exteriors.
+      if (blue || reduced.matches || Math.abs(da) + Math.abs(e - elevation) < 0.003) {
         az = a;
         elevation = e;
         destination = null;
@@ -537,7 +539,7 @@ export async function mount(year = 2025) {
     }
     const target = amount.valueAsNumber / 100;
     spread =
-      reduced.matches || Math.abs(target - spread) < 0.002
+      blue || reduced.matches || Math.abs(target - spread) < 0.002
         ? target
         : spread + (target - spread) * ease;
     const a = canvas.clientWidth / canvas.clientHeight;

@@ -242,6 +242,9 @@ const base = "http://127.0.0.1:8927/";
         await p.waitForSelector("#three");
         await p.selectOption("#camera", "stationary");
         await p.waitForSelector("#three");
+        await p.selectOption("#venue","5");
+        await p.waitForSelector("#heightTrace");
+        assert.match(await p.innerText("#heightTrace"), /3.6 m range/);
         await fit();
       }
       await p.goto(base + "explore.html");
