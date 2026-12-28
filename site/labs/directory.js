@@ -5,6 +5,46 @@ const outlet = document.getElementById("startLab");
 const garage = "../car/?car=2026&view=tunnel";
 const catalog = [
   [
+    "SIM-03",
+    "Race strategy",
+    "Pit strategy",
+    "Try one or two stops over 320 possible Bahrain races.",
+    "fuel",
+    "Recorded + simulated",
+  ],
+  [
+    "TEL-06",
+    "Race strategy",
+    "Qualifying traffic",
+    "Find a gap in the queue before time runs out.",
+    "line",
+    "Estimated + simulated",
+  ],
+  [
+    "THM-02",
+    "Heat and structures",
+    "Cooling ducts",
+    "Size an air passage and compare cooling with pressure loss.",
+    "cooling",
+    "Simulated",
+  ],
+  [
+    "STR-02",
+    "Heat and structures",
+    "Panel design",
+    "Find the lightest sandwich panel under a bending limit.",
+    "safety",
+    "Simulated",
+  ],
+  [
+    "OBS-02",
+    "Inside the car",
+    "Sensor alerts",
+    "Add a fault to an archived copy. Can a trained detector catch it?",
+    "electronics",
+    "Derived + simulated",
+  ],
+  [
     "SIM-01",
     "Lap simulation",
     "Racing lines",
@@ -225,7 +265,7 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
  <button id="clearV">Clear filters</button></div>
  <details class="readingKey"><summary>What do the data labels mean?</summary><p>Recorded values come from past sessions. Derived results use math on those records. Estimates rely on assumptions. Simulations let you test a hypothetical car. Illustrations explain how components fit together.</p></details>
  <section id="shelf" aria-label="Available experiments"></section><p id="empty" role="status"></p>
- <p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a> · <a href="vehicle.ipynb" download>Vehicle notebook ↓</a> · <a href="circuit.ipynb" download>Simulation notebook ↓</a></p>`;
+ <p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a> · <a href="vehicle.ipynb" download>Vehicle notebook ↓</a> · <a href="circuit.ipynb" download>Simulation notebook ↓</a> · <a href="signals.ipynb" download>Sensor notebook ↓</a></p>`;
   const $ = (k) => document.getElementById(k);
   const change = () => {
     const v = $("quick").valueAsNumber,

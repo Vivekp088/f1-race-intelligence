@@ -79,6 +79,7 @@ LAB_GROUPS = {
         ("3D anatomy", "car/?car=2025&view=anatomy#benchCar"),
         ("Inside the V6", "car/?car=2025&view=crank#benchCar"),
         ("Sensors to pit wall", "labs/?lab=OBS-01"),
+        ("Sensor alerts", "labs/?lab=OBS-02"),
         ("Camera positions", "car/?car=2025&view=sensors#benchCar"),
     ],
     "Aerodynamics": [
@@ -100,6 +101,10 @@ LAB_GROUPS = {
         ("Tire trend", "labs/?lab=TEL-04"),
         ("Fuel effect", "labs/?lab=TEL-05"),
     ],
+    "Race strategy": [
+        ("Pit strategy", "labs/?lab=SIM-03"),
+        ("Qualifying traffic", "labs/?lab=TEL-06"),
+    ],
     "Lap simulation": [
         ("Racing lines", "labs/?lab=SIM-01"),
         ("Lap time", "labs/?lab=SIM-02"),
@@ -112,6 +117,8 @@ LAB_GROUPS = {
     ],
     "Heat and structures": [
         ("Brake cooling", "labs/?lab=THM-01"),
+        ("Cooling ducts", "labs/?lab=THM-02"),
+        ("Panel design", "labs/?lab=STR-02"),
         ("Carbon sandwich", "labs/?lab=STR-01"),
     ],
 }

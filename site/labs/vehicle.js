@@ -143,7 +143,7 @@ function plot(R, B, ch, k, obs) {
         return;
       }
       d +=
-        (move || r.quality?.[i].gap ? "M" : "L") +
+        (move || r.quality?.[i].gap || r.gaps?.[i] ? "M" : "L") +
         x(row[0]).toFixed(2) +
         " " +
         y(v).toFixed(2);
@@ -256,7 +256,7 @@ export async function open(outlet, item, catalog) {
  <div class="vButtons"><button id="saveV">${obs ? "Export quality report" : "Save run · JSON"}</button>${obs ? "" : '<button id="csvV">Series · CSV</button>'}</div>
  </section></div>
  ${extra ? '<section class="vehicleDocs" id="comparison"><h2>Compare results</h2><div id="compareV"></div></section>' : ""}
- <details class="vehicleDocs"><summary>How it works · equations and limits</summary><p>${equation}</p><p id="checksV"></p><p><a href="${more}">${title} ↗</a> · <a href="${extra ? "circuit" : "vehicle"}.ipynb" download>Student notebook ↓</a></p></details>
+ <details class="vehicleDocs"><summary>How it works · equations and limits</summary><p>${equation}</p><p id="checksV"></p><p><a href="${more}">${title} ↗</a> · <a href="${id === "OBS-02" ? "signals" : extra ? "circuit" : "vehicle"}.ipynb" download>Student notebook ↓</a></p></details>
  <details class="vehicleDocs"><summary>Numerical table</summary><div tabindex="0" role="region" aria-label="Scrollable results" id="dataV"></div></details>
  <div class="returnLab"><a href="./">All labs</a><a href="${more}">${title} →</a></div>`;
   for (const row of catalog)
@@ -333,6 +333,20 @@ export async function open(outlet, item, catalog) {
           " UTC · " +
           (Q.gap ? "gap before sample" : Q.missing ? "partial" : "ordered")
         : "");
+    if (id === "OBS-02") {
+      const alerted = row[p.which + 1] >= p.cut;
+      $("stateV").textContent =
+        (alerted ? "Alert · " : "Quiet · ") +
+        R.names[R.classes[i]] +
+        " · " +
+        (p.which ? "Forest rank " : "Rule score ") +
+        num(row[p.which + 1]) +
+        " / " +
+        p.cut +
+        " · Rule evidence: " +
+        R.evidence[i] +
+        (R.gaps[i] ? " · archive gap" : "");
+    }
     seek(i);
   }
   slider.oninput = () => {
@@ -354,7 +368,7 @@ export async function open(outlet, item, catalog) {
       const seconds = (now - start) / 1000;
       if (now - last >= 34) {
         let i = slider.valueAsNumber;
-        if (obs) {
+        if (obs || id === "OBS-02") {
           while (
             i < R.rows.length - 1 &&
             R.rows[i + 1][0] <= R.rows[initial][0] + seconds
@@ -495,6 +509,8 @@ export async function open(outlet, item, catalog) {
       table();
       return;
     }
+    if (id === "SIM-03") $("knobsecond").closest("label").hidden = p.plan < 2;
+    if (R.initial != null) slider.value = R.initial;
     $("warnV").textContent = R.warning || "";
     $("statsV").innerHTML = Object.entries(R.stats)
       .map(
@@ -578,12 +594,13 @@ export async function open(outlet, item, catalog) {
         .map((text, i) => new Option(text, i + 1, false, i + 1 === channel)),
     );
     slider.max = R.rows.length - 1;
-    if (reset)
-      slider.value = obs
-        ? 0
-        : id === "DYN-04"
-          ? R.rows.length - 1
-          : Math.floor(R.rows.length * (id === "STR-01" ? 0.5 : 0.28));
+    if (reset && R.initial == null)
+      slider.value =
+        obs || id === "OBS-02"
+          ? 0
+          : id === "DYN-04"
+            ? R.rows.length - 1
+            : Math.floor(R.rows.length * (id === "STR-01" ? 0.5 : 0.28));
     graph();
     table();
   }
@@ -600,6 +617,7 @@ export async function open(outlet, item, catalog) {
     if (names) names.forEach((v, i) => el.add(new Option(v, i)));
     el.oninput = () => {
       p[key] = names ? +el.value : el.valueAsNumber;
+      if (id === "OBS-02" && key === "which") channel = 1 + p.which;
       render();
     };
   }

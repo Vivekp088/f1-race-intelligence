@@ -418,13 +418,13 @@ function heat(p, d) {
 }
 // Reduced stiffness for a unidirectional orthotropic ply under plane stress.
 // Angles are measured from the beam axis. Engineering shear strain convention.
-function Q(a) {
+export function ply(a, elastic = [135, 9, 5, 0.28]) {
   const m = Math.cos((a * PI) / 180),
     n = Math.sin((a * PI) / 180),
-    E1 = 135e9,
-    E2 = 9e9,
-    G = 5e9,
-    nu = 0.28;
+    E1 = elastic[0] * 1e9,
+    E2 = elastic[1] * 1e9,
+    G = elastic[2] * 1e9,
+    nu = elastic[3];
   const b = 1 - (nu ** 2 * E2) / E1,
     q = E1 / b,
     r = E2 / b,
@@ -520,7 +520,7 @@ function sandwich(p) {
     Array.from({ length: 3 }, () => [0, 0, 0]),
   );
   layers.forEach((a, i) => {
-    const q = Q(a);
+    const q = ply(a);
     for (const sign of [-1, 1]) {
       const z0 = c / 2 + i * th,
         z1 = z0 + th;

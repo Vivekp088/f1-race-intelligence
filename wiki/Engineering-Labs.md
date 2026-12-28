@@ -23,3 +23,15 @@ Use **Save run** to preserve settings and **Export CSV** to take calculations in
 ## Tour the site and simulate a lap
 
 Open **Resources → About and site guide** for four three-step tours and the full feature index. In **Labs → Racing lines**, select Shortest and set a reference. Switch to Quickest and click a corner on the diagram. Export the trajectory and try the lap simulation notebook. Compare brake work for two circuits with **Circuit profile** from World Tour or Circuit Passport. The profile uses a reference map. Only the original teaching courses have modeled boundaries.
+
+## Find your starting point
+
+Open **About** from Resources or the footer. Choose your first race, a driver comparison, the inside of a car or pit strategy. Each tour links three steps. Search the directory below the tours to find an individual tool.
+
+## Investigate a pit call
+
+In Labs, select the Bahrain strategy experiment. Choose soft to medium and set the first stop after lap 21. Every time difference should now be zero. Choose two stops, increase the pace loss and watch the distribution move. The faster percentage counts scenarios in which your plan beats the one-stop reference. Change the seed before making a conclusion. A small advantage that disappears deserves another test.
+
+## Compare two detectors
+
+In the sensor experiment start with no injected faults. Any alarm is a false alert against these labels. Switch to mixed faults and inspect the trace. Switch detectors and look for a missed event. Save the result and use the sensor notebook to choose a threshold. This exercise uses copies of a saved lap. The faults are artificial.

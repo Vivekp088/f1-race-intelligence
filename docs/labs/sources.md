@@ -45,3 +45,7 @@ The first six tools use the archived inputs and independent checks in the [verif
 - [NASA RP-1351](https://ntrs.nasa.gov/citations/19950009349) for laminate mechanics and [TU Delft beam elements](https://teachbooks.tudelft.nl/computational-modelling/structural_linear/euler_bernouilli.html) for the Hermite bending formulation. The solver, drawings, arrays and example material values are local. No third-party solver or CAD service is required.
 - [MCL39 technical specification](https://www.mclaren.com/racing/formula-1/2025/mcl39-technical-specification/) and [AMR23](https://www.astonmartinf1.com/en-GB/AMR23) provide public context. The team galleries inform livery placement only. Exterior licenses and modifications remain listed in the viewer.
 - OBS-01 uses the existing OpenF1 session 10006 snapshot. Check the build manifest before decoding. No new feed or redistribution license is assumed.
+
+## Phase 3 review
+
+The [simulation notes](phase-3.md) map the ten experiments to their methods, references and limitations. The implementation uses original courses and equations, selected factual times from FIA classification, cited elastic constants and the existing local archives. No third-party track database, training service or solver is required. Detector scoring runs offline and the browser uses the resulting score table. The quoted thresholds and material properties are inputs to teaching models. Retain the existing archive notices and restrictions on upstream data.

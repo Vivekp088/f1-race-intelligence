@@ -5,6 +5,7 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 ## Unreleased
 
 - Private staging adds an About guide, racing lines, lap times, 24 circuit profiles, energy allocation and upgrade comparisons. The simulation notebook checks exported results.
+- The second Phase 3 batch adds paired Bahrain strategy trials, simulated qualifying releases, cooling ducts, sandwich panel comparisons and a replay with labeled faults. The sensor notebook verifies scores and supports an optional offline refit.
 
 - Phase 2 on staging adds ten modules. Open Labs from the header, try the airspeed control or choose a tool from the grouped menu. The Garage now includes a moving V6, camera and sensor markers, distinct liveries and a wake probe with a 2D fallback. Added seven vehicle simulations, recorded signal playback and a second student notebook.
 - Phase 1 on staging adds six browser experiments, calculation exports, input fingerprints and a Python project. Existing Replay and Bahrain inputs are reused.

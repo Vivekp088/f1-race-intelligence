@@ -70,7 +70,7 @@ module.exports = async function check(browser) {
   const targets = await page
     .locator(".ri-flyout section a")
     .evaluateAll((a) => a.map((x) => x.href));
-  assert.equal(new Set(targets).size, 25);
+  assert.equal(new Set(targets).size, 30);
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 810 });
   await page.click("#nav-toggle");
@@ -87,7 +87,7 @@ module.exports = async function check(browser) {
   await page.fill("#ri-filter", "zxy-not-a-page");
   assert(await page.isVisible("#ri-empty"));
   await page.fill("#ri-filter", "labs");
-  assert.equal(await page.locator(".ri-labs a:visible").count(), 25);
+  assert.equal(await page.locator(".ri-labs a:visible").count(), 30);
   await page.keyboard.press("Escape");
   await page.click("#nav-toggle");
   assert.equal(await page.locator(".ri-group > a:visible").count(), 7);
@@ -101,7 +101,7 @@ module.exports = async function check(browser) {
   await page.selectOption("#labKind", "Vehicle dynamics");
   assert.equal(await page.locator(".experiment").count(), 4);
   await page.click("#clearV");
-  assert.equal(await page.locator(".experiment").count(), 23);
+  assert.equal(await page.locator(".experiment").count(), 28);
   await page.fill("#lookFor", "wind tunnel");
   assert.equal(await page.locator(".experiment").count(), 1);
   await page.fill("#quick", "40");
@@ -143,6 +143,11 @@ module.exports = async function check(browser) {
     "SIM-04",
     "AERO-03",
     "PWR-02",
+    "SIM-03",
+    "TEL-06",
+    "STR-02",
+    "THM-02",
+    "OBS-02",
   ]) {
     await page.goto(base + "labs/?lab=" + id);
     await page.waitForSelector("#drawV svg");
@@ -153,6 +158,14 @@ module.exports = async function check(browser) {
     }
     await fit();
     await page.setViewportSize({ width: 390, height: 850 });
+    if (id === "OBS-02") {
+      assert.equal(await page.inputValue("#scrubV"), "0");
+      await page.selectOption("#knobwhich", "1");
+      assert.equal(await page.inputValue("#channelV"), "2");
+      await page.fill("#scrubV", "6");
+      assert.match(await page.innerText("#stateV"), /Spike/);
+      await page.click("#resetV");
+    }
     const before = await page.innerText("#statsV");
     await page.click("#presetV");
     assert.notEqual(await page.innerText("#statsV"), before, id);
@@ -192,6 +205,15 @@ module.exports = async function check(browser) {
     await page.click("#resetV");
     assert.equal(await page.innerText("#statsV"), before);
   }
+  await page.route(/\/labs\/scores\.json(\?|$)/, (route) =>
+    route.fulfill({ contentType: "application/json", body: "{}" }),
+  );
+  await page.goto(base + "labs/?lab=OBS-02");
+  await page
+    .getByText("its input could not be verified", { exact: false })
+    .first()
+    .waitFor();
+  assert.equal(await page.locator("#saveV").count(), 0);
   await page.route("**/assets/suzuka-10006-24.json", async (route) =>
     route.fulfill({ contentType: "application/json", body: "{}" }),
   );

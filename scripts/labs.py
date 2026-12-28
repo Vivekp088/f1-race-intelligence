@@ -92,6 +92,10 @@ def install(out, publish):
         "I pit entry, O pit exit, S safety car, X flagged timing. All excluded.",
         "Race position does not measure traffic.",
     )
+    scores = labs / "scores.json"
+    if json.loads(scores.read_bytes())["source"] != digest(assets / "suzuka-10006-24.json"):
+        raise ValueError("Rebuild historical signal study for the updated source.")
+    sources["scoreFile"] = digest(scores)
     courses = json.loads((assets / "places.json").read_bytes())
     sources["circuits"] = {
         "files": {k: digest(assets / k) for k in ("layouts.js", "circuits.js")},
