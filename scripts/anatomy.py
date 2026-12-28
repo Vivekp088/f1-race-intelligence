@@ -68,6 +68,22 @@ PARTS = {
 }
 
 
+# The render and the cutaway line diagram show different views of each assembly.
+STUDIES = {
+    "aero": ("Stacked wing elements", "Trace the gaps between the blades. Fast air through each slot helps the flow stay attached to the next surface at a steeper angle. Compare front and rear balance readings at the same air speed before changing the flap."),
+    "engine": ("Exhaust headers and turbo", "Follow each bank of three cylinders to the turbine. The shaft drives the compressor on the intake side. Compare boost pressure with turbo speed and intake temperature. A hot charge can be less dense at the same pressure."),
+    "arms": ("Upright and inboard damper", "The diagonal link transmits wheel movement through a pivot to a spring and damper. The spring supports load. The damper resists motion. After a curb strike, check how quickly suspension travel settles back to its earlier value."),
+    "brakes": ("Disc, hub and fixed caliper", "The disc turns with the hub while the caliper stays on the upright. Compare line pressure and individual wheel speeds. A single front wheel slowing abruptly while the car is still moving suggests a lockup. Check the onboard picture for smoke."),
+    "rubber": ("Rim, center lock and valve", "A single central nut clamps the wheel to the hub. Drive pegs transfer torque. A pressure sensor travels around with the rim. Check whether a pressure rise tracks temperature over several laps before diagnosing a leak."),
+    "energy": ("Battery modules and busbars", "Copper links join groups of cells. A cold plate carries heat away. Compare voltage and current at the same instant for electrical power, then integrate power over time to find energy. Heat losses reduce what reaches the wheels."),
+    "cell": ("Cockpit opening and bulkhead", "Look for the attachment points that spread concentrated loads into the shell. Carbon skins separated by a light core resist bending. An impact can separate layers beneath intact paint, so engineers can use ultrasound to inspect the bond."),
+    "electronics": ("Controller and wiring connectors", "A transducer converts pressure into an electrical signal. Calibration turns that signal into a pressure reading. When several unrelated channels drop together, check the shared supply, connector and timestamps before blaming the parts."),
+    "cooling": ("Heat exchanger and end tanks", "Fluid enters a tank and divides across fine tubes. Air passes between the fins. Compare inlet and outlet temperatures at a known flow rate. A large temperature drop alone can also mean too little coolant is circulating."),
+    "drive": ("Gear pairs and selector", "The gears stay in mesh. A sliding engagement mechanism locks the chosen ratio to a shaft. Compare engine speed with driven wheel speed on a straight. A shift changes the ratio in a step, while clutch slip can make it drift."),
+    "safety": ("Halo and mounting feet", "Follow the top arc to the central pillar and rear feet. Those joints transfer impact load into the cockpit shell. In a structural test, engineers apply a controlled load in a defined direction and measure displacement at specific points."),
+}
+
+
 def anatomy(html):
     choices = []
     for year, code, name, wins, races, note in CARS:
@@ -81,7 +97,9 @@ def anatomy(html):
                         'id="garage" aria-label="Select a car" role="group">' + "".join(choices) + '</div>')
     html = html.replace('<div id="mclInfo">', '<div id="amrInfo" hidden><p class="model-note">Exterior by <a href="https://commons.wikimedia.org/wiki/File:Aston_Martin_F1_AMR23_2023.stl">Redgrund</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Rescaled, grouped and repainted. Internal systems are teaching models. <a href="https://www.astonmartin.com/en/our-world/brand-stories/the-best-aston-martin-f1-season-yet">Season results</a></p></div><div id="mclInfo">')
     for key, (slug, title, label1, label2, label3, metal, signal, desc) in PARTS.items():
-        card = f'''<div class="component-study"><figure>
+        subject, observation = STUDIES[key]
+        html = html.replace(f'<details id="{key}"><summary>', f'<details id="{key}"><summary><img width="864" height="486" loading="lazy" src="../assets/evolution/studies/{key}.webp" alt=""><span>')
+        card = f'''<div class="inspection"><h3>{subject}</h3><p>{observation}</p></div><div class="component-study"><figure>
 <svg viewBox="0 0 420 208" role="img" aria-label="{label1}, {label2} and {label3}. Schematic.">
 <path d="{metal}" fill="#2b415a" stroke="#b6c3d4" stroke-width="2" fill-rule="evenodd"/>
 <path d="{signal}" fill="none" stroke="#63d8e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -89,7 +107,7 @@ def anatomy(html):
 <div><p>{desc}</p><button hidden type="button" data-inspect="{key}">Isolate in 3D</button>
 <a href="../learn/{slug}/">{title} →</a></div></div>'''
         html = re.sub(f'(<details id="{key}">.*?)(</details>)',lambda m:m[1]+card+m[2],html,count=1)
-    return html
+    return html.replace('</summary><p>', '</span></summary><p>')
 
 
 def eras():

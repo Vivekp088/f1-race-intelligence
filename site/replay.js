@@ -504,6 +504,10 @@
     }
     if (mode) moments();
     $("traceControls").hidden=mode;
+    $("sensorImport").hidden=mode;
+    if(!mode) $("sensorHelp").textContent="Match session "+race.id+" and lap "+data[0].single.n+
+      " using a loaded driver code. CSV header (up to 4 MB)";
+    resetSensors();
     const drsOption = $("signal").querySelector('[value="drs"]');
     drsOption.disabled = drsOption.hidden = mode || race.year >= 2026 ||
       !data.some(car => car.samples.some(s => RaceInstruments.drs(s.drs) !== "—"));
@@ -566,6 +570,40 @@
     update();
   }
   let windowStart=0, windowSpan=1;
+  function isSensor(channel) {
+    return channel==="longG"||channel==="latG";
+  }
+  let recording, importId=0;
+  function resetSensors() {
+    importId++;
+    recording=null;
+    $("sensorFile").value="";
+    $("sensorStatus").textContent="";
+    $("sensorClear").hidden=$("sensorReadout").hidden=true;
+    if(isSensor($("signal").value))$("signal").value="accel";
+    for(const op of $("signal").options)if(isSensor(op.value))op.hidden=op.disabled=true;
+  }
+  $("sensorClear").onclick=()=>{resetSensors();graph();paint(elapsed||0)};
+  $("sensorFile").onchange=async e=>{
+    const file=e.target.files[0];
+    if(!file)return;
+    resetSensors();
+    graph();paint(elapsed||0);
+    const ticket=importId, generation=seq;
+    try{
+      if(file.size>4000000)throw Error("Choose a CSV up to 4 MB.");
+      const contents=await file.text();
+      if(ticket!==importId||generation!==seq)return;
+      recording=RaceInstruments.sensorTrace(contents,race.id,data);
+      $("sensorClear").hidden=$("sensorReadout").hidden=false;
+      for(const op of $("signal").options)if(isSensor(op.value))op.hidden=op.disabled=false;
+      $("signal").value="latG";
+      $("sensorStatus").textContent=recording.car.code+" · "+recording.rows.length+" imported samples.";
+      graph();paint(elapsed||0);
+    }catch(err){
+      if(ticket===importId&&generation===seq)$("sensorStatus").textContent=err.message;
+    }
+  };
   function graph() {
     displayUnits();
     const channel=$("signal").value;
@@ -585,10 +623,10 @@
           .flatMap((c) => c.laps.map((l) => l.end - l.start))
           .sort((a, b) => a - b)
       : [];
-    const lo = mode ? Math.floor(durations[0] - 2) : channel==="accel" ? -6 : 0;
+    const lo = mode ? Math.floor(durations[0] - 2) : channel==="accel" ? -6 : isSensor(channel) ? -10 : 0;
     const hi = mode
       ? Math.ceil(durations[Math.floor(durations.length * 0.95)] + 3)
-      : ({speed:450,accel:6,throttle:100,brake:1,n_gear:8,rpm:15000,drs:1})[channel];
+      : ({speed:450,longG:10,latG:10,accel:6,throttle:100,brake:1,n_gear:8,rpm:15000,drs:1})[channel];
     ctx.font = "25px Inter,sans-serif";
     ctx.fillStyle = "#aaaab4";
     for (let j = 0; j < 5; j++) {
@@ -619,6 +657,7 @@
     }
     ctx.save();ctx.beginPath();ctx.rect(80,18,895,301);ctx.clip();
     for (const d of data) {
+      if(!mode&&isSensor(channel)&&d!==recording?.car)continue;
       ctx.strokeStyle = ctx.fillStyle = d.color;
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -634,8 +673,8 @@
         });
       } else {
         let prev;
-        for(const [index,p] of d.samples.entries()){
-          const raw = channel==="accel" ? RaceInstruments.longitudinalG(d.samples,index) : RaceInstruments.channelValue(p, channel, race.year);
+        for(const [index,p] of (isSensor(channel)?recording.rows:d.samples).entries()){
+          const raw = isSensor(channel) ? p[channel] : channel==="accel" ? RaceInstruments.longitudinalG(d.samples,index) : RaceInstruments.channelValue(p, channel, race.year);
           if(raw==null||!Number.isFinite(+raw)){prev=null;continue}
           const v=+raw;
           if(v<lo||v>hi){prev=null;continue}
@@ -657,6 +696,7 @@
     ctx.restore();
     const fastest=mode?0:Math.min(...data.map(d=>d.duration));
     $("cuts").textContent=mode?"":"Dashed lines mark S1 and S2 ends in each trace color. Reference splits fill missing sectors. Δ to quickest loaded lap.";
+    if(!mode && isSensor(channel)) $("cuts").textContent=recording.car.code+" · Local CSV only. Gaps over one second stay blank. The dashboard retains its speed-based estimate.";
     if(!mode && channel === "drs") $("cuts").textContent += " On means open. Eligible counts as closed. Unknown codes leave gaps.";
     $("delta").textContent = mode
       ? "Select a lap on the chart to jump there. Squares on the top edge mark long laps above the scale."
@@ -710,6 +750,12 @@
   }
   function paint(t) {
     elapsed = t;
+    if(recording&&!mode){
+      const row=recording.rows[indexAt(recording.rows,t)];
+      const valid=row && t>=row.t && t-row.t<=1 && t<=recording.rows.at(-1).t;
+      $("sensorReadout").textContent=recording.car.code+" · CSV · "+(valid?
+        row.longG.toFixed(2)+" g longitudinal · "+row.latG.toFixed(2)+" g lateral":"No sample");
+    }
     $("cursor").value = t;
     $("clock").textContent = mode ? clock(t) : t.toFixed(2) + " s";
     const focus = $("follow").value,

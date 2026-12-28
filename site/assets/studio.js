@@ -2055,72 +2055,98 @@
     return buffers.get(file);
   }
   // One batch for terrain and roofs, another for the street network.
-  function landscape(T, add, features) {
-    const vertices = [],
-      colors = [],
-      shadows = [],
-      roads = [];
-    function tri(a, b, c, color) {
-      vertices.push(...a, ...b, ...c);
-      for (let k = 0; k < 3; k++) colors.push(color.r, color.g, color.b);
-    }
-    for (const [type, height, ...xy] of features) {
-      const ring = [];
-      for (let j = 0; j < xy.length; j += 2)
-        ring.push(new T.Vector2(xy[j] / 10 - 500, xy[j + 1] / 10 - 310));
-      const top = type === 1 ? height : type === 2 ? -6 : -7;
-      const xyz = (v, h = top) => [v.x, h, v.y];
-      if (type === 4) {
-        for (let j = 1; j < ring.length; j++)
-          roads.push(...xyz(ring[j - 1], -5), ...xyz(ring[j], -5));
-        continue;
+// Interpolate a continuous ground surface from the same elevation trace
+  // used by the car. Drape all map polygons onto it via a single texture.
+  function landscape(T, add, features, curve, halfWidth, lowQuality) {
+    const width=1500, depth=1000, nx=lowQuality?150:250, nz=lowQuality?100:168;
+    const line=curve.getPoints(480);
+    const ground=new T.PlaneGeometry(width,depth,nx,nz).rotateX(-Math.PI/2);
+    const pos=ground.attributes.position, shade=[];
+    const edgeRadius=halfWidth*1.22+Math.hypot(width/nx,depth/nz);
+    for(let k=0;k<pos.count;k++){
+      const x=pos.getX(k),z=pos.getZ(k);
+      let total=0,weight=0,cap=Infinity,nearest=Infinity;
+      for(const p of line){
+        const d=(p.x-x)**2+(p.z-z)**2;
+        const w=1/((d+65)**2);
+        total+=p.y*w;weight+=w;
+        nearest=Math.min(nearest,d);
+        if(d<edgeRadius*edgeRadius)cap=Math.min(cap,p.y);
       }
-      const ink = new T.Color(["", "#e7ebef", "#528ca6", "#8da996"][type]);
-      for (const f of T.ShapeUtils.triangulateShape(ring, []))
-        tri(...f.map((j) => xyz(ring[j])), ink);
-      if (type === 1)
-        ring.forEach((a, j) => {
-          const b = ring[(j + 1) % ring.length],
-            shade = new T.Color(
-              Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? 0xa8b5c1 : 0x748597,
-            );
-          // Project the same footprint as the wall onto the base map.
-          const offset = Math.min(18, Math.max(0, top + 8) * .65);
-          const base = v => xyz(v,-4.8);
-          const tip = v => [v.x + offset,-4.8,v.y + offset*.65];
-          shadows.push(...base(a),...base(b),...tip(a),...base(b),...tip(b),...tip(a));
-          tri(xyz(a), xyz(b), xyz(a, -8), shade);
-          tri(xyz(b, -8), xyz(a, -8), xyz(b), shade);
-        });
+      // Carve through the lower branch at a crossing, leaving the bridge
+      // separate. Taper to the datum outside the mapped area.
+      const blend=Math.min(1,(width/2-Math.abs(x))/150,(depth/2-Math.abs(z))/140);
+      const h=Math.min(total/weight,cap);
+      pos.setY(k,-5+(h+10.36)*blend);
+      shade.push([Math.min(1,.73+Math.sqrt(nearest)/110),blend]);
     }
-    const surface = new T.BufferGeometry();
-    surface.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
-    surface.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-    const blocks = add(
-      new T.Mesh(
-        surface,
-        new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
-      ),
-    );
-    const shadeGeo = new T.BufferGeometry();
-    shadeGeo.setAttribute("position",new T.Float32BufferAttribute(shadows,3));
-    const shadeMap = add(new T.Mesh(shadeGeo,new T.MeshBasicMaterial({
-      color:0x223341,side:T.DoubleSide,transparent:true,opacity:.12,depthWrite:false
-    })));
-    const bed = add(
-      new T.Mesh(new T.PlaneGeometry(6200, 6200), new T.MeshBasicMaterial()),
-    );
-    bed.rotation.x = -Math.PI / 2;
-    bed.position.y = -8;
-    const lines = new T.BufferGeometry();
-    lines.setAttribute("position", new T.Float32BufferAttribute(roads, 3));
-    const streets = add(new T.LineSegments(lines, new T.LineBasicMaterial()));
-    return (night) => {
-      shadeMap.visible = !night;
-      bed.material.color.set(night ? 0x0c1220 : 0xc2cdd3);
-      blocks.material.color.set(night ? 0x475274 : 0xffffff);
-      streets.material.color.set(night ? 0xae8151 : 0x94a3af);
-    };
+    ground.computeVertexNormals();
+    const normal=ground.attributes.normal, tones=[];
+    for(let i=0;i<pos.count;i++){
+      const v=shade[i][0]*Math.max(.42,Math.min(1.3,.96+shade[i][1]**6*(normal.getX(i)*.76+normal.getZ(i)*.63)));
+      tones.push(v,v,v);
+    }
+    ground.setAttribute("color",new T.Float32BufferAttribute(tones,3));
+    function height(x,z) {
+      const u=Math.min(nx-.001,Math.max(0,(x/width+.5)*nx));
+      const v=Math.min(nz-.001,Math.max(0,(z/depth+.5)*nz));
+      const a=Math.floor(u),b=Math.floor(v),i=a+(nx+1)*b;
+      const row=j=>pos.getY(j)*(1-u+a)+pos.getY(j+1)*(u-a);
+      return row(i)*(1-v+b)+row(i+nx+1)*(v-b);
+    }
+    const atlas=document.createElement("canvas");
+    atlas.width=lowQuality?1024:2048;atlas.height=Math.round(atlas.width*depth/width);
+    const brush=atlas.getContext("2d");
+    brush.scale(atlas.width/width,atlas.height/depth);
+    brush.translate(width/2,depth/2);
+    brush.fillStyle="#b6c3b9";brush.fillRect(-width/2,-depth/2,width,depth);
+    const vertices=[],colors=[];
+    function tri(a,b,c,color) {
+      vertices.push(...a,...b,...c);
+      for(let k=0;k<3;k++)colors.push(color.r,color.g,color.b);
+    }
+    for(const layer of [3,2,4,1])for(const [type,roof,...xy] of features){
+      if(type!==layer||xy.length<4)continue;
+      const ring=[];
+      for(let j=0;j<xy.length;j+=2)ring.push(new T.Vector2(xy[j]/10-500,xy[j+1]/10-310));
+      brush.beginPath();
+      for(const p of ring)brush.lineTo(p.x,p.y);
+      if(type===4){
+        brush.strokeStyle="#88979c";brush.lineWidth=1.35;brush.stroke();continue;
+      }
+      brush.closePath();
+      if(type!==1){
+        brush.fillStyle=type===2?"#4686a1":"#71987b";brush.fill();continue;
+      }
+      const top=Math.max(...ring.map(p=>height(p.x,p.y)))+roof+8;
+      const xyz=(v,y=top)=>[v.x,y,v.y];
+      const ink=new T.Color("#e8eaec");
+      for(const f of T.ShapeUtils.triangulateShape(ring,[]))
+        tri(...f.map(j=>xyz(ring[j])),ink);
+      const offset=Math.min(16,(roof+8)*.6);
+      brush.fillStyle="rgba(21,39,53,.19)";
+      ring.forEach((a,j)=>{
+        const b=ring[(j+1)%ring.length];
+        const c=new T.Color(Math.abs(b.x-a.x)>Math.abs(b.y-a.y)?0x99a7b5:0x738599);
+        brush.beginPath();brush.moveTo(a.x,a.y);brush.lineTo(b.x,b.y);
+        brush.lineTo(b.x+offset,b.y+offset*.65);brush.lineTo(a.x+offset,a.y+offset*.65);brush.fill();
+        tri(xyz(a),xyz(b),xyz(a,-6),c);tri(xyz(b,-6),xyz(a,-6),xyz(b),c);
+      });
+    }
+    const surface=new T.BufferGeometry();
+    surface.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+    surface.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+    const blocks=add(new T.Mesh(surface,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+    const texture=new T.CanvasTexture(atlas);
+    texture.colorSpace=T.SRGBColorSpace;
+    const bed=add(new T.Mesh(ground,new T.MeshBasicMaterial({map:texture,vertexColors:true})));
+    const base=add(new T.Mesh(new T.PlaneGeometry(8000,8000),new T.MeshBasicMaterial()));
+    base.rotation.x=-Math.PI/2;base.position.y=-5.05;
+    return {height,light(night){
+      base.material.color.set(night?0x162235:0xb3bfb6);
+      bed.material.color.set(night?0x263452:0xffffff);
+      blocks.material.color.set(night?0x52658a:0xffffff);
+    }};
   }
 // One vertex-colored mesh. The car is enlarged on the map for readability.
   function racer(T, add) {
@@ -2447,7 +2473,6 @@
           high = Math.max(...z),
           distance =
             (venues[i]?.[2] || [4.909, 4.657, 4.259, 5.543][i - 24]) * 1000;
-        const lightScene = landscape(T, add, area?.[i] || []);
         const pts = l.s.map(points),
           scale =
             pts.reduce(
@@ -2500,6 +2525,7 @@
         // Make narrow circuit bands legible when the full lap fits a phone.
         const overview = ["stationary", "orbit"].includes($("camera").value);
         const halfWidth = Math.max(overview ? 6 : 4,6*scale);
+        const terrain=landscape(T,add,area?.[i]||[],curve,halfWidth,quality==="low");
         function pavement(path, half, pitLane=false) {
           const vertices=[], colors=[];
           const count=pitLane ? 160 : 960;
@@ -2520,6 +2546,16 @@
               for(const v of [p,q,r,q,s,r]) {
                 vertices.push(v.x,v.y,v.z);
                 colors.push(ink.r,ink.g,ink.b);
+              }
+            }
+            // Tie both road edges into their local terrain. Keep the deck
+            // shallow over a second, lower section of track (e.g. Suzuka).
+            for(const offset of [-half,half]){
+              const p=a.at(offset),q=b.at(offset);
+              const bottom=v=>new T.Vector3(v.x,Math.max(v.y-8,Math.min(v.y-.3,terrain.height(v.x,v.z)-1.1)),v.z);
+              const u=bottom(p),v=bottom(q);
+              for(const t of [p,q,u,q,v,u]){
+                vertices.push(t.x,t.y,t.z);colors.push(.082,.097,.12);
               }
             }
             const edge=half*.91;
@@ -2568,10 +2604,10 @@
           tube(new T.CatmullRomCurve3(wall),.65,0xb6b7bc);
           for(let j=1;j<9;j++){
             const u=.15+j*.07,v=path.getPoint(u),t=path.getTangent(u),s=new T.Vector3(-t.z,0,t.x).normalize();
-            const garage=add(new T.Mesh(new T.BoxGeometry(8,6,10),mat(0x777b84)));
-            garage.position.copy(v).addScaledVector(s,-10);garage.position.y+=3;garage.rotation.y=Math.atan2(t.x,t.z);
+            const garage=add(new T.Mesh(new T.BoxGeometry(8,9,10),mat(0x777b84)));
+            garage.position.copy(v).addScaledVector(s,-10);garage.position.y+=1.5;garage.rotation.y=Math.atan2(t.x,t.z);
             const door=add(new T.Mesh(new T.BoxGeometry(.2,4,7),mat(0x252932)));
-            door.position.copy(garage.position).addScaledVector(s,4.1);door.rotation.y=garage.rotation.y;
+            door.position.copy(garage.position).addScaledVector(s,4.1);door.position.y+=.8;door.rotation.y=garage.rotation.y;
           }
         }
         const badges = [];
@@ -2630,7 +2666,9 @@
             new T.Mesh(new T.BoxGeometry(80, 5, 5), mat(0x686975)),
           );
           stand.position.copy(start).addScaledVector(side, 24 + j * 5);
-          stand.position.y += j * 4;
+          const base=terrain.height(stand.position.x,stand.position.z);
+          stand.scale.y=1+j*.8;
+          stand.position.y=base+stand.scale.y*2.5-.4;
           stand.rotation.y = Math.atan2(-tan.z, tan.x);
         }
         const marker = racer(T, add);
@@ -2701,7 +2739,7 @@
         const controls = () => {
           scene.background = new T.Color(night ? 0x050817 : 0xbde2f8);
           lamps.forEach((x) => (x.visible = night));
-          lightScene(night);
+          terrain.light(night);
           scene.fog = new T.Fog(
             scene.background,
             overview ? 2600 : 450,
@@ -2766,6 +2804,20 @@
             ? 'Map data <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
             : "Surroundings unavailable.") +
           ' · <a href="assets/scenery-license.txt">Sources</a></small>';
+        const us=RaceUnits.speedLabel()==="mph";
+        const relief=venues[i]?.[4] ?? (high-low)/10;
+        const readHeight=h=>(h*(us?3.28084:1)).toFixed(1)+(us?" ft":" m");
+        const profile=document.createElement("div");
+        profile.id="heightTrace";
+        const ridge=[...line,line[0]].map((p,k)=>k*3+","+(68-p.y*60/Math.max(.01,scale*relief))).join(" ");
+        profile.innerHTML='<div><b>Lap elevation</b> · <span id="heightNow"></span> above low point · '+readHeight(relief)+' range</div>'+
+          '<svg viewBox="0 0 720 74" preserveAspectRatio="none" role="img" aria-label="Elevation profile around the reference lap">'+
+          '<polygon points="0,74 '+ridge+' 720,74" fill="#50b9d4" opacity=".19"/>'+
+          '<polyline points="'+ridge+'" fill="none" stroke="#50b9d4" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
+          '<path id="heightCursor" d="M0 0V74" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+
+          '<small>Reference lap height samples'+(venues[i]?.[4]!=null?' scaled to the published circuit range':'')+'. Nearby terrain is interpolated. Buildings and pit lane heights are modeled.</small>';
+        caption.prepend(profile);
+        const cursor=profile.querySelector("path"), readingHeight=profile.querySelector("#heightNow");
         const samples = trace.map(row => ({ t: row[0] / 1000, speed: row[1] }));
         const number = source && source.drivers.find(([code]) => code === meta.driver)?.[1];
         const updateDash = RaceInstruments.create($("lapInstruments"), {
@@ -2877,6 +2929,8 @@
             };
             updateDash(ms < row[0] || ms - row[0] > 1000 ? null : reading, sector,
               undefined, RaceInstruments.longitudinalG(samples, row === b ? hi : lo));
+            cursor.setAttribute("transform","translate("+720*q+" 0)");
+            readingHeight.textContent=readHeight(Math.max(0,Math.min(relief,v.y/scale)));
             $("timer3").textContent = (t > 0 ? fmt(t) : "0:00.000") + " / " + fmt(duration);
           }
           if (["fly","chase","on"].includes(cam) && !reduced && playing) {

@@ -142,3 +142,51 @@ html:has(#displayCase[open]) {overflow:hidden}
   .rig .flow-test {animation:airflow 1.5s linear 3}
 }
 @keyframes airflow {to{stroke-dashoffset:-90}}
+
+/* Component studies and instrument locator */
+#assembly .guide-grid {gap:clamp(14px,1.4vw,26px);margin-block:22px}
+#assembly .guide-grid details {min-width:0;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:0}
+#assembly .guide-grid summary {display:flex;align-items:center;gap:clamp(10px,1.2vw,26px);cursor:pointer;padding:12px;list-style:none}
+.guide-grid summary::-webkit-details-marker {display:none}
+.guide-grid summary img {width:40%;height:auto;border-radius:9px;background:#15202f}
+.guide-grid summary span {flex:1;overflow-wrap:anywhere}
+.guide-grid summary:after {content:"+";font:500 26px/1 Plex,monospace;margin-right:6px;color:var(--action)}
+.guide-grid details[open] summary:after {content:"−"}
+#assembly .guide-grid details[open] summary {flex-wrap:wrap;padding:clamp(12px,1.4vw,24px)}
+.guide-grid details[open] summary img {width:100%}
+#assembly .guide-grid details>:not(summary) {margin-inline:clamp(12px,1.4vw,24px)}
+.guide-grid .inspection {border-block:1px solid var(--edge);padding-block:16px}
+.guide-grid .inspection h3 {font-size:1.08em;margin:0}
+.guide-grid .component-study {margin-block:20px}
+#instruments {margin-block:34px}
+.instrument-layout {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);align-items:start;gap:var(--space);margin-block:20px}
+.probe-map svg {display:block;width:100%;background:#101927;border-radius:12px}
+.probe-map svg a {cursor:pointer}
+#instruments .camera {--tag:#66daf3}
+#instruments .sensor {--tag:#ffbd61}
+.probe-map circle,.probe-notes b {fill:var(--tag);background:var(--tag);color:#0c121c}
+.probe-map .muted {opacity:.4}
+.probe-map .selected circle,.probe-map a:is(:hover,:focus) circle {stroke:white;stroke-width:4}
+.probe-map text {fill:#0c121c;font:bold 16px monospace}
+.probe-controls {display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.probe-controls button {border-radius:9px;border:1px solid var(--edge);background:var(--panel);padding:10px 14px;color:var(--ink);min-height:44px;cursor:pointer}
+.probe-controls button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+.probe-notes {position:relative;max-height:clamp(360px,29vw,600px);overflow:auto;scroll-padding:10px}
+.probe-notes details {border:1px solid var(--edge);border-radius:10px;margin-bottom:8px;background:var(--panel);padding:12px}
+.probe-notes summary {cursor:pointer;font-weight:bold;display:flex;align-items:center;gap:14px}
+.probe-notes b {font:700 15px/32px monospace;min-width:32px;text-align:center;border-radius:50%}
+#instruments details p {margin:14px 0 0}
+#compounds {padding-block:20px;border-block:1px solid var(--edge);margin-block:22px}
+#compounds .tyres {width:100%;padding:0}
+#compounds li {font-size:clamp(12px,2.4vw,18px);margin:0;padding:0}
+@media(max-width:880px){.instrument-layout{grid-template-columns:minmax(0,1fr)}.probe-notes{max-height:360px}}
+
+
+#assembly #components + p {margin-left:0;max-width:82ch}
+#assembly #components + p + .lab-links {display:flex;flex-wrap:wrap;gap:0 20px;justify-content:flex-start}
+#windNote .flow-row label {min-width:0;max-width:100%;flex-wrap:wrap}
+#windNote input[type=range] {max-width:100%;min-width:0}
+#windNote output {font-variant-numeric:tabular-nums}
+#windNote .flow-row label:has(input[type=range]) {width:100%;justify-content:space-between}
+.probe-notes details[open] summary {color:var(--action)}
+#instruments .probe-notes {overflow-anchor:none}
