@@ -8,7 +8,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
     executablePath: process.env.LOCAL_CHROME || undefined,
   });
   try {
-    for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
+    for (const width of [320, 390, 768, 1024, 1161, 1280, 1440, 1920]) {
       const p = await b.newPage({
         viewport: { width, height: 850 },
         reducedMotion: "reduce",
@@ -33,6 +33,31 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       });
       const fit = async () => {
         await p.evaluate(() => document.fonts.ready);
+        if (width >= 1161) {
+          assert(
+            await p.evaluate(() => {
+              const box = document
+                .querySelector("#ri-top")
+                .getBoundingClientRect();
+              return [
+                ...document.querySelectorAll(
+                  "#ri-top .ri-group > a, #ri-top .ri-actions, #ri-top .ri-word",
+                ),
+              ].every((el) => {
+                const r = el.getBoundingClientRect();
+                return (
+                  r.width > 0 &&
+                  r.left >= box.left - 1 &&
+                  r.right <= box.right + 1
+                );
+              });
+            }),
+            "Header control outside the page gutter at " +
+              width +
+              " on " +
+              p.url(),
+          );
+        }
         assert.equal(
           await p.evaluate(
             () => document.documentElement.scrollWidth - innerWidth,

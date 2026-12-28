@@ -201,3 +201,52 @@ test("STR-01 · bending mesh approaches simply supported point-load solution", a
   }
   assert.throws(() => bendingMesh(1, 1, 3, 1e6));
 });
+
+test("Every min/max vehicle input combination returns finite values or reports wheel lift", async () => {
+  const { settings, defaults, simulate } = await vehicle;
+  for (const id of [
+    "DYN-01",
+    "DYN-03",
+    "DYN-04",
+    "PWR-01",
+    "PWR-03",
+    "THM-01",
+    "STR-01",
+  ]) {
+    const keys = settings[id];
+    for (let mask = 0; mask < 2 ** keys.length; mask++) {
+      const inputs = defaults(id);
+      keys.forEach(([key, , , low, high], j) => {
+        inputs[key] = mask & (1 << j) ? high : low;
+      });
+      let run;
+      try {
+        run = simulate(id, inputs);
+      } catch (error) {
+        if (
+          id !== "DYN-04" ||
+          !(error instanceof RangeError) ||
+          !error.message.startsWith("Wheel lift.")
+        )
+          throw error;
+        continue;
+      }
+      assert(Object.values(run.stats).every(Number.isFinite));
+      for (const row of run.rows) {
+        assert(row.every(Number.isFinite));
+        if (id === "PWR-01") assert(row[1] >= -1e-9 && row[1] <= 100 + 1e-9);
+        if (id === "DYN-04")
+          assert(
+            Math.abs(
+              row.slice(1).reduce((a, b) => a + b) -
+                inputs.m * 9.80665 -
+                inputs.down,
+            ) < 1e-7,
+          );
+      }
+      if (id === "PWR-01") assert(Math.abs(run.residual) < 1e-8);
+      if (id === "THM-01") assert(Math.abs(run.residual) < 1e-4);
+      if (id === "STR-01") assert(run.meshes.at(-1).relativeError < 1e-5);
+    }
+  }
+});

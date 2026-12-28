@@ -44,18 +44,23 @@
     menu.scrollTop = 0;
   }
   function clearFilter() {
-    if (!menuFilter.value) return;
+    // Escape can clear a native search input without firing another
+    // input event once the menu is hidden. Restore the links explicitly.
     menuFilter.value = "";
-    narrow();
+    empty.hidden = true;
+    for (const item of menu.querySelectorAll(".ri-group[hidden], .ri-compact [hidden]")) {
+      item.hidden = false;
+    }
   }
   menuFilter.addEventListener("input", narrow);
-  compact.addEventListener("change", clearFilter);
+  compact.addEventListener("change", close);
   button.addEventListener("click", () => { clearFilter(); menu.scrollTop = 0; });
   const groups = [...menu.querySelectorAll("details")];
   function collapse(except) {
     for (const d of groups) if (d !== except) d.open = false;
   }
   function close() {
+    clearFilter();
     collapse();
     menu.classList.remove("is-open");
     button.setAttribute("aria-expanded", "false");

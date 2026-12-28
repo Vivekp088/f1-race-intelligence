@@ -89,6 +89,15 @@ module.exports = async function check(browser) {
   await page.fill("#ri-filter", "labs");
   assert.equal(await page.locator(".ri-labs a:visible").count(), 20);
   await page.keyboard.press("Escape");
+  await page.click("#nav-toggle");
+  assert.equal(await page.locator(".ri-group > a:visible").count(), 7);
+  await page.fill("#ri-filter", "tire");
+  await page.setViewportSize({ width: 1280, height: 810 });
+  await page.waitForFunction(
+    () => document.querySelectorAll(".ri-group[hidden]").length === 0,
+  );
+  assert.equal(await page.locator(".ri-group > a:visible").count(), 7);
+  await page.setViewportSize({ width: 390, height: 810 });
   await page.selectOption("#labKind", "Vehicle dynamics");
   assert.equal(await page.locator(".experiment").count(), 4);
   await page.click("#clearV");

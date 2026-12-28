@@ -715,3 +715,10 @@ body:has(#tabs) #tabs.studio-tools button {font:750 clamp(13px,.84vw,18px)/1.22 
  #ri-top .ri-compact.ri-labs {grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px}
  #ri-top .ri-compact.ri-labs a{overflow-wrap:anywhere}
 }
+/* At the first desktop widths keep room for the search and theme controls.
+   The disclosure buttons retain their 44px touch targets. */
+@media(min-width:1161px) and (max-width:1260px){
+ #ri-top #site-nav{gap:3px}
+ #ri-top .ri-group > a{padding-inline:6px}
+ #ri-top .ri-actions{gap:8px}
+}

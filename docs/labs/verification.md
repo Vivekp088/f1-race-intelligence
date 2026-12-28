@@ -52,9 +52,15 @@ Open an image to inspect the full page. Both views use the initial controls and 
 
 The [project guide](phase-2.md) includes experiments, mesh values, image credits and limitations. The draft PR identifies the reviewed commit and CI runs. These results cover the local staging build.
 
-- The Python suite reported 158 passed and 71 subtests. Ruff passed. The JavaScript suite reported 126 tests including 12 checks for vehicle and aerodynamic models.
+- The Python suite reported 158 passed and 71 subtests. Ruff passed. The JavaScript suite reported 127 tests including 13 checks for vehicle and aerodynamic models.
 - Chromium exercised the dropdown, compact search, changed-snapshot rejection, wake and force comparisons without WebGL, eight workbenches, their playback and JSON outputs. It checked 320, 390, 430, 768, 1024, 1280, 1440 and 1920 px in both themes. The six prior tools were checked from 320 through 2560 px. The compact and desktop menus exposed the same 20 destinations. A local hit-target check selected every entry at 320, 390, 1161 and 1440 px.
 - Automated axe checks found no violations in the scanned states of the directory, tunnel fallback and 14 lab workbenches in both themes. Keyboard navigation, privacy controls and the learning regression suite passed. Device and assistive-technology review remains open.
 - Local software WebGL exercised the four era illustrations, the 2026 wing comparison, wake survey, V6 stroke step, instrument selection and AMR23 parts at 390 px. Desktop screenshots cover the two licensed exteriors. The experience still needs hardware-specific interaction review.
 - Static checks covered 53 HTML pages and 9,461 local references with no missing files, duplicate IDs or unresolved static fragments. The Labs directory scripts, modules and CSS together compress to under 50 KiB using gzip. The 3D viewer, archived data and artwork load separately.
 - The standard-library notebook executed with an exported beam record. The analytical cooling target and four-mesh errors are reproducible. No CFD, production vehicle measurements or full chassis simulation are represented.
+
+### Header and input boundary retest
+
+- After a mobile search, Escape could clear the search field and leave groups hidden at desktop width. Closing the menu and crossing the breakpoint now reset every hidden group. The first desktop widths allow more space for the theme switch. The browser regression covers both resizing with a filter and reopening after Escape.
+- In Chromium, the header on all 52 navigable routes was checked after filtering, closing the menu, then resizing through 320, 390, 768, 1024, 1160, 1161, 1440, 1920 and 2560 px. In both themes the document stayed within the viewport and the navigation controls stayed within the header bounds in 936 of 936 cases. The 404 page has no shared menu. The layout sweep used the WebGL fallback. The separate assembly test exercised WebGL.
+- The seven new simulations were run at all combinations of slider endpoints. Of 832 combinations, 768 returned finite outputs and 64 triggered the expected four-wheel-contact limit. The thermal, charge, mesh and normal force checks are in `tests/vehicle_models.cjs`. Endpoint checks do not validate physical inputs against a race car.
