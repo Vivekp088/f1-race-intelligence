@@ -110,6 +110,15 @@ async function check(browser) {
       before = await seek.inputValue();
     await seek.press("ArrowRight");
     assert.equal(Number(await seek.inputValue()), Number(before) + 1);
+    const selected = await page.locator("#sample").textContent();
+    await page.setViewportSize({ width: 768, height: 940 });
+    await page.evaluate(() =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+    );
+    assert.equal(Number(await seek.inputValue()), Number(before) + 1);
+    assert.equal(await page.locator("#sample").textContent(), selected);
     for (const button of ["save", "config"]) {
       const [download] = await Promise.all([
         page.waitForEvent("download"),
@@ -120,6 +129,8 @@ async function check(browser) {
         assert(result.startsWith("module_id,") && result.includes(id));
       else {
         const r = JSON.parse(result);
+        if (process.env.LAB_RUNS)
+          fs.writeFileSync(path.join(process.env.LAB_RUNS, id + ".json"), result);
         assert.equal(r.result.config_hash.length, 64);
         assert.equal(r.config.module_id, id);
       }

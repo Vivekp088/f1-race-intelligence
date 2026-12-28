@@ -11,3 +11,39 @@ The starting inventory was main at 7e0638a. The staging branch subsequently inco
 |Browser|Six modules, two themes, eight widths from 320 to 2560, keyboard cursor, both downloads, invalid parameter and insufficient coverage paths. Local Chromium with reduced motion and automated axe checks. Physical iPhone, Android and screen-reader checks remain open.|
 |Security|No dependency changes. Tracked-file and public-build tests apply. pip-audit against 60 Intel lock entries returned one known issue, [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). No fixed version listed. Retain the ImageMath import guard and recheck before release. The static labs use no Pillow or server-side image processing.|
 |Performance|Additional lab JS, ES modules and CSS total approximately 21 KiB gzip. The drawing library loads for trace experiments only. No field timing or hardware performance claim.|
+
+## Review snapshot
+
+The first private review build used the site code at [465abd8](https://github.com/Vivekp088/f1-race-intelligence/commit/465abd8b2e02608b9fa6ab55a77e1c9d8962cb17). [Draft PR 63](https://github.com/Vivekp088/f1-race-intelligence/pull/63) carries the evidence. This is a point-in-time preview. Later branch changes require a new snapshot. The preview uses previously built standings and logo assets. The public build refreshes those separately.
+
+|Check|Result for this revision|
+|---|---|
+|Local Python and Ruff|PASS · 158 tests and lint, one dependency warning|
+|Local Node|PASS · 114 tests|
+|Local internal links|PASS · 7,169 references on 53 pages|
+|Responsive Chromium|PASS · 96 combinations of experiment, theme and width, 12 automated accessibility scans|
+|Browser spot check on the preview build|PASS · Suzuka splits, scenario change and CSV download. Without drag the 300 to 100 km/h example at 28 m/s² takes 110 m instead of 99 m, rounded to whole meters. Both outputs are simulations.|
+|GitHub Actions|See [current checks](https://github.com/Vivekp088/f1-race-intelligence/pull/63/checks) for platform-specific results. The Pages deployment job is intentionally skipped on pull requests.|
+|Hardware and screen readers|NOT RUN · physical devices and VoiceOver still need review|
+|Public release and production parity|NOT RUN · owner approval required|
+
+### WebKit follow-up
+
+The first run on 465abd8 [failed during WebKit resizing](https://github.com/Vivekp088/f1-race-intelligence/actions/runs/52362609033). Changing the SVG height during ResizeObserver delivery raised an undelivered notification. The follow-up defers redraw until the next animation frame and verifies that the keyboard cursor and readout survive the width change. Page exceptions still fail the test.
+
+- Local repeat on bench.js SHA-256 `ade11de6864463781e050744b2971025230dad5330a1c3f0d6dbb6d161dd6a75` passed the Chromium matrix. The browser exports for all six experiments were read by the final notebook cell. The two independent export checks verified sector sums and the ideal stopping distance.
+- To reproduce, create an empty output directory and pass its absolute path as LAB_RUNS when running tests/labs_browser.cjs. Copy each generated JSON in turn to run.json beside a local copy of the notebook and execute the cells from the beginning.
+- Check the latest PR run for Firefox, WebKit and platform results before considering release.
+
+## Browser captures
+
+Open an image to inspect the full page. Both views use the initial controls and reduced motion.
+
+|Experiment|1440 px, dark|390 px, light|
+|---|---|---|
+|TEL-01|[1440](review/TEL-01-1440.png)|[390](review/TEL-01-390.png)|
+|TEL-02|[1440](review/TEL-02-1440.png)|[390](review/TEL-02-390.png)|
+|TEL-03|[1440](review/TEL-03-1440.png)|[390](review/TEL-03-390.png)|
+|TEL-04|[1440](review/TEL-04-1440.png)|[390](review/TEL-04-390.png)|
+|TEL-05|[1440](review/TEL-05-1440.png)|[390](review/TEL-05-390.png)|
+|DYN-02|[1440](review/DYN-02-1440.png)|[390](review/DYN-02-390.png)|

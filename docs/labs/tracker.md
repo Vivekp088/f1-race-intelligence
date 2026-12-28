@@ -1,17 +1,17 @@
 # Module register
 
-Revision 2.0.0 · 34 requirements in eight domains. Read with the [source register](sources.md) and [phase gates](README.md). “Tested” refers to local checks. See the linked PR for CI status. Public deployment requires owner review. No work in this register is live on main.
+Revision 2.0.0 · 34 requirements in eight domains. Read with the [source register](sources.md) and [phase gates](README.md). “Tested” refers to local checks. See the linked PR for CI status and [verification record](verification.md) for screenshots. Public deployment requires owner review. No work in this register is live on main.
 
 ## Phase 1
 
 |ID · module|Requires|Model|Source or input|Limit|Status · checks|Review · public deployment|Remaining|
 |---|---|---|---|---|---|---|---|
-|TEL-01 · Delta-time and mini-sector analyzer|Foundation|Distance quadrature and Δt(u)|Replay · Suzuka and Yas|Reference sector paths, clock gaps|Tested · Zero, additivity, timing holes passed|staging/engineering-labs · held|Device review, approval, hosted parity|
-|TEL-02 · Braking zone and corner performance|Foundation|Brake hysteresis, average Δv/Δt|Replay · Suzuka and Yas|No pressure, GPS or lateral g|Tested · Fixture bounds and channel loss passed|staging/engineering-labs · held|Device review, approval, hosted parity|
-|TEL-03 · Lift-and-coast detector|Foundation|Timed threshold to next brake|Replay · Suzuka and Yas|Ambiguous intent, coarse samples|Tested · Labeled coast, masks and cutoff sweep passed|staging/engineering-labs · held|Device review, approval, hosted parity|
-|TEL-04 · Tire degradation laboratory|Foundation|Median pair slope with leave-one-out range|Bahrain · TracingInsights and OpenF1|Pace includes traffic and fuel|Tested · Known slope and SciPy cross-check passed|staging/engineering-labs · held|Device review, approval, hosted parity|
-|TEL-05 · Fuel-effect sensitivity estimator|TEL-04|Assumed burn × mass penalty plus pace trend|Bahrain · same stint|Age and fuel confounded|Tested · Injected trend and nonidentifiability passed|staging/engineering-labs · held|Device review, approval, hosted parity|
-|DYN-02 · Braking physics simulator|Foundation|Midpoint drag quadrature plus closed form|Original SI scenario|Constant grip on a level road|Tested · Domain, units and logarithmic solution passed|staging/engineering-labs · held|Device review, approval, hosted parity|
+|TEL-01 · Delta-time and mini-sector analyzer|Foundation|Distance quadrature and Δt(u)|Replay · Suzuka and Yas|Reference sector paths, clock gaps|Tested · Zero, additivity, timing holes passed|[#63](https://github.com/Vivekp088/f1-race-intelligence/pull/63) · staged privately, public release held|Device review, approval, hosted parity|
+|TEL-02 · Braking zone and corner performance|Foundation|Brake hysteresis, average Δv/Δt|Replay · Suzuka and Yas|No pressure, GPS or lateral g|Tested · Fixture bounds and channel loss passed|[#63](https://github.com/Vivekp088/f1-race-intelligence/pull/63) · staged privately, public release held|Device review, approval, hosted parity|
+|TEL-03 · Lift-and-coast detector|Foundation|Timed threshold to next brake|Replay · Suzuka and Yas|Ambiguous intent, coarse samples|Tested · Labeled coast, masks and cutoff sweep passed|[#63](https://github.com/Vivekp088/f1-race-intelligence/pull/63) · staged privately, public release held|Device review, approval, hosted parity|
+|TEL-04 · Tire degradation laboratory|Foundation|Median pair slope with leave-one-out range|Bahrain · TracingInsights and OpenF1|Pace includes traffic and fuel|Tested · Known slope and SciPy cross-check passed|[#63](https://github.com/Vivekp088/f1-race-intelligence/pull/63) · staged privately, public release held|Device review, approval, hosted parity|
+|TEL-05 · Fuel-effect sensitivity estimator|TEL-04|Assumed burn × mass penalty plus pace trend|Bahrain · same stint|Age and fuel confounded|Tested · Injected trend and nonidentifiability passed|[#63](https://github.com/Vivekp088/f1-race-intelligence/pull/63) · staged privately, public release held|Device review, approval, hosted parity|
+|DYN-02 · Braking physics simulator|Foundation|Midpoint drag quadrature plus closed form|Original SI scenario|Constant grip on a level road|Tested · Domain, units and logarithmic solution passed|[#63](https://github.com/Vivekp088/f1-race-intelligence/pull/63) · staged privately, public release held|Device review, approval, hosted parity|
 
 ## Phase 2
 

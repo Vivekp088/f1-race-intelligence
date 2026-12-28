@@ -1100,13 +1100,18 @@ $("reset").onclick = () => location.reload();
 $("units").addEventListener("change", () => {
   if (view) update();
 });
-let lastWidth;
+// Rebuilding the SVG can change its own container height. Never write
+// layout during ResizeObserver delivery, especially on WebKit.
+let lastWidth, resizeFrame;
 new ResizeObserver(([entry]) => {
-  const width = entry.contentRect.width;
-  if (width && width !== lastWidth && view && !$("results").hidden) {
-    lastWidth = width;
-    paint(view, $("seek").valueAsNumber);
-  }
+  const width = Math.round(entry.contentRect.width);
+  if (!width || width === lastWidth) return;
+  lastWidth = width;
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    if (view && !$("results").hidden && $("plot").clientWidth)
+      paint(view, $("seek").valueAsNumber);
+  });
 }).observe($("plot"));
 try {
   if (!physics) sessions = await request("sessions.json" + revision, "json");
