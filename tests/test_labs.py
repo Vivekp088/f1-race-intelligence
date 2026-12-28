@@ -30,3 +30,24 @@ def test_lab_inputs():
         assert fields <= set(source)
         assert all(len(d) == 64 for d in source["input_sha256"].values())
     assert len(data["yas"]["cars"]) == 5
+
+    from hashlib import sha256
+
+    for key in ("engines", "weekends", "conditions"):
+        entry = data["investigations"][key]
+        assert fields <= set(entry)
+        digest = sha256((OUTPUT / "labs" / (key + ".json")).read_bytes()).hexdigest()
+        assert data[key] == entry["input_sha256"][key + ".json"] == digest
+
+
+def test_phase_four_projects(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    for key in ("weekends", "conditions"):
+        (tmp_path / f"{key}.json").write_bytes((ROOT / f"data/lab-{key}.json").read_bytes())
+    for key in ("instruments", "science", "podium"):
+        notebook = json.loads((ROOT / f"site/labs/{key}.ipynb").read_bytes())
+        assert notebook["nbformat"] == 4
+        scope = {}
+        for cell in notebook["cells"]:
+            if cell["cell_type"] == "code":
+                exec(compile("".join(cell["source"]), cell["id"], "exec"), scope)

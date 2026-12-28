@@ -111,6 +111,34 @@ def install(out, publish):
     catalog["notes"] = [r for r in ERA_RULES if r[1] == "Engines"]
     (labs / "engines.json").write_text(json.dumps(catalog, separators=(",", ":")), encoding="utf-8")
     sources["engines"] = digest(labs / "engines.json")
+    for key in ("weekends", "conditions"):
+        target = labs / (key + ".json")
+        target.write_bytes((DATA / ("lab-" + key + ".json")).read_bytes())
+        sources[key] = digest(target)
+    # Keep provenance with the published hashes so the notebooks and client share the same snapshot.
+    notes = {
+        "engines": ("1950–2026 · winning-car archive", "liters, layout", "77 seasons",
+                    "Join by entrant, chassis and engine manufacturer. Retain ambiguous alternatives.",
+                    "Blank when unresolved.", "Does not identify a specific race engine."),
+        "weekends": ("2023–26 · race, sprint and qualifying", "positions, points, ms", "93 Grands Prix",
+                     "Keep post-penalty order. Join the Studio session key by season, round and date.",
+                     "Null grids and qualifying segments stay missing.", "Field membership is retrospective."),
+        "conditions": ("Melbourne and Sakhir · 2025", "ms, °C, m/s, degrees", "8 drivers per race",
+                       "Align session offsets to UTC lap starts. Filter outside the timed interval.",
+                       "Missing or rejected station observations leave gaps.", "No corner-level inference."),
+    }
+    sources["investigations"] = {}
+    for key, (identity, units, coverage, transforms, missing, limits) in notes.items():
+        track = key == "conditions"
+        info = source(key, SOURCE.split("/Bahrain")[0] if track else catalog["url"],
+                      {key + ".json": sources[key]}, identity, units, "Per lap" if track else "Per entry",
+                      coverage, transforms, missing, limits)
+        info.update(time_basis="UTC" if track else "Season and event dates",
+                    license_or_terms_url=[TRACE if track else "https://creativecommons.org/licenses/by/4.0/"],
+                    source_version_or_commit=REVISION if track else "F1DB v2026.23.0",
+                    redistribution_status="Attributed extract. Preserve source credit, changes and license.")
+        sources["investigations"][key] = info
+
     scores = labs / "scores.json"
     if json.loads(scores.read_bytes())["source"] != digest(assets / "suzuka-10006-24.json"):
         raise ValueError("Rebuild historical signal study for the updated source.")

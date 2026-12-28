@@ -107,6 +107,13 @@ LAB_GROUPS = {
         ("Pit strategy", "labs/?lab=SIM-03"),
         ("Qualifying traffic", "labs/?lab=TEL-06"),
     ],
+    "Data science": [
+        ("Points calculator", "labs/?lab=DS-01"),
+        ("Podium predictions", "labs/?lab=DS-02"),
+        ("Teammate pace", "labs/?lab=DS-03"),
+        ("Weather and tires", "labs/?lab=DS-04"),
+        ("Data playground", "labs/?lab=DS-05"),
+    ],
     "Lap simulation": [
         ("Racing lines", "labs/?lab=SIM-01"),
         ("Lap time", "labs/?lab=SIM-02"),

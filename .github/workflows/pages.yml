@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'data/lab-*.json'
+      - 'scripts/lab_catalog.py'
+      - 'scripts/labs.py'
+      - 'tests/test_labs.py'
       - 'data/calendar_2027.json'
       - 'data/visitor_guide.json'
       - 'data/f1-2027-weekends.ics'
@@ -27,6 +31,10 @@ on:
   pull_request:
     paths:
       - 'site/**'
+      - 'data/lab-*.json'
+      - 'scripts/lab_catalog.py'
+      - 'scripts/labs.py'
+      - 'tests/test_labs.py'
       - 'data/calendar_2027.json'
       - 'data/visitor_guide.json'
       - 'data/f1-2027-weekends.ics'
@@ -134,12 +142,16 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8927/learn/car/ -o /dev/null
           node tests/atlas_browser.cjs
+      # Package mirror delays should not consume the browser test time budget.
+      - name: Install Firefox and WebKit dependencies
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 18
+        run: '"$RUNNER_TEMP/privacy-check/node_modules/.bin/playwright" install --with-deps firefox webkit'
       - name: Check learning and replay in Firefox and WebKit
         if: github.event_name == 'pull_request'
         timeout-minutes: 8
         run: |
           export NODE_PATH="$RUNNER_TEMP/privacy-check/node_modules"
-          "$NODE_PATH/.bin/playwright" install --with-deps firefox webkit
           LEARN_BROWSER=firefox node tests/learn_browser.cjs
           LEARN_BROWSER=webkit node tests/learn_browser.cjs
       - name: Check JavaScript syntax

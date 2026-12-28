@@ -35,3 +35,15 @@ In Labs, select the Bahrain strategy experiment. Choose soft to medium and set t
 ## Compare two detectors
 
 In the sensor experiment start with no injected faults. Any alarm is a false alert against these labels. Switch to mixed faults and inspect the trace. Switch detectors and look for a missed event. Save the result and use the sensor notebook to choose a threshold. This exercise uses copies of a saved lap. The faults are artificial.
+
+## Phase 4 · pick a first project
+
+Use the Labs menu or search from About. Each investigation has a suggested change, a reset control, a table and an explanation of its inputs. On a phone, use the small results strip to return to the chart.
+
+- **Try the championship tie.** Start at Points calculator. Choose the 165-point example, count wins, then remove sprint points. Use Data playground to verify the win counts.
+- **Make a prediction.** In Podium predictions, pick a driver and guess whether they reached the top three. Reveal the outcome. Check Accuracy for groups of similar estimates. Use Why this pick to see what moved the estimate.
+- **Watch the rain arrive.** Run Weather and tires in Melbourne. Step to the next compound change. Try Teammate pace and limit the comparison to ten laps. Explain why the interval is hidden for very small samples.
+- **Count firing pulses.** Compare 2004 and 2025 in Engine eras. Try a steady six-cylinder tone in Engine sound. Choose two strong harmonics and check why RPM disappears.
+- **Find a missing signal.** Use Packet detective to compare 80 and 180 ms deadlines. Holding a value can make a gap less distracting, even though its status remains unknown.
+
+Open [the project notes](../docs/labs/phase-4.md) for the data dictionary, equations, limits, references and standard-library Python projects. The owner-only preview awaits release approval.

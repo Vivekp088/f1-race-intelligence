@@ -1157,9 +1157,10 @@
       button("animate", "▶ Season") +
       "<input class=wide id=slide type=range min=1 aria-label=Round><label><span><input id=sprint type=checkbox> Remove Sprint points</span></label></div><div class=controls>" +
       select("swap", "Scenario for this round", []) +
-      "</div><p id=verdict></p><div id=bars></div><p class=muted>Winner swaps exchange awarded Grand Prix points with the selected finisher at this round. Ties keep the published order. This scenario leaves all other results unchanged.</p></div>";
+      "</div><p id=verdict></p><div id=bars></div><p class=muted>Winner swaps exchange awarded Grand Prix points with the selected finisher at this round. Ties keep the published order. This scenario leaves all other results unchanged.</p><p><a id=labPoints href='labs/?lab=DS-01'>Change the full points system in Labs →</a></p></div>";
     let timer;
     function score() {
+      $("labPoints").href = "labs/?lab=DS-01&season=" + $("year").value + "&round=" + $("slide").value;
       const n = +$("slide").value,
         rounds = data[$("year").value],
         r = rounds[n - 1],
@@ -1254,7 +1255,7 @@
       select("pilot", "Driver", choices(), first) +
       select("compare", "Rival", choices(), lineup.find(v => v !== first)) +
       select("scope", "Period", [["race", "Race · " + race.city], ["season", race.year + " season · through R" + race.round]]) +
-      '</div><div id="profiles"></div></section>';
+      '</div><p><a href="labs/?lab=DS-03&session=' + race.id + '">Compare matched teammate laps in Labs · Melbourne and Sakhir 2025 →</a></p><div id="profiles"></div></section>';
     const profiles = $("profiles");
     function profile(code, season) {
       const car = model.cars.find(c => c.code === code);

@@ -4,6 +4,9 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- The Data science group adds a points calculator, a podium model with a time split, matched teammate laps, weather playback and a data playground. Championship and Driver DNA now link to the experiments. Added mobile result summaries and downloadable projects.
+- Separate dependency installation from the Firefox and WebKit test budget. Include changes to the lab data and importer in Pages checks.
+
 - Phase 4 on private staging adds Engine eras, Engine sound and Packet Detective. Explore powertrains, analyze short local test tones and investigate a delayed sensor stream.
 
 - Private staging adds an About guide, racing lines, lap times, 24 circuit profiles, energy allocation and upgrade comparisons. The simulation notebook checks exported results.

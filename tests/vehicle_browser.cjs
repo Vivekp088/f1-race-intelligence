@@ -70,7 +70,7 @@ module.exports = async function check(browser) {
   const targets = await page
     .locator(".ri-flyout section a")
     .evaluateAll((a) => a.map((x) => x.href));
-  assert.equal(new Set(targets).size, 33);
+  assert.equal(new Set(targets).size, 38);
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 810 });
   await page.click("#nav-toggle");
@@ -87,7 +87,7 @@ module.exports = async function check(browser) {
   await page.fill("#ri-filter", "zxy-not-a-page");
   assert(await page.isVisible("#ri-empty"));
   await page.fill("#ri-filter", "labs");
-  assert.equal(await page.locator(".ri-labs a:visible").count(), 33);
+  assert.equal(await page.locator(".ri-labs a:visible").count(), 38);
   await page.keyboard.press("Escape");
   await page.click("#nav-toggle");
   assert.equal(await page.locator(".ri-group > a:visible").count(), 7);
@@ -101,7 +101,7 @@ module.exports = async function check(browser) {
   await page.selectOption("#labKind", "Vehicle dynamics");
   assert.equal(await page.locator(".experiment").count(), 4);
   await page.click("#clearV");
-  assert.equal(await page.locator(".experiment").count(), 31);
+  assert.equal(await page.locator(".experiment").count(), 36);
   await page.fill("#lookFor", "wind tunnel");
   assert.equal(await page.locator(".experiment").count(), 1);
   await page.fill("#quick", "40");
@@ -265,6 +265,94 @@ module.exports = async function check(browser) {
     await page.waitForSelector("#xJson:enabled");
     assert.equal(await page.innerText("#statsV"), start);
   }
+  for (const id of ["DS-01", "DS-02", "DS-03", "DS-04", "DS-05"]) {
+    await page.goto(base + "labs/?lab=" + id);
+    await page.waitForSelector("#xJson:enabled");
+    await fit();
+    const initial = await page.innerText("#statsV");
+    await page.click("#presetX");
+    if (id === "DS-01") {
+      assert.match(await page.innerText("#answerX"), /countback/);
+      await page.getByRole("button", { name: "Title fight" }).click();
+      await page.selectOption("#year", "2023");
+      assert.equal(await page.inputValue("#round"), "22");
+      await page.fill("#round", "1");
+      await page.selectOption("#sprints", "0");
+    } else if (id === "DS-02") {
+      await page.click("#yesResult");
+      assert.match(await page.innerText("#readX"), /Top three/);
+      await page.click("#hideResult");
+      await page.click("#noResult");
+      await page.selectOption("#year", "2025");
+      await page.selectOption("#driver", "VER");
+      await page.getByRole("button", { name: "Accuracy" }).click();
+      assert.match(await page.innerText("#extraX"), /0\.0784/);
+    } else if (id === "DS-03") {
+      assert.match(await page.innerText("#answerX"), /Small sample/);
+      await page.fill("#window", "2");
+      assert.ok(await page.isDisabled("#laterPair"));
+      await page.fill("#window", "57");
+      await page.click("#swapPair");
+      assert.match(await page.innerText("#statsV"), /\+0\.117/);
+      await page.click("#laterPair");
+      await page.selectOption("#event", "1");
+    } else if (id === "DS-04") {
+      await page.click("#rainX");
+      await page.click("#tireX");
+      await page.fill("#lap", "42");
+      await page.click("#lapPlayX");
+      await page.waitForFunction(
+        () => document.querySelector("#lap").valueAsNumber > 42,
+      );
+      await page.click("#lapPlayX");
+      assert.equal(await page.innerText("#lapPlayX"), "Play laps");
+      await page.selectOption("#field", "2");
+      await page.selectOption("#us", "1");
+      await page.fill("#lap", "1");
+      assert.match(await page.innerText("#statsV"), /mph/);
+      await page.selectOption("#event", "1");
+      assert.ok(await page.isDisabled("#rainX"));
+    } else {
+      await page.selectOption("#venue", "Melbourne");
+      await page.fill("#minimum", "4");
+      assert.match(await page.innerText("#answerX"), /No rows/);
+      await page.fill("#minimum", "1");
+      const [f] = await Promise.all([
+        page.waitForEvent("download"),
+        page.click("#xCsv"),
+      ]);
+      assert.match(fs.readFileSync(await f.path(), "utf8"), /McLaren/);
+    }
+    await page.click("#resetX");
+    assert.equal(await page.innerText("#statsV"), initial);
+    await page.setViewportSize({ width: 390, height: 790 });
+    await page.click("#miniButtonX");
+    assert.equal(
+      await page.evaluate(() => document.activeElement.id),
+      "chartX",
+    );
+    const [json] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("#xJson"),
+    ]);
+    const report = JSON.parse(fs.readFileSync(await json.path()));
+    assert.equal(report.id, id);
+    assert.ok(report.rows.length > 2);
+    assert.doesNotMatch(
+      await page.innerText("#startLab"),
+      /NaN|Infinity|undefined/,
+    );
+  }
+  await page.route(/\/labs\/weekends\.json(\?|$)/, (route) =>
+    route.fulfill({ contentType: "application/json", body: "{}" }),
+  );
+  await page.goto(base + "labs/?lab=DS-05");
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "could not verify" })
+    .waitFor();
+  assert.equal(await page.locator("#xJson").count(), 0);
+
   await page.route(/\/labs\/scores\.json(\?|$)/, (route) =>
     route.fulfill({ contentType: "application/json", body: "{}" }),
   );

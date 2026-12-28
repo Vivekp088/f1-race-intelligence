@@ -5,6 +5,46 @@ const outlet = document.getElementById("startLab");
 const garage = "../car/?car=2026&view=tunnel";
 const catalog = [
   [
+    "DS-01",
+    "Data science",
+    "Points calculator",
+    "Could the same results crown a different champion? Rewrite the scoring rules.",
+    "score",
+    "Recorded + simulated",
+  ],
+  [
+    "DS-04",
+    "Data science",
+    "Weather and tires",
+    "Replay a shower in Melbourne. Find the lap when drivers change tires.",
+    "rain",
+    "Recorded + derived",
+  ],
+  [
+    "DS-03",
+    "Data science",
+    "Teammate pace",
+    "Give teammates the same conditions. See which laps make a fair comparison.",
+    "duel",
+    "Recorded + derived",
+  ],
+  [
+    "DS-02",
+    "Data science",
+    "Podium predictions",
+    "Make a pick before revealing the finish. See how a model learns from past races.",
+    "odds",
+    "Estimated + recorded",
+  ],
+  [
+    "DS-05",
+    "Data science",
+    "Data playground",
+    "Ask a question about 93 Grands Prix. Build your own chart and take the data home.",
+    "groups",
+    "Recorded + derived",
+  ],
+  [
     "PWR-04",
     "Powertrain",
     "Engine eras",
@@ -262,7 +302,10 @@ if (item?.[6]) location.replace(item[6]);
 else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
   document.getElementById("lapTools").hidden = false;
   await import("./bench.js" + rev);
-} else if (item && ["PWR-04", "TEL-07", "OBS-03"].includes(id)) {
+} else if (
+  item &&
+  (id.startsWith("DS-") || ["PWR-04", "TEL-07", "OBS-03"].includes(id))
+) {
   const { investigate } = await import("./investigate.js" + rev);
   await investigate(outlet, item, catalog);
 } else if (item) {
@@ -292,7 +335,7 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
  <button id="clearV">Clear filters</button></div>
  <details class="readingKey"><summary>What do the data labels mean?</summary><p>Recorded values come from past sessions. Derived results use math on those records. Estimates rely on assumptions. Simulations let you test a hypothetical car. Illustrations explain how components fit together.</p></details>
  <section id="shelf" aria-label="Available experiments"></section><p id="empty" role="status"></p>
- <p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a> · <a href="vehicle.ipynb" download>Vehicle notebook ↓</a> · <a href="circuit.ipynb" download>Simulation notebook ↓</a> · <a href="signals.ipynb" download>Sensor notebook ↓</a></p>`;
+ <details class="readingKey"><summary>Student notebooks · download a Python project</summary><p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a> · <a href="vehicle.ipynb" download>Vehicle notebook ↓</a> · <a href="circuit.ipynb" download>Simulation notebook ↓</a> · <a href="signals.ipynb" download>Sensor notebook ↓</a> · <a href="instruments.ipynb" download>Engines and signals ↓</a> · <a href="science.ipynb" download>Race data ↓</a> · <a href="podium.ipynb" download>Podium model ↓</a></p></details>`;
   const $ = (k) => document.getElementById(k);
   const change = () => {
     const v = $("quick").valueAsNumber,
@@ -310,6 +353,61 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
     if (k === "whole")
       return '<img src="../assets/evolution/assembly.webp" loading="lazy" alt="" width="1440" height="720">';
 
+    const art = {
+      score:
+        '<path d="M60 20h241M60 42h163M60 64h146M60 86h75" stroke="#66e2ff" stroke-width="12"/><path d="M60 29h205M60 51h189M60 73h113M60 95h94" stroke="#ffbe61" stroke-width="5"/>',
+      rain: '<path d="M0 18H76V62H195V20H310V46H360" stroke="#66e2ff" stroke-width="3" fill="#6ae2ff1a"/><path d="M0 66L37 51L70 65L123 84L137 61L183 75L198 19L220 73L260 52L290 81L319 31L360 39" stroke="#ffbe61" stroke-width="3"/>',
+      duel:
+        '<path d="M10 54H350" stroke="#7793a9"/>' +
+        Array.from(
+          { length: 21 },
+          (_, i) =>
+            '<rect x="' +
+            (20 + i * 15) +
+            '" y="' +
+            (i % 4 === 0 ? 54 : 54 - (10 + ((i * 17) % 35))) +
+            '" width="9" height="' +
+            (10 + ((i * 17) % 35)) +
+            '" fill="' +
+            (i % 4 === 0 ? "#ffbe61" : "#66e2ff") +
+            '"/>',
+        ).join(""),
+      odds:
+        '<path d="M40 96L320 10" stroke="#98acc9" stroke-dasharray="5 5" stroke-width="2"/>' +
+        [28, 52, 76, 32, 105, 125, 202, 170, 248, 292]
+          .map(
+            (x, i) =>
+              '<circle cx="' +
+              (x + 8) +
+              '" cy="' +
+              (98 - x * 0.275 + Math.sin(i) * 15) +
+              '" r="' +
+              (6 + (i % 4)) +
+              '" fill="' +
+              (i % 3 === 0 ? "#ffbe61" : "#66e2ff") +
+              '"/>',
+          )
+          .join(""),
+      groups: Array.from(
+        { length: 48 },
+        (_, i) =>
+          '<rect x="' +
+          (60 + (i % 12) * 20) +
+          '" y="' +
+          (12 + Math.floor(i / 12) * 22) +
+          '" width="16" height="16" rx="3" fill="' +
+          (i % 7 ? "#66e2ff" : "#ffbe61") +
+          '" opacity="' +
+          (0.27 + ((i * 53) % 73) / 100) +
+          '"/>',
+      ).join(""),
+    };
+    if (art[k])
+      return (
+        '<svg viewBox="0 0 360 106" fill="none" aria-hidden="true">' +
+        art[k] +
+        "</svg>"
+      );
     const cases = {
       sound:
         "M8 52H22L30 18L36 85L43 11L50 95L59 19L67 71L75 42L85 49H98L109 27L118 84L128 12L138 96L147 15L156 94L164 19L171 66L182 45H200L214 18L226 94L238 14L251 88L266 21L274 72L283 38L292 51H355",

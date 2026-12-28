@@ -34,7 +34,17 @@ export async function local(path, digest) {
   return JSON.parse(t);
 }
 export function link(dest, text) {
-  return '<a href="' + esc(dest) + '">' + esc(text) + " ↗</a>";
+  const localData = /^\.\/(weekends|conditions)\.json$/.test(dest);
+  return (
+    "<a " +
+    (localData ? "download " : "") +
+    'href="' +
+    esc(dest) +
+    '">' +
+    esc(text) +
+    (localData ? " ↓" : " ↗") +
+    "</a>"
+  );
 }
 export function select(key, title, items, value) {
   return (
@@ -98,6 +108,7 @@ export function controls(markup, fn) {
   }
 }
 export function stats(items) {
+  $("miniX").textContent = items.map(([k, v]) => k + " " + v).join(" · ");
   $("statsV").innerHTML = items
     .map(
       ([k, v]) => "<div><span>" + esc(k) + "</span><b>" + esc(v) + "</b></div>",
@@ -135,6 +146,9 @@ export function table(head, rows) {
   );
 }
 export function publish(report, visible = report.rows) {
+  const credit =
+    report.credit || (report.id.startsWith("DS-") ? report.source : null);
+  const attribution = Array.isArray(credit) ? credit.join(" · ") : credit;
   $("xTable").innerHTML = table(report.columns, visible);
   $("xJson").disabled = $("xCsv").disabled = false;
   $("xJson").onclick = () =>
@@ -147,7 +161,11 @@ export function publish(report, visible = report.rows) {
     download(
       report.id + ".csv",
       [report.columns, ...report.rows]
-        .map((row) => row.map(csv).join(","))
+        .map((row, i) =>
+          (attribution ? [...row, i ? attribution : "Source"] : row)
+            .map(csv)
+            .join(","),
+        )
         .join("\r\n"),
       "text/csv",
     );
@@ -341,11 +359,15 @@ export async function investigate(root, item, catalog) {
     "</h1><p>" +
     esc(intro) +
     "</p></header>" +
-    '<div class="xGrid"><section class="vScene" aria-label="Experiment results"><div id="statsV"></div><div id="diagramX" role="img">Loading experiment…</div><div id="transportX" class="vTransport" hidden><button id="playX" aria-pressed="false">Play</button><input id="seekX" type="range" aria-label="Time cursor" min="0" step="1"><output id="timeX"></output></div><div id="directX" class="vButtons"></div><p id="explainX"></p><div id="readX"></div></section>' +
-    '<section class="vSetup"><h2>Try this</h2><p id="tryX"></p><div class="vButtons"><button id="presetX"></button><button id="resetX">Reset</button></div><div id="controlsX"></div><div id="answerX" role="status"></div></section></div>' +
+    '<div class="xGrid"><section class="vScene" id="chartX" tabindex="-1" aria-label="Experiment results"><div id="statsV"></div><div id="diagramX" role="img">Loading experiment…</div><div id="transportX" class="vTransport" hidden><button id="playX" aria-pressed="false">Play</button><input id="seekX" type="range" aria-label="Time cursor" min="0" step="1"><output id="timeX"></output></div><div id="directX" class="vButtons"></div><p id="explainX"></p><div id="readX"></div></section>' +
+    '<section class="vSetup"><button id="miniButtonX"><span id="miniX"></span><b>Chart ↑</b></button><h2>Try this</h2><p id="tryX"></p><div class="vButtons"><button id="presetX"></button><button id="resetX">Reset</button></div><div id="controlsX"></div><div id="answerX" role="status"></div></section></div>' +
     '<div id="extraX"></div><div class="exportX"><div class="vButtons"><button id="xJson" disabled>Save run · JSON</button><button id="xCsv" disabled>Results · CSV</button></div><a id="bookX" download>Student notebook ↓</a></div>' +
     '<details class="vehicleDocs"><summary>How it works and where the data comes from</summary><p id="howX"></p><p id="refsX"></p></details>' +
     '<details class="vehicleDocs"><summary>Results table</summary><div id="xTable" class="xScroll" role="region" aria-label="Results table" tabindex="0"></div></details><div class="returnLab" id="nextX"></div>';
+  $("miniButtonX").onclick = () => {
+    $("chartX").focus({ preventScroll: true });
+    $("chartX").scrollIntoView({ block: "start" });
+  };
   $("chooseX").onchange = (e) => location.assign("?lab=" + e.target.value);
   try {
     const module = await import(

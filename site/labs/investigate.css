@@ -258,3 +258,55 @@
   flex-wrap: wrap;
   align-items: center;
 }
+#bench .xLab #miniButtonX {
+  display: none;
+}
+#bench .xLab #chartX {
+  scroll-margin-top: 12px;
+}
+#bench .xLab #directX button[aria-pressed="true"] {
+  color: #0c1623;
+  background: #96eafb;
+  border-color: #96eafb;
+}
+#bench .xLab .pairX {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#bench .xLab #statsV b {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 950px) {
+  #bench .xLab #miniButtonX {
+    position: sticky;
+    inset-block-start: 6px;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    padding: 10px;
+    white-space: normal;
+    min-width: 0;
+    line-height: 1.4;
+    font-size: 13px;
+    background: #102034;
+    color: #ebf5fd;
+    grid-column: 1/-1;
+  }
+  #bench .xLab #miniButtonX b {
+    color: #96eafb;
+    white-space: nowrap;
+  }
+  #bench .xLab .vSetup :is(input, select, #presetX, #resetX) {
+    scroll-margin-top: 105px;
+  }
+  #bench .xLab #statsV b {
+    font-size: clamp(13px, 3.7vw, 22px);
+  }
+}
+@media (max-width: 640px) {
+  #bench .xLab .pairX {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -59,3 +59,4 @@ require("./vehicle_models.cjs");
 require("./lap_models.cjs");
 require("./decision_models.cjs");
 require("./signal_models.cjs");
+require("./science_models.cjs");

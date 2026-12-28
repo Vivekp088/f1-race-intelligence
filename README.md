@@ -31,7 +31,7 @@ The [Garage](https://vivekp088.github.io/f1-race-intelligence/car/) pairs eleven
 
 ## Try Engineering Labs on staging
 
-Choose **Labs** in the review build. Double the air speed, take your setup into the virtual wind tunnel or open a saved lap. The [experiment guide](docs/labs/phase-2.md) explains how to compare two runs. The [module register](docs/labs/tracker.md) tracks all 34 requirements. Use About for four guided tours. The [simulation guide](docs/labs/phase-3.md) explains racing lines, pit windows, engineering trade-offs and the sensor experiments. Try a [Python investigation](site/labs/signals.ipynb) with an exported run. Public release awaits owner approval.
+Choose **Labs** in the review build. Double the air speed, take your setup into the virtual wind tunnel or open a saved lap. The [experiment guide](docs/labs/phase-2.md) explains how to compare two runs. The [module register](docs/labs/tracker.md) tracks all 34 requirements. Use About for four guided tours. The [simulation guide](docs/labs/phase-3.md) explains racing lines, pit windows, engineering trade-offs and the sensor experiments. Try a [Python investigation](site/labs/signals.ipynb) with an exported run. The [Phase 4 student guide](docs/labs/phase-4.md) covers the remaining eight experiments. Rewrite the championship rules, test a podium model against later races or investigate a signal dropout. Three new notebooks include reference answers. Public release awaits owner approval.
 
 ## Follow a weekend
 
