@@ -81,6 +81,34 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         "Learn",
         "Resources",
       ]);
+      await p.click('.actions a[href="about/"]');
+      await p.waitForURL("**/about/");
+      await fit();
+      for (const btn of await p.locator(".itinerary button").all()) {
+        await btn.click();
+        assert.equal(await p.locator(".itinerary li a:visible").count(), 3);
+        await fit();
+      }
+      const guideLinks = await p
+        .locator(".guideList a")
+        .evaluateAll((a) => a.map((x) => x.href));
+      const menuLinks = await p
+        .locator(".ri-compact a")
+        .evaluateAll((a) => a.map((x) => x.href));
+      for (const url of menuLinks)
+        assert(url === p.url() || guideLinks.includes(url), url);
+      await p.fill(".siteGuide input", "wake");
+      assert(
+        await p
+          .locator(".guideList a:visible")
+          .filter({ hasText: "Wake survey" })
+          .count(),
+      );
+      await p.fill(".siteGuide input", "nothing_like_this");
+      assert.equal(await p.locator(".guideList a:visible").count(), 0);
+      await p.click(".siteGuide button[type=reset]");
+      assert.equal(await p.locator(".guideList details:visible").count(), 7);
+      await p.goto(base);
       await menu();
       await fit();
       assert(
@@ -107,7 +135,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       ]) {
         await p.goto(base + dest);
         await fit();
-        assert.equal(await p.locator("#ri-top").count(), 1);
+        assert.equal(await p.locator("#ri-top").count(), 1, dest);
         if (dest.startsWith("resources"))
           assert(await p.locator("#tab-mac").isVisible());
         if (dest === "walkthrough.html")

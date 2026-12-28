@@ -7,12 +7,14 @@ import re
 from hashlib import sha256
 
 if __package__:
+    from .site_guide import guide
     from .garage import garage_pages, photograph, photo_inventory
     from .research import research_pages, tire_bench, data_notes, field_links
     from .car_history import gallery, credits as photo_credits
     from .anatomy import anatomy, field_notes
     from .trackside import lap_demo, tyre_guide
 else:
+    from site_guide import guide
     from garage import garage_pages, photograph, photo_inventory
     from research import research_pages, tire_bench, data_notes, field_links
     from car_history import gallery, credits as photo_credits
@@ -62,7 +64,7 @@ def build(out, data):
         footer = " ".join(
             anchor(*pair)
             for pair in [
-                ("About", "resources.html#about"),
+                ("About", "about/"),
                 ("Resources", "resources.html"),
                 ("Privacy", "resources.html#privacy"),
                 ("Sources and credits", "credits.html"),
@@ -84,6 +86,8 @@ def build(out, data):
         )
         if route.startswith("car/") or route in ("learn/practice-runs/index.html", "learn/pit-wall/index.html", "learn/tyres/index.html", "learn/facts/index.html", "learn/research/index.html", "car/index.html"):
             css.append("evolution/laboratory.css")
+        if route == "about/index.html":
+            css.append("evolution/guide.css")
         if route == "car/history/index.html":
             css.append("evolution/history.css")
         styles = "".join(
@@ -117,6 +121,9 @@ def build(out, data):
         path = out / route
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_text(doc, encoding="utf-8")
+
+    publish("about/index.html", "About and site guide", guide(course), scripts=["evolution/guide"],
+            desc="Find a race replay, explore a car and choose a hands-on engineering experiment.")
 
     # Old bookmarks use fragment IDs. Route them before drawing calendar or chart controls.
     sections = {
@@ -165,7 +172,7 @@ def build(out, data):
     )
     home = f"""<section class="front">
 <div><h1 id="hero-title">The Race,<br>Decoded.</h1><p>Follow a Grand Prix from the starting grid to the pit calls that shaped the finish.</p>
-<div class="actions"><a class="go" href="analyze.html">Explore race data</a><a href="learn/">Learn Formula 1</a></div></div>
+<div class="actions"><a class="go" href="analyze.html">Explore race data</a><a href="learn/">Learn Formula 1</a><a href="about/">Site guide</a></div></div>
 <figure class="circuitPlate">
 <figcaption><span id="trace">Sakhir</span><a id="circuitLink" href="circuits/?round=1">Circuit details →</a></figcaption>
 <div class="circuitPlot">
@@ -222,7 +229,7 @@ def build(out, data):
         )
         if route == "resources.html":
             intro = """<div id="resources" class="ri-directory">
-<section id="about"><h2>Getting started</h2><a href="walkthrough.html">Follow a race lap</a><a href="#getting-started">Installation</a></section>
+<section id="about"><h2>Getting started</h2><a href="about/">About and site guide</a><a href="walkthrough.html">Follow a race lap</a><a href="#getting-started">Installation</a></section>
 <section id="demos"><h2>Try a demo</h2><a href="demo/">Historical demo</a><a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Bahrain pit window</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Suzuka speed traces</a><a href="car/?view=tunnel#benchCar">Wind tunnel</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/historical_demo.py">Python dashboard</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/historical-demo.md">Deployment guide</a></section>
 <section><h2>Downloads</h2><a download href="data/f1-2027-weekends.ics">2027 calendar</a><a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a></section>
 <section><h2>Data and methodology</h2><a href="credits.html">Data sources and coverage</a><a href="credits.html#timing-tools">Compare timing sources</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a></section>

@@ -63,6 +63,7 @@ SECTIONS = {
     ],
     "Resources": [
         ("Resource directory", "resources.html"),
+        ("About and site guide", "about/"),
         ("Demos", "resources.html#demos"),
         ("Data and methodology", "credits.html"),
         ("Downloads", "app/#power-report"),
