@@ -155,9 +155,27 @@
       last=t;
       return {t,longG,latG};
     });
-    return {car,rows};
+    let gaps = 0;
+    for (let i = 1; i < rows.length; i++)
+      if (rows[i].t - rows[i-1].t > 1) gaps++;
+    return {car,rows,gaps};
   }
-  const api = {sensorTrace,longitudinalG, tireAt, create, reading, channelValue, drs};
+
+  // The chart breaks at gaps over one second. Never hold a value across a break.
+  function sensorAt(rows, t) {
+    if (!Number.isFinite(t)) return null;
+    let lo = 0, hi = rows.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (rows[mid].t <= t) lo = mid + 1;
+      else hi = mid;
+    }
+    const previous = rows[lo-1], next = rows[lo];
+    if (!previous) return null;
+    if (t === previous.t) return previous;
+    return next && next.t - previous.t <= 1 ? previous : null;
+  }
+  const api = {sensorAt,sensorTrace,longitudinalG, tireAt, create, reading, channelValue, drs};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.RaceInstruments = api;
 })(globalThis);
