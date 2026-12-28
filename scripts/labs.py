@@ -103,7 +103,7 @@ def install(out, publish):
         "Engineering Labs",
         body,
         scripts=("ghost", "instruments", "tools"),
-        desc="Compare saved racing laps, test tire and fuel assumptions and simulate a braking zone.",
+        desc="Try a wind tunnel, inspect a race car or compare recorded laps in interactive engineering experiments.",
         payload=f'<link rel="stylesheet" href="bench.css?v={version}">'
-        f'<script type="module" src="bench.js?v={version}"></script>',
+        f'<script type="module" src="directory.js?v={version}"></script>',
     )

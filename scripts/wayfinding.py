@@ -45,9 +45,9 @@ SECTIONS = {
         ("Tires · C1 to C5", "learn/tyres/#compounds"),
         ("How the car works", "learn/car/"),
     ],
+    "Labs": [("Engineering Labs", "labs/")],
     "Learn": [
         ("F1 Explained", "learn/"),
-        ("Engineering Labs", "labs/"),
         ("Tire lab and history", "learn/tyres/"),
         ("F1 facts", "learn/facts/"),
         ("Free practice", "learn/practice-runs/"),
@@ -96,7 +96,7 @@ def header(path, title, prefix):
     trail = ""
     if path != "index.html":
         trail = f'<div class="ri-trail"><a href="{prefix or "./"}">Home</a>'
-        if active and title != active:
+        if active and title != active and active != "Labs":
             trail += f' / <a href="{prefix}{SECTIONS[active][0][1]}">{active}</a>'
         trail += " / " + escape(title) + "</div>"
     if path.startswith("car/") or path in {"learn/research/index.html", "learn/tyres/index.html"}:

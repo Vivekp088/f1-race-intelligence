@@ -1,8 +1,9 @@
 // Licensed exterior and independent illustrative internal systems.
-import { heritage } from "./heritage.js?v=study";
+import { heritage } from "./heritage.js?v=rig2";
+import { engineStudy } from "./crank.mjs";
 import { details } from "./detailing.js";
-import { tunnel } from "./tunnel.js";
-import { bodywork, annotate } from "./bodywork.js?v=study";
+import { tunnel } from "./tunnel.js?v=rig2";
+import { bodywork, annotate } from "./bodywork.js?v=rig2";
 import * as T from "../three.module.min.js";
 
 // Broad reflection cards and a contact shadow. No network textures.
@@ -455,7 +456,7 @@ export async function mount(year = 2025) {
   const windRun=el("windRun"),flowSpeed=el("flowSpeed");
   const yaw=el("windYaw"),slice=el("flowSlice"),survey=el("surveyX"),
     rake=el("probeRake"),openRig=el("openRig"),rolling=el("beltRoll");
-  let moving=false, travel=0, reference;
+  let moving=false, travel=0, flapMove=0;
   const explanations={
     all:"The inlet screen straightens the air. The overhead balance measures loads through the support. A moving belt reproduces the road passing beneath the car.",
     body:"The cyan streaks show the center flow lifting above the nose, cockpit and rear wing. Change yaw and use Overhead to see a crosswind displace the wake.",
@@ -463,22 +464,9 @@ export async function mount(year = 2025) {
     wake:"The rear rake samples pressure at many points. Move it downstream, repeat at the same speed and compare the pressure deficit to see how quickly the wake recovers."
   };
   function readRig() {
-    const speed=Number(flowSpeed.value);
-    const pressure=.6*speed*speed;
-    el("windLoad").textContent="Dynamic pressure · "+Math.round(pressure)+" Pa";
-    el("yawValue").textContent=yaw.value+"°";
-    el("rakeValue").textContent=(survey.valueAsNumber-2.5).toFixed(2)+" m aft";
-    survey.disabled=!rake.checked;
     el("tunnelLesson").textContent=explanations[slice.value];
-    el("windDelta").textContent=reference ?
-      "Reference · "+reference.speed+" m/s at "+reference.yaw+"° · "+reference.pressure+" Pa. Pressure change "+(100*(pressure/reference.pressure-1)).toFixed(1)+"%." : "";
     redraw();
   }
-  el("windSave").onclick=()=>{
-    const speed=Number(flowSpeed.value);
-    reference={speed,yaw:yaw.value,pressure:.6*speed*speed};
-    readRig();
-  };
   for (const control of [yaw,slice,rake,survey,openRig,rolling]) control.oninput=()=>{
     if(control===slice) {
       rake.checked=slice.value==="wake";
@@ -502,7 +490,34 @@ export async function mount(year = 2025) {
   function redraw() {
     if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw);
   }
-  let lastFrame=0;
+  let lastFrame=0, machine, play=false, degrees=30;
+  const hand=el("crankPhase"),run=el("crankRun");
+  function runCycle(on){
+    play=on;
+    run.textContent=on?"Pause cycle":"Play cycle";
+    run.setAttribute("aria-pressed",String(on));
+    redraw();
+  }
+  run.onclick=()=>runCycle(!play);
+  hand.oninput=()=>{degrees=hand.valueAsNumber;runCycle(false)};
+  el("crankNext").onclick=()=>{degrees=((Math.floor(degrees/180)+1)*180)%720;runCycle(false)};
+  el("crankJump").onclick=()=>{
+    mode.value="crank";mode.dispatchEvent(new Event("input",{bubbles:true}));
+  };
+  function rotateEngine(elapsed){
+    if(!machine){machine=engineStudy();scene.add(machine.rig)}
+    if(play) { degrees=(degrees+elapsed*.085)%720;redraw() }
+    const d=Math.floor(degrees);
+    hand.value=d;el("crankAngle").textContent=d+"°";
+    const text=[
+      "Intake · The cyan valve opens as the gold piston moves down.",
+      "Compression · Both valves close. The rising piston compresses the charge.",
+      "Power · Expanding gas pushes the piston down, turning the crank.",
+      "Exhaust · The red valve opens for the return stroke."
+    ][Math.floor(d/180)];
+    if(el("strokeText").textContent!==text)el("strokeText").textContent=text;
+    machine.update(degrees,el("cylinderCut").checked,el("oneBank").checked);
+  }
   function draw(now) {
     // Match the easing duration across devices, including slow mobile GPUs.
     const elapsed = lastFrame ? Math.min(180, now-lastFrame) : 16;
@@ -513,13 +528,21 @@ export async function mount(year = 2025) {
     flow.visible=mode.value==="tunnel" && !isolate.checked;
     el("windNote").hidden = !flow.visible;
     if (flow.visible) {
-      if(moving) {
+      if(moving && Number(flowSpeed.value)>0) {
         travel += elapsed * Number(flowSpeed.value) * .000075;
         redraw();
       }
       flow.userData.update(travel, yaw.valueAsNumber, slice.value, survey.valueAsNumber,
-        rake.checked, openRig.checked, rolling.checked);
+        rake.checked, openRig.checked, rolling.checked, el("windNote").state);
     }
+    const rigState=el("windNote").state;
+    const aim=flow.visible && rigState?.p.straight?1:0;
+    flapMove=reduced.matches || Math.abs(aim-flapMove)<.003 ? aim : flapMove+(aim-flapMove)*ease;
+    if(flapMove!==aim)redraw();
+    const motor=mode.value==="crank";
+    root.visible=!motor;
+    if(motor) rotateEngine(elapsed);
+    if(machine)machine.rig.visible=motor;
     const blue = mode.value === "blueprint";
     const anatomy = mode.value === "anatomy";
     const systems = mode.value === "systems";
@@ -548,8 +571,8 @@ export async function mount(year = 2025) {
       radius * (0.32 + Math.abs(Math.sin(elevation)) * 0.77),
       radius / a,
     );
-    const field = flow.visible ? Math.max(2.04 + Math.abs(Math.sin(elevation))*.34,4.91/a)*100/zoom.valueAsNumber : blue || (anatomy && !isolate.checked)
-      ? Math.max(1.35, 3.05 / a) * (canvas.clientWidth < 550 ? 1.58 : 1.22) * (100/zoom.valueAsNumber) * (1+spread*.35)
+    const field = motor ? Math.max(1.62,2.35/a)*100/zoom.valueAsNumber : flow.visible ? Math.max(2.04 + Math.abs(Math.sin(elevation))*.34,4.91/a)*100/zoom.valueAsNumber : blue || (anatomy && !isolate.checked)
+      ? Math.max(1.35, 3.05 / a) * (canvas.clientWidth < 550 ? (blue?1.58:1.1) : (blue?1.22:1.07)) * (100/zoom.valueAsNumber) * (1+spread*.35)
       : h;
     Object.assign(camera, {
       left: -field * a,
@@ -582,6 +605,13 @@ export async function mount(year = 2025) {
       m.material.opacity = m.material.transparent ? (anatomy ? .29 : .14) : 1;
       m.material.depthWrite = !m.material.transparent;
       m.position.copy(home).addScaledVector(axis, spread);
+      if(m.userData.flap){
+        const {front,x,y}=m.userData.flap;
+        const angle=-(front?.22:.43)*flapMove;
+        m.rotation.z=angle;
+        m.position.x+=x*(1-Math.cos(angle))+y*Math.sin(angle);
+        m.position.y+=y*(1-Math.cos(angle))-x*Math.sin(angle);
+      }
       m.material.emissive.set(
         key === select.value && !isolate.checked ? 0x964504 : blue ? 0x315570 : 0,
       );
@@ -601,7 +631,7 @@ export async function mount(year = 2025) {
         camera.updateProjectionMatrix();
       }
     }
-    studio.shadow.visible = !anatomy && !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
+    studio.shadow.visible = !motor && !anatomy && !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
     if (inCar()) {
       const driver=mode.value==="driver";
       pilot.position.set(driver?-.40:.06,driver?(aston?.865:.765):(aston?1.29:1.15),0);
@@ -616,11 +646,12 @@ export async function mount(year = 2025) {
     el("dimension").hidden = !blue || year!==2025;
     if (blue || anatomy && !isolate.checked) annotate(overlay, parts, camera, select.value, anatomy);
     if (spread !== target || destination) redraw();
-    else if (!flow.visible || !moving) lastFrame=0;
+    else if ((!flow.visible || !moving) && !(play && motor)) lastFrame=0;
   }
 
   const signal = new AbortController(),
     opts = { signal: signal.signal };
+  el("windNote").addEventListener("rigchange",redraw,opts);
 // The separately modeled AMR23 groups can also be examined one at a time.
   const pieces = new Map();
   const picker = document.createElement("select");
@@ -685,6 +716,15 @@ export async function mount(year = 2025) {
     ["energy",1.16,-.17,year===2026 ? "The MGU-K works on the drivetrain. The 2026 regulations removed the electrical machine on the turbo shaft." : "Look for the energy store low in the car. The MGU-K connects to the drivetrain and the MGU-H sits on the turbo shaft."],
     ["drive",2.29,.69,"Two shafts carry eight pairs of gears. Power passes through the differential and half-shafts to the rear wheels."],
   ].filter(([key])=>parts.some(m=>m.userData.key===key));
+  route.forEach(([key],i)=>{
+    const b=document.createElement("button");
+    const name=el(key).querySelector("summary").textContent;
+    b.setAttribute("aria-label","Inspect "+name);
+    b.title=name;
+    b.textContent=["Wings","Wheels","Brakes","Arms","Chassis","Safety","Sensors","Cooling","V6","Hybrid","Gears"][i];
+    b.onclick=()=>{select.value=key;step(0)};
+    el("tourKeys").append(b);
+  })
   function step(delta) {
     const i=route.findIndex(r=>r[0]===select.value);
     const [key,a,e]=route[(i+route.length+delta)%route.length];
@@ -708,6 +748,9 @@ export async function mount(year = 2025) {
   },opts);
   function update() {
     const current=route.findIndex(r=>r[0]===select.value);
+    el("crankControls").hidden=mode.value!=="crank";
+    if(el("crankControls").hidden && play)runCycle(false);
+    Array.from(el("tourKeys").children).forEach((b,i)=>b.setAttribute("aria-pressed",String(current===i)))
     el("tourPanel").hidden = mode.value!=="anatomy" || current<0;
     if (!el("tourPanel").hidden) {
       el("tourTitle").textContent=(current+1)+" / "+route.length+" · "+select.selectedOptions[0].textContent;
@@ -719,7 +762,7 @@ export async function mount(year = 2025) {
     else study.removeAttribute("href");
     el("dimension").hidden=year!==2025||mode.value!=="blueprint";
     if (!select.value) isolate.checked = false;
-    help.textContent = inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : select.value
+    help.textContent = mode.value==="crank" ? "The gold crown marks cylinder one. The camshafts turn once per two crank revolutions. Drag to rotate, then step through the strokes. Generic slider-crank geometry, simplified valve motion and phasing. No team dimensions or firing order." : inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : select.value
       ? el(select.value).querySelector("p").textContent
       : "Drag to orbit or use the arrow keys. Select a part on the car or choose a component.";
     redraw();
@@ -748,6 +791,10 @@ export async function mount(year = 2025) {
       if (e.target===cut) isolate.checked=false;
       if (e.target === isolate && isolate.checked && !select.value) select.value="engine";
       if (e.target === mode) {
+        if(mode.value==="crank"){
+          select.value="";zoom.value=100;isolate.checked=false;
+          pointTo(.98,.36);runCycle(!reduced.matches);
+        }
         if(mode.value==="anatomy") {
           select.value=route[0][0];amount.value=82;cut.checked=false;isolate.checked=false;
           step(0);return;
@@ -756,6 +803,7 @@ export async function mount(year = 2025) {
           select.value="";zoom.value=100;
         }
         if(mode.value==="tunnel"){
+          isolate.checked=false;
           airflow(!reduced.matches);
           select.value = "";
           zoom.value = 95;
@@ -873,7 +921,7 @@ export async function mount(year = 2025) {
     if (!drag || !e.isPrimary) return;
     const [x, y] = drag;
     drag = null;
-    if (Math.hypot(e.clientX - x, e.clientY - y) > 5) return;
+    if (mode.value==="crank" || Math.hypot(e.clientX - x, e.clientY - y) > 5) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(
       new T.Vector2(
@@ -953,6 +1001,7 @@ export async function mount(year = 2025) {
       for (const m of parts) m.geometry.dispose();
       for (const mat of new Set(parts.map((m) => m.material))) {mat.map?.dispose();mat.dispose();}
       flow.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});
+      machine?.dispose();
       studio.dispose();
       renderer.dispose();
     },

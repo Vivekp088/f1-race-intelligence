@@ -7,15 +7,24 @@
 <p id="carMessage" role="status"></p>
 <dialog id="displayCase" aria-label="Expanded car viewer"></dialog>
 <div id="benchCar" hidden>
-<label>View <select id="carView"><option value="showroom">Showroom</option><option value="anatomy">Anatomy tour</option><option value="exploded">Exploded assembly</option><option value="cutaway">Cutaway</option><option value="blueprint">Blueprint</option><option value="systems">System focus</option><option value="driver">Driver view</option><option value="onboard">Roll hoop camera</option><option value="tunnel">Wind tunnel</option></select></label>
+<label>View <select id="carView"><option value="showroom">Showroom</option><option value="anatomy">Anatomy tour</option><option value="crank">Inside the V6</option><option value="exploded">Exploded assembly</option><option value="cutaway">Cutaway</option><option value="blueprint">Blueprint</option><option value="systems">System focus</option><option value="driver">Driver view</option><option value="onboard">Roll hoop camera</option><option value="tunnel">Wind tunnel</option></select></label>
 <div class="poses" role="group" aria-label="Camera">
 <button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Rear</button><button data-angle="top">Overhead</button><button id="homeCar">Reset</button><button id="fullCar" type="button">Expand</button>
 </div>
 <div id="tourPanel" hidden>
 <div class="stepTools"><button id="backPart" aria-label="Previous system">←</button><strong id="tourTitle"></strong><button id="nextPart" aria-label="Next system">→</button></div>
-<p id="tourCopy" role="status"></p></div>
+<p id="tourCopy" role="status"></p>
+<div id="tourKeys"></div><button type="button" id="crankJump">Inside the V6 →</button></div>
+<div id="crankControls" hidden>
+<b>V6 · Slow motion</b><p>Turn the crank. Follow the gold wrist pin as the connecting rod swings around the crankpin.</p>
+<label>Crank angle <output id="crankAngle"></output><input type="range" id="crankPhase" min="0" max="719" step="1" value="30"></label>
+<div class="stepTools"><button id="crankRun">Play cycle</button><button id="crankNext">Next stroke</button></div>
+<label><input type="checkbox" id="oneBank"> Near bank only</label>
+<label><input type="checkbox" id="cylinderCut" checked> Cut barrels</label>
+<p id="strokeText"></p><a href="../labs/">More experiments</a></div>
 <div class="car-frame"><canvas id="machine" tabindex="0" aria-label="Race car. Arrow keys orbit. Plus and minus zoom. Choose a component."></canvas><svg id="drawing" hidden aria-hidden="true"></svg></div>
 <div id="windNote" hidden>
+<div id="scales"></div><div id="windTabs"></div><div id="chamber">
 <div class="flow-row"><button type="button" id="windRun">Run airflow</button><label>Air speed <select id="flowSpeed"><option value="20">20 m/s</option><option value="30" selected>30 m/s</option><option value="40">40 m/s</option><option value="50">50 m/s</option></select></label></div>
 <div class="flow-row">
 <label>Flow plane <select id="flowSlice"><option value="all">Full section</option><option value="body">Centerline</option><option value="floor">Underfloor</option><option value="wake">Wake survey</option></select></label>
@@ -24,10 +33,11 @@
 <label><input type="checkbox" id="openRig">Hide housing</label>
 <label><input type="checkbox" id="probeRake">Probe rake</label>
 <label>Traverse <output id="rakeValue" for="surveyX"></output><input type="range" id="surveyX" min="2.75" max="3.80" value="3.05" step="0.05"></label></div>
-<div class="flow-row"><output id="windLoad"></output><button type="button" id="windSave">Set reference</button></div>
+</div><div id="trim" hidden></div><div id="traverse" hidden></div>
+<div class="flow-row"><output id="windLoad"></output><button type="button" id="windSave">Set reference</button><button type="button" id="windExport">Export run</button></div>
 <output id="windDelta"></output><p id="tunnelLesson"></p>
-<p>Teaching rig · Cyan shows external flow, amber the floor and blue the wake survey. Pressure uses ½ × 1.20 kg/m³ × speed². Doubling speed quadruples this reference. The paths are illustrative. Belt and probe settings move the hardware without computing new loads.</p>
-<a href="../learn/engineer/#tunnel">How sensors measure load</a> · <a href="../learn/practice-runs/">Track testing</a></div>
+<p>Teaching rig · Cyan shows external flow, amber the floor and blue the wake survey. Paths and wake are illustrative. No CFD or measured team data.</p>
+<div id="mathRig"></div><a href="../labs/">All labs</a> · <a href="../learn/engineer/#tunnel">How sensors measure load</a> · <a href="../learn/practice-runs/">Track testing</a></div>
 <p id="dimension" hidden>Wheelbase limits · <a href="https://www.fia.com/system/files/documents/fia_2025_formula_1_technical_regulations_-_issue_02_-_2025-02-26.pdf#page=15">2025 §3.4.2</a> 3,600 mm · 2026 §C2.3.3 3,400 mm. Axle to axle, not overall length.</p><div class="poses">
 <label>Assembly <input type="range" id="spread" min="0" max="100" value="0"></label>
 <label>Zoom <input type="range" id="sizeCar" min="70" max="240" value="100"></label>

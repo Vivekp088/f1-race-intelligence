@@ -17,8 +17,8 @@ Revision 2.0.0 · 34 requirements in eight domains. Read with the [source regist
 
 |ID · module|Requires|Model|Source or input|Limit|Status · checks|Review · public deployment|Remaining|
 |---|---|---|---|---|---|---|---|
-|AERO-01 · Active aerodynamics simulator|Foundation|½ρv²A times coefficient|FIA and assumed coefficients|No team polars|Proposed · not run|No PR · unscheduled|Implement and test · Quadratic scaling and rule version|
-|AERO-02 · Virtual wind tunnel and wake visualization|AERO-01|Parametric cross sections|Garage and OpenFOAM|Existing wake illustrative only|Proposed · not run|No PR · unscheduled|Implement and test · Accessible slices and solver gate|
+|AERO-01 · Active aerodynamics simulator|Foundation|½ρv²A times coefficient|FIA and assumed coefficients|No team polars|Tested · force scaling, balance, version|[#63](https://github.com/Vivekp088/f1-race-intelligence/pull/63) · staging only|Review schematic trim response|
+|AERO-02 · Virtual wind tunnel and wake visualization|AERO-01|Parametric cross sections|Garage · prescribed field|No CFD or measured wake|Tested · symmetry, decay and 2D fallback|[#63](https://github.com/Vivekp088/f1-race-intelligence/pull/63) · staging only|Review interaction on hardware|
 |DYN-01 · Ride-height and suspension dynamics|Foundation|Damped mass ODE|SciPy and road scenario|Bound aero curve first|Proposed · not run|No PR · unscheduled|Implement and test · Decay and analytical benchmark|
 |DYN-03 · Tire grip and friction ellipse|Foundation|Combined friction ellipse|Illustrative loads|No measured tire curves|Proposed · not run|No PR · unscheduled|Implement and test · Origin and envelope|
 |DYN-04 · Weight transfer and vehicle balance|Foundation|Quasi-static force moments|Vehicle geometry scenario|No compliance model|Proposed · not run|No PR · unscheduled|Implement and test · Weight conservation|

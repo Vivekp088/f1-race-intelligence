@@ -272,15 +272,18 @@
     }
     preview.style.cursor = "pointer";
     preview.addEventListener("click", () => { if (!boot.hidden) boot.click(); });
+    let rig;
     boot.onclick = async () => {
       const status = document.getElementById("carMessage");
       boot.disabled = true;
       status.textContent = "Loading the assembly…";
       try {
+        rig ??= (await import(new URL("rig.mjs" + entry.search, entry))).connect(current);
+        rig.attach();
         const { mount } = await import(moduleUrl);
         await mount(current==="amr23" ? current : Number(current));
         const preset = new URLSearchParams(location.search).get("view");
-        if(["driver","onboard","tunnel","anatomy","cutaway","exploded","blueprint"].includes(preset)){
+        if(["driver","onboard","tunnel","crank","anatomy","cutaway","exploded","blueprint"].includes(preset)){
           const select=document.getElementById("carView");
           select.value=preset;select.dispatchEvent(new Event("input",{bubbles:true}));
         }
@@ -292,6 +295,7 @@
       } catch {
         boot.closest(".turntable").hidden = false;
         boot.disabled = false;
+        if(new URLSearchParams(location.search).get("view")==="tunnel")rig?.fallback();
         document.getElementById("posterCar").hidden=false;
         document.getElementById("benchCar").hidden = true;
         status.textContent =

@@ -255,6 +255,7 @@ const course = require("../site/learn/course.json");
       await page.close();
     }
     await require("./labs_browser.cjs")(browser);
+    await require("./vehicle_browser.cjs")(browser);
   } finally {
     await browser.close();
   }

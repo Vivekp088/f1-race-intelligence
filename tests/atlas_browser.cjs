@@ -306,6 +306,8 @@ const base = "http://127.0.0.1:8927/";
           await p.waitForSelector("#machine:visible");
           await p.waitForSelector("#windNote:visible");
           if(year===2026){
+            await p.selectOption("#wingMode","straight");
+            await p.waitForFunction(()=>document.querySelector("#windNote").state.p.straight);
             await p.selectOption("#flowSpeed","50");
             await p.click("#windSave");
             await p.selectOption("#flowSpeed","30");
@@ -314,6 +316,11 @@ const base = "http://127.0.0.1:8927/";
             assert(await p.isChecked("#probeRake"));
             await p.fill("#surveyX","3.50");
             assert.match(await p.innerText("#rakeValue"),/1.00 m/);
+            await p.selectOption("#carView","crank");
+            await p.click("#crankNext");
+            await p.waitForFunction(()=>document.querySelector("#crankAngle").textContent==="180°");
+            await p.check("#oneBank");
+            await fit();
           }
           assert.equal(await p.getAttribute("#garage [aria-current]", "data-year"), String(year));
           assert.equal(await p.locator("#assembly details .component-study svg").count(), 11);

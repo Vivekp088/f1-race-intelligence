@@ -59,6 +59,8 @@
   );
   const base = new URL("../../", document.currentScript.src);
   for (const [path,name] of [
+    ["labs/","Engineering Labs · all experiments"],
+    ["car/?car=2026&view=tunnel#benchCar","Active wings and virtual wind tunnel"],
     ["labs/?lab=TEL-01","Lap delta and mini-sectors"],
     ["labs/?lab=TEL-02","Braking zones and corner speeds"],
     ["labs/?lab=TEL-03","Lift and coast detector"],

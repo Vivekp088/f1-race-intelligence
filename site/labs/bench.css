@@ -375,3 +375,38 @@
   font-family: Plex, monospace;
   font-weight: 500;
 }
+#bench .labsIntro {display:grid;grid-template-columns: .8fr 1.65fr;gap:clamp(18px,3vw,62px);align-items:center}
+#bench .labsIntro h1{font-size:clamp(3.65rem,6vw,7.6rem);line-height:.94;max-width:11ch}
+#bench .labsIntro p{margin:14px 0 19px;font-size:clamp(1rem,1.17vw,1.32rem);max-width:45ch;color:var(--dim)}
+#bench .labsIntro a,#bench .directoryBack{font-weight:750;color:var(--action);text-underline-offset:4px}
+#bench .directoryBack{display:inline-block;margin:0 0 14px}
+#bench .firstRun{background:radial-gradient(ellipse at 23% 50%,#314059 0,transparent 52%),#101825;color:#f7f9ff;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;border-radius:18px;overflow:hidden;gap:0;min-width:0;border:1px solid #35415b}
+#bench .illustrated{display:grid;align-items:center;position:relative;height:100%;background-image:linear-gradient(90deg,#bddcfc0c 1px,transparent 1px),linear-gradient(#bddcfc0c 1px,transparent 1px);background-size:32px 32px}
+#bench .illustrated img{width:112%;margin-left:-6%;max-width:none;height:auto;filter:drop-shadow(0 16px 8px #030c1770)}
+#bench .illustrated small{position:absolute;top:16px;left:18px;color:#a6c7e4}
+#bench .dial{position:relative;padding:clamp(18px,2vw,36px);padding-left:10px}
+#bench .dial h2{margin-top:5px;color:inherit}
+#bench .dial p{font-size:1rem;color:#c4d0e1;margin-top:9px}
+#bench .dial b,#bench #startLab small {font:600 .8rem/1.45 Plex,monospace;letter-spacing:.035em}
+#bench .dial b,#bench .dial a{color:#7de6fc}
+#bench .dial label,#bench .forceRow{display:grid;grid-template-columns:1fr auto;color:inherit;font-size:.94rem;font-weight:700}
+#bench .dial output{font-variant-numeric:tabular-nums;background:transparent;color:#fff}
+#bench #quick{grid-column:1/-1;background:none;accent-color:#7de6fc;width:100%;padding:0;margin:0;border:none}
+#bench .gauge{height:6px;border-radius:4px;background:#445068;margin:9px 0 22px}
+#bench .gauge i{display:block;background:#ffbc55;height:100%;border-radius:inherit}
+#bench .tryHead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:15px;padding-top:clamp(30px,3vw,60px);border-top:1px solid var(--line);margin:clamp(28px,3vw,52px) 0 20px}
+#bench .tryHead label{width:min(100%,310px)}
+#bench #domains{display:flex;gap:8px;flex-wrap:wrap}
+#bench #domains [aria-pressed=true]{color:var(--on-action);background:var(--action);border-color:transparent}
+#bench #shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:clamp(16px,1.5vw,28px)}
+#bench #shelf .experiment{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);display:block}
+#bench #shelf .experiment:is(:hover,:focus-visible){border-color:var(--action)}
+#bench .experiment div+div{padding:18px 20px 22px}
+#bench .experiment h3{font-size:1.32rem;display:flex;justify-content:space-between;gap:6px;margin:6px 0}
+#bench .experiment h3 span{color:var(--action)}
+#bench .experiment :is(small,p),#bench .keyText{color:var(--dim)}
+#bench .keyText{font-size:.95rem;margin:18px 0 26px;max-width:100ch}
+#bench .tileArt{height:clamp(128px,11.5vw,215px);background:repeating-linear-gradient(90deg,#182231,#182231 1px,transparent 1px,transparent 33px),repeating-linear-gradient(#182231,#182231 1px,#101722 1px,#101722 33px)}
+#bench .tileArt :is(img,svg){height:100%;width:100%;object-fit:contain}
+@media(max-width:1080px){#bench .labsIntro{grid-template-columns:1fr}#bench .labsIntro h1{max-width:none}#bench .labsIntro p{max-width:65ch}}
+@media(max-width:680px){#bench .firstRun{grid-template-columns:1fr}#bench .illustrated{height:48vw}#bench .illustrated img{width:93%;margin:2% auto 0}#bench .dial{padding:20px}#bench #domains button{padding:8px 10px}#bench .tryHead label{width:100%}#bench .illustrated small{top:8px;left:12px}}

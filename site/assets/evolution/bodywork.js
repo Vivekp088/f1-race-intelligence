@@ -196,7 +196,7 @@ export function annotate(svg, parts, camera, selected, anatomy = false) {
   const candidates = anatomy ? [...parts].sort((a,b)=>Number(!!a.userData.external)-Number(!!b.userData.external)) : parts;
   for (const m of candidates) {
     const k = m.userData.key;
-    if (!m.visible || points.has(k) || anatomy && w<610 && k!==selected) continue;
+    if (!m.visible || points.has(k) || anatomy && k!==selected) continue;
     const a = m.geometry.getAttribute("position");
     p.fromBufferAttribute(a, Math.floor(a.count / 2))
       .applyMatrix4(m.matrixWorld)

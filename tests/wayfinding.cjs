@@ -52,6 +52,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         "Race Studio",
         "Explore",
         "Garage",
+        "Labs",
         "Learn",
         "Resources",
       ]);

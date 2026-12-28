@@ -1,5 +1,7 @@
 # Engineering Labs · review plan
 
+[Phase 2 guide and reproducible experiments](phase-2.md) · [Progress by requirement](tracker.md)
+
 Revision 2.0.0, reviewed December 28, 2026. The two specifications agree on all 34 IDs, phases, prerequisites, deliverables and checks. The topic bullets include subtopics. Use the 34 module boundaries. This is a staging change. Only a separate owner decision can promote a reviewed SHA to main.
 
 ## Audit and gaps
