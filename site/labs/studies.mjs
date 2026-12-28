@@ -145,8 +145,8 @@ export const studies = {
       "No injection",
       { mode: 0 },
       "OpenF1 archive, Suzuka lap 24. Training uses earlier unmodified samples from two drivers. Rules use past acceleration median and median absolute deviation, flat signals, magnitude, conflicts and timing. Offline Isolation Forest uses 160 trees with seed 2046 and 128 samples per tree. Its alarm score is the percentile against a separate earlier calibration window. Both cutoffs use ≥. Each sample counts once. Precision = TP/(TP+FP), recall = TP/(TP+FN), F1 = 2TP/(2TP+FP+FN). TP and TN are correct alarms and correct quiet samples. FP and FN are false alarms and misses. Faults and missing values are intentional edits to copies. One short test interval cannot establish real reliability.",
-      "?lab=OBS-01",
-      "Original signal replay",
+      "?lab=OBS-03",
+      "Investigate lost packets",
     ],
   },
 

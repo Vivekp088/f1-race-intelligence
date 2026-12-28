@@ -92,6 +92,25 @@ def install(out, publish):
         "I pit entry, O pit exit, S safety car, X flagged timing. All excluded.",
         "Race position does not measure traffic.",
     )
+    if __package__:
+        from .research import ERA_RULES
+        from .car_history import DATA, photo_inventory
+    else:
+        from research import ERA_RULES
+        from car_history import DATA, photo_inventory
+    catalog = json.loads((DATA / "lab-engines.json").read_bytes())
+    pictures = photo_inventory()
+    seasons = json.loads((DATA / "season-cars.json").read_bytes())
+    cards = []
+    for entry in seasons:
+        y = entry["year"]
+        photo = {1953: 1952, 1955: 1954}.get(y, y)
+        cards.append(dict(year=y, car=entry["car"], team=entry["team"], wins=entry["wins"], races=entry["races"],
+                          multiple=entry["multiple"], units=catalog["rows"][str(y)], photo=photo, credit=pictures[str(photo)]))
+    catalog["rows"] = cards
+    catalog["notes"] = [r for r in ERA_RULES if r[1] == "Engines"]
+    (labs / "engines.json").write_text(json.dumps(catalog, separators=(",", ":")), encoding="utf-8")
+    sources["engines"] = digest(labs / "engines.json")
     scores = labs / "scores.json"
     if json.loads(scores.read_bytes())["source"] != digest(assets / "suzuka-10006-24.json"):
         raise ValueError("Rebuild historical signal study for the updated source.")
@@ -114,5 +133,6 @@ def install(out, publish):
         scripts=("ghost", "instruments", "tools"),
         desc="Try a wind tunnel, inspect a race car or compare recorded laps in interactive engineering experiments.",
         payload=f'<link rel="stylesheet" href="bench.css?v={version}">'
+        f'<link rel="stylesheet" href="investigate.css?v={version}">'
         f'<script type="module" src="directory.js?v={version}"></script>',
     )

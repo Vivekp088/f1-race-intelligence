@@ -64,6 +64,7 @@ def gallery():
     data = json.dumps([years,ERA], ensure_ascii=False, separators=(",",":")).replace("<", r"\u003c")
     return f"""<div class="years">
 <h1>Cars through the years</h1>
+<p><a href="../../labs/?lab=PWR-04">Compare their engines →</a></p>
 <p class="intro">Compare the cars that led each season in race wins, from the Alfa Romeo 158 to the Mercedes W17.</p>
 <div id="yearLens" hidden>
 <nav class="yearJumps" aria-label="Jump to season">{jumps}</nav>

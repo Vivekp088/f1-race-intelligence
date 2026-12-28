@@ -1,0 +1,260 @@
+.xGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(310px, 1fr);
+  gap: clamp(15px, 2vw, 34px);
+  align-items: start;
+}
+.xLab .vScene {
+  position: sticky;
+  top: 8px;
+  background: radial-gradient(ellipse at 50% 20%, #1b3045, #0b1523 78%);
+  box-shadow: 0 10px 36px #02091218;
+}
+#bench .xLab .vSetup {
+  gap: 13px;
+}
+#bench .xLab .vSetup h2 {
+  font-size: 1.4rem;
+}
+#bench .xLab #presetX {
+  background: var(--action);
+  color: var(--on-action);
+  border-color: transparent;
+}
+#bench .xLab #controlsX {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+#bench .xLab #controlsX :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+#bench .xLab #controlsX label {
+  min-width: 0;
+}
+#bench .xLab .expRange input {
+  accent-color: var(--action);
+  padding: 0;
+  min-height: 30px;
+}
+#bench .xLab .expRange span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+#bench .xLab .expRange output {
+  color: var(--ink);
+}
+#bench .xLab :is(#tryX, #answerX, #howX, #explainX, #readX) {
+  font-size: clamp(0.94rem, 1vw, 1.1rem);
+  line-height: 1.55;
+}
+#bench .xLab #answerX {
+  padding: 12px 14px;
+  border-left: 3px solid var(--action);
+  background: color-mix(in srgb, var(--action) 6%, var(--panel));
+  border-radius: 0 9px 9px 0;
+}
+#bench .xLab #explainX {
+  color: #d6e2f0;
+  margin-top: 12px;
+}
+#bench .xLab #readX {
+  font-weight: 700;
+  color: #96eafb;
+}
+#bench .xLab #directX {
+  margin-top: 12px;
+}
+#bench .xLab .vScene :is(a, button) {
+  color: #d7f3ff;
+  background: #1b3149;
+  border-color: #6c899e;
+}
+#bench .xLab .vScene :is(button, a):hover {
+  background: #2b4663;
+}
+#bench .xLab #timeX {
+  min-width: 66px;
+  text-align: right;
+}
+#bench .xLab #statsV b {
+  font-size: clamp(16px, 1.75vw, 32px);
+  line-height: 1.2;
+  margin-top: 5px;
+}
+#diagramX {
+  position: relative;
+  margin: 18px 0 14px;
+  isolation: isolate;
+}
+#diagramX :is(svg, canvas) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#diagramX canvas {
+  image-rendering: auto;
+}
+#bench .xLab .exportX {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 0;
+  margin-top: 10px;
+}
+#bench .xLab summary {
+  cursor: pointer;
+  font-size: 1.06rem;
+  font-weight: 750;
+}
+#bench .xLab .vehicleDocs p {
+  margin: 12px 0 0;
+}
+#bench .xLab .xScroll {
+  overflow: auto;
+  max-height: 440px;
+  margin-top: 12px;
+}
+#bench .xLab table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  width: 100%;
+  font-size: 0.93rem;
+}
+#bench .xLab :is(th, td) {
+  padding: 9px 13px;
+  text-align: left;
+  border-bottom: 1px solid var(--edge);
+}
+#bench .xLab thead th {
+  background: var(--panel);
+  position: sticky;
+  top: 0;
+  color: var(--ink);
+}
+#bench .xLab .pairX {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(12px, 1.5vw, 24px);
+  margin-top: 18px;
+}
+#bench .xLab .pairX article {
+  min-width: 0;
+  border: 1px solid var(--edge);
+  padding: clamp(16px, 1.4vw, 24px);
+  background: var(--panel);
+  border-radius: 16px;
+}
+#bench .xLab .pairX img {
+  aspect-ratio: 2/1;
+  object-fit: contain;
+  background: #090e17;
+  border-radius: 9px;
+  width: 100%;
+  display: block;
+}
+#bench .xLab .pairX p {
+  margin: 9px 0 0;
+}
+#bench .xLab .pairX h3 {
+  margin-top: 8px;
+  font-size: clamp(18px, 1.6vw, 26px);
+}
+#bench .xLab small {
+  font-size: 13px;
+  line-height: 1.5;
+}
+#bench .xLab :is(input, select, button, a, summary):focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+#bench .xLab .vScene :focus-visible {
+  outline-color: #a0f0ff;
+}
+#bench .xLab .xPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#bench .xLab .xPick {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 950px) {
+  .xGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xLab .vScene {
+    position: static;
+  }
+  #bench .xLab #controlsX {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+  #bench .xLab #controlsX .wideX {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 640px) {
+  #bench .xLab .pairX {
+    grid-template-columns: 1fr;
+  }
+  #bench .xLab #statsV {
+    gap: 5px;
+    padding-bottom: 12px;
+  }
+  #bench .xLab .vScene {
+    padding: 13px;
+  }
+  #bench .xLab .returnLab label,
+  #bench .xLab .returnLab select {
+    width: 100%;
+  }
+  #bench .xLab .vSetup {
+    padding: 15px;
+  }
+  #bench .xLab #statsV span {
+    font-size: 0.79rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xLab * {
+    transition: none !important;
+  }
+}
+.spectrumX {
+  position: relative;
+  cursor: crosshair;
+}
+.spectrumX canvas {
+  position: absolute;
+  top: 12.86%;
+  left: 1.61%;
+  width: 96.78% !important;
+  height: 73.93% !important;
+  z-index: -1;
+}
+.spectrumX svg {
+  position: relative;
+}
+#bench .xLab .vScene #packetPick {
+  color: #f4f8ff;
+  background: #162638;
+  border-color: #7391a9;
+}
+#bench .xLab .vScene #directX label {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}

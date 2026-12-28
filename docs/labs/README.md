@@ -56,6 +56,7 @@ Rollback before publication means closing the draft and retaining the last appro
 - Run `node --test tests/vehicle_models.cjs` for the physics checks. Run `node tests/vehicle_browser.cjs` after building the site for both theme layouts, menu parity, wind tunnel fallback and all 18 shared workbenches. The wider browser suite runs both groups of experiments.
 - [Lap simulation and the site guide](phase-3.md)
 - [Simulation notebook](../../site/labs/circuit.ipynb) and [sensor notebook](../../site/labs/signals.ipynb)
+- [Student investigations](phase-4.md) and [instruments notebook](../../site/labs/instruments.ipynb)
 - [Verification log](verification.md)
 
 Build on Python 3.11 or newer with `python scripts/build_site.py`. Serve the generated tree locally with `python -m http.server 8000 --bind 127.0.0.1 --directory dist/pages`. Open `http://127.0.0.1:8000/labs/`. For remote review use HTTPS for the browser digest API. Test the built inputs with `node --test tests/learn.test.cjs`, then `node tests/labs_browser.cjs` with Playwright on NODE_PATH. Run `python -m pytest tests/test_labs.py` to check the manifest and execute the plain Python notebook cells. Run the broader suite using the logo and standings preparation in the existing Pages job.

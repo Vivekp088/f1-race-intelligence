@@ -70,7 +70,7 @@ module.exports = async function check(browser) {
   const targets = await page
     .locator(".ri-flyout section a")
     .evaluateAll((a) => a.map((x) => x.href));
-  assert.equal(new Set(targets).size, 30);
+  assert.equal(new Set(targets).size, 33);
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 810 });
   await page.click("#nav-toggle");
@@ -87,7 +87,7 @@ module.exports = async function check(browser) {
   await page.fill("#ri-filter", "zxy-not-a-page");
   assert(await page.isVisible("#ri-empty"));
   await page.fill("#ri-filter", "labs");
-  assert.equal(await page.locator(".ri-labs a:visible").count(), 30);
+  assert.equal(await page.locator(".ri-labs a:visible").count(), 33);
   await page.keyboard.press("Escape");
   await page.click("#nav-toggle");
   assert.equal(await page.locator(".ri-group > a:visible").count(), 7);
@@ -101,7 +101,7 @@ module.exports = async function check(browser) {
   await page.selectOption("#labKind", "Vehicle dynamics");
   assert.equal(await page.locator(".experiment").count(), 4);
   await page.click("#clearV");
-  assert.equal(await page.locator(".experiment").count(), 28);
+  assert.equal(await page.locator(".experiment").count(), 31);
   await page.fill("#lookFor", "wind tunnel");
   assert.equal(await page.locator(".experiment").count(), 1);
   await page.fill("#quick", "40");
@@ -204,6 +204,66 @@ module.exports = async function check(browser) {
     else assert.ok(record.rows.length > 2 && record.reference);
     await page.click("#resetV");
     assert.equal(await page.innerText("#statsV"), before);
+  }
+  for (const id of ["PWR-04", "TEL-07", "OBS-03"]) {
+    await page.goto(base + "labs/?lab=" + id);
+    await page.waitForSelector("#xJson:enabled");
+    await fit();
+    const start = await page.innerText("#statsV");
+    if (id === "PWR-04") {
+      await page.selectOption("#year", "1956");
+      assert.match(await page.innerText("#statsV"), /Unknown/);
+      await page.click("#laterX");
+      assert.equal(await page.inputValue("#year"), "1957");
+    } else if (id === "TEL-07") {
+      for (const [scene, word] of [
+        ["2", "Ambiguous"],
+        ["3", "No peak"],
+      ]) {
+        await page.selectOption("#scene", scene);
+        await page.waitForFunction(
+          (t) => document.querySelector("#statsV").textContent.includes(t),
+          word,
+        );
+      }
+      await page.selectOption("#scene", "4");
+      const pick = (buffer) =>
+        page.setInputFiles("#pickX", {
+          name: "secret.wav",
+          mimeType: "audio/wav",
+          buffer,
+        });
+      await pick(Buffer.from("Invalid"));
+      await page.waitForFunction(() =>
+        /16-bit/.test(document.querySelector("#answerX").textContent),
+      );
+      assert.ok(await page.isDisabled("#xJson"));
+      await pick(require("./rpm_fixture.cjs")());
+      await page.waitForSelector("#xJson:enabled");
+      assert.match(await page.innerText("#statsV"), /599\.9|600/);
+    } else {
+      await page.fill("#buffer", "180");
+      assert.notEqual(await page.innerText("#statsV"), start);
+      await page.click("#nextEventX");
+      await page.fill("#seekX", "0");
+      await page.click("#playX");
+      await page.waitForFunction(
+        () => document.querySelector("#seekX").valueAsNumber > 0,
+      );
+      await page.fill("#seekX", "3");
+      assert.equal(await page.innerText("#playX"), "Play");
+    }
+    const [json] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("#xJson"),
+    ]);
+    const data = JSON.parse(fs.readFileSync(await json.path()));
+    assert.equal(data.id, id);
+    assert.ok(data.rows.length >= 2);
+    assert.doesNotMatch(JSON.stringify(data), /secret\.wav|"signal"|"bytes"/);
+    await page.click("#resetX");
+    await page.waitForSelector("#xJson:enabled");
+    assert.equal(await page.innerText("#statsV"), start);
   }
   await page.route(/\/labs\/scores\.json(\?|$)/, (route) =>
     route.fulfill({ contentType: "application/json", body: "{}" }),

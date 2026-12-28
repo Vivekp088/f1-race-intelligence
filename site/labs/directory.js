@@ -5,6 +5,30 @@ const outlet = document.getElementById("startLab");
 const garage = "../car/?car=2026&view=tunnel";
 const catalog = [
   [
+    "PWR-04",
+    "Powertrain",
+    "Engine eras",
+    "Compare 77 seasons. See how a V10 and a hybrid V6 make power.",
+    "engine",
+    "Recorded + simulated",
+  ],
+  [
+    "TEL-07",
+    "Telemetry",
+    "Engine sound",
+    "Read an engine sound as a picture. Find the shift and estimate RPM.",
+    "sound",
+    "Derived + estimated",
+  ],
+  [
+    "OBS-03",
+    "Inside the car",
+    "Packet detective",
+    "Lose a few messages on the way to the garage. Can you still spot a fault?",
+    "electronics",
+    "Recorded + simulated",
+  ],
+  [
     "SIM-03",
     "Race strategy",
     "Pit strategy",
@@ -238,6 +262,9 @@ if (item?.[6]) location.replace(item[6]);
 else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
   document.getElementById("lapTools").hidden = false;
   await import("./bench.js" + rev);
+} else if (item && ["PWR-04", "TEL-07", "OBS-03"].includes(id)) {
+  const { investigate } = await import("./investigate.js" + rev);
+  await investigate(outlet, item, catalog);
 } else if (item) {
   const { open } = await import("./vehicle.js" + rev);
   await open(outlet, item, catalog);
@@ -284,6 +311,8 @@ else if (item && /^(TEL-0[1-5]|DYN-02)$/.test(id)) {
       return '<img src="../assets/evolution/assembly.webp" loading="lazy" alt="" width="1440" height="720">';
 
     const cases = {
+      sound:
+        "M8 52H22L30 18L36 85L43 11L50 95L59 19L67 71L75 42L85 49H98L109 27L118 84L128 12L138 96L147 15L156 94L164 19L171 66L182 45H200L214 18L226 94L238 14L251 88L266 21L274 72L283 38L292 51H355",
       line: "M35 62C40 5 80 3 135 30S230 6 289 20Q366 34 304 70C247 95 196 60 150 84S10 105 35 62Z",
       wing: "M20 92Q44 46 210 48 Q256 53 327 14 Q263 78 205 83 Q57 81 20 92Z",
       brake: "M14 14H105L151 86H189L245 26H347",

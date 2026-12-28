@@ -4,6 +4,8 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Phase 4 on private staging adds Engine eras, Engine sound and Packet Detective. Explore powertrains, analyze short local test tones and investigate a delayed sensor stream.
+
 - Private staging adds an About guide, racing lines, lap times, 24 circuit profiles, energy allocation and upgrade comparisons. The simulation notebook checks exported results.
 - The second Phase 3 batch adds paired Bahrain strategy trials, simulated qualifying releases, cooling ducts, sandwich panel comparisons and a replay with labeled faults. The sensor notebook verifies scores and supports an optional offline refit.
 

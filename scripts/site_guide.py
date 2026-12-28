@@ -61,7 +61,8 @@ def guide(course):
             rows = [*rows, ("Historical demo", "demo/"), ("Race results CSV", "assets/results.csv"),
                     ("Lap analysis notebook", "labs/project.ipynb"), ("Vehicle notebook", "labs/vehicle.ipynb"),
                     ("Lap simulation notebook", "labs/circuit.ipynb"),
-                    ("Sensor notebook", "labs/signals.ipynb")]
+                    ("Sensor notebook", "labs/signals.ipynb"),
+                    ("Engine and telemetry notebook", "labs/instruments.ipynb")]
         if name == "Garage":
             rows = [*rows, ("Blueprint", "car/?view=blueprint#benchCar")]
         if name == "Race Studio":

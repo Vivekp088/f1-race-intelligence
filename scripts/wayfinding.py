@@ -80,6 +80,7 @@ LAB_GROUPS = {
         ("Inside the V6", "car/?car=2025&view=crank#benchCar"),
         ("Sensors to pit wall", "labs/?lab=OBS-01"),
         ("Sensor alerts", "labs/?lab=OBS-02"),
+        ("Packet detective", "labs/?lab=OBS-03"),
         ("Camera positions", "car/?car=2025&view=sensors#benchCar"),
     ],
     "Aerodynamics": [
@@ -100,6 +101,7 @@ LAB_GROUPS = {
         ("Lift and coast", "labs/?lab=TEL-03"),
         ("Tire trend", "labs/?lab=TEL-04"),
         ("Fuel effect", "labs/?lab=TEL-05"),
+        ("Engine sound", "labs/?lab=TEL-07"),
     ],
     "Race strategy": [
         ("Pit strategy", "labs/?lab=SIM-03"),
@@ -114,6 +116,7 @@ LAB_GROUPS = {
         ("Energy deployment", "labs/?lab=PWR-02"),
         ("Hybrid energy", "labs/?lab=PWR-01"),
         ("Gears and acceleration", "labs/?lab=PWR-03"),
+        ("Engine eras", "labs/?lab=PWR-04"),
     ],
     "Heat and structures": [
         ("Brake cooling", "labs/?lab=THM-01"),
