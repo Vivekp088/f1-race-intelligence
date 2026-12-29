@@ -76,7 +76,7 @@
     $("passport-track").setAttribute("data-round",String(race.round));
     if ($("profileLink")) $("profileLink").href = "../labs/?lab=SIM-04&round=" + Number(race.round);
     if ($("orbitLink")) $("orbitLink").href = "../studio.html?view=map&venue=" + (race.round-1);
-    $("backToTour").href = "../explore.html?round=" + race.round + "#atlas";
+    $("backToTour").href = "../explore.html?round=" + Number(race.round) + "#atlas";
     $("rideTrack").href = $("orbitLink").href;
     $("passport-track-zoom").setAttribute("data-round",String(race.round));
     $("passport-track").setAttribute("aria-label","Reviewed 2027 circuit outline for " + race.name);
