@@ -7,6 +7,7 @@ The app has no OpenF1/FastF1 calls and renders only data available in the file.
 from __future__ import annotations
 
 import os
+import json
 
 try:
     import streamlit as st
@@ -62,6 +63,16 @@ try:
         [{"lap": lap.lap, "time": lap.time, "milliseconds": lap.milliseconds} for lap in view.timed_laps],
         use_container_width=True, hide_index=True,
     )
+    snapshot = {
+        "race": {"race_id": race.race_id, "year": race.year, "name": race.name},
+        "driver": {"driver_id": view.classification.driver_id if view.classification else driver_labels[driver_label],
+                   "name": view.classification.driver_name if view.classification else driver_label},
+        "classification": view.classification.__dict__ if view.classification else None,
+        "timed_laps": [lap.__dict__ for lap in view.timed_laps],
+        "source": view.source_label,
+    }
+    st.download_button("Save result snapshot (JSON)", json.dumps(snapshot, indent=2),
+                       file_name=f"f1-{race.year}-{race.race_id}-archive.json", mime="application/json")
 
     st.subheader("Paired-lap comparison")
     compare_cols = st.columns(2)
