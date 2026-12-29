@@ -104,3 +104,34 @@ test("A step crossing a battery boundary accounts only for available energy", as
   assert.throws(()=>point(4,"brake",NaN),RangeError);
   assert.throws(()=>advance(full.next,-1),RangeError);
 });
+
+const model = require("../site/assets/evolution/knowledge.js");
+test("constant-temperature air density has the correct limit and direction", () => {
+  assert.equal(model.density(0), 1);
+  assert(Math.abs(model.density(2200) - 0.76958) < 0.0001);
+  for (let i = 100; i <= 3000; i += 100)
+    assert(model.density(i) < model.density(i - 100));
+});
+test("differential preserves mean speed for each phase and closes the split", () => {
+  for (const rpm of [700, 900, 1100]) {
+    for (let i = 0; i <= 100; i += 5) {
+      const [a, b] = model.diff(rpm, i);
+      assert(Math.abs((a + b) / 2 - rpm) < 1e-9);
+      assert(Math.abs(b - a - rpm * 0.08 * (1 - i / 100)) < 1e-9);
+    }
+    assert.deepEqual(model.diff(rpm, 100), [rpm, rpm]);
+  }
+});
+test("both wake indices recover and remain bounded", () => {
+  for (let gap = 1; gap <= 8; gap += 0.5) {
+    const [d, l] = model.wake(gap);
+    assert(d < 100 && d > l && l > 0);
+    assert(d > model.wake(gap - 0.5)[0] && l > model.wake(gap - 0.5)[1]);
+  }
+});
+test("four corners must be secure before release", () => {
+  assert.match(model.pit(0.8), /off/);
+  assert.match(model.pit(1.6), /confirm/);
+  assert.match(model.pit(1.95), /traffic/);
+  assert.match(model.pit(2), /release/);
+});

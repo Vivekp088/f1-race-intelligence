@@ -2842,7 +2842,7 @@
           requestDraw();
         });
         caption.innerHTML =
-          "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. Stint lap counts laps on this run. On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
+          "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. No lateral or crash load is inferred. <a href=learn/engineering/loads/>G-force method</a> · Stint lap counts laps on this run. On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
           l.year +
           " reference line. Car size, curbs, road width, barriers and stands are illustrative. " +
           (area

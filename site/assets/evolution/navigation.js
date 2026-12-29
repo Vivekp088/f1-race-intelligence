@@ -53,15 +53,17 @@
   }
   const search = by("find");
   if (search) {
-    const articles = [...document.querySelectorAll(".catalogue a[data-find]")];
+    const articles = [...document.querySelectorAll(".catalogue a[data-find], .k-hits a[data-find]")];
     search.oninput = () => {
       const words = search.value.trim().toLowerCase().replace(/\btyre/g, "tire").split(/\s+/);
+      const extra = document.querySelector(".k-hits");
+      if (extra) extra.hidden = !search.value.trim();
       let found = 0;
       for (const item of articles) {
         item.hidden = !words.every((w) => item.dataset.find.includes(w));
         if (!item.hidden) found++;
       }
-      for (const group of document.querySelectorAll(".catalogue section"))
+      for (const group of document.querySelectorAll(".catalogue section, .k-hits section"))
         group.hidden = !group.querySelector("a[data-find]:not([hidden])");
       by("matches").textContent = found
         ? search.value.trim() ? found + (found === 1 ? " match" : " matches") : ""

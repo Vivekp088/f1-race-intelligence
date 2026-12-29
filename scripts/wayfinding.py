@@ -236,6 +236,8 @@ def header(path, title, prefix):
         trail = f'<nav class="ri-trail" aria-label="Breadcrumb"><a href="{prefix or "./"}">Home</a>'
         if active and title != active and active != "Labs":
             trail += f' / <a href="{prefix}{SECTIONS[active][0][1]}">{active}</a>'
+        if path.startswith("learn/engineering/") and path != "learn/engineering/index.html":
+            trail += f' / <a href="{prefix}learn/engineering/">Engineering guide</a>'
         trail += " / " + escape(title) + "</nav>"
     if path.startswith("car/") or path in {"learn/research/index.html", "learn/tyres/index.html"}:
         tools = [
