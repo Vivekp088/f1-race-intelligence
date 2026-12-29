@@ -326,6 +326,16 @@ const base = "http://127.0.0.1:8927/";
             await p.selectOption("#carView","crank");
             await p.click("#crankNext");
             await p.waitForFunction(()=>document.querySelector("#crankAngle").textContent==="180°");
+            await p.locator("#components").scrollIntoViewIfNeeded();
+            // Manual steps update the labels even while WebGL is paused offscreen.
+            const cycle = await p.evaluate(() => Array.from({length:4}, () => {
+              document.querySelector("#crankNext").click();
+              return [document.querySelector("#crankAngle").textContent,
+                document.querySelector("#crankPhase").value,
+                document.querySelector("#strokeText").textContent.split(" ")[0]];
+            }));
+            assert.deepEqual(cycle, [["360°","360","Power"],["540°","540","Exhaust"],
+              ["0°","0","Intake"],["180°","180","Compression"]]);
             await p.check("#oneBank");
             await p.selectOption("#carView","sensors");
             assert.equal(await p.locator("#probePick option").count(),21);

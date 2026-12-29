@@ -536,6 +536,8 @@ export async function mount() {
     play=on;
     run.textContent=on?"Pause cycle":"Play cycle";
     run.setAttribute("aria-pressed",String(on));
+    // Controls remain usable when scrolling has suspended the 3D canvas.
+    readStroke();
     redraw();
   }
   run.onclick=()=>runCycle(!play);
@@ -544,11 +546,11 @@ export async function mount() {
   el("crankJump").onclick=()=>{
     mode.value="crank";mode.dispatchEvent(new Event("input",{bubbles:true}));
   };
-  function rotateEngine(elapsed){
-    if(!machine){machine=engineStudy();scene.add(machine.rig)}
-    if(play) { degrees=(degrees+elapsed*.085)%720;redraw() }
+  function readStroke(){
     const d=Math.floor(degrees);
-    hand.value=d;el("crankAngle").textContent=d+"°";
+    hand.value=d;
+    const angle=el("crankAngle");
+    if(angle.textContent!==d+"°")angle.textContent=d+"°";
     const text=[
       "Intake · The cyan valve opens as the gold piston moves down.",
       "Compression · Both valves close. The rising piston compresses the charge.",
@@ -556,6 +558,14 @@ export async function mount() {
       "Exhaust · The red valve opens for the return stroke."
     ][Math.floor(d/180)];
     if(el("strokeText").textContent!==text)el("strokeText").textContent=text;
+  }
+  function rotateEngine(elapsed){
+    if(!machine){machine=engineStudy();scene.add(machine.rig)}
+    if(play) {
+      degrees=(degrees+elapsed*.085)%720;
+      readStroke();
+      redraw();
+    }
     machine.update(degrees,el("cylinderCut").checked,el("oneBank").checked);
   }
   function draw(now) {
