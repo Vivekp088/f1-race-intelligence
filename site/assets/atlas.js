@@ -45,7 +45,8 @@
     ocean.addColorStop(0, "#26272b");
     ocean.addColorStop(1, "#09090b");
     layer({ type: "Sphere" }, ocean, "#68686c", 1);
-    layer(land, "#515157", "#858589", 0.6);
+    layer(land, "#505b6b", "#94a2af", 0.6);
+    instrument.rim();
     layer(grid, null, "#ffffff20", 0.6);
     if(instrument.routes.checked) layer(route, null, "#ff5855", 1.6);
     if (instrument.routes.checked && index > 0)

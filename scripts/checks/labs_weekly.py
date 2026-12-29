@@ -28,6 +28,22 @@ def match_ids(expected, actual, label):
         raise ValueError(f"{label} has missing, extra or duplicate IDs: {', '.join(wrong)}")
 
 
+def check_directory(rows, source):
+    """Each module needs one definition and one home in the task directory."""
+    def block(name):
+        result = re.search(rf"^const {name}\s*=\s*\[(.*?)^\];", source, re.S | re.M)
+        if not result:
+            raise ValueError(f"Missing directory array {name}")
+        return result[1]
+
+    keys = set(rows) | {"car", "v6"}
+    match_ids(keys, re.findall(r'\[\s*"([^"]+)"\s*,', block("catalog")), "Directory")
+    groups = re.findall(r'\[([^\[\]]*)\]\s*\]', block("paths"))
+    if len(groups) != 12:
+        raise ValueError(f"Expected 12 task groups, found {len(groups)}")
+    match_ids(keys, [key for group in groups for key in re.findall(r'"([^"]+)"', group)], "Task groups")
+
+
 def inventory():
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -47,8 +63,7 @@ def inventory():
     if len(rows) != 34:
         raise ValueError(f"Expected 34 labs, found {len(rows)}")
 
-    catalog = (ROOT / "site/labs/directory.js").read_text(encoding="utf-8").split("const item =", 1)[0]
-    match_ids(rows, re.findall(rf'\[\s*"({ID})"\s*,', catalog), "Directory")
+    check_directory(rows, (ROOT / "site/labs/directory.js").read_text(encoding="utf-8"))
     # The two Garage workspaces use named controls. The other 32 open by ID.
     paths = {f"labs/?lab={key}": key for key in rows}
     paths.update({

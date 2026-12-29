@@ -291,7 +291,7 @@
     const gen = ++generation;
     stop();
     const loading = document.createElement("div");
-    loading.className = "box";
+    loading.className = "box ri-loading";
     loading.textContent = "Loading " + views[view] + "…";
     out.setAttribute("aria-busy", "true");
     out.replaceChildren(loading);
@@ -1895,6 +1895,7 @@
         }
         layer({ type: "Sphere" }, "#142237", "#738594", 2);
         layer(land, "#757c86", "#909dae", 1);
+        dial.rim();
         layer(grid, null, "#ffffff24", 1);
         // Project the solar vector onto the visible hemisphere. Its z component distinguishes noon from midnight.
         const now = Date.now(),

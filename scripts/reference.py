@@ -231,13 +231,13 @@ def build(out, data):
         )
         if route == "resources.html":
             intro = """<div id="resources" class="ri-directory">
-<section id="about"><h2>Start here</h2><a href="about/">About and site guide</a><a href="walkthrough.html">Follow a race lap</a><a href="demo/">Historical demo</a></section>
-<section id="demos"><h2>Try an example</h2><a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Bahrain pit window</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Suzuka speed traces</a><a href="car/?view=tunnel#benchCar">Wind tunnel</a></section>
-<section><h2>Downloads</h2><a download href="data/f1-2027-weekends.ics">2027 calendar</a><a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a></section>
-<section><h2>Data and methodology</h2><a href="credits.html">Data sources and coverage</a><a href="credits.html#timing-tools">Compare timing sources</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a></section>
-<section><h2>Run locally</h2><a href="#getting-started">Installation</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/historical_demo.py">Python dashboard</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/historical-demo.md">Deployment guide</a></section>
-<section><h2>Development</h2><a href="https://github.com/Vivekp088/f1-race-intelligence/tree/main/docs">Developer documentation</a><a href="#community">Contribute</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/CHANGELOG.md">Release notes</a></section>
-<section id="privacy"><h2>Privacy and credits</h2><p>Analytics are optional. Change your choice in Privacy settings.</p><a href="credits.html#software">Licenses and attribution</a></section></div>"""
+<section id="about"><h2>Learn by example</h2><a href="about/">About and site guide</a><a href="walkthrough.html">Follow a race lap</a><a href="demo/">Historical demo</a>
+<div id="demos"><a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Bahrain pit window</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Suzuka speed traces</a><a href="car/?view=tunnel#benchCar">Wind tunnel</a></div></section>
+<section><h2>Get the data</h2><a download href="data/f1-2027-weekends.ics">2027 calendar</a><a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a>
+<a href="credits.html">Data sources and coverage</a><a href="credits.html#timing-tools">Compare timing sources</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a></section>
+<section><h2>Run and build</h2><a href="#getting-started">Installation</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/historical_demo.py">Python dashboard</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/historical-demo.md">Deployment guide</a>
+<a href="https://github.com/Vivekp088/f1-race-intelligence/tree/main/docs">Developer documentation</a><a href="#community">Contribute</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/CHANGELOG.md">Release notes</a></section>
+<section id="privacy"><h2>Privacy and credits</h2><a href="credits.html">Source directory</a><a href="credits.html#software">Licenses and attribution</a><p>Analytics are optional. Open Privacy settings to review your choice.</p></section></div>"""
         if route == "calendar.html":
             intro = '<a href="app/">Browse historical seasons</a>'
         if route == "explore.html":

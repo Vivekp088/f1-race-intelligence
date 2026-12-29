@@ -79,6 +79,20 @@ const { chromium } = require("playwright"),
         await p.click("#pace");
       }
       await fit();
+      assert.match(await p.innerText("#traceValue"), /VER .*km\/h at .*PIA /);
+      const before=Number(await p.inputValue("#cursor"));
+      await p.locator("#cursor").press("ArrowRight");
+      assert(Number(await p.inputValue("#cursor")) > before);
+      await p.locator("#cursor").press("ArrowLeft");
+      assert(Number(await p.inputValue("#cursor")) <= before + .01);
+      await p.click("#paceTrends summary");
+      await p.waitForSelector("#stintGraphs svg");
+      assert.equal(await p.locator("#stintGraphs svg").count(),2);
+      assert.equal(await p.inputValue("#trendLap"),"24");
+      await p.locator("#trendLap").press("ArrowLeft");
+      assert.match(await p.innerText("#trendNumber"),/^23 /);
+      assert.match(await p.innerText("#stintGraphs"),/\d+\.\d{3} s/);
+      await fit();
       await p.click("#toStrategy");
       await p.waitForSelector(".gap-window");
       assert.equal(await p.inputValue("#car"), "VER");

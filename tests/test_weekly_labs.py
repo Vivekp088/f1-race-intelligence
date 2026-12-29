@@ -20,6 +20,15 @@ def test_module_coverage_and_order():
         review.match_ids({"TEL-01", "TEL-02"}, ["TEL-02", "TEL-02"], "test")
 
 
+def test_task_directory_and_definitions_are_checked_separately():
+    rows = review.run()
+    source = (review.ROOT / "site/labs/directory.js").read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="Task groups.*TEL-01, TEL-02"):
+        review.check_directory(rows, source.replace('["TEL-01", "TEL-02"', '["TEL-02", "TEL-02"'))
+    with pytest.raises(ValueError, match="Directory.*TEL-01, TEL-02"):
+        review.check_directory(rows, source.replace('"TEL-01"', '"TEL-02"', 1))
+
+
 def test_missing_reports_block_all_modules(tmp_path):
     rows = review.run(tmp_path)
     assert len(rows) == 34 and all("blocked" in r for r in rows.values())

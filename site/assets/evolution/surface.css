@@ -39,7 +39,7 @@
   @supports (background-clip:text) or (-webkit-background-clip:text) {
     .publication .front #hero-title span,
     .siteGuide .guideHead h1 span,
-    body .bar h1 em,
+    body:has(#tabs) main .bar h1 em, body:has(#broadcast) main .title h1 em,
     .publication .ri-brand,
     #bench .labsIntro h1 span {
       background-image: linear-gradient(106deg, var(--action) 12%, var(--ri-flare) 94%);
@@ -54,7 +54,7 @@
   }
 }
 @media (prefers-contrast: more) {
-  .publication .front #hero-title span, .siteGuide .guideHead h1 span, body .bar h1 em, .publication .ri-brand, #bench .labsIntro h1 span {
+  .publication .front #hero-title span, .siteGuide .guideHead h1 span, body:has(#tabs) main .bar h1 em, body:has(#broadcast) main .title h1 em, .publication .ri-brand, #bench .labsIntro h1 span {
     background: none;
     color: var(--ink);
   }
@@ -291,4 +291,125 @@
 #assembly #benchCar :is(#tourPanel,#windNote,#probeControls,#crankControls) {
   background:linear-gradient(142deg,var(--ri-cool),transparent 48%),var(--panel);
   border-radius:var(--ri-card-radius);box-shadow:var(--ri-surface);
+}
+
+/* One tool rail for analysis and car workspaces. */
+body:has(#tabs) #tabs.studio-tools, body #race-tools.studio-tools, body #garage-tools.garage-tabs {
+  border-radius:18px;
+  border-color:color-mix(in srgb,var(--ink) 13%,transparent);
+  background:linear-gradient(125deg,var(--ri-glint),transparent 68%),var(--panel);
+  box-shadow:var(--ri-surface)
+}
+body :is(#tabs,#race-tools,#garage-tools) :is(button,a),
+body #tool-switch.ri-switch, body:has(#tabs) .bar :is(select,button),
+body:has(#broadcast) .title :is(button,select) {border-radius:12px}
+body :is(#tabs,#race-tools,#garage-tools) :is([aria-pressed=true],[aria-current=page]) {
+  box-shadow:inset 0 1px 0 #ffffff38,0 2px 6px #05070d20
+}
+body:has(#tabs) #tabs.studio-tools button:not([aria-pressed=true]),
+body:has(#tabs) #tabs.studio-tools a:not([aria-current]) {
+  background:transparent;border-radius:12px;color:var(--ink)
+}
+body:has(#tabs) .bar .unit-picker #units, body:has(#broadcast) .title .unit-picker #units {
+  padding-inline:9px 30px;min-width:5.8rem;min-height:44px;width:auto;max-width:100%;
+  background-position:calc(100% - 15px) calc(50% + 2px),calc(100% - 10px) calc(50% + 2px)
+}
+@media(max-width:440px) {
+  body:has(#tabs) .bar .unit-picker #units, body:has(#broadcast) .title .unit-picker #units {
+    font-size:14px;min-width:5rem;padding-inline:7px 24px
+  }
+}
+body:has(#tabs) #out:not(:fullscreen), body:has(#broadcast) #broadcast {
+  border-radius:var(--ri-display-radius);
+  background:radial-gradient(ellipse at 8% 0,#202a37,transparent 52%), #0c1017;
+  box-shadow:var(--ri-surface)
+}
+body:has(#tabs) #out .box, body:has(#broadcast) #broadcast .panel, #broadcast .traces,
+#broadcast .ri-dash, #race-main .workspace-head {
+  border-radius:16px
+}
+body:has(#tabs) #out :is(button,select), body:has(#broadcast) #broadcast :is(button,select) {
+  border-radius:10px
+}
+#broadcast .ri-dash,.ri-dash {background:linear-gradient(120deg,#202a36,#131924 68%,#141b28)}
+.ri-dash .ri-speed strong i, .ri-dash .ri-rpm span i {
+  display:inline-block;font:inherit;letter-spacing:inherit;white-space:pre
+}
+.ri-dash .ri-speed strong,.ri-dash .ri-rpm span,#traceValue,#stintGraphs b,#trendNumber,
+#standings-leader-points {font-variant-numeric:tabular-nums}
+#broadcast .traces #pace {cursor:crosshair;touch-action:pan-y pinch-zoom}
+#traceValue:not([hidden]) {
+  margin-block:8px;padding:10px 12px;
+  border-radius:10px;background:#10151c;color:#e7eef7;
+  font:600 .82rem/1.6 ui-monospace,monospace;overflow-wrap:anywhere
+}
+#broadcast #paceTrends {padding:8px 14px;background:#141a23;color:#e5edf6;border-radius:14px;margin:12px auto}
+#paceTrends summary {cursor:pointer;line-height:1.45;padding:12px 0;font-weight:700}
+#paceTrends p {margin-top:0;font-size:.95rem;max-width:85ch}
+#broadcast #paceTrends label {color:#f3f6fa}
+#broadcast #trendLap {display:block;width:100%;height:44px;min-width:0;margin:0}
+#stintGraphs>div {display:grid;grid-template-columns:3.2rem minmax(0,1fr) 11rem;gap:12px;align-items:center;padding-block:6px}
+#stintGraphs svg {width:100%;height:auto;max-height:100px;background:#0b1018;border-radius:10px}
+#stintGraphs b {font:600 .84rem/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+#broadcast #paceTrends summary:hover {text-decoration:underline}
+@media(max-width:660px) {
+  #stintGraphs>div {grid-template-columns:1fr auto;gap:5px}
+  #stintGraphs svg {grid-row:2;grid-column:1/-1}
+}
+/* Tuck the flight controls into one base below the globe. */
+#atlas .planet, #out .tour {
+  background:radial-gradient(ellipse at 26% 38%,#293e5859,transparent 45%),
+    radial-gradient(ellipse at 42% 70%,#c63e3517,transparent 49%),#0e1016;
+  border-radius:var(--ri-display-radius)
+}
+#atlas .earth-controls,#out .tour .earth-controls {
+  margin:14px auto 0;background:linear-gradient(130deg,#202736,#141a24);
+  border:1px solid #ffffff24;color:#f3f6fb;box-shadow:inset 0 1px 0 #ffffff12,0 12px 34px -20px #000;
+  border-radius:18px;gap:8px 12px;padding:clamp(10px,1.2vw,24px)
+}
+#atlas .earth-controls :is(button,select), #out .tour .earth-controls :is(button,select) {border-radius:11px}
+#atlas .earth-controls :is(label,span), #out .tour .earth-controls :is(label,span) {color:#e3e8f0}
+#atlas .earth-controls :is(button,select):focus-visible, #out .tour .earth-controls :is(button,select):focus-visible {
+  outline:3px solid #a2d9ff;outline-offset:2px
+}
+
+/* Resource families collapse to two columns without isolating a last item. */
+.publication #resources.ri-directory {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.6vw,32px)}
+.publication #resources section {
+  background:linear-gradient(138deg,var(--ri-glint),transparent),var(--panel);
+  border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:var(--ri-surface);
+  border-radius:var(--ri-card-radius);padding:clamp(16px,1.5vw,32px)
+}
+.publication #resources section h2 {margin-top:0;letter-spacing:-.025em}
+.publication #resources section a {min-height:44px;box-sizing:border-box}
+.publication #resources section :is(a,p) {overflow-wrap:anywhere}
+.publication #resources section p {color:var(--dim)}
+@media(max-width:1160px) {.publication #resources.ri-directory {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px) {.publication #resources.ri-directory {grid-template-columns:1fr}}
+
+/* Keep the labels and failure messages visible as assets arrive. */
+#out .ri-loading::after, #note.ri-loading::after, #carMessage[aria-busy=true]::after {
+  content:"";display:block;pointer-events:none;height:8px;width:min(100%,44rem);
+  margin:10px auto 4px 0;border-radius:99px;
+  background:linear-gradient(107deg,transparent 30%,var(--ri-glint) 47%,transparent 63%) 0 0 / 240% 100%,
+    color-mix(in srgb,currentColor 12%,transparent)
+}
+#out .ri-loading::after {height:clamp(116px,18svh,250px);width:100%;border-radius:14px}
+@media(prefers-reduced-motion:no-preference) {
+  #out .ri-loading::after, #note.ri-loading::after, #carMessage[aria-busy=true]::after {
+    animation:ri-sheen 1.45s linear 3
+  }
+  #standings-leader-points {display:inline-block}
+  .standings-points-bar {animation:ri-scale .3s ease-out;transform-origin:left}
+  #stintGraphs path {stroke-dasharray:1 1;animation:ri-trace .32s ease-out forwards}
+  #out[aria-busy=false]>.box,#broadcast:not([hidden]),#labModes + :not([hidden]) {animation:ri-in .16s ease-out}
+  @keyframes ri-trace {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+  @keyframes ri-in {from {opacity:.7}}
+  @keyframes ri-scale {from {transform:scaleX(0)}}
+  @keyframes ri-sheen {from {background-position:110% 0} to {background-position:-50% 0}}
+  @view-transition {navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root) {animation-duration:.14s}
+}
+@media(prefers-reduced-motion:reduce) {
+  ::view-transition-group(*), ::view-transition-old(*),::view-transition-new(*) {animation:none!important}
 }
