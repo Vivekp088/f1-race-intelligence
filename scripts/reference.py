@@ -434,7 +434,7 @@ def library(out, articles, topics, terms, sources, publish):
         keywords += " " + {"engineer":"aerodynamic testing wind tunnel FIA CFD occupancy", "history":"W07 W11 RB19 MCL39 W17 rule changes hybrid 2016 2020 2023 2025 2026", "telemetry":"sensors telemetry radio electronics", "strategy":"simulation box traffic pit wall"}.get(slug,"")
         cards[slug] = entry(title, "", slug + "/", keywords + " " + lead + " " + a["group"])
     head = """<section class="reading primer">
-<div class="pit-intro"><div><h1>F1 Explained</h1>
+<div class="pit-intro"><div><h1>F1 <span class="ri-brand">Explained</span></h1>
 <p class="lead">Follow one driver, read the timing screen and see how a pit stop can change the race.</p>
 <a class="go" href="first-race/">Start with the basics</a></div>
 <a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Papaya and black McLaren racing car">
@@ -457,11 +457,23 @@ def library(out, articles, topics, terms, sources, publish):
     ordered = [key for _, _, keys in sections for key in keys]
     if set(ordered) != cards.keys() or len(ordered) != len(cards):
         raise ValueError("Every lesson needs exactly one place in the topic directory")
-    entries = "".join(
-        f'<section><h2><img width="24" height="24" src="../assets/evolution/icons/{icon}.svg" alt="">{label}</h2>'
-        + "".join(cards[key].replace("<span></span>", "") for key in keys) + "</section>"
-        for label, icon, keys in sections
-    )
+    # Keep guides and the corresponding hands-on activity together.
+    activities = {
+        "flags": ("Start here", "Follow a race", "watch-along/"),
+        "telemetry": ("Start here", "Compare two laps", "../labs/?lab=TEL-01"),
+        "pit-stop": ("Build skills", "Test a pit call", "../studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA"),
+        "engineering": ("Build skills", "Take the car apart", "../car/?car=2025&amp;view=anatomy#benchCar"),
+        "team": ("Go deeper", "Rescore a championship", "../labs/?lab=DS-01"),
+        "history": ("Go deeper", "Inspect a car", "../car/checks/"),
+    }
+    entries = ""
+    for label, icon, keys in sections:
+        level, activity, url = activities[icon]
+        entries += (
+            f'<section><small>{level}</small><h2><img width="24" height="24" src="../assets/evolution/icons/{icon}.svg" alt="">{label}</h2>'
+            + "".join(cards[key].replace("<span></span>", "") for key in keys)
+            + f'<a data-activity href="{url}">{activity}</a></section>'
+        )
     publish("learn/index.html", "F1 Explained", head + '<div class="catalogue academy">' + entries + "</div></section>")
     definitions = "".join(
         entry(

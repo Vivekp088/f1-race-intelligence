@@ -245,3 +245,50 @@
   #ri-top details[open] > div, #ri-dialog[open] {animation:ri-open 150ms ease-out}
   @keyframes ri-open {from {opacity:.75; transform:translateY(-4px)}}
 }
+
+/* A reading path ends in a hands-on exercise. */
+.publication .primer .academy {
+  gap:clamp(16px,1.6vw,32px);
+}
+.publication .primer .academy section:not([hidden]) {
+  display:flex;flex-direction:column;
+  padding:clamp(16px,1.6vw,32px);
+  background:radial-gradient(ellipse at right top,var(--ri-cool),transparent 65%),var(--panel);
+  border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);
+  border-radius:var(--ri-card-radius);box-shadow:var(--ri-surface);
+}
+.academy section small {color:var(--dim);font-size:.875rem;font-weight:650;margin-bottom:8px}
+.publication .primer .academy section a[data-activity] {
+  border:0;margin-top:auto;padding:16px 0 0;color:var(--action);
+  font-weight:700;text-underline-offset:.2em
+}
+.publication .primer .academy section a[data-activity]::after {border-color:currentColor}
+.publication .academy section a[data-activity]:is(:hover,:focus-visible) {text-decoration:underline}
+.publication .primer .pit-model,.publication .paired figure img {
+  border-radius:var(--ri-card-radius);box-shadow:var(--ri-surface);overflow:hidden
+}
+
+/* Keep the separate tooling within reach of the car. */
+#assembly .car-frame #machine {
+  border-radius:var(--ri-display-radius);
+  background:radial-gradient(ellipse at 78% 28%,#394a64,transparent 55%),
+    radial-gradient(ellipse at 29% 38%,#443940,transparent 48%),
+    linear-gradient(#121822 15%,#232c3b 61%,#111721 100%);
+  box-shadow:var(--ri-surface)
+}
+#assembly #partLens:not([hidden]) {
+  display:flex;align-items:center;gap:12px;justify-content:space-between;
+  padding:6px 6px 6px 16px;margin:8px auto 0;
+  border-radius:16px;border:1px solid #ffffff30;
+  background:#111723f5;color:#fafcff;box-shadow:var(--ri-float)
+}
+#assembly #partLens button {color:#fff;background:#343f51;border:1px solid #ffffff4d;min-height:44px;border-radius:11px;white-space:nowrap}
+#assembly #partLens button:is(:hover,:focus-visible) {background:#495972}
+#assembly #partLens b {font-size:.94rem;overflow-wrap:anywhere}
+@media(min-width:760px) and (min-height:580px) {
+  #assembly #partLens {position:absolute;bottom:16px;left:16px;max-width:calc(100% - 32px);z-index:2}
+}
+#assembly #benchCar :is(#tourPanel,#windNote,#probeControls,#crankControls) {
+  background:linear-gradient(142deg,var(--ri-cool),transparent 48%),var(--panel);
+  border-radius:var(--ri-card-radius);box-shadow:var(--ri-surface);
+}

@@ -7,7 +7,7 @@ import { bodywork, annotate } from "./bodywork.js?v=paint6";
 import * as T from "../three.module.min.js";
 
 // Broad reflection cards and a contact shadow. No network textures.
-function lightStage(scene) {
+function lightStage(scene, year) {
   const paint = (w, h, draw) => {
     const sheet = document.createElement("canvas");
     sheet.width=w; sheet.height=h;
@@ -15,8 +15,12 @@ function lightStage(scene) {
     return new T.CanvasTexture(sheet);
   };
   const env = paint(512,256, ctx => {
-    ctx.fillStyle="#151922"; ctx.fillRect(0,0,512,256);
-    ctx.fillStyle="#374659"; ctx.fillRect(0,0,512,108);
+    const sky=ctx.createLinearGradient(0,0,0,256);
+    for (const [y, color] of [[0,"#202c40"],[.29,"#435676"],[.44,"#1c2532"],[.52,"#131822"],[1,"#080b11"]])
+      sky.addColorStop(y,color);
+    ctx.fillStyle=sky; ctx.fillRect(0,0,512,256);
+    ctx.fillStyle="#ffe4c8";ctx.fillRect(270,86,88,5);
+    ctx.fillStyle="#d2ebff";ctx.fillRect(86,68,58,13);
     for (const x of [20,182,390]) {
       ctx.fillStyle="#fff"; ctx.fillRect(x,46,92,36);
       ctx.fillStyle="#97b6dd"; ctx.fillRect(x+25,96,75,8);
@@ -24,7 +28,8 @@ function lightStage(scene) {
   });
   env.mapping=T.EquirectangularReflectionMapping;
   scene.environment=env;
-  const contact=paint(256,128,ctx=>{
+  const contact=paint(512,256,ctx=>{
+    ctx.scale(2,2);
     const shade=(x,y,w,h) => {
       ctx.save(); ctx.translate(x,y); ctx.scale(w,h);
       const g=ctx.createRadialGradient(0,0,.12,0,0,1);
@@ -33,7 +38,13 @@ function lightStage(scene) {
       ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
     };
     shade(128,64,127,52);
-    for(const x of [56,200]) for(const y of [36,92])shade(x,y,21,13);
+    // Soft chassis falloff and short contact patches, in texture space.
+    const axle=year===2016 ? 68 : year===2026 ? 67 : 72;
+    shade(132,64,103,31);
+    for(const x of [128-axle,128+axle]) for(const y of [36,92]) {
+      shade(x,y,21,13);
+      shade(x,y,10,7);
+    }
   });
   const shadow=new T.Mesh(new T.PlaneGeometry(6.4,3.6),
     new T.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false}));
@@ -407,7 +418,7 @@ export async function mount(year = 2025) {
   const rim = new T.DirectionalLight(0x85c4ff, 2);
   rim.position.set(4, 3, -4);
   scene.add(rim);
-  const studio = lightStage(scene);
+  const studio = lightStage(scene, year);
   const flow = tunnel();
   flow.visible = false;
   scene.add(flow);
@@ -659,7 +670,7 @@ export async function mount(year = 2025) {
         camera.updateProjectionMatrix();
       }
     }
-    studio.shadow.visible = !motor && !anatomy && !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
+    studio.shadow.visible = !inCar() && !motor && !anatomy && !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
     if (inCar()) {
       const driver=mode.value==="driver";
       pilot.position.set(driver?-.40:.06,driver?(aston?.865:.765):(aston?1.29:1.15),0);
@@ -782,6 +793,8 @@ export async function mount(year = 2025) {
     displayCase.append(panel);displayCase.showModal();
     full.textContent="Exit expanded view";full.focus();resize();
   },opts);
+  const lens=el("partLens"), lensToggle=el("lensToggle");
+  lensToggle.onclick = () => isolate.click();
   function update() {
     const current=route.findIndex(r=>r[0]===select.value);
     el("probeControls").hidden=mode.value!=="sensors";
@@ -799,6 +812,11 @@ export async function mount(year = 2025) {
     else study.removeAttribute("href");
     el("dimension").hidden=year!==2025||mode.value!=="blueprint";
     if (!select.value) isolate.checked = false;
+    lens.hidden = !select.value || !["showroom","systems","anatomy"].includes(mode.value);
+    if (!lens.hidden) {
+      el("lensTitle").textContent=select.selectedOptions[0].textContent;
+      lensToggle.textContent=isolate.checked ? "Show car" : "Isolate";
+    }
     help.textContent = mode.value==="sensors" ? "Locations mark representative zones. This guide uses the 2026 camera rules across different reference models. It does not identify the equipment installed on a particular race weekend." : mode.value==="crank" ? "The gold crown marks cylinder one. The camshafts turn once per two crank revolutions. Drag to rotate, then step through the strokes. Generic slider-crank geometry, simplified valve motion and phasing. No team dimensions or firing order." : inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : select.value
       ? el(select.value).querySelector("p").textContent
       : "Drag to orbit or use the arrow keys. Select a part on the car or choose a component.";

@@ -62,7 +62,7 @@
         if (!item.hidden) found++;
       }
       for (const group of document.querySelectorAll(".catalogue section"))
-        group.hidden = !group.querySelector("a:not([hidden])");
+        group.hidden = !group.querySelector("a[data-find]:not([hidden])");
       by("matches").textContent = found
         ? search.value.trim() ? found + (found === 1 ? " match" : " matches") : ""
         : "No matches. Try tire, engine or gap.";
@@ -287,6 +287,7 @@
     boot.onclick = async () => {
       const status = document.getElementById("carMessage");
       boot.disabled = true;
+      status.setAttribute("aria-busy","true");
       status.textContent = "Loading the assembly…";
       try {
         rig ??= (await import(new URL("rig.mjs" + entry.search, entry))).connect(current);
@@ -326,6 +327,8 @@
         status.textContent = tunnel && rig
           ? "3D is unavailable. The 2D wind tunnel below uses the same calculations."
           : "The 3D view needs WebGL 2 and local model files. All eleven system guides are available below.";
+      } finally {
+        status.removeAttribute("aria-busy");
       }
     };
     if(year===current || new URLSearchParams(location.search).has("view")) boot.click();

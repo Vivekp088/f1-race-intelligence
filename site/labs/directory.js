@@ -297,6 +297,49 @@ const catalog = [
     "Simulated",
   ],
 ];
+// One question per starting point. Each mode retains its own URL and evidence.
+const paths = [
+  ["Compare laps", "Where did the second driver lose time?", "pace", ["TEL-01", "TEL-02", "TEL-03"]],
+  ["Read a stint", "What else could explain a drop in pace?", "stints", ["TEL-04", "TEL-05", "DS-04"]],
+  ["Test aerodynamics", "What changes when a wing opens?", "aero", ["AERO-02", "AERO-01", "AERO-03", "car"]],
+  ["Balance the car", "Which tire runs out of grip first?", "arms", ["DYN-01", "DYN-03", "DYN-04"]],
+  ["Stop and cool", "How do the brakes shed heat?", "brakes", ["DYN-02", "THM-01", "THM-02"]],
+  ["Build a panel", "Can a lighter panel stay stiff enough?", "safety", ["STR-01", "STR-02"]],
+  ["Manage energy", "Where should the driver spend stored energy?", "energy", ["PWR-01", "PWR-02"]],
+  ["Understand the engine", "What changes when a driver shifts up?", "engine", ["PWR-03", "PWR-04", "TEL-07", "v6"]],
+  ["Model a lap", "Is the shortest line always the quickest?", "corner", ["SIM-01", "SIM-02", "SIM-04"]],
+  ["Plan the session", "When should the car leave the pits?", "traffic", ["TEL-06", "SIM-03"]],
+  ["Investigate results", "How much does the scoring system matter?", "duel", ["DS-01", "DS-02", "DS-03", "DS-05"]],
+  ["Follow a signal", "How do you tell a lost packet from a fault?", "electronics", ["OBS-01", "OBS-02", "OBS-03"]],
+];
+const byKey = new Map(catalog.map(row => [row[0],row]));
+const urlFor = row => row[6] || "?lab=" + row[0];
+const path = paths.find(row => row[3].includes(id));
+function showModes(select) {
+  const nav = document.createElement("nav");
+  nav.id = "labModes";
+  nav.setAttribute("aria-label", path[0]);
+  const title = document.createElement("strong");
+  title.textContent = path[0];
+  nav.append(title);
+  for (const key of path[3]) {
+    const dest = byKey.get(key);
+    const link = document.createElement("a");
+    link.textContent = dest[2];
+    link.href = urlFor(dest);
+    link.dataset.mode = key;
+    if (key === id) link.setAttribute("aria-current", "page");
+    nav.append(link);
+  }
+  document.getElementById("experiments").after(nav);
+  // Only the active experiment knows which fields have the same meaning.
+  // Update link targets too so open-in-new-tab carries the same comparison.
+  select.onchange = () => {
+    const dest = byKey.get(select.value);
+    const mode = [...nav.querySelectorAll("a")].find(a => a.dataset.mode === select.value);
+    if (dest) location.assign(mode?.href || urlFor(dest));
+  };
+}
 const item = catalog.find((r) => r[0] === id);
 function picker() {
   const select = document.getElementById("experimentPicker");
@@ -310,10 +353,7 @@ function picker() {
     }
     groups.get(category).append(new Option(name, key, key === id, key === id));
   }
-  select.onchange = () => {
-    const next = catalog.find((row) => row[0] === select.value);
-    if (next) location.assign(next[6] || "?lab=" + next[0]);
-  };
+  showModes(select);
   window.addEventListener("pageshow", () => {
     select.value = id;
   });
@@ -352,7 +392,7 @@ async function directory() {
  <header class="labsIntro">
  <div><h1>Engineering <span>Labs</span></h1>
  <p>Change a car setup and compare the results, or use recorded laps to see where a driver gained time.</p>
- <a href="#choose">Browse experiments ↓</a></div>
+ <a href="#choose">Browse experiments</a></div>
  <section class="firstRun">
  <div class="illustrated">
  <svg id="dragCurve" viewBox="0 0 360 214" aria-hidden="true">
@@ -385,10 +425,10 @@ async function directory() {
  <label>Air speed <output id="quickV" for="quick"></output><input type="range" id="quick" min="0" max="50" step="1" value="20"></label>
  <div class="forceRow">Drag <output id="quickF" for="quick"></output></div>
  <small class="gaugeKey"><i aria-hidden="true"></i> Reference at 20 m/s · <span id="quickRef"></span></small>
- <a href="${garage}&study=forces&from=quick#benchCar" id="intoRig">Run in the wind tunnel →</a>
+ <a href="${garage}&study=forces&from=quick#benchCar" id="intoRig">Run in the wind tunnel</a>
  </div></section></header>
- <div class="tryHead" id="choose"><h2>Choose a lab</h2><span id="foundV" role="status"></span></div>
- <div id="domains"><label>Topic<select id="labKind"><option value="All">All topics</option></select></label>
+ <div class="tryHead" id="choose"><h2>What would you like to test?</h2><span id="foundV" role="status"></span></div>
+ <div id="domains"><label>Topic<select id="labKind"><option value="All">All topics</option><option value="List">Individual experiments</option></select></label>
  <label>Search Labs<input type="search" id="lookFor" maxlength="64" placeholder="Try grip, braking or sensors"></label>
  <button id="clearV">Clear filters</button></div>
  <details class="readingKey"><summary>What do the data labels mean?</summary><p>Recorded values come from past sessions. Derived results use math on those records. Estimates rely on assumptions. Simulations let you test a hypothetical car. Illustrations explain how components fit together.</p></details>
@@ -415,8 +455,14 @@ async function directory() {
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     $("quick").value = Math.round((point.x - x(0)) / (x(1) - x(0)));
     change();
+    settle();
+  };
+  const settle = () => {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      $("quickF").animate?.([{transform:"translateY(.2em)"},{transform:"none"}],140);
   };
   $("quick").oninput = change;
+  $("quick").onchange = settle;
   change();
   function art(k) {
     const art = {
@@ -532,7 +578,7 @@ async function directory() {
   // Keep filters scoped to this history entry. A search never enters a URL.
   const saved = history.state?.labFilters;
   if (saved && typeof saved.text === "string") {
-    if (catalog.some((row) => row[1] === saved.kind))
+    if (saved.kind === "List" || catalog.some((row) => row[1] === saved.kind))
       $("labKind").value = saved.kind;
     $("lookFor").value = saved.text.slice(0, 64);
   }
@@ -543,6 +589,11 @@ async function directory() {
     show(event);
   };
   const aliases = {
+    "TEL-01": "where did i lose time where was i faster lost pace",
+    "TEL-02": "where did i lose time late braking",
+    "TEL-03": "where did i lose time lifting off",
+    "TEL-04": "why did my tires slow down",
+    "SIM-02": "how fast is a lap",
     "AERO-01": "wing flap",
     "OBS-02": "anomaly isolation forest",
     "TEL-07": "audio pitch",
@@ -560,6 +611,37 @@ async function directory() {
   ]));
   // Reuse the same nodes while filtering, keeping the decoded artwork.
   const cards = new Map();
+  function pathways() {
+    const collection = document.createDocumentFragment();
+    for (const [label, prompt, illustration, keys] of paths) {
+      const section = document.createElement("section");
+      section.className = "task";
+      // Only local constants select a diagram. Search terms never enter HTML.
+      section.innerHTML = '<div class="tileArt">' + art(illustration) +
+        '</div><div><h3></h3><p></p></div><div class="modeList"></div>';
+      section.querySelector("h3").textContent = label;
+      section.querySelector("p").textContent = prompt;
+      const box = section.querySelector(".modeList");
+      for (const key of keys) {
+        const row = byKey.get(key);
+        const link = document.createElement("a");
+        link.className = "experiment";
+        link.href = urlFor(row);
+        link.title = row[3];
+        link.dataset.entry = key;
+        const name = document.createElement("span");
+        name.textContent = row[2];
+        const evidence = document.createElement("span");
+        evidence.className = "evidence";
+        evidence.textContent = row[5];
+        link.append(name, evidence);
+        box.append(link);
+      }
+      collection.append(section);
+    }
+    return collection;
+  }
+  let home;
   function show(event) {
     const kind = $("labKind").value;
     const query = normalize($("lookFor").value);
@@ -568,8 +650,8 @@ async function directory() {
     const target = code && code[1].toUpperCase() + "-" + code[2];
     const hits = catalog.filter(
       (c) =>
-        (kind === "All" || kind === c[1]) &&
-        (target ? c[0] === target : terms.every(term => search.get(c[0]).includes(term))),
+        (kind === "All" || kind === "List" || kind === c[1]) &&
+        (target ? c[0] === target : terms.every(term => search.get(c[0]).includes(term)) || paths.some(([label,,,keys]) => normalize(label) === query && keys.includes(c[0]))),
     );
     const labs = hits.filter(([key]) => /^[A-Z]+-\d{2}$/.test(key)).length;
     const views = hits.length - labs;
@@ -591,6 +673,17 @@ async function directory() {
         // Filtering remains usable without history access.
       }
     }
+    // Filtering shows individual experiments. Reuse the original diagrams when cleared.
+    const shelf = $("shelf");
+    const grouped = kind === "All" && !query;
+    if (shelf.classList.contains("pathways")) home.append(...shelf.children);
+    shelf.classList.toggle("pathways", grouped);
+    if (grouped) {
+      home ??= pathways();
+      shelf.replaceChildren(home);
+      $("empty").textContent = "";
+      return;
+    }
     const fragment = document.createDocumentFragment();
     let section;
     for (const [key, group, name, desc, img, mode, href] of hits) {
@@ -603,7 +696,7 @@ async function directory() {
       }
       if (!cards.has(key)) {
         const tpl = document.createElement("template");
-        tpl.innerHTML = `<a class="experiment" href="${href || "?lab=" + key}"><div class="tileArt">${art(img)}</div><div><h4>${name} <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></h4><span class="evidence">${mode}</span></div><p>${desc}</p></a>`;
+        tpl.innerHTML = `<a class="experiment" href="${href || "?lab=" + key}"><div class="tileArt">${art(img)}</div><div><h4>${name}</h4><span class="evidence">${mode}</span></div><p>${desc}</p></a>`;
         cards.set(key, tpl.content.firstElementChild);
       }
       section.append(cards.get(key));

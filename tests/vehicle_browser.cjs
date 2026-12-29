@@ -99,8 +99,17 @@ module.exports = async function check(browser) {
   assert.equal(await page.locator(".ri-group > a:visible").count(), 7);
   await page.setViewportSize({ width: 390, height: 810 });
   assert.equal(await page.innerText("#foundV"), "34 labs · 2 car views");
+  assert.equal(await page.locator("#shelf h3").count(), 12);
+  const entries = await page.locator("#shelf a").evaluateAll(list => list.map(a => a.dataset.entry));
+  assert.equal(entries.length, 36);
+  assert.equal(new Set(entries).size, 36);
+  assert.equal(entries.filter(v => /^[A-Z]+-\d{2}$/.test(v)).length, 34);
+  await page.selectOption("#labKind", "List");
   assert.equal(await page.locator("#shelf h3").count(), 9);
+  await page.click("#clearV");
   assert.ok((await page.locator("#shelf").boundingBox()).height < 8000);
+  await page.fill("#lookFor", "Where did I lose time?");
+  assert.equal(await page.locator("#shelf a[href*='TEL-0']:visible").count(), 3);
   await page.fill("#lookFor", "grip tyre");
   assert.equal(await page.locator(".experiment").count(), 1);
   assert.equal(await page.locator(".experiment").getAttribute("href"), "?lab=DYN-03");

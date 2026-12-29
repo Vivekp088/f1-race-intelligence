@@ -204,6 +204,25 @@ async function request(path, kind) {
   if (!response.ok) throw Error("Missing saved session");
   return response[kind]();
 }
+// Validate linked values against the currently loaded archive. Hidden or unknown
+// options must never select another session, driver or stint.
+let restoring = true;
+function restoreOption(field, key) {
+  const value = query.get(key);
+  if (restoring && [...field.options].some(option => option.value === value)) field.value = value;
+}
+function connectModes(x) {
+  if (physics) return;
+  for (const link of document.querySelectorAll("#labModes a")) {
+    const target = link.dataset.mode;
+    if (!/^TEL-0[1-5]$/.test(target)) continue;
+    const q = new URLSearchParams({lab:target, units:$("units").value});
+    for (const key of race ? ["venue", "reference", "comparison"] : ["driver", "stint"])
+      q.set(key, controls[key].value);
+    if (Number.isFinite(x)) q.set("at", x);
+    link.href = "?" + q;
+  }
+}
 async function chooseRace() {
   $("results").hidden = true;
   set("notice", "Reading the saved lap…");
@@ -235,6 +254,8 @@ async function chooseRace() {
       session.cars.map((c) => [c.code, c.code + "  #" + c.number]),
     );
   controls.comparison.selectedIndex = 1;
+  restoreOption(controls.reference, "reference");
+  restoreOption(controls.comparison, "comparison");
   update();
 }
 async function setup() {
@@ -275,6 +296,7 @@ async function setup() {
         0.3,
       );
     }
+    restoreOption(controls.venue, "venue");
     await chooseRace();
     return;
   }
@@ -350,6 +372,7 @@ async function setup() {
     input("penalty", "Penalty (s/kg)", { min: 0, max: 0.12 }, 0.03);
     input("evolution", "Track trend (s/lap)", { min: -0.1, max: 0.1 }, 0);
   }
+  restoreOption(controls.driver, "driver");
   chooseStint();
 }
 function chooseStint() {
@@ -362,6 +385,7 @@ function chooseStint() {
     ]),
   );
   controls.stint.selectedIndex = sets.length > 1 ? 1 : 0;
+  restoreOption(controls.stint, "stint");
   update();
 }
 function sessionStudy(s) {
@@ -378,12 +402,12 @@ function sessionStudy(s) {
     ["Replay lap 24", replay],
     [
       "Circuit 3D",
-      "../studio.html?view=map&camera=stationary&venue=" +
+      "../studio.html?view=map&session=" + current.session + "&lap=24&drivers=" + s.reference + "," + s.comparison + "&camera=stationary&venue=" +
         Ghost.keys.indexOf(current.key),
     ],
     ["World Tour", "../explore.html#atlas"],
     ["Telemetry guide", "../learn/telemetry/"],
-    ["Driver DNA", "../studio.html?view=dna"],
+    ["Driver DNA", "../studio.html?view=dna&session=" + current.session + "&lap=24&drivers=" + s.reference + "," + s.comparison],
   ]);
   set(
     "identity",
@@ -909,6 +933,7 @@ function paint(v, index) {
   refreshCursor = (i) => {
     graph(i);
     figure(i);
+    connectModes(v.rows[i].x);
     set("sample", v.rows[i].label);
     seek.setAttribute("aria-valuetext", v.rows[i].label);
     previous?.classList.remove("current");
@@ -987,7 +1012,17 @@ function update() {
     const selected = view.rows.findIndex(
       (r, i) => i >= middle && Number.isFinite(r.y[0]),
     );
-    paint(view, selected >= 0 ? selected : 0);
+    let position = selected >= 0 ? selected : 0;
+    if (!physics && restoring && query.has("at") && query.get("at").trim()) {
+      const x = Number(query.get("at"));
+      // Sector anchors include the start and finish. Recorded samples can
+      // fall just inside those boundaries. Snap to the nearest real observation.
+      if (Number.isFinite(x) && (race ? x >= 0 && x <= 3
+          : x >= view.rows[0].x && x <= view.rows.at(-1).x))
+        position = view.rows.reduce((best, row, i) =>
+          Math.abs(row.x - x) < Math.abs(view.rows[best].x - x) ? i : best, 0);
+    }
+    paint(view, position);
     buttons(true);
   } catch (e) {
     set("notice", e.message);
@@ -1072,7 +1107,7 @@ $("config").onclick = async () => {
     "application/json",
   );
 };
-$("reset").onclick = () => location.reload();
+$("reset").onclick = () => location.replace("?lab=" + id);
 $("units").addEventListener("change", () => {
   if (view) update();
 });
@@ -1092,7 +1127,9 @@ new ResizeObserver(([entry]) => {
 try {
   if (!physics) sessions = await request("sessions.json" + revision, "json");
   set("lab-message", "");
+  restoreOption($("units"), "units");
   await setup();
+  restoring = false;
 } catch {
   unavailable();
 }

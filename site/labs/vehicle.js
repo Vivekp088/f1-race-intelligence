@@ -231,6 +231,24 @@ export async function open(outlet, item) {
     channel = 1,
     seek,
     anim = 0;
+  // Carry only compatible fields. A race profile is not a teaching course.
+  // Restore values on the target's own grid, skipping incompatible inputs.
+  const pair = {
+    "SIM-01": ["SIM-02", "course", "mu"],
+    "SIM-02": ["SIM-01", "course", "mu"],
+    "STR-01": ["STR-02", "load", "span", "core", "angle", "shear"],
+    "STR-02": ["STR-01", "load", "span", "core", "angle", "shear"],
+  }[id];
+  const sibling = pair && document.querySelector('#labModes a[data-mode="' + pair[0] + '"]');
+  if (sibling) {
+    const query = new URLSearchParams(location.search);
+    for (const [key,,,lo,hi,step] of controls) {
+      if (!pair.slice(1).includes(key) || !query.get(key)?.trim()) continue;
+      const v = Number(query.get(key));
+      if (Number.isFinite(v) && v >= lo && v <= hi && Math.abs((v - lo) / step - Math.round((v - lo) / step)) < 1e-7)
+        p[key] = v;
+    }
+  }
   document.title = name + " · Engineering Labs · F1 Race Intelligence";
   outlet.className = "vehicleBench";
   // Names and asset paths are from the local catalog only. Recorded fields use textContent.
@@ -442,6 +460,11 @@ export async function open(outlet, item) {
     frame();
   }
   function render(reset = false) {
+    if (sibling) {
+      const params = new URLSearchParams({ lab: pair[0] });
+      for (const key of pair.slice(1)) params.set(key, p[key]);
+      sibling.href = "?" + params;
+    }
     stop();
     for (const [key, , unit, , , , , names] of controls) {
       $("knob" + key).value = p[key];
@@ -623,9 +646,18 @@ export async function open(outlet, item) {
       render();
     } else graph();
   };
+  // Animate committed simulations only. Never ease a live reading or a delta.
+  const settleStats = () => {
+    if (obs || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const value of document.querySelectorAll("#statsV b")) {
+      value.animate?.([{transform:"translateY(.22em)",opacity:.8},{transform:"none",opacity:1}],
+        {duration:150,easing:"ease-out"});
+    }
+  };
   for (const [key, , , , , , , names] of controls) {
     const el = $("knob" + key);
     if (names) names.forEach((v, i) => el.add(new Option(v, i)));
+    el.onchange = settleStats;
     el.oninput = () => {
       p[key] = names ? +el.value : el.valueAsNumber;
       if (id === "OBS-02" && key === "which") channel = 1 + p.which;
@@ -635,6 +667,7 @@ export async function open(outlet, item) {
   $("presetV").onclick = () => {
     Object.assign(p, alt);
     render(true);
+    settleStats();
   };
   $("resetV").onclick = () => {
     p = initial();

@@ -162,6 +162,13 @@ async function check(browser) {
           await page.locator("#readings b").first().textContent(),
           "-0.175 s",
         );
+      if (id === "TEL-01") {
+        await page.locator("#seek").press("End");
+        await page.click('#labModes a[data-mode="TEL-02"]');
+        await page.waitForFunction(() => document.querySelector("#figureTitle")?.textContent.includes("Yas Marina"));
+        assert.equal(await page.inputValue("[name=comparison]"), "ANT");
+        assert.equal(await page.inputValue("#seek"), await page.getAttribute("#seek","max"));
+      }
     } else if (id === "DYN-02") {
       await page.selectOption("[name=plot]", "energy");
       assert.match(await page.innerText("#plotTitle"), /energy/);
