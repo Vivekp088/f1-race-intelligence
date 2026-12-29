@@ -1,0 +1,55 @@
+<div id="bench">
+  <div id="experiments" class="returnLab" hidden>
+    <a href="./">All labs</a>
+    <label><span>Change experiment</span><select id="experimentPicker"></select></label>
+  </div>
+  <div id="startLab"><p role="status"><span class="ri-loading">Opening Engineering Labs…</span></p></div>
+  <noscript>Enable JavaScript to run experiments or read the <a href="../learn/telemetry/">telemetry guide</a>.</noscript>
+  <div id="lapTools" hidden>
+  <div class="b-head">
+    <h1 id="lapTitle"></h1>
+    <label>Display<select id="units"><option value="metric">Metric</option><option value="us">US</option></select></label>
+  </div>
+  <p id="lab-message" role="status">Loading the experiment…</p>
+  <article id="work" hidden>
+    <div class="b-head">
+      <div><p id="identity"></p><h2 id="question"></h2></div>
+      <div class="b-actions"><button id="reset" type="button">Reset</button><button id="save" type="button">Export CSV ↓</button><button id="config" type="button">Save run ↓</button></div>
+    </div>
+    <div id="parameters" class="b-actions"></div>
+    <p id="notice" role="alert"></p>
+    <div id="results">
+      <div id="readings"></div>
+      <div id="board">
+        <section id="plotPanel">
+          <h3 id="plotTitle"></h3>
+          <div id="keys"></div>
+          <div id="plot"></div>
+          <label for="seek" id="seekLabel">Trace cursor</label>
+          <input id="seek" type="range" min="0" value="0">
+          <output id="sample" for="seek"></output>
+        </section>
+        <section id="mapPanel">
+          <h3 id="figureTitle"></h3>
+          <div id="figure"></div>
+          <p id="figureNote"></p>
+        </section>
+      </div>
+      <p id="finding"></p>
+      <div class="b-bottom">
+        <section><h3 id="tableTitle"></h3><div id="tables"></div></section>
+        <section><h3>Try it yourself</h3><p id="guide"></p>
+          <details open><summary>How the model works</summary>
+            <p id="method"></p><code id="equation"></code><p id="limits"></p>
+          </details>
+          <details><summary>Sources and reproducibility</summary>
+            <div id="sources"></div>
+            <p>Save run exports the settings, units, model version, input fingerprints and calculated results. CSV contains calculated columns only. Empty cells mean unavailable.</p>
+            <a href="project.ipynb" download>Download the Python notebook ↓</a>
+          </details>
+          <nav id="next" aria-label="Related tools"></nav>
+        </section>
+      </div>
+    </div>
+  </article></div>
+</div>

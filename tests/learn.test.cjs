@@ -52,3 +52,63 @@ test("Every chapter has sources, an activity and valid glossary targets", () => 
   }
   assert.ok(matches(" Virtual ", terms.VSC[0]));
 });
+
+// Exercise the integrated learning experiments in the existing Pages job.
+require("./lab_models.cjs");
+require("./vehicle_models.cjs");
+require("./lap_models.cjs");
+require("./decision_models.cjs");
+require("./signal_models.cjs");
+require("./science_models.cjs");
+
+test("Paddles preserve axle speed, maintain tooth pitch and change RPM in order", async () => {
+  const {point,ratio,shift,teeth} = await import("../site/assets/evolution/driveline.mjs");
+  assert.equal(shift(1,-1),1);
+  assert.equal(shift(8,1),8);
+  assert.equal(shift(4,1),5);
+  assert.equal(shift(4,-1),3);
+  assert.throws(()=>ratio(0),RangeError);
+  assert.throws(()=>ratio(9),RangeError);
+  const entry=point(1,"engine",500);
+  for(let g=1;g<=8;g++) {
+    const p=point(g,"engine",500);
+    assert(Math.abs(teeth[g-1]*(ratio(g)+1)-50)<1e-10);
+    assert.equal(p.wheelOmega,entry.wheelOmega);
+    assert(Math.abs(p.torque - 330*ratio(g)*4.5)<1e-8);
+    if(g>1)assert(p.rpm<point(g-1,"engine",500).rpm);
+  }
+});
+
+test("Power stand conserves shaft energy and accounts for conversion losses", async () => {
+  const {point,advance} = await import("../site/assets/evolution/driveline.mjs");
+  const p=point(4,"engine",500), regen=point(4,"brake",500);
+  assert.equal(p.rate,0);
+  assert.equal(advance(p,120).next.stored,500);
+  assert(regen.torque<0);
+  const braking=advance(regen,2);
+  assert.equal(braking.next.stored,629.6);
+  assert.equal(braking.shaftKJ,-144);
+  const motor=point(4,"deploy",braking.next.stored);
+  assert.equal(motor.power,p.power+72);
+  assert.equal(advance(motor,1).next.stored,549.6);
+  const recharge=advance(regen,1);
+  const spend=advance(point(4,"deploy",recharge.next.stored),.81);
+  assert(Math.abs(spend.next.stored-500)<1e-9);
+  assert(Math.abs(spend.shaftKJ-72*.9*.9)<1e-9);
+});
+
+test("A step crossing a battery boundary accounts only for available energy", async () => {
+  const {point,advance} = await import("../site/assets/evolution/driveline.mjs");
+  const full=advance(point(3,"brake",991),1);
+  assert.equal(full.next.stored,1000);
+  assert.equal(full.next.power,0);
+  assert(Math.abs(full.shaftKJ+10)<1e-10);
+  const empty=advance(point(3,"deploy",4),10);
+  assert.equal(empty.next.stored,0);
+  assert.equal(empty.next.power,empty.next.ice);
+  assert.equal(empty.shaftKJ,3.6);
+  assert.equal(advance(empty.next,3).batteryKJ,0);
+  assert.throws(()=>point(4,"invalid",500),RangeError);
+  assert.throws(()=>point(4,"brake",NaN),RangeError);
+  assert.throws(()=>advance(full.next,-1),RangeError);
+});

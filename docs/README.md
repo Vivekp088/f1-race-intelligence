@@ -32,3 +32,7 @@ Find setup instructions, feature explanations, architecture diagrams, and develo
 | [Security policy](../.github/SECURITY.md) | Credential handling and private reports |
 
 **Community Wiki:** [Browse the published Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) for the [2027 calendar](https://github.com/Vivekp088/f1-race-intelligence/wiki/2027-Calendar), [FIA rulebook](https://github.com/Vivekp088/f1-race-intelligence/wiki/FIA-Rulebook), and visual system guides. Maintained Wiki source is in [`wiki/`](../wiki/).
+
+## Engineering Labs
+
+[Architecture and research](labs/README.md) · [Module tracker](labs/tracker.md)

@@ -502,7 +502,13 @@
   $("workStudio")?.addEventListener("click", updateStudioLink);
   updateStudioLink();
   const shared = new URLSearchParams(location.search);
-  if (shared.get("open") === "1" &&
+  const example=Number($("race-main")?.dataset?.example);
+  const demo=example && window.Archive?.races.find(r=>r.id===example);
+  if (demo && !shared.has("race") && !shared.has("open") && !location.hash) {
+    $("race-select").value=window.Archive.id(demo);
+    updateStudioLink();
+    loadRace();
+  } else if (shared.get("open") === "1" &&
       [...$("race-select").options].some(option => option.value === shared.get("race"))) {
     loadRace();
   }

@@ -129,19 +129,19 @@
         <section class="detail-panel" aria-labelledby="pace-heading">
           <div class="panel-head"><div><span class="kicker">02 / CLEAN-LAP PACE</span><h2 id="pace-heading">Race Pace Analyzer</h2></div></div>
           <p class="screening" id="pace-screening" role="status"></p>
-          <div class="table-scroll"><table aria-label="Clean-lap driver comparison"><thead><tr><th scope="col">Driver</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Fastest</th><th scope="col">Consistency SD</th></tr></thead><tbody id="pace-body"></tbody></table></div>
+          <div class="table-scroll" role="region" tabindex="0" aria-labelledby="pace-heading"><table aria-label="Clean-lap driver comparison"><thead><tr><th scope="col">Driver</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Fastest</th><th scope="col">Consistency SD</th></tr></thead><tbody id="pace-body"></tbody></table></div>
           <p class="chart-note" id="pace-note"></p>
         </section>
         <section class="detail-panel" aria-labelledby="sector-heading">
           <div class="panel-head"><div><span class="kicker">03 / DRIVER COMPARISON 2.0</span><h2 id="sector-heading">Sector &amp; speed trap comparison</h2></div></div>
           <p class="screening" id="sector-screening"></p>
-          <div class="table-scroll"><table aria-label="Published median sector times and speed-trap values"><thead><tr><th scope="col">Driver</th><th scope="col">Sector 1</th><th scope="col">Sector 2</th><th scope="col">Sector 3</th><th scope="col">Speed trap</th></tr></thead><tbody id="sector-body"></tbody></table></div>
+          <div class="table-scroll" role="region" tabindex="0" aria-labelledby="sector-heading"><table aria-label="Published median sector times and speed-trap values"><thead><tr><th scope="col">Driver</th><th scope="col">Sector 1</th><th scope="col">Sector 2</th><th scope="col">Sector 3</th><th scope="col">Speed trap</th></tr></thead><tbody id="sector-body"></tbody></table></div>
           <p class="chart-note">Medians of recorded clean laps. Speed trap is published lap data, not a full telemetry speed trace. Missing values stay unavailable.</p>
         </section>
         <section class="detail-panel" aria-labelledby="tyre-heading">
           <div class="panel-head"><div><span class="kicker">04 / STINT PERFORMANCE</span><h2 id="tyre-heading">Tire Degradation Explorer</h2></div></div>
           <p class="screening" id="tyre-screening"></p>
-          <div class="table-scroll"><table aria-label="Recorded stint pace and estimated trends"><thead><tr><th scope="col">Driver</th><th scope="col">Tire</th><th scope="col">Stint laps</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Trend</th></tr></thead><tbody id="tyre-body"></tbody></table></div>
+          <div class="table-scroll" role="region" tabindex="0" aria-labelledby="tyre-heading"><table aria-label="Recorded stint pace and estimated trends"><thead><tr><th scope="col">Driver</th><th scope="col">Tire</th><th scope="col">Stint laps</th><th scope="col">Clean laps</th><th scope="col">Median</th><th scope="col">Trend</th></tr></thead><tbody id="tyre-body"></tbody></table></div>
           <svg id="tyre-chart" viewBox="0 0 580 175" role="img" aria-label="Recorded clean lap times by lap within stint" preserveAspectRatio="xMidYMid meet"></svg>
           <p class="chart-note" id="tyre-note"></p>
         </section>
@@ -155,7 +155,7 @@
           <div class="panel-head"><div><span class="kicker">06 / LAP-BY-LAP EXPLORER</span><h2 id="moment-heading">Race Moment Explorer</h2></div></div>
           <label for="moment-lap">SELECT A RECORDED RACE LAP</label>
           <select id="moment-lap" aria-describedby="moment-status" disabled><option>Load a race first</option></select>
-          <div class="table-scroll"><table aria-label="Published lap timing and sector durations for the selected moment">
+          <div class="table-scroll" role="region" tabindex="0" aria-labelledby="moment-heading"><table aria-label="Published lap timing and sector durations for the selected moment">
             <thead><tr><th scope="col">Driver</th><th scope="col">Lap time</th><th scope="col">Compound</th><th scope="col">Type</th><th scope="col">S1</th><th scope="col">S2</th><th scope="col">S3</th></tr></thead>
             <tbody id="moment-body"></tbody>
           </table></div>

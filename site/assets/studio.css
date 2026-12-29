@@ -776,3 +776,47 @@ select:disabled {
 #caption #heightTrace {display:grid;gap:6px;margin:12px auto 16px;max-width:980px;text-align:left;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
 #heightTrace svg {display:block;width:100%;height:76px;border-block:1px solid #8193a454}
 #heightNow {font-weight:700}
+
+/* The same lap cursor drives the 3D rider, the timing scrubber and the height profile. */
+#stage .ride-hud {
+  position:absolute;bottom:10px;left:10px;display:flex;align-items:center;gap:12px;
+  background:#0b111bf2;color:#f5f9ff;border:1px solid #ffffff35;
+  padding:4px 4px 4px 14px;border-radius:15px;box-shadow:0 5px 14px #080d182b;
+  max-width:calc(100% - 20px);box-sizing:border-box;
+  font:500 clamp(12px,1.06vw,17px)/1.45 Plex,monospace;pointer-events:none;
+}
+#stage .ride-hud button {background:#233247;color:white;pointer-events:auto;min-width:62px}
+#lapGuide:not(:empty) {
+  display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.4fr);align-items:center;
+  gap:14px 28px;margin:12px 0;padding:clamp(12px,1.4vw,24px);background:#101823;
+  border:1px solid #354157;border-radius:18px;color:#c4cfe0;font:500 14px/1.5 Manrope,system-ui;
+}
+#lapGuide strong,#lapGuide b {color:#f4f8ff}
+#lapGuide strong {display:block;font-size:1.14rem;margin-bottom:4px}
+.ride-moments {display:flex;align-items:stretch;gap:8px}
+#lapGuide .ride-moments button {
+  flex:1;min-width:0;text-align:left;padding:10px 12px;background:#202c40;
+  font:650 .88rem/1.38 Manrope,system-ui;color:#c3d4ec;white-space:normal
+}
+#lapGuide .ride-moments button:is(:hover,:focus-visible) {border-color:#85e6ff;background:#2d4057}
+#lapGuide .ride-moments b {display:block;margin-top:4px;font-size:1rem;font-variant-numeric:tabular-nums}
+#lapGuide #heightTrace {grid-column:1/-1;display:grid;gap:8px;min-width:0;font-variant-numeric:tabular-nums}
+#heightTrace .ridge {position:relative;cursor:crosshair;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / 3 - 1px),#79849966 calc(100% / 3 - 1px) calc(100% / 3))}
+#heightTrace .ridge svg {display:block;height:88px;width:100%}
+#heightTrace .ridge .ridge-pick {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:crosshair;margin:0;padding:0;touch-action:pan-y}
+#heightTrace .ridge:focus-within {outline:3px solid #a2d9ff;outline-offset:4px}
+#heightTrace small {color:#aabbd4;font-size:13px;line-height:1.55}
+#heightNow {color:#72d7f2}
+#out .tour .earth-controls label:has(input[type=checkbox]) {display:inline-flex;align-items:center;gap:8px;min-height:44px}
+@media(max-width:870px) {
+  #lapGuide:not(:empty) {grid-template-columns:1fr}
+  #lapGuide .ride-moments button {padding:8px;font-size:13px}
+  #lapGuide .ride-moments b {font-size:14px}
+}
+@media(max-width:500px) {
+  #stage .ride-hud {font-size:11px;gap:6px;left:6px;bottom:6px;padding-left:8px;max-width:calc(100% - 12px)}
+  #stage .ride-hud button {padding:5px;min-width:48px;font-size:13px}
+  #lapGuide .ride-moments {flex-direction:column;gap:5px}
+  #lapGuide .ride-moments button {display:flex;justify-content:space-between;align-items:center;gap:6px;padding-inline:12px}
+  #lapGuide .ride-moments b {margin:0}
+}

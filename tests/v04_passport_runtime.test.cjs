@@ -62,6 +62,8 @@ test("Race and city changes update official session times without rebuilding tra
   get("passport-race").value="3";
   get("passport-race").trigger("change");
   assert.equal(get("passport-track").attributes["data-round"],"3");
+  assert.equal(get("backToTour").href,"../explore.html?round=3#atlas");
+  assert.equal(get("rideTrack").href,"../studio.html?view=map&venue=2");
   assert.equal(history.at(-1),"?round=3");
   assert.equal(get("passport-round").textContent,"ROUND 03");
 });

@@ -272,20 +272,7 @@ def electronics():
             stud((x, y, 0.794))
 
 
-def rubber_wheel():
-    ring(rubber, (0, 0, 1.223), 0.923, 0.295, Y)
-    disc(rubber, (0, 0, 1.223), 1.21, 0.48, Y, 96)
-    for y in [-0.25, 0.25]:
-        ring(red, (0, y, 1.223), 1.053, 0.029, Y)
-    disc(dark, (0, -0.265, 1.223), 0.79, 0.16, Y)
-    for a in angles(12):
-        box(steel, (0.466 * cos(a), -0.363, 1.223 + 0.466 * sin(a)), (0.636, 0.067, 0.075), 0.023, (0, -a - 0.14, 0))
-    ring(steel, (0, -0.382, 1.223), 0.756, 0.033, Y)
-    disc(dark, (0, -0.387, 1.223), 0.244, 0.179, Y)
-    disc(brass, (0, -0.491, 1.223), 0.176, 0.105, Y, 6)
-    disc(rubber, (0, -0.554, 1.223), 0.095, 0.028, Y)
-    box(cyan, (0.687, -0.457, 1.337), (0.14, 0.092, 0.29))
-
+# The rear slick has a dedicated high-detail scene in render_slick.py.
 
 def aero():
     for j in range(4):
@@ -374,7 +361,6 @@ for slug, fn, view in [
     ("energy", energy, (3, -6, 5)),
     ("electronics", electronics, (3, -6, 5)),
     ("cooling", cooling, (3, -7, 3)),
-    ("rubber", rubber_wheel, (5, -7, 3)),
     ("cell", cell, (-5, -7, 5)),
     ("aero", aero, (4, -7, 4)),
     ("safety", safety, (-4, -7, 4)),

@@ -155,9 +155,11 @@ const course = require("../site/learn/course.json");
       await page.goto(base + "learn/");
       await page.waitForSelector(".catalogue a");
       await fit("learn");
-      assert.equal(await page.locator(".catalogue a").count(), 15);
+      assert.equal(await page.locator(".catalogue a[data-find]").count(), 15);
+      assert.equal(await page.locator(".catalogue a[data-activity]").count(), 6);
       await page.fill("#find", "undercut");
-      assert.ok((await page.locator(".catalogue a:visible").count()) >= 1);
+      assert.ok((await page.locator(".catalogue a[data-find]:visible").count()) >= 1);
+      assert.equal(await page.locator(".catalogue section:visible:not(:has(a[data-find]:visible))").count(), 0);
       await page.goto(base + "?city=chicago&round=3#world-times");
       await page.waitForSelector(".race-card");
       assert.equal(await page.inputValue("#race-zone"), "chicago");
@@ -228,8 +230,15 @@ const course = require("../site/learn/course.json");
           assert.equal(await page.inputValue(".bench select"), String(id));
         }
       }
+      await page.goto(base + "resources.html");
+      assert.equal(await page.locator('#demos a[href^="replay.html"]:visible').count(), 3);
       await page.goto(base + "learn/");
       await page.waitForSelector(".catalogue");
+      const steps = page.locator(".academy section");
+      assert.deepEqual(await steps.locator("small").allTextContents(),
+        Array.from({length:6}, (_, i) => "Step " + (i+1) + " of 6"));
+      assert.equal(await steps.locator(".lesson-goal").count(), 6);
+      assert.equal(await steps.locator("[data-activity]").count(), 6);
       assert.ok(
         await page.evaluate(() =>
           JSON.parse(localStorage.getItem("ri-course")).done.includes(
@@ -254,6 +263,8 @@ const course = require("../site/learn/course.json");
       console.log(engine, width, "passed");
       await page.close();
     }
+    await require("./labs_browser.cjs")(browser);
+    await require("./vehicle_browser.cjs")(browser);
   } finally {
     await browser.close();
   }

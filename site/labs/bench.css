@@ -1,0 +1,671 @@
+#bench {
+  width: var(--rail, calc(100% - 32px));
+  margin: clamp(20px, 3vw, 44px) auto;
+  font:
+    500 1rem/1.56 Manrope,
+    sans-serif;
+  --line: color-mix(in srgb, var(--edge) 68%, var(--paper));
+  --lab-dark: #10161f;
+  --blue: #66dcf4;
+  --gold: #ffbc55;
+}
+#bench [hidden],
+#bench :is(#notice, #lab-message):empty {
+  display: none;
+}
+#bench :is(h1, h2, h3, p) {
+  margin: 0;
+  color: inherit;
+  max-width: none;
+}
+#bench h1 {
+  font:
+    800 clamp(2.05rem, 4.15vw, 4.5rem)/1.08 Manrope,
+    sans-serif;
+  letter-spacing: -0.026em;
+  text-transform: none;
+}
+#bench h1 span,
+#bench #identity {
+  color: var(--action);
+}
+#bench h2 {
+  font:
+    700 clamp(1.34rem, 2.25vw, 2.05rem)/1.22 Manrope,
+    sans-serif;
+  letter-spacing: -0.038em;
+}
+#bench h3 {
+  font:
+    700 1.14rem/1.35 Manrope,
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+#bench .b-head,
+#bench .b-actions,
+#keys,
+#next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+#bench .b-head {
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+#bench :is(input, select, button, #next a) {
+  box-sizing: border-box;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  padding: 10px 14px;
+  min-height: 44px;
+  font:
+    700 0.9rem/1.35 Manrope,
+    sans-serif;
+  border-radius: 8px;
+  background: var(--panel);
+  cursor: pointer;
+  max-width: 100%;
+}
+#bench input[type="search"] {
+  cursor: text;
+  width: 100%;
+}
+#bench label {
+  display: grid;
+  gap: 5px;
+  color: var(--dim);
+  font:
+    700 0.81rem/1.4 Manrope,
+    sans-serif;
+  min-width: 0;
+}
+#bench :is(button, #next a):hover {
+  border-color: var(--action);
+}
+#bench #config {
+  background: var(--action);
+  color: var(--on-action);
+  border-color: transparent;
+}
+#bench #identity,
+#bench #sample {
+  font:
+    500 0.81rem/1.55 Plex,
+    monospace;
+  letter-spacing: 0.025em;
+  margin-bottom: 6px;
+}
+#bench #parameters {
+  margin: 20px 0;
+  gap: 16px;
+}
+#bench #parameters label {
+  flex: 1 1 9rem;
+  max-width: 24rem;
+}
+#bench #parameters :is(input, select) {
+  width: 100%;
+}
+#bench #notice,
+#bench #lab-message {
+  margin: 16px 0;
+  color: var(--action);
+}
+#bench #readings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 20px 0;
+  gap: 12px;
+}
+#bench #readings div {
+  padding: 14px 18px;
+  border-inline-start: 3px solid var(--action);
+  background: var(--panel);
+  border-radius: 0 8px 8px 0;
+}
+#bench #readings div:nth-child(2) {
+  border-color: var(--telemetry);
+}
+#bench #readings div:nth-child(3) {
+  border-color: var(--strategy);
+}
+#bench #readings span {
+  font-size: 0.87rem;
+  color: var(--dim);
+}
+#bench #readings b {
+  display: block;
+  font:
+    700 clamp(1.38rem, 2.3vw, 2.3rem)/1.4 Manrope,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+#board,
+.b-bottom {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.68fr) minmax(0, 1fr);
+}
+#board > section,
+.b-bottom > section {
+  min-width: 0;
+  padding: clamp(16px, 1.6vw, 26px);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+#board > section {
+  background: var(--lab-dark);
+  color: #f1f4f9;
+  display: flex;
+  flex-direction: column;
+}
+#bench #keys,
+#bench #figureNote,
+#bench #seekLabel {
+  color: #bbc6d6;
+  font-size: 0.85rem;
+  margin-top: 10px;
+  gap: 6px 20px;
+}
+#keys b:before {
+  content: "";
+  display: inline-block;
+  border-top: 3px solid currentColor;
+  width: 19px;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+#keys b:nth-child(2):before {
+  border-top-style: dashed;
+}
+#bench #seek {
+  width: 100%;
+  accent-color: #ff645e;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+#bench #sample {
+  color: #f4f6fc;
+  margin: 0;
+}
+#bench #plot,
+#bench #figure {
+  flex: 1;
+  display: grid;
+  align-items: center;
+}
+#bench svg {
+  display: block;
+  width: 100%;
+  margin: 10px auto;
+  max-height: 430px;
+  overflow: visible;
+}
+#bench #plot svg {
+  cursor: crosshair;
+}
+#bench #finding {
+  margin: 16px auto 28px;
+  padding: 14px 18px;
+  background: color-mix(in srgb, var(--telemetry) 8%, var(--panel));
+  border-radius: 10px;
+}
+#bench .b-bottom > section {
+  background: var(--panel);
+  font-size: 0.95rem;
+}
+#bench .b-bottom p {
+  margin: 12px 0;
+  max-width: 72ch;
+}
+#bench details {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+#bench summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 10px 0;
+}
+#bench code {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: var(--telemetry);
+  background: var(--paper);
+  font-size: 0.91rem;
+}
+#bench #next {
+  margin-top: 16px;
+  gap: 8px;
+}
+#bench #next a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+#bench .scroll {
+  overflow: auto;
+  max-height: 420px;
+  margin-top: 12px;
+}
+#bench table {
+  border-collapse: collapse;
+  text-align: right;
+  font:
+    400 0.86rem/1.45 Plex,
+    monospace;
+  color: inherit;
+  width: 100%;
+  white-space: nowrap;
+}
+#bench th,
+#bench td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 12px;
+}
+#bench th:first-child,
+#bench td:first-child {
+  text-align: left;
+}
+#bench th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  font:
+    700 0.81rem Manrope,
+    sans-serif;
+}
+#bench tr.current {
+  background: color-mix(in srgb, var(--telemetry) 14%, var(--panel));
+}
+@media (max-width: 920px) {
+  #board,
+  .b-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #bench #figure svg {
+    max-height: 250px;
+  }
+  #bench #parameters label {
+    max-width: none;
+  }
+}
+@media (max-width: 660px) {
+  #bench .b-actions {
+    gap: 8px;
+    width: 100%;
+  }
+  #bench .b-head label:first-child {
+    flex: 1;
+  }
+  #bench button {
+    flex: 1 1 auto;
+    padding: 10px 7px;
+    font-size: 0.81rem;
+  }
+  #bench #readings {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #bench #readings div {
+    padding: 10px 12px;
+  }
+  #bench #readings div:first-child {
+    grid-column: 1/-1;
+  }
+  #bench #readings div:first-child b {
+    font-size: 1.7rem;
+  }
+  #bench #readings span {
+    font-size: 0.79rem;
+  }
+  #bench #parameters {
+    gap: 10px;
+  }
+  #bench #parameters label {
+    flex: 1 1 8rem;
+  }
+  #board > section,
+  .b-bottom > section {
+    padding: 14px;
+  }
+  #bench th,
+  #bench td {
+    padding: 9px 7px;
+  }
+}
+#bench button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+#bench #keys b {
+  font-family: Plex, monospace;
+  font-weight: 500;
+}
+#bench .labsIntro {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(18px,3vw,62px);align-items:center}
+#bench .labsIntro>div {min-width:0}
+#bench .labsIntro p{margin:14px 0 19px;font-size:clamp(1rem,1.17vw,1.32rem);max-width:45ch;color:var(--dim)}
+#bench .labsIntro a{font-weight:750;color:var(--action);text-underline-offset:4px}
+#bench .firstRun{background:radial-gradient(ellipse at 23% 50%,#314059 0,transparent 52%),#101825;color:#f7f9ff;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;border-radius:18px;overflow:hidden;gap:0;min-width:0;border:1px solid #35415b}
+#bench .illustrated {min-width:0;padding:clamp(14px,1.8vw,30px)}
+#bench #dragCurve {font:500 14px Plex,monospace;cursor:crosshair;max-width:530px;margin:0 auto}
+#bench .dial{position:relative;padding:clamp(18px,2vw,36px);padding-left:10px}
+#bench .dial h2{margin-top:5px;color:inherit}
+#bench .dial p{font-size:1rem;color:#c4d0e1;margin-top:9px}
+#bench .dial b,#bench #startLab small {font:600 .8rem/1.45 Plex,monospace;letter-spacing:.035em}
+#bench .dial b,#bench .dial a{color:#7de6fc}
+#bench .dial label,#bench .forceRow{display:grid;grid-template-columns:1fr auto;color:inherit;font-size:.94rem;font-weight:700}
+#bench .dial output{font-variant-numeric:tabular-nums;background:transparent;color:#fff}
+#bench #quick{grid-column:1/-1;background:none;accent-color:#7de6fc;width:100%;padding:0;margin:0;border:none}
+#bench .tryHead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:15px;padding-top:clamp(30px,3vw,60px);border-top:1px solid var(--line);margin:clamp(28px,3vw,52px) 0 20px}
+#bench .keyText{font-size:.95rem;margin:18px 0 26px;max-width:100ch}
+@media(max-width:1080px){#bench .labsIntro{grid-template-columns:1fr}#bench .labsIntro h1{max-width:none}#bench .labsIntro p{max-width:65ch}}
+@media(max-width:680px){#bench .firstRun{grid-template-columns:1fr}#bench .illustrated{padding:15px 10px 0}#bench .dial{padding:14px 18px 20px}#bench #domains button{padding:8px 10px}#bench .tryHead label{width:100%}}
+
+/* A drawing and chart share time or position across the engineering studies. */
+#bench .vehicleBench{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#bench .vehicleBench header{margin:clamp(22px,2.5vw,42px) 0}
+#bench .vehicleBench header>small{color:var(--action);text-transform:uppercase;font-weight:800;letter-spacing:.08em}
+#bench .vehicleBench header h1{margin:8px 0 12px}
+#bench .vehicleBench header p{font-size:clamp(16px,1.24vw,22px);max-width:85ch}
+#bench .returnLab,#bench .vSwitch,#bench .vTransport,#bench .vButtons{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+#bench .returnLab{margin:16px 0}
+#bench .returnLab a,#bench .vehicleBench a{color:var(--action);font-weight:700}
+#bench .returnLab label,#bench .vSwitch label{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.vGrid{display:grid;grid-template-columns:minmax(0,1.74fr) minmax(310px,1fr);gap:clamp(16px,1.75vw,32px);align-items:start}
+.vScene,.vSetup,.vehicleDocs{min-width:0;box-sizing:border-box;padding:clamp(16px,1.7vw,34px);border:1px solid var(--edge);border-radius:18px;background:var(--panel)}
+.vScene{color:#ebf6ff;background:radial-gradient(ellipse at 50% 20%,#25384b 0%,#101924 62%);border-color:#3c526c}
+#bench .vScene :is(label,output,span){color:#e3edfa}
+#statsV{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-bottom:1px solid #46576a;padding-bottom:15px}
+#statsV div{display:grid;grid-template-rows:1fr auto auto}
+#statsV span,#statsV small{font-size:clamp(12px,1vw,16px)}
+#statsV b{font:600 clamp(17px,2.1vw,38px)/1.45 Manrope,sans-serif;color:var(--blue)}
+#drawV{text-align:center;padding-block:6px;background-image:linear-gradient(#bccdf109 1px,transparent 1px),linear-gradient(90deg,#bccdf109 1px,transparent 1px);background-size:24px 24px}
+#drawV svg{width:100%;max-height:clamp(230px,30vh,400px);display:block}
+#traceLab svg{width:100%;display:block;max-height:280px;cursor:crosshair}
+#bench .vTransport input,#bench .vKnobs input{padding:0;width:100%;margin:0;accent-color:var(--action);background:none}
+#bench .vTransport input{min-width:90px;flex:auto;width:20%;accent-color:var(--blue)}
+#bench .vTransport button,#bench .vSwitch select{background:#1a2837;color:#f4f7fa;border-color:#758da2}
+#bench .vTransport button{min-width:75px}
+#bench .vTransport output,#bench #stateV,#bench .vSwitch span,#bench #captionV{font-size:clamp(13px,1vw,17px)}
+#bench #stateV{border-block:1px solid #39516c;padding:10px 0;margin:12px 0 16px;color:#e7f8ff}
+#bench .vSwitch{margin-bottom:8px}
+.vSwitch b{color:var(--blue)}
+.vSwitch em{color:var(--gold);font-style:normal;margin-left:12px}
+#bench #captionV{color:#bfd0e2}
+#bench .vSetup{display:grid;gap:16px}
+#bench .vButtons{justify-content:start;gap:8px}
+#bench .vButtons button{flex:auto}
+#bench .vButtons button:first-child {background:var(--ink);color:var(--paper)}
+#bench .vKnobs label{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:clamp(.9rem,1vw,1.1rem);gap:0;color:inherit;padding-top:10px;border-top:1px solid var(--edge)}
+#bench .vKnobs input{grid-column:1/-1}
+#bench .vKnobs output{font-family:Plex,monospace;letter-spacing:-.025em}
+#bench #warnV:not(:empty){padding:10px 14px;border-left:3px solid var(--action);background:var(--paper)}
+#bench #warnV:empty{display:none}
+#bench .vehicleDocs{margin-top:16px}
+#bench .vehicleDocs p{max-width:100ch;margin-top:14px}
+#bench .vehicleDocs summary{box-sizing:border-box;cursor:pointer;font-weight:800;min-height:44px;padding-block:9px}
+#dataV{max-height:400px;overflow:auto;margin:14px auto}
+#dataV th,#dataV td{padding:8px 14px;text-align:right;white-space:nowrap}
+#dataV th{position:sticky;top:0;background:var(--paper)}
+@media(max-width:880px){
+ .vGrid{grid-template-columns:minmax(0,1fr)}
+ #bench .returnLab label{width:100%;justify-content:space-between}
+ #bench .returnLab select{flex:auto}
+ #bench .vTransport{gap:6px}
+ #bench .vSetup,#bench .vScene{padding:14px}
+ #bench .vGrid{gap:14px}
+}
+@media(max-width:480px){
+ #bench .vScene{padding:12px}
+ #statsV{gap:5px}
+ #bench .vTransport output{width:100%}
+ #bench .vehicleBench .vKnobs output{font-size:13px}
+ #bench .vehicleBench .vKnobs label{gap:0 6px}
+}
+
+#bench .tryHead {align-items:center;justify-content:flex-start;gap:6px 16px;margin-bottom:14px}
+#foundV{color:var(--dim);font-weight:600}
+#bench #domains{display:grid;grid-template-columns:minmax(180px,1fr) minmax(185px,1.65fr) auto;align-items:end;gap:16px;width:min(100%,950px)}
+#bench #domains :is(input,select,button){height:48px;margin:0;min-width:0;font-size:16px}
+#bench .readingKey{margin:4px 0 18px;padding:0;border:none;color:var(--dim);font-size:15px}
+#bench .readingKey summary {cursor:pointer;padding:10px 0;min-height:44px}
+#bench .readingKey p{margin:4px 0 12px;max-width:90ch}
+
+/* Keep each subject together and let the illustration identify the study. */
+#bench #shelf > section {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));
+  gap:14px;
+  margin-bottom:clamp(26px,2.4vw,42px);
+}
+#bench #shelf h3 {
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  font-size:clamp(1.23rem,1.46vw,1.56rem);
+  gap:18px;
+}
+#bench #shelf h3::after {content:"";flex:1;height:1px;background:var(--edge)}
+#bench #shelf .experiment {
+  min-width:0;
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:14px;
+  color:var(--ink);
+  text-decoration:none;
+  display:grid;
+  grid-template-columns:clamp(96px,9vw,144px) minmax(0,1fr);
+  align-content:start;
+  align-items:center;
+  gap:12px 16px;
+  padding:clamp(14px,1vw,20px);
+}
+#bench #shelf .experiment:is(:hover,:focus-visible) {border-color:var(--action)}
+#bench .experiment h4 {
+  display:flex;justify-content:space-between;align-items:baseline;
+  gap:5px;font:700 clamp(1.13rem,1.22vw,1.35rem)/1.2 Manrope,sans-serif;
+  letter-spacing:-.02em;color:var(--ink);margin:0 0 5px;
+}
+#bench .experiment h4 svg {flex:none;color:var(--action);width:16px;height:16px}
+#bench #shelf .experiment p {
+  grid-column:1/-1;font-size:clamp(.96rem,1.02vw,1.05rem);
+  line-height:1.45;color:var(--dim);max-width:64ch;
+}
+#bench .evidence {display:block;color:var(--dim);font-size:.85rem;line-height:1.35}
+#bench .tileArt {
+  width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:8px;
+  background:repeating-linear-gradient(90deg,#182231,#182231 1px,transparent 1px,transparent 18px),
+             repeating-linear-gradient(#182231,#182231 1px,#101722 1px,#101722 18px)
+}
+#bench .tileArt :is(img,svg){display:block;height:100%;width:100%;object-fit:cover}
+#bench .tileArt svg {padding:5%;box-sizing:border-box}
+#bench #foundV {font-size:.92rem}
+@media(max-width:440px) {
+  #bench #shelf .experiment {grid-template-columns:clamp(74px,21vw,92px) minmax(0,1fr);padding:12px;gap:10px 12px}
+  #bench #shelf > section {gap:10px}
+  #bench .evidence {font-size:.8rem}
+}
+@media(max-width:680px){#bench #domains{grid-template-columns:minmax(0,1fr) auto;gap:10px}#domains label:nth-child(2){grid-column:1/-1;grid-row:2}#bench #domains button{font-size:14px}}
+#bench #meshV{padding:12px 0}
+#bench #meshV summary{font-weight:750;cursor:pointer;padding:10px 0}
+#bench #meshV table{width:100%;font-size:clamp(.79rem,1.3vw,1rem);text-align:right;font-variant-numeric:tabular-nums}
+#bench #meshV svg{width:100%;display:block}
+#bench .vKnobs .chooseKnob{display:grid;grid-template-columns:1fr;gap:6px}
+#bench .vKnobs select{width:100%;min-width:0}
+#bench #compareV>div{overflow:auto;padding:4px;max-height:22rem;margin-top:14px}
+#bench #compareV table{width:100%;min-width:max-content;border-collapse:collapse;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+#bench #compareV :is(td,th){padding:10px 14px;border-bottom:1px solid var(--edge);text-align:right;color:var(--ink)}
+#bench #compareV :is(th,td):first-child{text-align:left}
+#bench #compareV th{background:var(--paper);top:0;position:sticky}
+#bench .frontPlot{background:#111c2a;max-width:680px;border-radius:14px}
+#bench .frontPlot svg{display:block;width:100%}
+#bench .vScene #statsV b{overflow-wrap:anywhere}
+
+/* Shared picker and results navigation for all experiment workspaces. */
+#bench #experiments {margin:0 0 20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#bench .returnLab a {display:inline-flex;align-items:center;min-height:44px}
+#bench .returnLab select {min-width:0}
+#bench #lapTools > .b-head {margin-bottom:18px}
+#bench .vSetup {grid-template-columns:minmax(0,1fr)}
+#bench .vSetup > * {min-width:0}
+#bench .vSwitch label {max-width:100%}
+#bench :is(#chartV,#chartX) {scroll-margin-top:12px}
+#bench .vScene:focus-visible {outline:3px solid var(--ring);outline-offset:3px}
+#bench #shelf .experiment:focus-visible {outline:3px solid var(--ring);outline-offset:4px}
+#bench .vKnobs input[type=range] {touch-action:pan-y}
+@media (max-width: 880px) {
+  #bench #experiments {display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding-bottom:10px;margin-bottom:12px}
+  #bench #experiments[hidden] {display:none}
+  #bench #experiments label {min-width:0;gap:0}
+  #bench #experiments label span {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+  #bench .vehicleBench header {margin:14px 0}
+  #bench #experiments select {width:100%;padding-inline:10px}
+}
+@media (max-width: 480px) {
+  #bench {margin-top:8px}
+  #bench #lapTitle {font-size:clamp(27px,8vw,36px);flex:1;min-width:0}
+  #bench #lapTools > .b-head {flex-wrap:nowrap;gap:8px}
+  #bench #units {padding-inline:6px}
+  #bench .vSwitch label,#bench .vSwitch select {width:100%}
+  #bench #parameters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #bench #parameters label:only-child {grid-column:1/-1}
+  #bench #parameters :is(input, select) {padding-inline:6px}
+}
+
+/* Keep the first experiment's reference fixed as the current value changes. */
+#bench .firstRun {
+  background:radial-gradient(ellipse at 22% 41%,#304d64,transparent 55%),
+             linear-gradient(128deg,#162532,#101825 65%,#111e2e);
+}
+#bench .dial #quickF {color:#ffce7e}
+#bench .dial .gaugeKey i {
+  display:inline-block;vertical-align:middle;width:11px;height:11px;
+  border:2px solid white;border-radius:50%;margin-right:2px;
+}
+#bench .dial .gaugeKey {
+  color:#d5dfec;font:500 .81rem/1.45 Plex,monospace;
+  display:block;margin:6px 0 16px;font-variant-numeric:tabular-nums;
+}
+#bench #shelf .experiment {
+  background:linear-gradient(110deg,color-mix(in srgb,var(--telemetry) 5%,var(--panel)),var(--panel) 70%);
+}
+#bench #shelf .experiment:is(:hover,:focus-visible) h4 {
+  text-decoration:underline;text-underline-offset:3px;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #bench .experiment h4 svg {transition:transform 140ms ease-out}
+  #bench .experiment:is(:hover,:focus-visible) h4 svg {transform:translate(2px,-2px)}
+}
+
+/* A task is a short list of real deep links. Only one illustration loads per task. */
+#bench #shelf.pathways {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(16px,1.6vw,32px);margin-bottom:32px;
+}
+#bench #shelf.pathways .task {
+  margin:0;padding:16px;min-width:0;align-content:start;
+  grid-template-columns:minmax(0,1fr);
+  gap:14px 16px;align-items:center;border:1px solid var(--line);border-radius:24px;
+  background:linear-gradient(135deg,var(--ri-glint),transparent 80%),var(--panel);
+  box-shadow:var(--ri-surface);
+}
+#bench .task h3 {font-size:clamp(1.18rem,1.3vw,1.6rem);line-height:1.17;letter-spacing:-.03em}
+#bench #shelf.pathways .task h3::after {content:none}
+#bench #shelf.pathways .tileArt {aspect-ratio:16/9;border-radius:14px;background:#141b24}
+#bench #shelf.pathways .tileArt img {object-fit:contain}
+#bench .task p {color:var(--dim);line-height:1.42;font-size:1rem;margin:6px 0 0}
+#bench .modeList {grid-column:1/-1;display:grid;align-self:start}
+#bench #shelf.pathways .modeList .experiment {
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;
+  box-sizing:border-box;min-height:48px;padding:10px 4px;font-size:1rem;
+  line-height:1.4;font-weight:700;letter-spacing:-.015em;overflow-wrap:anywhere;
+  border-radius:0;box-shadow:none;background:none;transform:none;
+  border:0;border-top:1px solid var(--line);
+}
+#bench #shelf.pathways .modeList a:is(:hover,:focus-visible) span:first-child {
+  color:var(--action);text-decoration:underline;text-underline-offset:4px;
+}
+#bench .modeList .evidence {font-size:.84rem;letter-spacing:normal;font-weight:500}
+#bench #labModes {
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  margin-bottom:clamp(14px,1.35vw,26px);font-size:.94rem;
+}
+#bench #labModes strong {padding-right:.7rem;font-size:1rem}
+#bench #labModes a {
+  color:var(--ink);text-decoration:none;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;display:inline-flex;align-items:center;
+  justify-content:center;line-height:1.3;min-height:44px;padding:7px 14px;text-align:center;
+}
+#bench #labModes a[aria-current] {background:var(--action);color:var(--on-action);font-weight:800}
+#bench #labModes a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:3px}
+#bench #experiments {padding-bottom:0;border-bottom:none;margin-bottom:14px}
+#bench :is(.vScene,.vSetup,.vehicleDocs,#board > section,.b-bottom > section,.sciencePlot,.inv-panel) {
+  border-radius:var(--ri-card-radius);box-shadow:var(--ri-surface)
+}
+#bench :is(.vScene,.sciencePlot,#plotPanel,#figurePanel) {box-shadow:0 10px 28px -15px #060f2280}
+#bench :is(.vKnobs label,button,select,input:not([type=range]),#readings > div) {border-radius:12px}
+#bench :is(#quickF,#statsV b,#readings b,#sample) {font-variant-numeric:tabular-nums}
+#bench :is(#plot,#traceLab,#dragCurve) svg,#bench #dragCurve {cursor:crosshair}
+@media(max-width:680px) {
+  #bench #shelf.pathways .task {padding:14px;grid-template-columns:minmax(0,1fr);gap:12px}
+  #bench .task p {font-size:.96rem}
+  #bench #labModes strong {width:100%;margin-bottom:4px}
+  #bench #labModes a {font-size:.875rem;flex:1 1 90px;padding:7px 8px}
+  #bench #labModes a:nth-last-child(4) ~ a, #bench #labModes:has(a:nth-of-type(4)) a {flex-basis:42%}
+  #bench #labModes {gap:6px}
+  #bench #experiments {margin-bottom:10px}
+  #bench #shelf.pathways .modeList .experiment {font-size:.96rem}
+}
+
+/* Keep controls, explanatory copy and long result tables inside the same gutters. */
+#bench .labNotes {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+  align-items:start;gap:clamp(14px,1.4vw,28px);margin:20px 0
+}
+#bench .labNotes .vehicleDocs, #bench details.readingKey {
+  box-sizing:border-box;min-width:0;margin:0;
+  background:var(--panel);border:1px solid var(--edge);border-radius:18px;
+  padding:.6rem clamp(1rem,1.5vw,1.75rem);color:var(--ink)
+}
+#bench .labNotes .vehicleDocs[open], #bench details.readingKey[open] {padding-bottom:1.25rem}
+#bench .labNotes .vehicleDocs summary, #bench .readingKey summary {
+  font:750 1.02rem/1.45 Manrope,system-ui;padding:.7rem 2px
+}
+#bench .labNotes .vehicleDocs[open] summary, #bench .readingKey[open] summary {border-bottom:1px solid var(--edge)}
+#bench .labNotes :is(p,li), #bench .readingKey p {font-size:1rem;max-width:72ch;line-height:1.6;overflow-wrap:anywhere}
+#bench .labNotes :is(#dataV,#xTable) {margin:1rem 0 0;max-width:100%;border-radius:10px;overscroll-behavior-inline:contain}
+#bench .labNotes :is(td,th) {padding:.7rem .9rem;font-size:.94rem;font-variant-numeric:tabular-nums}
+#bench .labNotes #dataV td:first-child {text-align:left}
+#bench .labNotes a[hidden],#bench .labNotes p:has(>a[hidden]:only-child) {display:none}
+#bench details.readingKey {margin:1rem 0 1.4rem}
+#bench details.readingKey p {margin:1rem 0 0;color:var(--dim)}
+#bench .readingKey .keyText a {display:inline-block;padding:.5rem .2rem}
+#bench #domains {width:100%;max-width:74rem}
+#bench #shelf.pathways .task {align-items:start;padding:clamp(14px,1.15vw,24px);gap:1rem}
+#bench #shelf.pathways .task :is(h3,p) {text-wrap:pretty}
+#bench #shelf.pathways .task p {margin-top:0}
+#bench #shelf.pathways .tileArt {width:100%;height:auto;overflow:hidden}
+#bench #shelf.pathways:has(>.task:only-child) {grid-template-columns:minmax(0,32rem)}
+#bench #shelf.pathways .modeList .experiment {padding-inline:0}
+#bench #shelf.pathways .modeList .experiment .evidence {font-size:.88rem}
+#bench #shelf.pathways .task:focus-within {border-color:var(--ring)}
+#bench .vSetup>p:first-of-type {line-height:1.55;font-size:1rem}
+#bench :is(.returnLab,.vSwitch,.vKnobs) select {min-height:46px;font-size:1rem}
+@media(max-width:1640px) {#bench #shelf.pathways {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px) {#bench #shelf.pathways {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:880px) {#bench .labNotes {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px) {
+  #bench #shelf.pathways {grid-template-columns:minmax(0,1fr)}
+  #bench #shelf.pathways .task {gap:.85rem}
+  #bench #shelf.pathways .modeList .experiment {padding-block:12px}
+  #bench #domains :is(input,select,button) {width:100%}
+}

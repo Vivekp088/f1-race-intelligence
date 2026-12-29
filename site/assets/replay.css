@@ -453,7 +453,10 @@ footer {
     box-shadow: 0 5px 20px #0009;
   }
   #line {
-    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-columns: 112px minmax(0, 1fr) 132px;
+  }
+  #line > label:has(#race) {
+    grid-column: 2/-1;
   }
   .range {
     grid-column: 1/3;
@@ -627,3 +630,17 @@ footer {
 #sensorImport label {display:grid;gap:6px}
 #sensorStatus {display:block;margin-top:8px}
 #sensorReadout {font-size:14px;font-variant-numeric:tabular-nums}
+
+/* Leave room for three-letter driver abbreviations and native select arrows. */
+@media (max-width: 414px) {
+  #line .picks {grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  #line .picks label {grid-column:span 2}
+  #line .picks label:nth-child(n+4) {grid-column:span 3}
+  #line .picks select {padding-inline:6px}
+}
+
+main footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

@@ -10,10 +10,33 @@ Usage:
 from __future__ import annotations
 
 from pathlib import Path
+import base64
 from html import escape
 import hashlib
 import json
 import shutil
+
+
+def build_grid_previews(grid: Path) -> None:
+    """Expose existing, byte-identical thumbnails separately from the season metadata."""
+    thumbs = grid / "thumbs"
+    thumbs.mkdir(exist_ok=True)
+    for source in grid.glob("20[0-9][0-9].json"):
+        people = json.loads(source.read_text(encoding="utf-8"))
+        for photo in people.values():
+            prefix, _, data = photo[2].partition(",")
+            if prefix != "data:image/webp;base64":
+                raise ValueError(f"Unexpected portrait format in {source.name}")
+            image = base64.b64decode(data, validate=True)
+            if image[:4] != b"RIFF" or image[8:12] != b"WEBP":
+                raise ValueError(f"Invalid thumbnail in {source.name}")
+            filename = hashlib.sha256(image).hexdigest()[:20] + ".webp"
+            (thumbs / filename).write_bytes(image)
+            photo[2] = "thumbs/" + filename
+        # Retain the original single-file bundles for existing consumers.
+        (grid / f"index-{source.name}").write_text(
+            json.dumps(people, separators=(",", ":")), encoding="utf-8"
+        )
 
 
 def build_lessons() -> None:
@@ -103,6 +126,15 @@ def build() -> Path:
         shutil.rmtree(OUTPUT)
 
     shutil.copytree(SOURCE, OUTPUT)
+    # Retain licensed archival sources in Git. Only the MCL39 ships in the viewer.
+    for archived in ("amr23.glb", "heritage.js"):
+        (OUTPUT / "assets/evolution" / archived).unlink(missing_ok=True)
+    if __package__:
+        from .sector_bests import install as install_sectors
+    else:
+        from sector_bests import install as install_sectors
+    install_sectors(OUTPUT)
+    build_grid_previews(OUTPUT / "grid")
     destination = OUTPUT / "data"
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copy2(CALENDAR, destination / CALENDAR.name)
@@ -179,7 +211,7 @@ def build() -> Path:
         '<p id="details-status" class="chart-note" role="status">'
         'Load optional data to see race control, pit stops and tire stints.</p></div>',
     )
-    demo_page.write_text(demo_html, encoding="utf-8")
+    demo_page.write_text(demo_html.replace('id="race-main"', 'id="race-main" data-example="10014"'), encoding="utf-8")
 
     # Serve a second entry point using the same race UI and fingerprinted code.
     workspace = demo_html.replace(

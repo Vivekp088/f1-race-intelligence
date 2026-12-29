@@ -37,7 +37,7 @@ def field_links(slug):
     links = {
         "history": ("research/", "See how teams responded to rule changes"),
         "engineer": ("research/#development", "Follow an upgrade from drawing to track"),
-        "car": ("../../car/?car=amr23&amp;view=anatomy#benchCar", "Take the guided anatomy tour"),
+        "car": ("../../car/?car=2025&amp;view=anatomy#benchCar", "Take the guided anatomy tour"),
         "power": ("research/#rule-2014", "Compare two hybrid generations"),
         "tyres": ("tyres/#stint-lab", "Inspect the Bahrain tire data"),
         "strategy": ("tyres/#stint-lab", "Compare tire ages on lap 36"),
@@ -79,6 +79,7 @@ def tire_bench(out):
 <p id="lap-text" role="status">Piastri was 0.378 s quicker on lap 36. Fuel, traffic and driver inputs also affect lap time.</p>
 <a id="run-replay" href="../../replay.html?session=10014&amp;drivers=PIA,RUS&amp;lap=36">Replay lap 36</a>
 </div>
+<p><a href="../../labs/?lab=TEL-04">Fit a pace trend in Engineering Labs →</a></p>
 <details><summary>How to read this comparison</summary>
 <p>Each bar shows one set. Age includes previous use. Positions and track temperatures come from the corresponding driver’s lap record. Track temperature is the surface reading, not a sensor inside the tire.</p>
 <p>The comparison skips the standing start, pit entry and exit, Safety Car periods and laps flagged as deleted or unreliable. OpenF1 and TracingInsights give different lap-one times for all 20 drivers. The remaining 1,108 paired times agree to the millisecond. Sainz has 45 complete laps.</p>
@@ -118,6 +119,7 @@ ERA_RULES = [
     (2017, "Tires", "More rubber, more air to move", "Wider cars, tires and wings reversed much of the narrow-track approach.", "The front wheels now displaced more air. Teams had to manage that wake before it reached the floor. A design with more cornering grip could still lose time on a long straight.", RULES),
     (2018, "Safety", "A new load path", "The halo became compulsory above the cockpit. The surrounding chassis had to sustain the forces transmitted through the mounts.", "Teams reinforced the survival cell and shaped fairings around the halo. The air passing the driver also feeds the engine inlet just behind the helmet.", HALO),
     (2019, "Aerodynamics", "A wider, simpler front wing", "The FIA restricted the devices that steered air around the front tires. This aimed to reduce the disturbed air a following driver had to race through.", "Engineers could still vary the loading across the wing. More load near its tips changes where the wake of the rotating front wheels goes. Test the floor behind them as well as the wing itself.", "https://www.formula1.com/en/latest/article/f1-rules-and-regulations-what7s-new-for-2019.2DIt7TEs9YqI8IY6mEcwsM"),
+    (2020, "Controls", "Steering in two directions", "The rules allowed a driver to steer the front wheels. Could moving the steering wheel in and out also count as steering?", "Mercedes’ dual-axis steering (DAS) let drivers change front toe, the angle the wheels make with the car’s centerline when viewed from above. That gave them another way to manage tire temperatures. At the Austrian GP the stewards rejected Red Bull’s protest. The 2021 rules closed that option.", F1 + "mercedes-das-system-ruled-legal-as-red-bull-protest-rejected.6LLyYKJ0BFRQD4t6v6m1c0"),
     (2021, "Aerodynamics", "A diagonal cut in the floor", "The allowable floor narrowed toward the rear tires and teams lost the slots along its edges. Both measures aimed to trim downforce.", "Removing area can cost load even at unchanged pressure. Engineers also had to control air spilling under the remaining floor. A pressure map could separate those two effects.", "https://www.formula1.com/en/latest/article/tech-tuesday-what-exactly-are-the-revised-2021-aero-regs-and-will-they-shake.43LD6esoOR8JHy5gZOicYz"),
     (2022, "Aerodynamics", "Tunnels under the floor", "Shaped floor tunnels returned with 18-inch wheels. The rules aimed to help one car follow another through turns.", "Red Bull’s RB18 made effective use of the new floor. Running lower can accelerate the air, but too little clearance can break down the flow. Engineers must test bumps and braking, too.", RULES),
     (2023, "Aerodynamics", "Steadying the floor", "After cars bounced at speed in 2022, the FIA raised floor edges by 15 mm and the narrowest part of the diffuser also moved up.", "A higher edge changes how much outside air reaches the tunnels. Sweep the model through several heights to see whether the load changes smoothly as the suspension compresses.", "https://www.formula1.com/en/latest/article/from-cutting-curfews-to-grid-penalties-10-rule-changes-you-need-to-know-about-for-the-2023-f1-season.5EN5ENd23oOqFDnw8fD0rp"),
@@ -144,7 +146,7 @@ def research_pages(publish):
     def picture(year):
         photo = photos[str(year)]
         name = esc(archive[year]["car"])
-        return f"""<figure><img loading="lazy" src="../../assets/car-history/{year}.jpg" alt="{name}">
+        return f"""<figure><img loading="lazy" decoding="async" src="../../assets/car-history/cards/{year}.webp" alt="{name}">
 <figcaption>{name} · <a href="{esc(photo['file'])}">{esc(photo['author'])}</a> /
 <a href="{esc(photo['url'])}">{esc(photo['license'])}</a></figcaption></figure>"""
 
@@ -170,7 +172,7 @@ def research_pages(publish):
     publish("learn/research/index.html", "Research and development", f"""<div class="reading workshop">
 <div class="research-intro"><header><span class="eyeline">Car engineering</span>
 <h1>Research &amp; development</h1><p class="lead">A new floor can make a car faster in a wind tunnel and slower at the track. The team needs to understand where that difference comes from before building a second one.</p>
-<nav class="lab-links" aria-label="Research topics"><a href="#rules">FIA rule changes</a><a href="../engineer/#tunnel">Testing allowances</a><a href="../../car/?car=amr23&amp;view=tunnel#assembly">3D wind tunnel</a></nav>
+<nav class="lab-links" aria-label="Research topics"><a href="#rules">FIA rule changes</a><a href="../engineer/#tunnel">Testing allowances</a><a href="../../car/?car=2025&amp;view=tunnel#assembly">3D wind tunnel</a></nav>
 </header>{picture(2022)}</div>
 <section id="development"><h2>Follow a floor upgrade</h2>
 <div class="engineering-grid">

@@ -4,6 +4,22 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Private staging now groups the 34 Labs under 12 questions and links six learning paths to exercises. Existing experiment URLs still work. Compatible experiments share inputs.
+- Navigation, search, mobile controls and light and dark surfaces now share one layout. Motion respects the system preference. The Garage inspector and globe controls stay near their views.
+- Replay shows sample times and lap times by stint. Supported driver pairs on lap 24 at Suzuka 2025 or Yas Marina 2026 can continue in Labs. Other laps link to an explicitly labeled example.
+- Grid and Design Eras use smaller images with full-size originals available on request. The historical demo opens a saved Bahrain race.
+
+- The Data science group adds a points calculator, a podium model with a time split, matched teammate laps, weather playback and a data playground. Championship and Driver DNA now link to the experiments. Added mobile result summaries and downloadable projects.
+- Separate dependency installation from the Firefox and WebKit test budget. Include changes to the lab data and importer in Pages checks.
+
+- Phase 4 on private staging adds Engine eras, Engine sound and Packet Detective. Explore powertrains, analyze short local test tones and investigate a delayed sensor stream.
+
+- Private staging adds an About guide, racing lines, lap times, 24 circuit profiles, energy allocation and upgrade comparisons. The simulation notebook checks exported results.
+- The second Phase 3 batch adds paired Bahrain strategy trials, simulated qualifying releases, cooling ducts, sandwich panel comparisons and a replay with labeled faults. The sensor notebook verifies scores and supports an optional offline refit.
+
+- Phase 2 on staging adds ten modules. Open Labs from the header, try the airspeed control or choose a tool from the grouped menu. The Garage now includes a moving V6, camera and sensor markers, distinct liveries and a wake probe with a 2D fallback. Added seven vehicle simulations, recorded signal playback and a second student notebook.
+- Phase 1 on staging adds six browser experiments, calculation exports, input fingerprints and a Python project. Existing Replay and Bahrain inputs are reused.
+
 - Explore eleven illustrated assemblies, revised wheel and cockpit details on both licensed cars, and 21 camera and sensor locations in the Garage. The compound selector now lives in Tires.
 - Run an airflow demonstration with yaw, a moving belt, selectable flow regions, a pressure rake and reference pressure comparison. Follow real FIA decisions alongside the 2026 inspection procedure.
 - Follow a synchronized elevation profile in Circuit 3D. Align an optional local accelerometer recording in single-lap telemetry.

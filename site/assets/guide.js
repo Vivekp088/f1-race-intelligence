@@ -71,7 +71,7 @@
     for (const path of d.s)
       svg(track, "path", { d: path, stroke: "#090909", "stroke-width": 20 });
     d.s.forEach((path, i) =>
-      svg(track, "path", { d: path, stroke: colors[i] }),
+      svg(track, "path", { d: path, stroke: colors[i], "data-sector": i+1 }),
     );
     const timing = svg(root, "g", { class: "timing" });
     d.tags.forEach((tag, i) => {
@@ -198,7 +198,7 @@
     const ref = node(
       "span",
       "lapRef",
-      d.year + " · " + d.driver + " · L" + d.lap,
+      d.year + " layout",
     );
     controls.append(ref);
     stage.before(controls);
@@ -217,11 +217,7 @@
       header.append(cell);
     }
     const legend = node("div", "splitLegend");
-    d.splits.forEach((s, i) =>
-      legend.append(
-        node("span", "", "S" + (i + 1) + "  " + s.toFixed(3) + " s"),
-      ),
-    );
+    window.raceBoard(legend,round-1);
     stage.after(legend);
     const link = node("a", "", "Track guide ↗");
     link.href = "https://f1-circuits.com/circuits/" + slug;
@@ -234,7 +230,7 @@
     help.append(
       header,
       d.year +
-        " recorded lap · Pit timing from laps " +
+        " map reference · Pit timing from laps " +
         d.stop +
         "–" +
         (d.stop + 1) +
@@ -254,4 +250,64 @@
         ?.querySelector(".track-zoom-launch")
         ?.click();
   });
+})();
+
+// Race leaders are independent observations. Never splice them into replay telemetry.
+(() => {
+  const create = (tag, text) => {
+    const element = document.createElement(tag);
+    if (text) element.textContent=text;
+    return element;
+  };
+  window.raceBoard = (container,index,seek,ride=false) => {
+    const event = window.raceSectorBests?.[index];
+    if (!container || !event) return;
+    container.replaceChildren();
+    container.classList.add("race-bests");
+    const heading = create("strong", event.year+" · Fastest race sectors");
+    const row=create("div");
+    row.className="race-bests-row";
+    const compact = container.id==="sectorTimes";
+    event.best.forEach((item,i)=>{
+      const entry=create(ride ? "a" : seek ? "button":"span");
+      const names=item ? Object.entries(item.drivers).map(([code,lap])=>code+(lap && !compact?" L"+lap:"")).join(" / ") : "–";
+      entry.append(create("b","S"+(i+1)+" · "+names),create("small",item?(item.ms/1000).toFixed(3)+" s":"No split"));
+      if (seek) {
+        entry.type="button";
+        entry.title="Jump to sector "+(i+1)+" on the loaded lap";
+        entry.setAttribute("aria-label",entry.textContent+". "+entry.title);
+        entry.onclick=()=>seek(i);
+      }
+      if (ride) {
+        const root=container.id==="passportBests"?"../":"";
+        entry.href=root+"studio.html?view=map&camera=chase&venue="+index+"&sector="+(i+1);
+        entry.title="Ride sector "+(i+1)+" on the reference lap in Circuit 3D";
+        entry.setAttribute("aria-description",entry.title);
+      }
+      row.append(entry);
+    });
+    if (!compact) container.append(heading);
+    container.append(row);
+    if (compact) return;
+    const note=create("small", (ride?"Choose a sector to ride the 3D reference lap. ":seek?"Select a sector to seek on the loaded lap. ":"") +
+      (event.id?"Derived from complete race laps in the archive. ":"Recorded race timing. ")+"Splits may come from different laps. ");
+    const link=create("a",event.id?"OpenF1":"FIA timing");
+    link.href=event.source || "https://api.openf1.org/v1/laps?session_key="+event.id;
+    note.append(link);
+    container.append(note);
+  };
+  if ($("passportBests")) {
+    window.drawAtlasCard=(index)=>{
+      const layout=window.lapLayouts?.[index], art=$("passport-track");
+      if (!layout || !art) return;
+      art.replaceChildren();
+      art.classList.add("annotated");
+      window.drawRacingLine(art,layout);
+      art.setAttribute("aria-label",$("passport-venue").textContent+" · "+layout.year+" reference with three timing sectors");
+      document.querySelector(".passport-track-caption").textContent=layout.year+" reference · Select a sector below to ride in 3D.";
+      window.raceBoard($("passportBests"),index,null,true);
+    };
+    window.drawAtlasCard(Number($("passport-race")?.value)-1);
+  }
+  function $(id){return document.getElementById(id)}
 })();

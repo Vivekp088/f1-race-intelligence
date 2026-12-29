@@ -404,6 +404,7 @@ export function heritage(year) {
         false,
         0.2,
       );
+      if(active && i>0) parts.at(-1).userData.flap={front:true,x,y};
     }
     loft(
       "aero",
@@ -443,6 +444,7 @@ export function heritage(year) {
         false,
         0.25,
       );
+      if(active && i>0) parts.at(-1).userData.flap={front:false,x,y};
     }
     loft(
       "aero",

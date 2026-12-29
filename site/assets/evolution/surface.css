@@ -1,0 +1,705 @@
+/* Shared surface styles. Instrument colors and data strokes stay independent. */
+:root {
+  --ri-display-radius: clamp(22px, 2vw, 28px);
+  --ri-card-radius: 20px;
+  --ri-flare: #ff9a72;
+  --ri-air: rgb(255 83 71 / 11%);
+  --ri-cool: rgb(82 132 212 / 11%);
+  --ri-rim: rgb(255 255 255 / 10%);
+  --ri-glint: rgb(255 255 255 / 4%);
+  --ri-surface: inset 0 1px 0 var(--ri-rim),
+    0 2px 5px rgb(0 0 0 / 12%), 0 12px 32px -16px rgb(0 0 0 / 45%);
+  --ri-float: inset 0 1px 0 var(--ri-rim),
+    0 3px 7px rgb(0 0 0 / 18%), 0 22px 48px -16px rgb(0 0 0 / 58%);
+}
+:root[data-theme="light"] {
+  --ri-flare: #d23641;
+  --ri-air: rgb(224 39 25 / 8%);
+  --ri-cool: rgb(51 108 178 / 10%);
+  --ri-glint: rgb(255 255 255 / 85%);
+  --ri-rim: rgb(255 255 255 / 78%);
+  --ri-surface: inset 0 1px 0 var(--ri-rim),
+    0 2px 5px rgb(14 26 45 / 4%), 0 12px 32px -16px rgb(14 26 45 / 15%);
+  --ri-float: inset 0 1px 0 var(--ri-rim),
+    0 3px 7px rgb(14 26 45 / 6%), 0 22px 48px -16px rgb(14 26 45 / 26%);
+}
+
+/* Light falls across the two entry areas. Data, tables and plots keep their colors. */
+.publication .front, #bench .labsIntro {
+  background:
+    radial-gradient(ellipse 40% 54% at 30% 49%, var(--ri-air), transparent),
+    radial-gradient(ellipse 37% 55% at 68% 50%, var(--ri-cool), transparent);
+}
+@media (max-width: 800px) {
+  .publication .front, #bench .labsIntro {
+    background: radial-gradient(ellipse 53% 33% at 42% 27%, var(--ri-air), transparent);
+  }
+}
+@media screen and (forced-colors: none) {
+  @supports (background-clip:text) or (-webkit-background-clip:text) {
+    .publication .front #hero-title span,
+    .siteGuide .guideHead h1 span,
+    body:has(#tabs) main .bar h1 em, body:has(#broadcast) main .title h1 em,
+    .publication .ri-brand,
+    #bench .labsIntro h1 span {
+      background-image: linear-gradient(106deg, var(--action) 12%, var(--ri-flare) 94%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .publication .front #hero-title span::selection, #bench .labsIntro h1 span::selection {
+      color: HighlightText;
+      background: Highlight;
+    }
+  }
+}
+@media (prefers-contrast: more) {
+  .publication .front #hero-title span, .siteGuide .guideHead h1 span, body:has(#tabs) main .bar h1 em, body:has(#broadcast) main .title h1 em, .publication .ri-brand, #bench .labsIntro h1 span {
+    background: none;
+    color: var(--ink);
+  }
+}
+
+/* Two hero actions. Compact analytical controls keep their existing geometry. */
+.publication .front .actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-align: center;
+}
+.publication .front .actions a.go {
+  color: var(--on-action);
+  background: linear-gradient(180deg, rgb(255 255 255 / 8%), transparent 68%), var(--action);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%),
+    0 2px 4px rgb(0 0 0 / 7%), 0 8px 22px -11px color-mix(in srgb, var(--action) 55%, transparent);
+}
+.publication .front .actions a:not(.go) {
+  background: color-mix(in srgb, var(--panel) 45%, transparent);
+  box-shadow: inset 0 1px 0 var(--ri-glint);
+}
+.publication .front .actions a:is(:hover,:focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.publication .front .circuitPlate, #bench .firstRun {
+  border-radius: var(--ri-display-radius);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%), var(--ri-float);
+}
+.publication .front .circuitPlate {
+  background-color: #0c111b;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 3%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 3%) 1px, transparent 1px),
+    radial-gradient(ellipse at 52% 66%, #24374f, transparent 71%),
+    linear-gradient(128deg, #1b2738, #0c111b 56%);
+  background-size: 28px 28px, 28px 28px, auto, auto;
+}
+.publication .circuitPlate figcaption {
+  letter-spacing: .025em;
+  text-transform: none;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.publication .circuitPlate #circuitLink {
+  white-space: nowrap;
+  margin-inline-start: auto;
+  text-underline-offset: 4px;
+}
+.publication .circuitPlate #trace {
+  flex: 1 1 8em;
+  min-width: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.publication .circuitPlate:focus-within {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+}
+.publication .nextRace, .publication .paths a, #bench #shelf .experiment {
+  border-radius: var(--ri-card-radius);
+  box-shadow: var(--ri-surface);
+  background: linear-gradient(128deg, var(--ri-glint), transparent 68%), var(--panel);
+}
+.publication .paths a, #bench #shelf .experiment {
+  border-color: color-mix(in srgb, var(--edge) 48%, transparent);
+}
+.publication .paths a:is(:hover,:focus-visible), #bench #shelf .experiment:is(:hover,:focus-visible) {
+  border-color: var(--action);
+}
+#bench #shelf .experiment .tileArt {
+  border-radius: max(6px, calc(var(--ri-card-radius) - clamp(14px,1vw,20px)));
+}
+@media (max-width:440px) {
+  #bench #shelf .experiment .tileArt {border-radius: 8px}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .publication .paths a, #bench #shelf .experiment {
+    transition: transform 160ms ease-out, border-color 160ms ease-out;
+  }
+  .publication .paths a:hover, #bench #shelf .experiment:hover {transform: translateY(-2px)}
+}
+
+/* Full opacity by default. Frost is restricted to open, desktop menus. */
+#ri-dialog {border-radius: 22px; box-shadow: var(--ri-float)}
+@media (min-width:1161px) {
+  #ri-top .ri-group details[open] > div {
+    border-radius: var(--ri-card-radius);
+    box-shadow: var(--ri-float);
+    background: var(--panel);
+  }
+  #ri-top .ri-group details[open] > div a:not(.ri-all) {border-radius: 12px}
+}
+@media (min-width:1161px) and (prefers-reduced-transparency:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference) {
+  @supports (background:color-mix(in srgb, black, transparent)) and ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+    #ri-top .ri-group details[open] > div {
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      -webkit-backdrop-filter: blur(16px) saturate(125%);
+      backdrop-filter: blur(16px) saturate(125%);
+    }
+  }
+}
+@media (forced-colors:active) {
+  .publication .front .actions a, .publication .paths a, #bench #shelf .experiment {
+    border: 1px solid LinkText;
+  }
+  .publication .front .circuitPlate, #bench .firstRun, #ri-dialog,
+  #ri-top .ri-group details[open] > div {outline: 1px solid CanvasText}
+}
+
+/* Each menu can be opened with one disclosure. Headings aren't extra clicks. */
+#ri-top .ri-group > a {letter-spacing:-.015em}
+#ri-top details[open] summary::after {transform: translateY(2px) rotate(225deg)}
+#ri-top .ri-group:has(details[open]) > a, #ri-top details[open] summary {color:var(--action)}
+#ri-top :is(.ri-split,.ri-columns) section {
+  display:block; min-width:0; align-self:start; margin:0; padding:0;
+  background:none; border:0; text-align:start; color:var(--ink);
+}
+#ri-top :is(.ri-split,.ri-columns) strong {
+  display:block; padding:8px 10px 6px;
+  color:var(--dim); font:700 .875rem/1.36 Manrope,system-ui;
+}
+#ri-top .ri-group :is(.ri-split,.ri-columns) section a {
+  color:var(--ink);white-space:normal;line-height:1.4;justify-content:flex-start;
+  min-height:44px; padding:8px 10px; font-size:.9375rem;
+}
+#ri-top #site-nav :is(.ri-compact, details > div) a:is(:hover,:focus-visible) {
+  background:color-mix(in srgb, var(--ink) 7%, transparent);
+  text-decoration:underline;text-underline-offset:4px;
+}
+#ri-top #site-nav details > div a:focus-visible {outline-offset:-3px}
+#ri-top #site-nav details.ri-flyout > div {max-width:100%}
+#ri-dialog #ri-search {border-radius:12px}
+#ri-dialog #ri-results a::after, #ri-top #site-nav .ri-group > a::after {content:none}
+#ri-dialog #ri-results a {border-radius:10px}
+@media (min-width:1161px) {
+  #ri-top .ri-group:has(.ri-split) {position:static}
+  #ri-top #site-nav .ri-split > div {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    width:min(740px,95%); margin-inline:auto; inset-inline:0;
+    padding:16px;gap:12px; border:1px solid var(--edge);
+    max-height:calc(100dvh - 92px);overscroll-behavior:contain;
+  }
+  #ri-top #site-nav .ri-split.ri-narrow > div {grid-template-columns:1fr 1fr;width:490px}
+  #ri-top #site-nav .ri-group[data-section="Race Studio"] .ri-split > div {margin-left:12%}
+  #ri-top #site-nav .ri-group:nth-last-of-type(-n + 2) .ri-split > div {margin-right:0}
+  #ri-top .ri-group details[open] > div {overscroll-behavior:contain;max-height:calc(100dvh - 92px)}
+}
+@media (max-width:1160px) {
+  #ri-top #site-nav.is-open {border-radius:0 0 20px 20px;box-shadow:var(--ri-float)}
+  #ri-top #site-nav #ri-filter {border-radius:12px;padding-inline:12px}
+  #ri-top #site-nav .ri-group > a {color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+  #ri-top #site-nav .ri-group > a[aria-current] {color:var(--action)}
+  #ri-top #site-nav .ri-columns {grid-template-columns:repeat(auto-fit,minmax(min(174px,100%),1fr));gap:10px}
+  #ri-top #site-nav .ri-columns strong {padding-bottom:3px}
+  #ri-top #site-nav .ri-columns section a {overflow-wrap:anywhere}
+}
+@media(max-width:480px){
+  #ri-top #site-nav .ri-columns {grid-template-columns:1fr}
+  #ri-top #site-nav .ri-columns section {display:grid;grid-template-columns:1fr 1fr}
+  #ri-top #site-nav .ri-columns strong {grid-column:1/-1}
+  #ri-top #site-nav .ri-columns section a {font-size:.875rem; padding-inline:8px}
+  .publication .front .actions a {flex:1 1 126px}
+}
+
+/* A single inset chevron stays visible over route-specific background shorthands.
+   Let the OS draw controls when a forced palette is active. */
+@supports (appearance:none) {
+  @media (forced-colors:none) {
+    body main select:not([multiple]):not([size]), #ri-top select, #bench select:not([multiple]):not([size]) {
+      appearance:none;
+      padding-inline-end:2.4rem !important;
+      background-image:linear-gradient(45deg,transparent 40%,currentColor 42% 60%,transparent 62%),
+        linear-gradient(-45deg,transparent 40%,currentColor 42% 60%,transparent 62%) !important;
+      background-position:calc(100% - 19px) 52%,calc(100% - 14px) 52% !important;
+      background-repeat:no-repeat !important;
+      background-size:6px 6px !important;
+      text-overflow:ellipsis;
+    }
+  }
+}
+.publication .revisit a {text-underline-offset:.23em}
+.publication .front .actions .go:focus-visible, #ri-top #site-nav a:focus-visible {
+  outline:3px solid var(--ring);outline-offset:2px;
+}
+@media(prefers-reduced-motion:no-preference) {
+  #ri-top details[open] > div, #ri-dialog[open] {animation:ri-open 150ms ease-out}
+  @keyframes ri-open {from {opacity:.75; transform:translateY(-4px)}}
+}
+
+/* A reading path ends in a hands-on exercise. */
+.publication .primer .academy {
+  gap:clamp(16px,1.6vw,32px);
+}
+.publication .primer .academy section:not([hidden]) {
+  display:flex;flex-direction:column;
+  padding:clamp(16px,1.6vw,32px);
+  background:radial-gradient(ellipse at right top,var(--ri-cool),transparent 65%),var(--panel);
+  border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);
+  border-radius:var(--ri-card-radius);box-shadow:var(--ri-surface);
+}
+.academy section small {color:var(--dim);font-size:.875rem;font-weight:650;margin-bottom:8px}
+.publication .primer .academy section a[data-activity] {
+  border:0;margin-top:auto;padding:16px 0 0;color:var(--action);
+  font-weight:700;text-underline-offset:.2em
+}
+.publication .primer .academy section a[data-activity]::after {border-color:currentColor}
+.publication .academy section a[data-activity]:is(:hover,:focus-visible) {text-decoration:underline}
+.publication .primer .pit-model,.publication .paired figure img {
+  border-radius:var(--ri-card-radius);box-shadow:var(--ri-surface);overflow:hidden
+}
+
+/* Keep the separate tooling within reach of the car. */
+#assembly .car-frame #machine {
+  border-radius:var(--ri-display-radius);
+  background:radial-gradient(ellipse at 78% 28%,#394a64,transparent 55%),
+    radial-gradient(ellipse at 29% 38%,#443940,transparent 48%),
+    linear-gradient(#121822 15%,#232c3b 61%,#111721 100%);
+  box-shadow:var(--ri-surface)
+}
+#assembly #partLens:not([hidden]) {
+  display:flex;align-items:center;gap:12px;justify-content:space-between;
+  padding:6px 6px 6px 16px;margin:8px auto 0;
+  border-radius:16px;border:1px solid #ffffff30;
+  background:#111723f5;color:#fafcff;box-shadow:var(--ri-float)
+}
+#assembly #partLens button {color:#fff;background:#343f51;border:1px solid #ffffff4d;min-height:44px;border-radius:11px;white-space:nowrap}
+#assembly #partLens button:is(:hover,:focus-visible) {background:#495972}
+#assembly #partLens b {font-size:.94rem;overflow-wrap:anywhere}
+@media(min-width:760px) and (min-height:580px) {
+  #assembly #partLens {position:absolute;bottom:16px;left:16px;max-width:calc(100% - 32px);z-index:2}
+}
+#assembly #benchCar :is(#tourPanel,#windNote,#probeControls,#crankControls) {
+  background:linear-gradient(142deg,var(--ri-cool),transparent 48%),var(--panel);
+  border-radius:var(--ri-card-radius);box-shadow:var(--ri-surface);
+}
+
+.field-guide .era-photo {display:block;border-radius:14px;overflow:hidden}
+.field-guide .era-photo:focus-visible {outline:3px solid var(--ring);outline-offset:4px}
+.field-guide .era-photo [data-era-photo] {
+  display:block;aspect-ratio:16/9;background:linear-gradient(122deg,var(--ri-cool),transparent),var(--paper)
+}
+.field-guide .era-photo:has(noscript img) [data-era-photo] {display:none}
+.field-guide .era-photo img,.field-guide .research-intro figure img {height:auto;aspect-ratio:16/9;object-fit:contain}
+.field-guide .era-photo img {border-radius:14px}
+/* One tool rail for analysis and car workspaces. */
+body:has(#tabs) #tabs.studio-tools, body #race-tools.studio-tools, body #garage-tools.garage-tabs {
+  border-radius:18px;
+  border-color:color-mix(in srgb,var(--ink) 13%,transparent);
+  background:linear-gradient(125deg,var(--ri-glint),transparent 68%),var(--panel);
+  box-shadow:var(--ri-surface)
+}
+body :is(#tabs,#race-tools,#garage-tools) :is(button,a),
+body #tool-switch.ri-switch, body:has(#tabs) .bar :is(select,button),
+body:has(#broadcast) .title :is(button,select) {border-radius:12px}
+body :is(#tabs,#race-tools,#garage-tools) :is([aria-pressed=true],[aria-current=page]) {
+  box-shadow:inset 0 1px 0 #ffffff38,0 2px 6px #05070d20
+}
+body:has(#tabs) #tabs.studio-tools button:not([aria-pressed=true]),
+body:has(#tabs) #tabs.studio-tools a:not([aria-current]) {
+  background:transparent;border-radius:12px;color:var(--ink)
+}
+body:has(#tabs) .bar .unit-picker #units, body:has(#broadcast) .title .unit-picker #units {
+  padding-inline:9px 30px;min-width:5.8rem;min-height:44px;width:auto;max-width:100%;
+  background-position:calc(100% - 15px) calc(50% + 2px),calc(100% - 10px) calc(50% + 2px)
+}
+@media(max-width:440px) {
+  body:has(#tabs) .bar .unit-picker #units, body:has(#broadcast) .title .unit-picker #units {
+    font-size:14px;min-width:5rem;padding-inline:7px 24px
+  }
+}
+body:has(#tabs) #out:not(:fullscreen), body:has(#broadcast) #broadcast {
+  border-radius:var(--ri-display-radius);
+  background:radial-gradient(ellipse at 8% 0,#202a37,transparent 52%), #0c1017;
+  box-shadow:var(--ri-surface)
+}
+body:has(#tabs) #out .box, body:has(#broadcast) #broadcast .panel, #broadcast .traces,
+#broadcast .ri-dash, #race-main .workspace-head {
+  border-radius:16px
+}
+body:has(#tabs) #out :is(button,select), body:has(#broadcast) #broadcast :is(button,select) {
+  border-radius:10px
+}
+#broadcast .ri-dash,.ri-dash {background:linear-gradient(120deg,#202a36,#131924 68%,#141b28)}
+.ri-dash .ri-speed strong i, .ri-dash .ri-rpm span i {
+  display:inline-block;font:inherit;letter-spacing:inherit;white-space:pre
+}
+.ri-dash .ri-speed strong,.ri-dash .ri-rpm span,#traceValue,#stintGraphs b,#trendNumber,
+#standings-leader-points {font-variant-numeric:tabular-nums}
+#broadcast .traces #pace {cursor:crosshair;touch-action:pan-y pinch-zoom}
+#traceValue:not([hidden]) {
+  margin-block:8px;padding:10px 12px;
+  border-radius:10px;background:#10151c;color:#e7eef7;
+  font:600 .82rem/1.6 ui-monospace,monospace;overflow-wrap:anywhere
+}
+#broadcast #paceTrends {padding:8px 14px;background:#141a23;color:#e5edf6;border-radius:14px;margin:12px auto}
+#paceTrends summary {cursor:pointer;line-height:1.45;padding:12px 0;font-weight:700}
+#paceTrends p {margin-top:0;font-size:.95rem;max-width:85ch}
+#broadcast #paceTrends label {color:#f3f6fa}
+#broadcast #trendLap {display:block;width:100%;height:44px;min-width:0;margin:0}
+#stintGraphs>div {display:grid;grid-template-columns:3.2rem minmax(0,1fr) 11rem;gap:12px;align-items:center;padding-block:6px}
+#stintGraphs svg {width:100%;height:auto;max-height:100px;background:#0b1018;border-radius:10px}
+#stintGraphs b {font:600 .84rem/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+#broadcast #paceTrends summary:hover {text-decoration:underline}
+@media(max-width:660px) {
+  #stintGraphs>div {grid-template-columns:1fr auto;gap:5px}
+  #stintGraphs svg {grid-row:2;grid-column:1/-1}
+}
+@media(max-width:760px) {
+  body #tool-switch.ri-switch + :is(#tabs,#race-tools).studio-tools [data-purpose] {
+    flex-direction:column;align-items:start;justify-content:center;gap:3px
+  }
+  body #tool-switch.ri-switch + :is(#tabs,#race-tools).studio-tools [data-purpose]::after {
+    content:attr(data-purpose) / "";font-size:.8rem;font-weight:520;line-height:1.3;text-align:left
+  }
+}
+/* Tuck the flight controls into one base below the globe. */
+#atlas .planet, #out .tour {
+  background:radial-gradient(ellipse at 26% 38%,#293e5859,transparent 45%),
+    radial-gradient(ellipse at 42% 70%,#c63e3517,transparent 49%),#0e1016;
+  border-radius:var(--ri-display-radius)
+}
+#atlas .earth-controls,#out .tour .earth-controls {
+  margin:14px auto 0;background:linear-gradient(130deg,#202736,#141a24);
+  border:1px solid #ffffff24;color:#f3f6fb;box-shadow:inset 0 1px 0 #ffffff12,0 12px 34px -20px #000;
+  border-radius:18px;gap:8px 12px;padding:clamp(10px,1.2vw,24px)
+}
+#atlas .earth-controls :is(button,select), #out .tour .earth-controls :is(button,select) {border-radius:11px}
+#atlas .earth-controls :is(label,span), #out .tour .earth-controls :is(label,span) {color:#e3e8f0}
+#atlas .earth-controls :is(button,select):focus-visible, #out .tour .earth-controls :is(button,select):focus-visible {
+  outline:3px solid #a2d9ff;outline-offset:2px
+}
+
+/* Resource families collapse to two columns without isolating a last item. */
+.publication #resources.ri-directory {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.6vw,32px)}
+.publication #resources section {
+  background:linear-gradient(138deg,var(--ri-glint),transparent),var(--panel);
+  border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:var(--ri-surface);
+  border-radius:var(--ri-card-radius);padding:clamp(16px,1.5vw,32px)
+}
+.publication #resources section h2 {margin-top:0;letter-spacing:-.025em}
+.publication #resources section a {min-height:44px;box-sizing:border-box}
+.publication #resources section :is(a,p) {overflow-wrap:anywhere}
+.publication #resources section p {color:var(--dim)}
+@media(max-width:1160px) {.publication #resources.ri-directory {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px) {.publication #resources.ri-directory {grid-template-columns:1fr}}
+
+/* Keep the labels and failure messages visible as assets arrive. */
+#out .ri-loading::after, #note.ri-loading::after, #carMessage[aria-busy=true]::after {
+  content:"";display:block;pointer-events:none;height:8px;width:min(100%,44rem);
+  margin:10px auto 4px 0;border-radius:99px;
+  background:linear-gradient(107deg,transparent 30%,var(--ri-glint) 47%,transparent 63%) 0 0 / 240% 100%,
+    color-mix(in srgb,currentColor 12%,transparent)
+}
+#out .ri-loading::after {height:clamp(116px,18svh,250px);width:100%;border-radius:14px}
+@media(prefers-reduced-motion:no-preference) {
+  #out .ri-loading::after, #note.ri-loading::after, #carMessage[aria-busy=true]::after {
+    animation:ri-sheen 1.45s linear 3
+  }
+  #standings-leader-points {display:inline-block}
+  .standings-points-bar {animation:ri-scale .3s ease-out;transform-origin:left}
+  #stintGraphs path {stroke-dasharray:1 1;animation:ri-trace .32s ease-out forwards}
+  #out[aria-busy=false]>.box,#broadcast:not([hidden]),#labModes + :not([hidden]) {animation:ri-in .16s ease-out}
+  @keyframes ri-trace {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+  @keyframes ri-in {from {opacity:.7}}
+  @keyframes ri-scale {from {transform:scaleX(0)}}
+  @keyframes ri-sheen {from {background-position:110% 0} to {background-position:-50% 0}}
+  /* Keep the previous page out of the transition. Quick links can cross a
+     document boundary before all stylesheets have loaded. */
+  .publication main h1, #bench h1 {animation:ri-in .14s ease-out}
+}
+
+/* Both Demo and Workspace reveal these sections after loading a session. */
+#race-main .metric span, #race-main .v03-grid label, #race-main .secondary-controls label,
+#race-main .story-list small, #race-main #insights-list small {
+  font-size:.84rem;line-height:1.5
+}
+#race-main :is(.story-list,#insights-list) li :is(span,strong) {font-size:.925rem;line-height:1.55}
+:root[data-theme=light] #race-main :is(.metric span,.v03-grid label,.secondary-controls label,
+  .story-list small,#insights-list small,.event-list time) {color:#465363}
+:root[data-theme=light] #race-main :is(.story-list,#insights-list,.event-list) li :is(span,strong) {color:#172433}
+:root[data-theme=light] #race-main :is(.v03-grid,.chart-note,.story-list) a:not(.button) {color:#8d1512}
+#race-main :is(.metric,.data-panel,.detail-panel,.compare-section,.notice) {border-radius:var(--ri-card-radius)}
+#race-main .metric {box-shadow:var(--ri-surface)}
+#race-main .table-scroll:focus-visible {outline:3px solid var(--ring);outline-offset:2px}
+#race-main :is(.compare-section,.detail-panel) .panel-head {flex-wrap:wrap;gap:12px}
+
+/* Use the same reading rhythm across guides, experiments and the car explorer. */
+.publication .primer h1, #bench .labsIntro h1, #assembly .vehicle-title h1,
+.publication .chapterBand h1, #bench .vehicleBench header h1, #bench #lapTitle {
+  font:800 clamp(2.05rem,4.15vw,4.5rem)/1.08 Manrope,system-ui,sans-serif;
+  letter-spacing:-.052em;text-transform:none;text-wrap:balance;max-width:none
+}
+.publication .primer .lead, #bench .labsIntro>div>p {
+  max-width:44ch;color:var(--dim);font:500 clamp(1.05rem,1.25vw,1.42rem)/1.55 Manrope,system-ui;
+  letter-spacing:-.013em;margin:1rem 0 1.4rem
+}
+.publication .primer .go, #bench .labsIntro>div>a {
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  min-height:48px;padding:.78rem 1.25rem;line-height:1.3;border-radius:12px;
+  background:var(--action);color:var(--on-action);font-size:1rem;font-weight:750;text-decoration:none
+}
+.publication .primer .go:hover, #bench .labsIntro>div>a:hover {text-decoration:underline;text-underline-offset:4px}
+.publication .academy h2, .publication #resources section h2, .publication .field-heading,
+#bench .task h3, #assembly :is(.assembly-heading,.modelReference) h2 {
+  font:800 clamp(1.24rem,1.28vw,1.65rem)/1.25 Manrope,system-ui;
+  letter-spacing:-.032em;margin:0 0 .5rem;text-wrap:balance
+}
+.publication .primer .academy section small {
+  color:var(--action);font-size:.875rem;font-weight:750;letter-spacing:.012em
+}
+.publication .primer .academy .lesson-goal {
+  color:var(--dim);font:500 1rem/1.55 Manrope,system-ui;max-width:52ch;
+  min-height:3.1em;margin:0 0 1rem;text-wrap:pretty
+}
+.publication .primer .academy section {scroll-margin-top:5rem}
+.publication .primer .academy section a[data-activity] {margin-top:auto;padding-top:1rem;font-size:1rem}
+.publication .field-heading {margin-block:2rem .75rem}
+.publication #resources #privacy {grid-column:1/-1;margin:0;color:var(--dim);font-size:1rem}
+.publication #resources #privacy strong {color:var(--ink);margin-right:.55rem}
+.publication #resources #demos a {min-height:68px;padding-block:.72rem}
+.publication #resources #demos a+a {border-top:1px solid var(--edge)}
+.publication #resources #demos small {
+  display:block;color:var(--dim);font:600 .9rem/1.5 Manrope,system-ui;margin-bottom:.2rem
+}
+.publication #resources section a {font:600 1rem/1.45 Manrope,system-ui}
+.publication #resources section a::after {
+  content:"";width:7px;height:7px;flex:none;transform:rotate(45deg);border:solid var(--dim);
+  border-width:2px 2px 0 0;margin-right:6px
+}
+.publication #resources section a[href^="https:"]::after {
+  content:"";transform:none;background:linear-gradient(-45deg,transparent 42%,var(--dim) 42% 60%,transparent 60%)
+}
+.publication #resources section a[download]::after {content:"↓";border:none;transform:none;height:auto}
+html body.publication .chapterBand :is(h1,h2),
+html body.publication #resources h2 {
+  font-family:Manrope,system-ui,sans-serif !important;
+  letter-spacing:-.035em !important;line-height:1.18 !important
+}
+.publication #resources :is(a,section) {scroll-margin-top:6rem}
+
+/* Consistent hit areas for content disclosures. Keep nav and part cards separate. */
+:is(.publication .reader,.publication .paired,.publication .tyre-guide,#bench) details>summary {
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  min-height:48px;box-sizing:border-box;cursor:pointer;list-style:none;
+  font:750 1rem/1.45 Manrope,system-ui;text-align:left;padding:.7rem 2px;
+}
+:is(.publication .reader,.publication .paired,.publication .tyre-guide,#bench) details>summary::-webkit-details-marker {display:none}
+:is(.publication .reader,.publication .paired,.publication .tyre-guide,#bench) details>summary::after {
+  content:"";flex:none;width:.48rem;height:.48rem;border:solid currentColor;
+  border-width:0 2px 2px 0;margin:-.25rem .35rem 0 0;transform:rotate(45deg)
+}
+:is(.publication .reader,.publication .paired,.publication .tyre-guide,#bench) details[open]>summary::after {
+  transform:rotate(225deg);margin-top:.25rem
+}
+:is(.publication,#bench) summary:focus-visible {outline:3px solid var(--ring);outline-offset:3px;border-radius:8px}
+@media(max-width:680px) {
+  .publication .primer .academy .lesson-goal {min-height:0}
+}
+
+/* The navigation and page headings follow the site theme. The data viewers
+   keep a stable dark palette for the sector colors in both themes. */
+:root[data-theme=light] body:has(#tabs) :is(#tabs.studio-tools,.bar :is(button,select),#tool-switch.ri-switch) {
+  color-scheme:light;color:var(--ink);background-color:#fff;border-color:#cdd5df
+}
+:root[data-theme=light] body:has(#tabs) #tabs.studio-tools {
+  background:linear-gradient(120deg,#fff 12%,#f4f7fc 95%)
+}
+:root[data-theme=light] body:has(#tabs) .bar :is(button,select):hover {
+  background-color:#f9fafc;border-color:#848e9c
+}
+:root[data-theme=light] body:has(#tabs) .bar :is(button,select) {-webkit-text-fill-color:currentColor}
+body #passport-main,body.publication #atlas {padding-block-start:0}
+body.publication #atlas {width:var(--rail);margin-inline:auto;box-sizing:border-box}
+:is(#atlas,#passport-main) .circuit-head {
+  display:flex;align-items:center;justify-content:space-between;gap:1.1rem;
+  margin:0 auto;padding:clamp(14px,2vw,34px) 0;
+  background:radial-gradient(ellipse 40% 64% at 18% 50%,var(--ri-air),transparent);
+}
+:is(#atlas,#passport-main) .circuit-head h1 {
+  color:var(--ink);margin:0;font:800 clamp(2.05rem,4.15vw,4.5rem)/1.08 Manrope,system-ui!important;
+  text-transform:none;letter-spacing:-.052em
+}
+:is(#atlas,#passport-main) .circuit-head p {
+  margin:0;max-width:52ch;text-wrap:pretty;color:var(--dim);
+  font:550 clamp(1rem,1.12vw,1.3rem)/1.55 Manrope,system-ui;letter-spacing:-.012em
+}
+:is(#atlas,#passport-main) .circuit-head h1 span {color:var(--action)}
+@supports (background-clip:text) {
+  @media (forced-colors:none) {
+    :is(#atlas,#passport-main) .circuit-head h1 span {
+      background-image:linear-gradient(108deg,var(--action),var(--ri-flare));
+      background-clip:text;color:transparent
+    }
+  }
+}
+:is(#atlas,#passport-main) .circuit-rail {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;gap:4px;
+  margin:0 0 16px;border-radius:18px;border:1px solid var(--edge);
+  background:linear-gradient(125deg,var(--ri-glint),transparent 68%),var(--panel);
+  box-shadow:var(--ri-surface)
+}
+:is(#atlas,#passport-main) .circuit-rail a {
+  display:flex;justify-content:center;align-items:center;text-align:center;
+  text-decoration:none;color:var(--ink);font:750 clamp(14px,.9vw,18px)/1.22 Manrope,system-ui;
+  min-height:44px;padding:6px;border-radius:12px;box-sizing:border-box
+}
+:is(#atlas,#passport-main) .circuit-rail a[aria-current] {background:var(--action);color:var(--on-action)}
+:is(#atlas,#passport-main) .circuit-rail a:hover {box-shadow:inset 0 0 0 1px var(--action)}
+#atlas .tour-picks {
+  display:grid;gap:clamp(8px,1vw,18px);grid-template-columns:repeat(3,minmax(0,1fr));
+  margin:0 auto 16px
+}
+#atlas .tour-picks button {
+  position:relative;text-align:left;min-width:0;min-height:44px;
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:.24rem .8rem;
+  padding:12px 36px 12px clamp(12px,1.2vw,24px);border-radius:16px;border:1px solid var(--edge);
+  background:linear-gradient(125deg,var(--ri-cool),transparent),var(--panel);
+  color:var(--ink);font:700 clamp(.9rem,1.04vw,1.16rem)/1.45 Manrope,system-ui
+}
+#atlas .tour-picks span {font-size:.88em;color:var(--dim);font-weight:600}
+#atlas .tour-picks button::after {content:"→";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--action)}
+#atlas .tour-picks button:is(:hover,[aria-pressed=true]) {border-color:var(--action);background-color:var(--ri-air)}
+#atlas .planet {
+  padding:0;gap:clamp(18px,2vw,36px);border:0;align-items:stretch;
+  background:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+}
+#atlas .planet :is(.sky,.brief) {
+  color-scheme:dark;color:#f5f7fb;box-sizing:border-box;
+  padding:clamp(16px,1.6vw,32px);border-radius:var(--ri-display-radius);
+  border:1px solid #8391a733;box-shadow:var(--ri-surface);
+  background:radial-gradient(ellipse at 80% 0,#213043,transparent 72%),#10151e
+}
+#atlas .planet .sky {
+  align-content:center;gap:14px;
+  background:radial-gradient(ellipse at 45% 33%,#213755,#101725 52%,#0d1119)
+}
+#atlas .sky #earth {width:min(100%,55svh);max-width:660px;margin:0 auto;cursor:grab}
+#atlas .sky #earth:active {cursor:grabbing}
+#atlas .sky .earth-controls {
+  margin:0;box-sizing:border-box;padding:12px;gap:6px 12px;display:flex;
+  flex-wrap:wrap;font:550 14px/1.4 Manrope,system-ui
+}
+#atlas .earth-controls > span {flex:1 0 100%;font:500 12px/1.5 Plex,monospace;text-align:center}
+#atlas .earth-controls .switches {padding-top:8px}
+#atlas .earth-controls :is(button,select),#out .tour .earth-controls :is(button,select) {
+  background-color:#222d3e!important;color:#f4f7fc!important;
+  border-color:#657185!important;font:700 14px/1.4 Manrope,system-ui
+}
+#atlas .earth-controls label:has(input[type=checkbox]) {width:auto;flex:0 0 auto;font-size:14px;gap:6px}
+#atlas .earth-controls input[type=checkbox], #out .tour .earth-controls input[type=checkbox] {
+  width:18px;min-height:18px;margin:0;accent-color:#ff625d
+}
+#atlas .earth-controls #tour,#out .tour .earth-controls #tourPlay {
+  background:#ff625d!important;color:#0c1017!important;border-color:transparent!important
+}
+#atlas .earth-controls #stop {flex:1;text-align:center}
+#atlas .earth-controls .switches:last-child {grid-template-columns:repeat(2,minmax(0,1fr))}
+#atlas .earth-controls .switches:last-child label {grid-column:1/-1}
+#atlas .planet .brief {display:flex;flex-direction:column;justify-content:center;gap:10px}
+#atlas .brief :is(a,summary), #atlas .planet .sky button {min-height:44px}
+#atlas .brief .atlas-round {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#atlas .brief .atlas-round strong {font:500 .87rem/1.2 Plex,monospace;color:#9ae3ff}
+#atlas .brief .atlas-round a {display:inline-flex;align-items:center;text-underline-offset:4px;font-weight:650}
+#atlas .brief #place {font:800 clamp(2rem,3.2vw,4.2rem)/1.1 Manrope,system-ui!important;margin:0 0 8px;letter-spacing:-.045em}
+#atlas .brief #country {font:700 clamp(.95rem,1.1vw,1.14rem)/1.5 Manrope,system-ui}
+#atlas .brief #atlasGeography {margin:0!important;display:flex!important;justify-content:flex-start;flex-wrap:wrap;gap:8px 18px!important}
+#atlas #atlasGeography>div {display:flex;align-items:baseline;gap:6px}
+#atlas #atlasGeography small {font-size:13px;color:#c4ccdb}
+#atlas .brief #atlasMap {
+  display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;margin:0;border-radius:16px;
+  border:1px solid #66748a80!important;
+  background:radial-gradient(ellipse at center,#22334b60,transparent),
+    repeating-linear-gradient(0deg,#9ebfda09 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(90deg,#9ebfda09 0 1px,transparent 1px 28px),#0d141f!important
+}
+#atlasMap :is(svg:empty,img[hidden]) {display:none!important}
+#atlasMap svg {width:55%;height:clamp(125px,16svh,228px);fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:18}
+#atlasMap span {font:650 .9rem/1.5 Manrope,system-ui;color:#e0eafd}
+#atlas #atlasBests {margin:0;border-radius:16px;border-color:#364459}
+#atlas .brief dl {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:0}
+#atlas .brief dl>div {padding:8px 0;border-color:#394453}
+#atlas .brief dl dd {font:750 clamp(1rem,1.13vw,1.3rem)/1.38 Manrope,system-ui;color:#f6f8ff;font-variant-numeric:tabular-nums}
+#atlas .brief .switches {gap:8px;margin:0}
+#atlas .brief .switches a {
+  min-width:0;flex:1 1 auto;display:flex;align-items:center;justify-content:center;
+  background:#243145;color:white!important;border:1px solid #4c5d76;border-radius:12px;
+  text-decoration:none;font:700 .91rem/1.35 Manrope,system-ui;padding:8px 12px;text-align:center
+}
+#atlas .brief .switches #orbitLink {background:#ff625d;color:#0b0d10!important;border-color:transparent}
+#atlas .brief details.atlas-notes {margin:0;padding:0 12px;border:1px solid #435065;border-radius:12px;background:#121a25}
+#atlas .atlas-notes summary {cursor:pointer;padding:12px 0;font:650 .92rem/1.4 Manrope,system-ui}
+#atlas .atlas-notes :is(div,p) {margin-bottom:10px;color:#c9d3e2!important;font-size:14px;line-height:1.55}
+#atlas .brief .race-bests-row a,#passportBests .race-bests-row a,#out .race-bests-row a {
+  color:#f7f9fd!important;min-width:0;text-decoration:none;box-sizing:border-box;padding:9px 2px;border-radius:4px 4px 10px 10px
+}
+:is(#atlas .brief,#arrival,#passportBests) .race-bests-row a:is(:hover,:focus-visible) {background:#ffffff22;box-shadow:inset 0 0 0 1px #c8dcff}
+#atlas .brief:has(.race-bests-row a:is(:hover,:focus-visible)) #atlasMap path {opacity:.22}
+#atlas .brief:has(.race-bests-row a:nth-child(1):is(:hover,:focus-visible)) #atlasMap path:nth-child(1),
+#atlas .brief:has(.race-bests-row a:nth-child(2):is(:hover,:focus-visible)) #atlasMap path:nth-child(2),
+#atlas .brief:has(.race-bests-row a:nth-child(3):is(:hover,:focus-visible)) #atlasMap path:nth-child(3) {opacity:1;stroke-width:25}
+@media(max-width:960px) {
+  #atlas .planet {grid-template-columns:minmax(0,1fr)}
+  #atlas .sky #earth {width:min(100%,45svh)}
+  :is(#passport-main,#atlas) .circuit-head {display:grid;gap:10px}
+  #atlas .tour-picks button {flex-direction:column}
+}
+@media(max-width:630px) {
+  :is(#atlas,#passport-main) .circuit-rail {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #atlas .tour-picks {grid-template-columns:1fr;gap:6px}
+  #atlas .tour-picks button {flex-direction:row;align-items:center;justify-content:space-between;padding-block:7px;column-gap:5px}
+  #atlas .tour-picks button::after {right:10px}
+  #atlas .tour-picks strong {font-size:.92rem}
+  #atlas .planet :is(.sky,.brief) {padding:12px}
+  #atlas .planet .sky {gap:10px}
+  #atlas .brief .switches #orbitLink {flex-basis:100%}
+  #atlas .brief #atlasMap {gap:8px;flex-direction:column}
+  #atlas .brief #atlasMap svg {width:94%;height:120px}
+  #atlas .sky .earth-controls {padding:8px}
+  #atlas .earth-controls button {padding-inline:6px}
+  #atlas .earth-controls select {font-size:16px;text-overflow:ellipsis}
+  #atlas .earth-controls .switches {gap:5px}
+  #atlas .earth-controls #stop {max-width:calc(100% - 98px)}
+  #atlas .brief dl {gap:2px 8px}
+}
+@media(min-width:1240px) {
+  #atlas .brief dl {grid-template-columns:1.5fr .65fr 1fr 1fr}
+  #atlas .earth-controls .switches:last-child {grid-template-columns:1.4fr 1fr 1fr}
+  #atlas .earth-controls .switches:last-child label {grid-column:1;min-width:0}
+}
+
+#passport-main .passport-visual #passport-track.annotated {
+  display:grid;place-items:center;box-sizing:border-box;
+  background:radial-gradient(ellipse at 50% 35%,#243349,#0c141f)!important;
+  height:clamp(200px,26vw,420px);padding:12px;border-radius:16px;filter:none!important;
+}
+#passport-track.annotated .racingLine {width:100%;height:100%;min-height:0}
+#passport-track.annotated .turnLayer {display:none}
+#passport-main .passport-visual:has(.race-bests-row a:is(:hover,:focus-visible)) [data-sector] {opacity:.22}
+#passport-main .passport-visual:has(.race-bests-row a:nth-child(1):is(:hover,:focus-visible)) [data-sector="1"],
+#passport-main .passport-visual:has(.race-bests-row a:nth-child(2):is(:hover,:focus-visible)) [data-sector="2"],
+#passport-main .passport-visual:has(.race-bests-row a:nth-child(3):is(:hover,:focus-visible)) [data-sector="3"] {opacity:1;stroke-width:18}
+#passport-main .passport-track-caption {text-transform:none;letter-spacing:normal;font:600 .92rem/1.5 Manrope,system-ui}
+#passport-main .passport-info #passport-title {font:800 clamp(1.6rem,2.1vw,2.9rem)/1.15 Manrope,system-ui!important;letter-spacing:-.035em}

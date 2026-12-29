@@ -74,11 +74,15 @@
     $("passport-round").textContent = "ROUND " + String(race.round).padStart(2,"0");
     $("passport-sprint").textContent = race.sprint ? "SPRINT WEEKEND" : "GRAND PRIX";
     $("passport-track").setAttribute("data-round",String(race.round));
+    if ($("profileLink")) $("profileLink").href = "../labs/?lab=SIM-04&round=" + Number(race.round);
     if ($("orbitLink")) $("orbitLink").href = "../studio.html?view=map&venue=" + (race.round-1);
+    $("backToTour").href = "../explore.html?round=" + Number(race.round) + "#atlas";
+    $("rideTrack").href = $("orbitLink").href;
     $("passport-track-zoom").setAttribute("data-round",String(race.round));
     $("passport-track").setAttribute("aria-label","Reviewed 2027 circuit outline for " + race.name);
     $("passport-title").textContent = race.name + " Grand Prix";
     $("passport-venue").textContent = race.venue;
+    window.drawAtlasCard?.(race.round-1);
     $("passport-weekend").textContent = race.start_date + " to " + race.end_date;
     $("passport-zone").textContent = race.venue_timezone;
     $("passport-sprint-fact").textContent = race.sprint ? "Yes" : "No";
@@ -91,7 +95,7 @@
       item.append(element("span","",display(season.sessionDateTimeParts(race,kind.key,city()))));
       const button = element("button","passport-reminder","Add to calendar ↓");
       button.type = "button";
-      button.setAttribute("aria-label","Download " + race.name + " " + kind.label + " reminder");
+      button.setAttribute("aria-label","Add to calendar ↓ " + race.name + " " + kind.label);
       button.addEventListener("click",() => downloadReminder(race,kind.key));
       item.append(button);
       list.append(item);

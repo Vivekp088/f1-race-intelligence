@@ -105,10 +105,15 @@ const base = "http://127.0.0.1:8927/";
       assert.equal(await p.inputValue("#sizeCar"), "110");
       await p.check("#isolate");
       assert.equal(await p.inputValue("#pickPart"), "engine");
+      await p.click("#lensToggle");
+      assert(!await p.isChecked("#isolate"));
+      await p.click("#lensToggle");
+      assert(await p.isChecked("#isolate"));
       await p.click("#homeCar");
       assert(!await p.isChecked("#isolate"));
       assert.equal(await p.inputValue("#pickPart"), "");
       await p.check("#openCar");
+      assert.equal(await p.locator("#pickPart option").count(),12);
       for (let i = 1; i <= 11; i++) {
         await p.selectOption("#pickPart", { index: i });
         await p.check("#isolate");
@@ -247,6 +252,40 @@ const base = "http://127.0.0.1:8927/";
         assert.match(await p.innerText("#heightTrace"), /3.6 m range/);
         await fit();
       }
+      if (width === 390 || width === 1280) {
+        await p.goto(base + "explore.html?round=12#atlas");
+        assert.equal(await p.inputValue("#stop"), "11");
+        assert.equal(await p.locator("#atlasMap svg path").count(), 3);
+        await p.getByRole("checkbox", {name:"Daylight now"}).check();
+        await p.click(".circuit-rail a:nth-child(2)");
+        await p.waitForSelector("#passport-track .racingLine");
+        assert.equal(await p.inputValue("#passport-race"), "12");
+        await p.click("#passportBests .race-bests-row a:nth-child(2)");
+        await p.waitForSelector("#heightNow:not(:empty)");
+        assert.equal(await p.inputValue("#venue"), "11");
+        assert.match(await p.innerText(".ride-hud"), /^S2/);
+        assert.equal(await p.innerText("#rotate"), "Play");
+        await p.fill(".ridge-pick","20000");
+        await p.waitForFunction(()=>document.querySelector(".ride-hud").textContent.startsWith("S3"));
+        const where = await p.inputValue("#travel");
+        await p.selectOption("#units", "us");
+        await p.waitForFunction(()=>document.querySelector(".ride-hud").textContent.includes("mph"));
+        assert.equal(await p.inputValue("#travel"),where);
+        await p.selectOption("#units", "metric");
+        await p.locator(".ride-moments button").first().click();
+        await p.waitForFunction(()=>document.querySelector(".ride-hud").textContent.includes(
+          document.querySelector(".ride-moments b").textContent));
+        await fit();
+        await p.evaluate(()=>localStorage.setItem("f1-race-intelligence-theme","light"));
+        await p.reload();
+        await p.waitForSelector("#tab-director", {state:"attached"});
+        if (width === 1280) {
+          const ink=await p.locator("#tabs").evaluate(el=>getComputedStyle(el).backgroundImage);
+          assert(!ink.includes("rgb(23, 27, 33)"),"Light navigation must stay independent of the instrument panel");
+          assert.match(ink,/rgb\(255, 255, 255\)/);
+        }
+        await p.evaluate(()=>localStorage.removeItem("f1-race-intelligence-theme"));
+      }
       await p.goto(base + "explore.html");
       assert(await p.isVisible(".earth-controls #focusEarth"));
       assert(await p.isVisible(".earth-controls #stop"));
@@ -301,11 +340,13 @@ const base = "http://127.0.0.1:8927/";
         await p.click('a[href="#station-09"]');
         assert(await p.isVisible("#station-09 p"));
         await fit();
-        for (const year of [2016, 2020, 2023, 2026]) {
+        for (const year of [2025, 2026]) {
           await p.goto(base + "car/?car=" + year + "&view=tunnel#assembly");
           await p.waitForSelector("#machine:visible");
           await p.waitForSelector("#windNote:visible");
           if(year===2026){
+            await p.selectOption("#wingMode","straight");
+            await p.waitForFunction(()=>document.querySelector("#windNote").state.p.straight);
             await p.selectOption("#flowSpeed","50");
             await p.click("#windSave");
             await p.selectOption("#flowSpeed","30");
@@ -314,8 +355,68 @@ const base = "http://127.0.0.1:8927/";
             assert(await p.isChecked("#probeRake"));
             await p.fill("#surveyX","3.50");
             assert.match(await p.innerText("#rakeValue"),/1.00 m/);
+            await p.selectOption("#carView","crank");
+            await p.click("#crankNext");
+            await p.waitForFunction(()=>document.querySelector("#crankAngle").textContent==="180°");
+            await p.locator("#components").scrollIntoViewIfNeeded();
+            // Manual steps update the labels even while WebGL is paused offscreen.
+            const cycle = await p.evaluate(() => Array.from({length:4}, () => {
+              document.querySelector("#crankNext").click();
+              return [document.querySelector("#crankAngle").textContent,
+                document.querySelector("#crankPhase").value,
+                document.querySelector("#strokeText").textContent.split(" ")[0]];
+            }));
+            assert.deepEqual(cycle, [["360°","360","Power"],["540°","540","Exhaust"],
+              ["0°","0","Intake"],["180°","180","Compression"]]);
+            await p.check("#oneBank");
+            await p.click("#crankControls [data-power]");
+            await p.waitForSelector("#driveControls:visible");
+            await p.click("#driveReset");
+            await p.click("#driveBrake");
+            await p.click("#driveStep");
+            assert.equal(await p.innerText("#driveCharge"),"565 / 1,000 kJ");
+            await p.click("#driveDeploy");
+            await p.click("#driveStep");
+            assert.equal(await p.innerText("#driveCharge"),"485 / 1,000 kJ");
+            await p.click("#driveUp");
+            assert.equal(await p.innerText("#driveGear"),"5");
+            assert.match(await p.innerText("#drivePart"), /Gears/);
+            await p.click("#driveStack");
+            assert.equal(await p.getAttribute("#driveStack","aria-pressed"),"true");
+            await p.click("#driveSpread");
+            await p.click("#driveNext");
+            assert.match(await p.innerText("#drivePart"), /Differential/);
+            await p.click("#driveDown");
+            await p.click("#driveExplain");
+            assert(await p.isVisible("#driveTheory"));
+            await fit();
+            await p.selectOption("#carView","sensors");
+            assert.equal(await p.locator("#probePick option").count(),21);
+            await p.selectOption("#probePick","02");
+            assert.equal(await p.getAttribute("#instrumentMore", "href"), "cockpit/#station-02");
+            await p.waitForFunction(()=>document.querySelector("#pointerTag").textContent.startsWith("02"));
+            await fit();
           }
-          assert.equal(await p.getAttribute("#garage [aria-current]", "data-year"), String(year));
+          assert.equal(new URL(p.url()).searchParams.get("car"), "2025");
+          assert.equal(await p.locator("#garage button").count(),4);
+          await p.click('[data-explore="blueprint"]');
+          await p.waitForSelector("#drawing:visible");
+          await p.click('[data-explore="anatomy"]');
+          await p.waitForSelector("#tourPanel:visible");
+          const keys = p.locator("#tourKeys button");
+          assert.equal(await keys.count(), 11);
+          assert(await keys.evaluateAll(buttons => buttons.every(button => {
+            const text = document.createRange();
+            text.selectNodeContents(button);
+            return button.offsetHeight >= 44 && button.scrollWidth <= button.clientWidth + 1 &&
+              text.getClientRects().length === 1;
+          })), "Tour controls must keep each name on one line");
+          // Changing views must not wait on an offscreen WebGL draw.
+          await p.locator("#components").scrollIntoViewIfNeeded();
+          await p.selectOption("#carView", "tunnel");
+          assert(await p.isVisible("#windNote"));
+          await p.selectOption("#carView", "anatomy");
+          assert(await p.isHidden("#windNote"));
           assert.equal(await p.locator("#assembly details .component-study svg").count(), 11);
           await p.tap("#brakes summary");
           await p.tap('[data-inspect="brakes"]');
@@ -338,6 +439,13 @@ const base = "http://127.0.0.1:8927/";
           document.querySelector("#carMessage").textContent.includes("WebGL"),
         );
         assert.equal(await p.locator("#assembly details").count(), 11);
+        await p.goto(base + "car/?view=drive#benchCar");
+        await p.waitForSelector("#driveControls.dr-fallback");
+        await p.click("#driveDeploy");
+        await p.click("#driveStep");
+        assert.equal(await p.innerText("#driveCharge"),"420 / 1,000 kJ");
+        assert(await p.isHidden("#drivePlay"));
+        await fit();
         await p.unroute("**/three.module.min.js");
       }
       await p.goto(base + "car/history/?year=1988&compare=2023");
@@ -371,14 +479,11 @@ const base = "http://127.0.0.1:8927/";
         }
         await p.tap("#homeCar");
         assert.equal(await p.inputValue("#carView"), "showroom");
-        assert.equal(await p.locator("#assemblyPiece option").count(),19);
-        await p.selectOption("#assemblyPiece","Front wing");
-        assert.equal(await p.inputValue("#pickPart"),"aero");
+        assert.match(await p.innerText(".vehicle-title h1"), /McLaren MCL39/);
+        await p.selectOption("#pickPart", "arms");
+        await p.check("#isolate");
         assert(await p.isChecked("#isolate"));
-        await p.selectOption("#assemblyPiece","Suspension_L");
-        assert.equal(await p.inputValue("#pickPart"),"arms");
         await p.tap("#homeCar");
-        assert.equal(await p.inputValue("#assemblyPiece"),"");
         assert(!(await p.isChecked("#isolate")));
         await fit();
       }
