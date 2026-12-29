@@ -4,7 +4,7 @@
 
 The seven frozen inputs reproduce the expected history and all 93 saved races. This work adds a read-only diagnostic tool and evidence. It changes no site data, displayed timing, calendar, deployment workflow or provider credentials.
 
-[Source register](sources.md) · [Field decisions](../../data/archive_audit/fields.csv) · [Snapshot and notices](../../data/archive_audit/snapshot.json) · [Measured totals](summary.json) · [Audit code](../../scripts/archive_audit) · [Tests](../../tests/test_archive_audit.py)
+[Source register](sources.md) · [FIA checks](fia-review.md) · [Field decisions](../../data/archive_audit/fields.csv) · [Snapshot and notices](../../data/archive_audit/snapshot.json) · [Measured totals](summary.json) · [Audit code](../../scripts/archive_audit) · [Tests](../../tests/test_archive_audit.py)
 
 | Plan item | Evidence | Result |
 |---|---|---|
@@ -19,7 +19,7 @@ The baseline is [92988e36d7](https://github.com/Vivekp088/f1-race-intelligence/c
 
 At intake, the original paths and Git object IDs were checked against the seven repository trees. The offline runner verifies the ZIP digest before extraction, the pinned manifest plus its 1,535 members, the original inventory, Git blob IDs, notices and 25 site file digests. The ZIP and the unpacked copy produced byte-identical reports. This proves consistency with the snapshot. It cannot establish the accuracy of every upstream claim.
 
-Of 49 entries in the [register](sources.md), only seven supply frozen data. Three other services returned sample JSON, 37 had readable documentation or reference pages, and two Kaggle pages exposed titles only. These 42 resources remain outside the importer. They need purpose-specific tests and a rights check before use. Related mirrors can share data lineage.
+Of 49 entries in the [register](sources.md), only seven supply frozen data. Three other services returned sample JSON, 37 were assessed through documentation or reference pages, and two Kaggle pages exposed titles only. For one of those 37, we also checked 196 selected durations against six official FIA reports. These 42 resources remain outside the importer. They need purpose-specific tests and a rights check before use. Related mirrors can share data lineage.
 
 | Decision | Fields | Rule for this work |
 |---|---:|---|
@@ -64,8 +64,8 @@ Of 103,740 numeric pairs, **98.25% agree exactly**. The 3,001 private inspection
 | Finding | Disposition |
 |---|---|
 | 1,801 first-lap differences | Keep the raw timing. Investigate differences in start and timing definitions before comparing pace. |
-| 17 later-lap differences | Review Monza 2023 lap 50 (7), Suzuka 2024 lap 2 (1), Zandvoort 2026 lap 3 (1) and Lusail 2026 lap 21 (8) against independent timing evidence. |
-| 643 pack-only keys | 446 are covered by the Miami 2025 supplement. Driver ID 850 has 182 laps without a corresponding race result in Brazil (69), Qatar (56) and Abu Dhabi (57) in 2026. Review the other 15 individually. |
+| 17 later-lap differences | All 17 archive durations match the [FIA reports](fia-review.md). This supports individual review of the saved values. Displayed timing remains unchanged. |
+| 643 pack-only keys | 446 are covered by the Miami 2025 supplement. Driver ID 850 has 182 laps without a corresponding race result in Brazil (69), Qatar (56) and Abu Dhabi (57) in 2026. The [car 51 comparison](fia-review.md) leaves those 182 identities open. Review the other 15 keys individually. |
 | 489 site-only keys | Preserve site values separately. No automatic backfill, deletion or driver reassignment. |
 | 527 existing supplement rows | Suzuka and Monaco 2024 plus Miami 2025. All match archive milliseconds. They would add 446 keys, fill 16 nulls, revise 38 values and leave 27 equal. This checks the supplement in isolation. Replay and display filtering require separate tests. |
 

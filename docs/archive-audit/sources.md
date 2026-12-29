@@ -20,7 +20,7 @@ For each repository we checked the archived paths and Git object IDs against the
 
 ## Optional sources
 
-All 42 are excluded from the importer. Three returned example JSON payloads, 37 had readable documentation or reference material without a validated data payload, and two returned titles only. The five API documentation entries still need endpoint validation. No solver was installed and no Kaggle files were downloaded. Official websites are linked for verification. See [FIA website terms](https://www.fia.com/file/83930/download) and [Formula 1 guidelines](https://www.formula1.com/en/information/guidelines.4EOKE9RRqevL4niTK9kWyt).
+All 42 are excluded from the importer. Three returned example JSON payloads, 37 were reviewed through documentation or reference material, and two returned titles only. Entry 17 also received a [targeted timing check](fia-review.md) using six FIA reports. The five API documentation entries still need endpoint validation. No solver was installed and no Kaggle files were downloaded. Official websites are linked for verification. See [FIA website terms](https://www.fia.com/file/83930/download) and [Formula 1 guidelines](https://www.formula1.com/en/information/guidelines.4EOKE9RRqevL4niTK9kWyt).
 
 | ID | Resource | Check | Finding and next step |
 |---|---|---|---|
@@ -33,7 +33,7 @@ All 42 are excluded from the importer. Three returned example JSON payloads, 37 
 | 14 | [OldRacingCars](https://www.oldracingcars.com/f1/) | Reference | Historical car and entrant reference. Confirm the exact event before making a chassis claim. |
 | 15 | [Formula 1 calendar](https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G.1rQfmyNMmlfKoSXqRXuP6G) | Reference | 2027 start-time announcement. The 58-way time comparison uses two saved schedules, not an independent approval of the 62 extra starts. |
 | 16 | [F1 Live Lite](https://www.formula1.com/en/timing/f1-live) | Reference | Official timing page only. No authenticated timing or redistribution test. |
-| 17 | [FIA event timing](https://www.fia.com/events/fia-formula-one-world-championship/season-2025/miami-grand-prix/eventtiming-information) | Reference | Miami 2025 event timing index. Use for targeted review of the opening data. |
+| 17 | [FIA event timing](https://www.fia.com/events/fia-formula-one-world-championship/season-2025/miami-grand-prix/eventtiming-information) | Reference | Miami 2025 event timing index and [six event PDFs](fia-review.md). Checked all 17 later-lap differences and 179 candidate laps. No automated data import. |
 | 18 | [FIA stewards and scrutineering](https://www.fia.com/documents/championships/championships/fia-formula-one-world-championship-14) | Reference | Decision index. Confirm the latest signed decision and document number per incident. |
 | 19 | [FIA car presentations](https://www.fia.com/system/files/decision-document/2026_abu_dhabi_grand_prix_-_car_presentation_submissions.pdf#page=1) | Reference | 2026 Abu Dhabi car presentation PDF identified. A declaration does not measure pace. |
 | 20 | [FIA power unit reports](https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_pu_elements_used_per_driver_up_to_now.pdf#page=2) | Reference | Singapore 2025 power unit document identified. Component use and penalties are different records. |

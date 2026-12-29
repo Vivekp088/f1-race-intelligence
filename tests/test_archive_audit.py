@@ -151,3 +151,25 @@ class FullSnapshotTests(unittest.TestCase):
                                    ("opening-review", 527), ("schedule-review", 33)]:
                 with (folder / (name + ".csv")).open(encoding="utf-8", newline="") as stream:
                     self.assertEqual(len(list(csv.DictReader(stream))), expected)
+            # Diagnostic comparison only. A timing match cannot supply a missing driver ID.
+            exceptions = list(rows(folder / "timing-review.csv"))
+            unlinked = {(r["race_id"], r["lap"]): r["archive_ms"] for r in exceptions
+                        if r["identity_missing"] == "True"}
+            other = {(r["race_id"], r["lap"]): r["site_ms"] for r in exceptions
+                     if r["reason"] == "site_only" and r["car"] == "51"
+                     and r["race_id"] in {"1188", "1190", "1191"}}
+            self.assertEqual(len(unlinked), 182)
+            self.assertEqual(unlinked.keys(), other.keys())
+            differences = {key for key in unlinked if unlinked[key] != other[key]}
+            self.assertEqual(differences, {(race, "1") for race in ("1188", "1190", "1191")})
+            supplements = Counter()
+            for row in rows(folder / "opening-review.csv"):
+                if row["existing"] == "False":
+                    supplements["new"] += 1
+                elif not row["site_ms"]:
+                    supplements["null"] += 1
+                elif row["site_ms"] == row["supplement_ms"]:
+                    supplements["equal"] += 1
+                else:
+                    supplements["changed"] += 1
+            self.assertEqual(supplements, {"new": 446, "null": 16, "equal": 27, "changed": 38})
