@@ -155,6 +155,8 @@ jobs:
       - name: Check approved release order
         run: python scripts/series.py
       - name: Verify website and calendar data
+        env:
+          F1_VERIFY_RELEASE: '1'
         run: python -m unittest discover -s tests -p 'test_project_site.py' -v
       - name: Validate standings parsing (offline)
         run: |
@@ -262,6 +264,17 @@ jobs:
       - name: Verify all 11 official 2026 team SVGs and archive SHA-256
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         run: node scripts/checks/verify_f1_logos_remote.cjs
+      - name: Verify the final public archive before either upload
+        run: |
+          set -euo pipefail
+          test -s dist/pages/history.html
+          test -s dist/pages/assets/race-context.js
+          grep -Fq 'href="history.html"' dist/pages/index.html
+          grep -Fq 'id="race-history"' dist/pages/studio.html
+          grep -Fq 'Allow: /' dist/pages/robots.txt
+          test ! -e dist/pages/assets/evolution/review-panel.js
+          test ! -e dist/pages/assets/evolution/review-panel.css
+          node tests/phase_c_acceptance.cjs
       - name: Upload reviewable development preview
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
