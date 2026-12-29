@@ -17,7 +17,10 @@ const el = (type, parent, text) => {
 };
 const link = (parent, text, url) => {
   const a = el("a", parent, text);
-  a.href = url;
+  const dest = new URL(url, location.href);
+  const local = dest.origin === location.origin && dest.protocol === location.protocol;
+  const reference = ["https://openf1.org","https://docs.scipy.org","https://github.com"].includes(dest.origin);
+  if ((local || reference) && !dest.username && !dest.password) a.href = dest.href;
   return a;
 };
 const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : "—");
@@ -396,7 +399,7 @@ function sessionStudy(s) {
   const replay =
     "../replay.html?session=" +
     current.session +
-    "&lap=24&units=" + $("units").value + "&drivers=" +
+    "&lap=24&units=" + encodeURIComponent($("units").value) + "&drivers=" +
     [...new Set([s.reference, s.comparison])].join(",");
   related([
     ["Replay lap 24", replay],

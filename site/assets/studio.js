@@ -1160,9 +1160,11 @@
       "</div><p id=verdict></p><div id=bars></div><p class=muted>Winner swaps exchange awarded Grand Prix points with the selected finisher at this round. Ties keep the published order. This scenario leaves all other results unchanged.</p><p><a id=labPoints href='labs/?lab=DS-01'>Change the full points system in Labs →</a></p></div>";
     let timer;
     function score() {
-      $("labPoints").href = "labs/?lab=DS-01&season=" + $("year").value + "&round=" + $("slide").value;
-      const n = +$("slide").value,
-        rounds = data[$("year").value],
+      const season = Number($("year").value), n = $("slide").valueAsNumber;
+      if (!Object.hasOwn(data, season) || !Number.isInteger(n) || n < 1 || n > data[season].length) return;
+      const target = new URLSearchParams({lab:"DS-01", season, round:n});
+      $("labPoints").href = "labs/?" + target.toString();
+      const rounds = data[season],
         r = rounds[n - 1],
         k = +$("kind").value,
         original = r[k],

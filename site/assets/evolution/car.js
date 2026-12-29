@@ -460,7 +460,7 @@ export async function mount() {
     redraw();
   };
 
-  for (const item of el("assembly").querySelectorAll("details"))
+  for (const item of el("assembly").querySelectorAll("details[id]"))
     select.add(new Option(item.querySelector("summary").textContent, item.id));
   const pilot = new T.PerspectiveCamera(68,1,.012,30);
   const inCar = () => mode.value==="driver" || mode.value==="onboard";
@@ -515,12 +515,13 @@ export async function mount() {
   pick.value=Object.hasOwn(mounts,requested)?requested:"C4";
   const anchor=new T.Vector3();
   function locate(){
-    const [x,y,z]=mounts[pick.value];
-    const c=pick.value;
+    const c = Object.keys(mounts).find(key => key === pick.value);
+    if (!c) return;
+    const [x,y,z]=mounts[c];
     const roof=c==="C4",rear=c==="C6";
     anchor.set(rear&&year===2025?2.49:x, y+(aston&&y>.27&&!rear?(roof?.15:.072):0),z);
     el("probeCaption").textContent=pick.selectedOptions[0].dataset.lesson;
-    el("instrumentMore").href="cockpit/#station-"+pick.value;
+    el("instrumentMore").href="cockpit/#station-"+encodeURIComponent(c);
     el("probeCount").textContent=(pick.selectedIndex+1)+" / "+pick.length;
     tag.textContent=pick.selectedOptions[0].textContent;
     pointTo(z<0?-1.16:(x>1.7?1.95:1.16),.32);
