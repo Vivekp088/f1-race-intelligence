@@ -83,7 +83,7 @@ DIAGRAMS = [
 ]
 
 
-def build() -> Path:
+def build(history_csv: Path | None = None, *, private=False, context_layouts=None) -> Path:
     data = json.loads(CALENDAR.read_text(encoding="utf-8"))
     races = data.get("races", [])
     if data.get("season") != 2027 or len(races) != 24:
@@ -306,7 +306,7 @@ def build() -> Path:
             for asset in ("passports.css", "passports.js"):
                 version = hashlib.sha256((document.parent / asset).read_bytes()).hexdigest()[:12]
                 content = content.replace(f'"{asset}"', f'"{asset}?v={version}"')
-        for name in ("instruments.js", "instruments.css", "bearing.js", "studio.js", "studio.css", "quick.css", "quick.js", "replay.css", "ghost.js", "openings.js", "reference.js", "layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js", "evolution/base.css", "evolution/context.js"):
+        for name in ("instruments.js", "instruments.css", "bearing.js", "studio.js", "replay-clock.js", "studio.css", "quick.css", "quick.js", "replay.css", "ghost.js", "openings.js", "reference.js", "layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js", "evolution/base.css", "evolution/context.js"):
             digest = hashlib.sha256((OUTPUT / "assets" / name).read_bytes()).hexdigest()[:12]
             content = content.replace(f'assets/{name}"', f'assets/{name}?v={digest}"')
         document.write_text(content, encoding="utf-8")
@@ -320,19 +320,29 @@ def build() -> Path:
         from .wayfinding import install
     else:
         from wayfinding import install
+    if history_csv is not None:
+        if __package__:
+            from . import history_export
+        else:
+            import history_export
+        history_export.install(OUTPUT, history_csv, context_layouts)
     install(OUTPUT)
     # Optional analytics on public pages only; retain restrictive CSP pages unchanged.
     consent = (ROOT / "scripts" / "site_privacy.js").read_text(encoding="utf-8")
     analytics = f"<script>\n{consent}</script>"
     for document in OUTPUT.rglob("*.html"):
         content = document.read_text(encoding="utf-8")
-        if "content-security-policy" not in content.lower() and "</head>" in content and "vp-analytics-consent" not in content:
+        if private or document == OUTPUT / "history.html":
+            content = content.replace("<!--privacy-slot-->", "").replace("</head>", '<meta name="robots" content="noindex,nofollow"></head>')
+        elif "content-security-policy" not in content.lower() and "</head>" in content and "vp-analytics-consent" not in content:
             # Editorial pages reserve a slot after the skip link, before the first visible row.
             if "<!--privacy-slot-->" in content:
                 content = content.replace("<!--privacy-slot-->", analytics, 1)
             else:
                 content = content.replace("</head>", analytics + "\n</head>", 1)
         document.write_text(series.filter_html(content), encoding="utf-8")
+    if private:
+        (OUTPUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     required = [
         "index.html", "404.html", "assets/site.css", "assets/site.js",
         "assets/v04.css", "assets/theme.js", "assets/theme.css",
@@ -356,4 +366,16 @@ def build() -> Path:
 
 
 if __name__ == "__main__":
-    build()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--history-csv", type=Path, help="Reviewed F1DB CSV ZIP for the opt-in historical browser")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--release", action="store_true", help="Publish verified history with weekend context")
+    mode.add_argument("--private", action="store_true", help="Exclude analytics for staging")
+    parser.add_argument("--context-layouts", type=Path, help="Pinned F1 circuit layout archive")
+    args = parser.parse_args()
+    if args.release and not (args.history_csv and args.context_layouts):
+        parser.error("--release requires both --history-csv and --context-layouts")
+    if args.context_layouts and not (args.history_csv and (args.private or args.release)):
+        parser.error("Context requires --history-csv and either --private or --release")
+    build(args.history_csv, private=args.private, context_layouts=args.context_layouts)

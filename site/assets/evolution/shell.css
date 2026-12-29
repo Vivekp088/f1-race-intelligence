@@ -562,6 +562,7 @@ body:has(#tabs) main h1,body:has(#broadcast) main h1 {color:var(--paper-title,#f
 }
 .studio-path {display:flex;align-items:center;justify-content:space-between;width:var(--rail);max-width:var(--page-limit);margin:8px auto;gap:8px;flex-wrap:wrap}
 .studio-path .ri-tools,.studio-path .ri-trail {width:auto;margin:0}
+.studio-path #race-history {display:inline-flex;align-items:center;min-height:44px}
 body:has(#tabs) .studio-path #command {min-height:44px}
 body:has(#tabs) main {padding-top:12px}
 #atlas .planet {border-top-color:var(--action)}

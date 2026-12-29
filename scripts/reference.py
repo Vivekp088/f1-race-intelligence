@@ -119,6 +119,8 @@ def build(out, data):
             css.append("evolution/explorer.css")
         if route == "car/cockpit/index.html":
             css.append("evolution/wheel.css")
+        if route.startswith("learn/engineering/") or route == "learn/index.html":
+            css.append("evolution/knowledge.css")
         styles = "".join(
             f'<link rel="stylesheet" href="{version("assets/" + n)}">'
             for n in [*css, "theme.css", "evolution/base.css", "evolution/editorial.css"]
@@ -193,6 +195,7 @@ def build(out, data):
     paths = [
         ("Race results", "Compare finishes", "analyze.html", "telemetry"),
         ("Circuits", "Tour the circuits", "explore.html", "world-tour"),
+        ("Engineering guide", "Explore car design", "learn/engineering/", "learn"),
         ("Engineering Labs", "Test a car setup", "labs/", "engineering") if series.RELEASED
         else ("Engineering Labs", "Coming soon · Warming the tires", "labs/", "engineering"),
     ]
@@ -357,6 +360,11 @@ def build(out, data):
     publish("car/history/index.html", "Cars through the years", gallery(),
             scripts=("evolution/history",), desc="See the winningest F1 constructors and their cars from 1950 to 2026. Compare two seasons by win rate.")
     garage_pages(publish)
+    if __package__:
+        from . import knowledge
+    else:
+        import knowledge
+    knowledge.install(out, publish, series.RELEASED)
     if __package__:
         from . import labs
     else:

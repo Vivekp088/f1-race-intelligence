@@ -202,7 +202,7 @@
   function url() {
     const q = new URLSearchParams({ session: race.id, view, drivers: lineup.join(","), lap: chosenLap });
     if (view === "director") {
-      q.set("t", cursor.toFixed(1));
+      q.set("t", String(cursor));
       if (focus) q.set("driver", focus);
     }
     for (const id of filters[view] || []) {
@@ -312,6 +312,8 @@
     for (const el of [$("race").parentElement, $("bookmark")])
       el.hidden = ["globe", "map"].includes(view);
     $("race").value = race.id;
+    const historyLink = $("race-history");
+    if (historyLink) historyLink.href = "history.html?year=" + race.year + "&round=" + race.round + "&type=race";
     syncContext();
     for (const id in views)
       $("tab-" + id).setAttribute("aria-pressed", view === id);
@@ -352,7 +354,9 @@
       )
         throw Error("Timing could not be loaded.");
       if (initial && query.has("drivers") && !focus) focus=lineup[0];
-      if (view==="director" && !cursor && chosenLap>1 && !(initial && query.has("t"))){
+      if (view === "director" && initial && query.has("t")) {
+        cursor = window.restoreReplayClock(model, focus, chosenLap, query.get("t"));
+      } else if (view==="director" && !cursor && chosenLap>1){
         const crossing=model.cars.find(c=>c.code===focus)?.byLap.get(chosenLap) ||
           model.cars.find(c=>c.byLap.has(chosenLap))?.byLap.get(chosenLap);
         if(crossing)cursor=Math.max(0,crossing.start-model.start);
@@ -723,6 +727,7 @@
     function seek(t) {
       cursor = Math.max(0, Math.min(m.span, t));
       draw();
+      if (!running) history.replaceState(null, "", url());
     }
     function tick(ts) {
       if (ts - last >= 40) {
@@ -736,6 +741,7 @@
       running = on;
       cancelAnimationFrame(raf);
       $("play").textContent = on ? "Ⅱ Pause" : "▶ Play";
+      if (!on) history.replaceState(null, "", url());
       if (on) {
         if (cursor >= m.span) cursor = 0;
         last = performance.now();
@@ -2842,7 +2848,7 @@
           requestDraw();
         });
         caption.innerHTML =
-          "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. Stint lap counts laps on this run. On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
+          "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. No lateral or crash load is inferred. <a href=learn/engineering/loads/>G-force method</a> · Stint lap counts laps on this run. On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
           l.year +
           " reference line. Car size, curbs, road width, barriers and stands are illustrative. " +
           (area

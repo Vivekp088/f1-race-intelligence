@@ -1,4 +1,13 @@
 (() => {
+  // Values use integer tenths of a million dollars across both views.
+  function teamBudget(base, cost, races) {
+    const cap = 2150 + Math.max(0, races-24)*18, total = base + cost;
+    const gap = total-cap;
+    return {cap,total,gap,material:gap*100>=cap*2};
+  }
+  if (typeof module === "object") module.exports = teamBudget;
+  if (typeof document === "undefined") return;
+  window.teamBudget = teamBudget;
   const panel = document.querySelector(".budget-sim");
   if (!panel) return;
   const sliders = [...panel.querySelectorAll("input")];
@@ -10,8 +19,7 @@
       el.previousElementSibling.querySelector("output").value = i===2 ? String(n) : money(n);
       return n;
     });
-    const cap = 2150 + Math.max(0, races-24)*18, total = base + cost;
-    const gap = total-cap, material = gap*100 >= cap*2;
+    const {cap, total, gap, material} = teamBudget(base, cost, races);
     const result = document.getElementById("capResult");
     const marker = n => (n-1900)/4 + "%";
     panel.querySelector("i").style.width = marker(total);

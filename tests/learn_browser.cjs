@@ -3,12 +3,12 @@ const assert = require("node:assert/strict"),
   fs = require("node:fs");
 const engine = process.env.LEARN_BROWSER || "chromium";
 const base = "https://vivekp088.github.io/f1-race-intelligence/";
-const root = path.resolve(__dirname, "../dist/pages");
+const root = path.resolve(process.env.STAGED_FILES || path.resolve(__dirname, "../dist/pages"));
 const course = require("../site/learn/course.json");
 (async () => {
   const browser = await require("playwright")[engine].launch({
     executablePath:
-      engine === "chromium" ? process.env.LOCAL_CHROME || undefined : undefined,
+      engine === "chromium" ? process.env.LOCAL_CHROME || undefined : process.env.TEST_ENGINE_PATH || undefined,
   });
   try {
     const reader = await browser.newPage({

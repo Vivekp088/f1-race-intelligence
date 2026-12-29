@@ -7,7 +7,7 @@
   font:inherit;font-size:clamp(.85rem,1vw,1rem);font-weight:720;padding:8px clamp(7px,1.4vw,24px);border-radius:11px;cursor:pointer}
 #assembly #garage button[aria-pressed=true] {background:var(--action);color:var(--bg)}
 #assembly #garage button[aria-pressed=false]:hover {background:color-mix(in srgb,var(--ink) 9%,transparent)}
-#assembly .assembly-heading {display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin:36px auto 20px}
+#assembly .assembly-heading {display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:24px auto 18px}
 #assembly .assembly-heading :is(h2,p) {margin:0;max-width:68ch}
 #assembly #mclInfo.modelReference {
   display:grid;grid-template-columns:minmax(0, .93fr) minmax(0,1.07fr);align-items:center;
@@ -33,7 +33,22 @@
 #assembly #windNote :is(.rigCoach button, .rigLinks a) {flex:1;display:flex;align-items:center;justify-content:center;
   text-align:center;min-height:44px;padding:6px 9px;font-size:.88rem;font-weight:650;text-decoration:none;line-height:1.3;
   border:1px solid var(--edge);border-radius:10px;color:var(--ink);background:var(--panel)}
-#assembly #windNote .rigLinks a {flex-basis:115px}
+/* Size by the control column, which can stay narrow on a large screen. */
+#assembly #windNote .rigLinks {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));
+}
+#assembly #windNote .rigLinks a {
+  min-width:0;flex-direction:column;gap:4px;overflow-wrap:normal;text-wrap:balance
+}
+#assembly #windNote .rigLinks a[data-soon] {grid-column:1/-1}
+#assembly #windNote .rigLinks a[data-soon]::after {margin-inline-start:0}
+#assembly #benchCar #inspectPart {
+  margin:0;max-width:100%;box-sizing:border-box;
+  font-size:.94rem;line-height:1.5;text-align:left;padding:10px 14px;
+  background:var(--panel);border:1px solid var(--edge);border-radius:12px
+}
+#assembly #benchCar #inspectPart:empty {display:none}
 #assembly #windNote .rigContext {margin:.42rem 0;font-size:.84rem;line-height:1.4}
 #assembly #windNote #helpReadout {flex-basis:100%;margin:0;line-height:1.52;font-size:.94rem;padding:10px;border-left:3px solid var(--action)}
 #assembly #windNote #windTabs {display:grid;grid-template-columns:repeat(3,1fr);gap:4px}

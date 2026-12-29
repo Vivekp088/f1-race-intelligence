@@ -42,10 +42,12 @@ SECTIONS = {
         ("Research &amp; development", "learn/research/"),
         ("Tires and compounds", "learn/tyres/"),
         ("How the car works", "learn/car/"),
+        ("Engineering guide", "learn/engineering/"),
     ],
     "Labs": [("Engineering Labs", "labs/")],
     "Learn": [
         ("F1 Explained", "learn/"),
+        ("Engineering guide", "learn/engineering/"),
         ("F1 facts", "learn/facts/"),
         ("Free practice", "learn/practice-runs/"),
         ("Pit wall", "learn/pit-wall/"),
@@ -162,12 +164,12 @@ MENU_TITLES = {
     "Garage": [
         ("Inspect", ("Car explorer", "Cockpit and cameras", "Component guide")),
         ("History", ("Cars through the years", "Design eras")),
-        ("Engineering", ("How the car works", "Tires and compounds", "Research &amp; development", "FIA checks &amp; costs")),
+        ("Engineering", ("Engineering guide", "How the car works", "Tires and compounds", "Research &amp; development", "FIA checks &amp; costs")),
     ],
     "Learn": [
         ("Start here", ("F1 Explained", "First race", "Watch along", "Glossary")),
         ("At the track", ("Free practice", "Pit wall", "Undercut and overcut")),
-        ("Go deeper", ("Reading telemetry", "Investigations", "F1 facts")),
+        ("Go deeper", ("Engineering guide", "Reading telemetry", "Investigations", "F1 facts")),
     ],
     "Resources": [
         ("Using this site", ("Resource directory", "About and site guide", "Demos")),
@@ -203,9 +205,11 @@ def header(path, title, prefix):
         ),
         None,
     )
+    if path == "history.html":
+        active = "Race Studio"
     if path.startswith("car/"):
         active = "Garage"
-    if path.startswith("learn/") and not active:
+    if path.startswith("learn/engineering/") or (path.startswith("learn/") and not active):
         active = "Learn"
     if path.startswith("demo/"):
         active = "Resources"
@@ -236,6 +240,8 @@ def header(path, title, prefix):
         trail = f'<nav class="ri-trail" aria-label="Breadcrumb"><a href="{prefix or "./"}">Home</a>'
         if active and title != active and active != "Labs":
             trail += f' / <a href="{prefix}{SECTIONS[active][0][1]}">{active}</a>'
+        if path.startswith("learn/engineering/") and path != "learn/engineering/index.html":
+            trail += f' / <a href="{prefix}learn/engineering/">Engineering guide</a>'
         trail += " / " + escape(title) + "</nav>"
     if path.startswith("car/") or path in {"learn/research/index.html", "learn/tyres/index.html"}:
         tools = [
@@ -286,6 +292,12 @@ def install(out):
         if path == "learn/car/index.html":
             title = "How the car works"
         bar = header(path, title, root)
+        if (out / "history.html").is_file():
+            anchor = f'<a href="{root}app/#historical-library">'
+            link = f'<a href="{root}history.html">Race history · 1950–2026</a>'
+            bar = bar.replace(anchor, link + anchor)
+            if path == "about/index.html":
+                html = html.replace(anchor, link + anchor)
         # Legacy tools lack the editorial template's early consent slot.
         # Mount after the skip link, before browsers can paint the masthead.
         if "<!--privacy-slot-->" not in html:
@@ -295,6 +307,8 @@ def install(out):
             controls = ""
             if path == "studio.html":
                 controls = '<div class="ri-tools"><button id="command">Jump ⌘K</button></div>'
+                if (out / "history.html").is_file():
+                    controls = controls.replace('<button id="command"', '<a id="race-history" href="history.html">Race history</a><button id="command"')
                 head, trail = bar.rsplit("</dialog>", 1)
                 bar = head + '</dialog><div class="studio-path">' + trail + controls + '</div>'
             html = html[: old.start()] + bar + html[old.end() :]

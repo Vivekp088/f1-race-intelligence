@@ -100,10 +100,9 @@ html:has(#displayCase[open]) {overflow:hidden}
  #assembly #benchCar label:has(select) {max-width:none;display:flex;align-items:center;justify-content:space-between}
  #assembly #benchCar label select {flex:1;min-width:0}
  #assembly #benchCar .poses input[type=range] {width:60%}
- #assembly #benchCar #inspectPart {grid-column:1;grid-row:6;text-align:left;max-width:94ch;font-size:clamp(16px,1vw,21px);padding:0}
+ #assembly #benchCar #inspectPart {grid-column:2;grid-row:auto;justify-self:stretch}
  #assembly #benchCar #machine {height:clamp(540px,73svh,1050px)}
  #assembly #displayCase #benchCar #machine {height:calc(100dvh - 32px)}
- #assembly #displayCase #inspectPart {grid-column:2}
 }
 @media (max-width:960px){
  #assembly .guide-grid {grid-template-columns:1fr}

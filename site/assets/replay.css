@@ -205,7 +205,7 @@ footer a {
   gap: 18px;
 }
 .panel,
-aside {
+.studio > aside {
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -268,7 +268,7 @@ aside {
   height: 70vh;
   flex: auto;
 }
-.wide aside {
+.wide .studio > aside {
   margin-top: 12px;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -285,7 +285,7 @@ aside {
 .wide #delta {
   grid-column: 2;
 }
-aside {
+.studio > aside {
   padding: clamp(12px, 1vw, 24px);
   display: flex;
   flex-direction: column;
@@ -433,7 +433,7 @@ footer {
     flex-direction: column;
     gap: 10px;
   }
-  .wide aside {
+  .wide .studio > aside {
     display: flex;
     margin: 0;
   }

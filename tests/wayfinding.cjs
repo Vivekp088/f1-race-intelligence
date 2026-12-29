@@ -23,9 +23,9 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         const u = r.request().url();
         if (!u.startsWith(base)) return r.abort();
         const f = new URL(u).pathname.slice(new URL(base).pathname.length);
-        const file = path.join(
+        const file = path.resolve(
           __dirname,
-          "../dist/pages",
+          process.env.STAGED_FILES || "../dist/pages",
           f,
           !f || f.endsWith("/") ? "index.html" : "",
         );

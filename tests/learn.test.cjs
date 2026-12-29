@@ -104,3 +104,48 @@ test("A step crossing a battery boundary accounts only for available energy", as
   assert.throws(()=>point(4,"brake",NaN),RangeError);
   assert.throws(()=>advance(full.next,-1),RangeError);
 });
+
+const model = require("../site/assets/evolution/knowledge.js");
+test("constant-temperature air density has the correct limit and direction", () => {
+  assert.equal(model.density(0), 1);
+  assert(Math.abs(model.density(2200) - 0.76958) < 0.0001);
+  for (let i = 100; i <= 3000; i += 100)
+    assert(model.density(i) < model.density(i - 100));
+});
+test("differential preserves mean speed for each phase and closes the split", () => {
+  for (const rpm of [700, 900, 1100]) {
+    for (let i = 0; i <= 100; i += 5) {
+      const [a, b] = model.diff(rpm, i);
+      assert(Math.abs((a + b) / 2 - rpm) < 1e-9);
+      assert(Math.abs(b - a - rpm * 0.08 * (1 - i / 100)) < 1e-9);
+    }
+    assert.deepEqual(model.diff(rpm, 100), [rpm, rpm]);
+  }
+});
+test("both wake indices recover and remain bounded", () => {
+  for (let gap = 1; gap <= 8; gap += 0.5) {
+    const [d, l] = model.wake(gap);
+    assert(d < 100 && d > l && l > 0);
+    assert(d > model.wake(gap - 0.5)[0] && l > model.wake(gap - 0.5)[1]);
+  }
+});
+test("four corners must be secure before release", () => {
+  assert.match(model.pit(0.8), /off/);
+  assert.match(model.pit(1.6), /confirm/);
+  assert.match(model.pit(1.95), /traffic/);
+  assert.match(model.pit(2), /release/);
+});
+
+const teamBudget = require("../site/assets/evolution/budget.js");
+test("cost assumptions use one integer boundary for both cost views", () => {
+  assert.equal(teamBudget(2090,54,23).gap,-6);
+  assert.equal(teamBudget(2090,60,24).gap,0);
+  assert.equal(teamBudget(2090,102,24).material,false);
+  assert.equal(teamBudget(2090,103,24).material,true);
+  assert.equal(teamBudget(2090,60,26).cap,2186);
+});
+
+test("Engineering browser checks can load their shared private file router", () => {
+  assert.equal(typeof require("./staged_files.cjs"), "function");
+  assert.ok(require.resolve("./engineering_modules.cjs"));
+});

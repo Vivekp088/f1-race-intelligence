@@ -11,7 +11,7 @@ const origin = "http://127.0.0.1:8927/";
       const errors = [];
       p.on("pageerror", e => { console.error(e.message); errors.push(e.message); });
       p.setDefaultTimeout(8000);
-      await p.route("**/*",route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
+      await p.route("**/*",route => require("./staged_files.cjs")(route, origin));
       const fits = async () => assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.url());
       await p.goto(origin+"grid/");
       await p.waitForSelector("#passport h1, #passport h2");
@@ -60,7 +60,7 @@ const origin = "http://127.0.0.1:8927/";
       await p.route("**/data/calendar_2027.json*", async route => {
         await delay;
         if (fail) return route.fulfill({status:503,body:"unavailable"});
-        return route.continue();
+        return route.fallback();
       });
       await p.goto(origin+"studio.html?view=map");
       await p.waitForSelector("#out[aria-busy=true]");

@@ -865,7 +865,7 @@ export async function mount() {
     }
     help.textContent = drive ? "Drag to orbit. Follow the gold gears to the rear axle. Cyan marks the battery and motor-generator. Switch between Open layout and Stacked shafts to see how the gearbox fits." : mode.value==="sensors" ? "Locations mark representative zones. This guide uses the 2026 camera rules across different reference models. It does not identify the equipment installed on a particular race weekend." : mode.value==="crank" ? "The gold crown marks cylinder one. The camshafts turn once per two crank revolutions. Drag to rotate, then step through the strokes. Generic slider-crank geometry, simplified valve motion and phasing. No team dimensions or firing order." : inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : select.value
       ? el(select.value).querySelector("p").textContent
-      : "Drag to orbit or use the arrow keys. Select a part on the car or choose a component.";
+      : "Drag or use the arrow keys to rotate the car. Select a part on the model or use the Component menu.";
     redraw();
   }
   function resize() {
