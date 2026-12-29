@@ -37,6 +37,13 @@ class ProjectSiteTests(unittest.TestCase):
         key = hashlib.sha256(bundle).hexdigest()[:12]
         self.assertIn(f'evolution/navigation.js?v={key}"', page)
 
+    def test_power_flow_imports_point_to_built_bytes(self):
+        parts = OUTPUT / "assets/evolution"
+        for parent, child in (("car.js", "drive.mjs"), ("car.js", "driveline.mjs"),
+                              ("drive.mjs", "driveline.mjs")):
+            digest = hashlib.sha256((parts / child).read_bytes()).hexdigest()[:12]
+            self.assertIn(f'"./{child}?v={digest}"', (parts / parent).read_text(encoding="utf-8"))
+
     def test_no_pillow_image_math_imports(self):
         """Guard against introducing the affected Pillow image-expression API."""
         paths = list(ROOT.glob("*.py"))

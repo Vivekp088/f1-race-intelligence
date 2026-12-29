@@ -1,4 +1,6 @@
 // Licensed exterior and independent illustrative internal systems.
+import { controls as powerControls } from "./driveline.mjs";
+import { gearbox } from "./drive.mjs";
 import { engineStudy } from "./crank.mjs";
 import { details } from "./detailing.js?v=paint7";
 import { tunnel } from "./tunnel.js?v=rig2";
@@ -531,6 +533,10 @@ export async function mount() {
     pick.selectedIndex=(pick.selectedIndex+dir+pick.length)%pick.length;locate()
   }
   let lastFrame=0, machine, play=false, degrees=30;
+  let gearboxRig, power;
+  const drivePanel=el("driveControls");
+  const spot=el("driveMarker"),projected=new T.Vector3();
+  const canvasName=canvas.getAttribute("aria-label");
   const hand=el("crankPhase"),run=el("crankRun");
   function runCycle(on){
     play=on;
@@ -545,6 +551,12 @@ export async function mount() {
   el("crankNext").onclick=()=>{degrees=((Math.floor(degrees/180)+1)*180)%720;runCycle(false)};
   el("crankJump").onclick=()=>{
     mode.value="crank";mode.dispatchEvent(new Event("input",{bubbles:true}));
+  };
+  el("driveV6").onclick=el("crankJump").onclick;
+  for (const button of panel.querySelectorAll("[data-power]")) button.onclick=()=>{
+    mode.value="drive";mode.dispatchEvent(new Event("input",{bubbles:true}));
+    el("driveBrake").focus({preventScroll:true});
+    canvas.scrollIntoView({block:"nearest"});
   };
   function readStroke(){
     const d=Math.floor(degrees);
@@ -589,7 +601,15 @@ export async function mount() {
     flapMove=reduced.matches || Math.abs(aim-flapMove)<.003 ? aim : flapMove+(aim-flapMove)*ease;
     if(flapMove!==aim)redraw();
     const motor=mode.value==="crank",instrument=mode.value==="sensors";
-    root.visible=!motor;
+    const drive=mode.value==="drive";
+    root.visible=!motor && !drive;
+    if(gearboxRig)gearboxRig.rig.visible=drive;
+    let driving=false;
+    if(drive){
+      const state=power.frame(elapsed/1000);
+      gearboxRig.update(state);
+      if(state.playing){driving=true;redraw()}
+    }
     if(motor) rotateEngine(elapsed);
     if(machine)machine.rig.visible=motor;
     const blue = mode.value === "blueprint";
@@ -620,7 +640,7 @@ export async function mount() {
       radius * (0.32 + Math.abs(Math.sin(elevation)) * 0.77),
       radius / a,
     );
-    const field = motor ? Math.max(1.62,2.35/a)*100/zoom.valueAsNumber : flow.visible ? Math.max(2.04 + Math.abs(Math.sin(elevation))*.34,4.91/a)*100/zoom.valueAsNumber : blue || (anatomy && !isolate.checked)
+    const field = drive ? Math.max(1.95+1.52*Math.abs(Math.cos(az))*Math.abs(Math.sin(elevation)),3.15/a)*100/zoom.valueAsNumber : motor ? Math.max(1.62,2.35/a)*100/zoom.valueAsNumber : flow.visible ? Math.max(2.04 + Math.abs(Math.sin(elevation))*.34,4.91/a)*100/zoom.valueAsNumber : blue || (anatomy && !isolate.checked)
       ? Math.max(1.35, 3.05 / a) * (canvas.clientWidth < 550 ? (blue?1.58:1.1) : (blue?1.22:1.07)) * (100/zoom.valueAsNumber) * (1+spread*.35)
       : h;
     Object.assign(camera, {
@@ -680,7 +700,7 @@ export async function mount() {
         camera.updateProjectionMatrix();
       }
     }
-    studio.shadow.visible = !inCar() && !motor && !anatomy && !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
+    studio.shadow.visible = !inCar() && !motor && !drive && !anatomy && !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
     if (inCar()) {
       const driver=mode.value==="driver";
       pilot.position.set(driver?-.40:.06,driver?(aston?.865:.765):(aston?1.29:1.15),0);
@@ -691,6 +711,16 @@ export async function mount() {
       pilot.updateProjectionMatrix();
     }
     renderer.render(scene, inCar()?pilot:camera);
+    if(drive){
+      projected.copy(gearboxRig.marker).project(camera);
+      const x=(projected.x+1)*.5*canvas.clientWidth, y=(1-projected.y)*.5*canvas.clientHeight;
+      spot.hidden=x<0 || x>canvas.clientWidth || y<0 || y>canvas.clientHeight;
+      const left=Math.max(48,Math.min(x,canvas.clientWidth-48));
+      spot.style.left=left+"px";
+      spot.style.top=y+"px";
+      spot.style.setProperty("--dx",(x-left)+"px");
+      spot.classList.toggle("dr-below",y<112);
+    }
     tag.hidden=!instrument;
     if(instrument){
       const at=anchor.clone().project(camera);
@@ -703,7 +733,7 @@ export async function mount() {
     el("dimension").hidden = !blue || year!==2025;
     if (blue || anatomy && !isolate.checked) annotate(overlay, parts, camera, select.value, anatomy);
     if (spread !== target || destination) redraw();
-    else if ((!flow.visible || !moving) && !(play && motor)) lastFrame=0;
+    else if ((!flow.visible || !moving) && !(play && motor) && !driving) lastFrame=0;
   }
 
   const signal = new AbortController(),
@@ -808,6 +838,10 @@ export async function mount() {
   function update() {
     const current=route.findIndex(r=>r[0]===select.value);
     el("probeControls").hidden=mode.value!=="sensors";
+    const drive=mode.value==="drive";
+    drivePanel.hidden=el("driveHud").hidden=!drive;
+    if(!drive)power?.leave();
+    canvas.setAttribute("aria-label",drive?"Drivetrain. Use the arrow keys to orbit and plus or minus to zoom. The selected gear pair is gold.":canvasName);
     el("crankControls").hidden=mode.value!=="crank";
     if(el("crankControls").hidden && play)runCycle(false);
     Array.from(el("tourKeys").children).forEach((b,i)=>b.setAttribute("aria-pressed",String(current===i)))
@@ -829,7 +863,7 @@ export async function mount() {
       el("lensTitle").textContent=select.selectedOptions[0].textContent;
       lensToggle.textContent=isolate.checked ? "Show car" : "Isolate";
     }
-    help.textContent = mode.value==="sensors" ? "Locations mark representative zones. This guide uses the 2026 camera rules across different reference models. It does not identify the equipment installed on a particular race weekend." : mode.value==="crank" ? "The gold crown marks cylinder one. The camshafts turn once per two crank revolutions. Drag to rotate, then step through the strokes. Generic slider-crank geometry, simplified valve motion and phasing. No team dimensions or firing order." : inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : select.value
+    help.textContent = drive ? "Drag to orbit. Follow the gold gears to the rear axle. Cyan marks the battery and motor-generator. Switch between Open layout and Stacked shafts to see how the gearbox fits." : mode.value==="sensors" ? "Locations mark representative zones. This guide uses the 2026 camera rules across different reference models. It does not identify the equipment installed on a particular race weekend." : mode.value==="crank" ? "The gold crown marks cylinder one. The camshafts turn once per two crank revolutions. Drag to rotate, then step through the strokes. Generic slider-crank geometry, simplified valve motion and phasing. No team dimensions or firing order." : inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : select.value
       ? el(select.value).querySelector("p").textContent
       : "Drag to orbit or use the arrow keys. Select a part on the car or choose a component.";
     redraw();
@@ -861,6 +895,15 @@ export async function mount() {
         if(!["crank","sensors","tunnel","anatomy"].includes(mode.value))isolate.checked=false;
         if(mode.value==="sensors"){
           select.value="";zoom.value=100;isolate.checked=false;locate()
+        }
+        if(mode.value==="drive"){
+          if(!gearboxRig){
+            gearboxRig=gearbox();
+            scene.add(gearboxRig.rig);
+            power=powerControls(drivePanel,redraw,true);
+          }
+          select.value="";zoom.value=100;isolate.checked=false;
+          pointTo(1.32,el("driveStack").getAttribute("aria-pressed")==="true"?.25:.84);power.enter();
         }
         if(mode.value==="crank"){
           select.value="";zoom.value=100;isolate.checked=false;
@@ -915,6 +958,11 @@ export async function mount() {
   panel.addEventListener(
     "click",
     (e) => {
+      if(e.target.id==="driveStack" || e.target.id==="driveSpread"){
+        zoom.value=100;
+        pointTo(1.32,e.target.id==="driveStack"?.25:.84);
+        return;
+      }
       const angle = e.target.dataset.angle;
       if (angle) {
         leaveCar();
@@ -992,7 +1040,7 @@ export async function mount() {
     if (!drag || !e.isPrimary) return;
     const [x, y] = drag;
     drag = null;
-    if (["crank","sensors"].includes(mode.value) || Math.hypot(e.clientX - x, e.clientY - y) > 5) return;
+    if (["crank","sensors","drive"].includes(mode.value) || Math.hypot(e.clientX - x, e.clientY - y) > 5) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(
       new T.Vector2(
@@ -1073,6 +1121,7 @@ export async function mount() {
       for (const mat of new Set(parts.map((m) => m.material))) {mat.map?.dispose();mat.dispose();}
       flow.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});
       machine?.dispose();
+      gearboxRig?.dispose();
       studio.dispose();
       renderer.dispose();
     },

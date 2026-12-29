@@ -272,7 +272,7 @@
     const view = by("carView");
     const buttons = [...by("garage").querySelectorAll("[data-explore]")];
     function markTab() {
-      const name = ["blueprint","tunnel"].includes(view.value) ? view.value : "anatomy";
+      const name = ["drive","blueprint","tunnel"].includes(view.value) ? view.value : "anatomy";
       for (const button of buttons) button.setAttribute("aria-pressed",String(button.dataset.explore === name));
     }
     function address(mode) {
@@ -302,10 +302,15 @@
     }
     preview.style.cursor = "pointer";
     preview.addEventListener("click", () => { if (!boot.hidden) boot.click(); });
+    const drivePanel=by("driveControls");
     let rig;
     boot.onclick = async () => {
       const status = document.getElementById("carMessage");
       boot.disabled = true;
+      drivePanel.hidden=true;
+      by("probeControls").before(drivePanel);
+      drivePanel.classList.remove("dr-fallback");
+      by("driveV6").hidden=by("drivePlay").hidden=false;
       status.setAttribute("aria-busy","true");
       status.textContent = "Loading the assembly…";
       try {
@@ -320,7 +325,7 @@
         const { mount } = await import(moduleUrl);
         await mount(2025);
         const preset = new URLSearchParams(location.search).get("view");
-        if(["driver","onboard","tunnel","crank","sensors","anatomy","cutaway","exploded","blueprint","systems"].includes(preset)){
+        if(["driver","onboard","tunnel","crank","drive","sensors","anatomy","cutaway","exploded","blueprint","systems"].includes(preset)){
           const select=document.getElementById("carView");
           select.value=preset;select.dispatchEvent(new Event("input",{bubbles:true}));
         }
@@ -344,6 +349,19 @@
         }
         document.getElementById("posterCar").hidden=false;
         document.getElementById("benchCar").hidden = true;
+        if (new URLSearchParams(location.search).get("view")==="drive") {
+          try {
+            const {controls}=await import(new URL("driveline.mjs"+entry.search,entry));
+            boot.closest(".turntable").after(drivePanel);
+            drivePanel.classList.add("dr-fallback");
+            drivePanel.hidden=false;
+            by("driveV6").hidden=by("drivePlay").hidden=true;
+            controls(drivePanel,()=>{},false);
+            status.textContent="3D is unavailable. Use the paddles and step through the same energy calculations below.";
+            drivePanel.scrollIntoView({block:"start"});
+            return;
+          } catch { /* Keep all static guides available if modules cannot load. */ }
+        }
         status.textContent = tunnel && rig
           ? "3D is unavailable. The 2D wind tunnel below uses the same calculations."
           : "The 3D view needs WebGL 2 and local model files. All eleven system guides are available below.";

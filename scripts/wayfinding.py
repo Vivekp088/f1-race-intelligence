@@ -33,6 +33,7 @@ SECTIONS = {
     ],
     "Garage": [
         ("Car explorer", "car/"),
+        ("Power to the wheels", "car/?view=drive#benchCar"),
         ("Cars through the years", "car/history/"),
         ("Cockpit and cameras", "car/cockpit/"),
         ("FIA checks &amp; costs", "car/checks/"),

@@ -11,8 +11,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[1]
 LOG = ROOT / "data/lab-releases.json"
-PIN = "808aa7a3f53665898694a8831bfe45290a8e23d2"
-TREE = "07f3bdda762c91b3ea15abf703afa59e749e2309"
+PIN = "8727746570da18ff0798b3cfe5970e06893c8bfa"
+TREE = "56ef80c5ddd5feb7f7f7a07d0685d33ef9eba93b"
 START = date(2027, 1, 1)
 ORDER = tuple("""AERO-01 AERO-02 TEL-01 TEL-02 TEL-03 DYN-02 DYN-03 DYN-04 DYN-01 TEL-04 TEL-05
 PWR-01 PWR-03 SIM-01 SIM-02 SIM-04 AERO-03 PWR-02 SIM-03 TEL-06 THM-01 THM-02 STR-01 STR-02
