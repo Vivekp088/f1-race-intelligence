@@ -11,8 +11,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[1]
 LOG = ROOT / "data/lab-releases.json"
-PIN = "8d9111985dc5553b8cb44920ed0f6e76cc046ad1"
-TREE = "30fd043cc5b7c65e28f13fde063742caeb9a694c"
+PIN = "4185311a6f4cb28994824a98915eb57a2598ea7b"
+TREE = "cac83f9aebf662c7b64d4b5c4bc297e15f6ce110"
 START = date(2027, 1, 1)
 ORDER = tuple("""AERO-01 AERO-02 TEL-01 TEL-02 TEL-03 DYN-02 DYN-03 DYN-04 DYN-01 TEL-04 TEL-05
 PWR-01 PWR-03 SIM-01 SIM-02 SIM-04 AERO-03 PWR-02 SIM-03 TEL-06 THM-01 THM-02 STR-01 STR-02
@@ -190,6 +190,10 @@ def materialize(out, ids, read):
     if not ids:
         return
     names = "bench.html bench.css investigate.css directory.js aero.mjs".split()
+    # Directory covers travel with the first published activity in each group.
+    covers = {"TEL-01": "pace", "TEL-04": "stints", "SIM-01": "corner",
+              "SIM-03": "traffic", "STR-01": "panel", "DS-01": "duel"}
+    names += [f"cover-{name}.webp" for first, name in covers.items() if first in ids]
     if "TEL-01" in ids:
         names += "adapter.mjs bench.js models.mjs plots.mjs".split()
     if "DYN-03" in ids:

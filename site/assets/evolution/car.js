@@ -566,7 +566,6 @@ export async function mount() {
     raf = 0;
     if (!visible || document.hidden || panel.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
     flow.visible=mode.value==="tunnel" && !isolate.checked;
-    el("windNote").hidden = !flow.visible;
     if (flow.visible) {
       if(moving && Number(flowSpeed.value)>0) {
         travel += elapsed * Number(flowSpeed.value) * .000075;
@@ -767,9 +766,9 @@ export async function mount() {
   route.forEach(([key],i)=>{
     const b=document.createElement("button");
     const name=el(key).querySelector("summary").textContent;
-    b.setAttribute("aria-label","Inspect "+name);
-    b.title=name;
     b.textContent=["Wings","Wheels","Brakes","Arms","Chassis","Safety","Sensors","Cooling","V6","Hybrid","Gears"][i];
+    b.setAttribute("aria-label", b.textContent + " · " + name);
+    b.title=name;
     b.onclick=()=>{select.value=key;step(0)};
     el("tourKeys").append(b);
   })
@@ -792,7 +791,7 @@ export async function mount() {
   full.addEventListener("click",()=>{
     if(displayCase.open){displayCase.close();return}
     displayCase.append(panel);displayCase.showModal();
-    full.textContent="Exit expanded view";full.focus();resize();
+    full.textContent="Collapse";full.focus();resize();
   },opts);
   const lens=el("partLens"), lensToggle=el("lensToggle");
   lensToggle.onclick = () => isolate.click();
@@ -813,6 +812,8 @@ export async function mount() {
     else study.removeAttribute("href");
     el("dimension").hidden=year!==2025||mode.value!=="blueprint";
     if (!select.value) isolate.checked = false;
+    // The controls must also switch while the canvas is outside the viewport.
+    el("windNote").hidden = mode.value !== "tunnel" || isolate.checked;
     lens.hidden = !select.value || !["showroom","systems","anatomy"].includes(mode.value);
     if (!lens.hidden) {
       el("lensTitle").textContent=select.selectedOptions[0].textContent;

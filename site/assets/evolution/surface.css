@@ -224,18 +224,21 @@
   .publication .front .actions a {flex:1 1 126px}
 }
 
-/* Native selects stay touch and keyboard accessible. */
+/* A single inset chevron stays visible over route-specific background shorthands.
+   Let the OS draw controls when a forced palette is active. */
 @supports (appearance:none) {
-  body main select:not([multiple]):not([size]), #ri-top select {
-    appearance:none; padding-inline-end:2.15rem;
-    background-image:linear-gradient(45deg, transparent 49%, currentColor 50% 68%, transparent 70%),
-      linear-gradient(-45deg, transparent 49%, currentColor 50% 68%, transparent 70%);
-    background-position:calc(100% - 18px) calc(50% + 2px), calc(100% - 13px) calc(50% + 2px);
-    background-repeat:no-repeat;background-size:6px 7px;
+  @media (forced-colors:none) {
+    body main select:not([multiple]):not([size]), #ri-top select, #bench select:not([multiple]):not([size]) {
+      appearance:none;
+      padding-inline-end:2.4rem !important;
+      background-image:linear-gradient(45deg,transparent 40%,currentColor 42% 60%,transparent 62%),
+        linear-gradient(-45deg,transparent 40%,currentColor 42% 60%,transparent 62%) !important;
+      background-position:calc(100% - 19px) 52%,calc(100% - 14px) 52% !important;
+      background-repeat:no-repeat !important;
+      background-size:6px 6px !important;
+      text-overflow:ellipsis;
+    }
   }
-}
-@media (forced-colors:active) {
-  body main select:not([multiple]):not([size]), #ri-top select {appearance:auto;background-image:none}
 }
 .publication .revisit a {text-underline-offset:.23em}
 .publication .front .actions .go:focus-visible, #ri-top #site-nav a:focus-visible {
@@ -443,7 +446,75 @@ body:has(#tabs) #out :is(button,select), body:has(#broadcast) #broadcast :is(but
 #race-main .table-scroll:focus-visible {outline:3px solid var(--ring);outline-offset:2px}
 #race-main :is(.compare-section,.detail-panel) .panel-head {flex-wrap:wrap;gap:12px}
 
-.publication .raceCases {margin-block:12px 22px;border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
-.publication .raceCases summary {padding:16px 20px;cursor:pointer;font-weight:700}
-.publication .raceCases nav {display:flex;gap:12px;flex-wrap:wrap;margin:0;padding:0 18px 14px}
-.publication .raceCases a {display:flex;align-items:center;min-height:44px}
+/* Use the same reading rhythm across guides, experiments and the car explorer. */
+.publication .primer h1, #bench .labsIntro h1, #assembly .vehicle-title h1,
+.publication .chapterBand h1, #bench .vehicleBench header h1, #bench #lapTitle {
+  font:800 clamp(2.05rem,4.15vw,4.5rem)/1.08 Manrope,system-ui,sans-serif;
+  letter-spacing:-.052em;text-transform:none;text-wrap:balance;max-width:none
+}
+.publication .primer .lead, #bench .labsIntro>div>p {
+  max-width:44ch;color:var(--dim);font:500 clamp(1.05rem,1.25vw,1.42rem)/1.55 Manrope,system-ui;
+  letter-spacing:-.013em;margin:1rem 0 1.4rem
+}
+.publication .primer .go, #bench .labsIntro>div>a {
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  min-height:48px;padding:.78rem 1.25rem;line-height:1.3;border-radius:12px;
+  background:var(--action);color:var(--on-action);font-size:1rem;font-weight:750;text-decoration:none
+}
+.publication .primer .go:hover, #bench .labsIntro>div>a:hover {text-decoration:underline;text-underline-offset:4px}
+.publication .academy h2, .publication #resources section h2, .publication .field-heading,
+#bench .task h3, #assembly :is(.assembly-heading,.modelReference) h2 {
+  font:800 clamp(1.24rem,1.28vw,1.65rem)/1.25 Manrope,system-ui;
+  letter-spacing:-.032em;margin:0 0 .5rem;text-wrap:balance
+}
+.publication .primer .academy section small {
+  color:var(--action);font-size:.875rem;font-weight:750;letter-spacing:.012em
+}
+.publication .primer .academy .lesson-goal {
+  color:var(--dim);font:500 1rem/1.55 Manrope,system-ui;max-width:52ch;
+  min-height:3.1em;margin:0 0 1rem;text-wrap:pretty
+}
+.publication .primer .academy section {scroll-margin-top:5rem}
+.publication .primer .academy section a[data-activity] {margin-top:auto;padding-top:1rem;font-size:1rem}
+.publication .field-heading {margin-block:2rem .75rem}
+.publication #resources #privacy {grid-column:1/-1;margin:0;color:var(--dim);font-size:1rem}
+.publication #resources #privacy strong {color:var(--ink);margin-right:.55rem}
+.publication #resources #demos a {min-height:68px;padding-block:.72rem}
+.publication #resources #demos a+a {border-top:1px solid var(--edge)}
+.publication #resources #demos small {
+  display:block;color:var(--dim);font:600 .9rem/1.5 Manrope,system-ui;margin-bottom:.2rem
+}
+.publication #resources section a {font:600 1rem/1.45 Manrope,system-ui}
+.publication #resources section a::after {
+  content:"";width:7px;height:7px;flex:none;transform:rotate(45deg);border:solid var(--dim);
+  border-width:2px 2px 0 0;margin-right:6px
+}
+.publication #resources section a[href^="https:"]::after {
+  content:"";transform:none;background:linear-gradient(-45deg,transparent 42%,var(--dim) 42% 60%,transparent 60%)
+}
+.publication #resources section a[download]::after {content:"↓";border:none;transform:none;height:auto}
+html body.publication .chapterBand :is(h1,h2),
+html body.publication #resources h2 {
+  font-family:Manrope,system-ui,sans-serif !important;
+  letter-spacing:-.035em !important;line-height:1.18 !important
+}
+.publication #resources :is(a,section) {scroll-margin-top:6rem}
+
+/* Consistent hit areas for content disclosures. Keep nav and part cards separate. */
+:is(.publication .reader,.publication .paired,.publication .tyre-guide,#bench) details>summary {
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  min-height:48px;box-sizing:border-box;cursor:pointer;list-style:none;
+  font:750 1rem/1.45 Manrope,system-ui;text-align:left;padding:.7rem 2px;
+}
+:is(.publication .reader,.publication .paired,.publication .tyre-guide,#bench) details>summary::-webkit-details-marker {display:none}
+:is(.publication .reader,.publication .paired,.publication .tyre-guide,#bench) details>summary::after {
+  content:"";flex:none;width:.48rem;height:.48rem;border:solid currentColor;
+  border-width:0 2px 2px 0;margin:-.25rem .35rem 0 0;transform:rotate(45deg)
+}
+:is(.publication .reader,.publication .paired,.publication .tyre-guide,#bench) details[open]>summary::after {
+  transform:rotate(225deg);margin-top:.25rem
+}
+:is(.publication,#bench) summary:focus-visible {outline:3px solid var(--ring);outline-offset:3px;border-radius:8px}
+@media(max-width:680px) {
+  .publication .primer .academy .lesson-goal {min-height:0}
+}

@@ -241,15 +241,24 @@ def build(out, data):
         )
         if route == "resources.html":
             intro = """<div id="resources" class="ri-directory">
-<section id="about"><h2>Learn by example</h2><a href="about/">About and site guide</a><a href="walkthrough.html">Follow a race lap</a><a href="demo/">Historical demo</a>
-<details class="raceCases"><summary>Two race strategy replays</summary><nav aria-label="Race case studies">
-<a href="replay.html?session=10014&amp;mode=ghost&amp;drivers=RUS,PIA&amp;lap=13">Bahrain 2025 · Russell pits before Piastri</a>
-<a href="replay.html?session=9693&amp;mode=ghost&amp;lap=43&amp;drivers=NOR,VER">Australia 2025 · When to switch to intermediates</a></nav></details>\n<div id="demos"><a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Bahrain pit window</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Suzuka speed traces</a><a href="car/?view=tunnel#benchCar">Wind tunnel</a></div></section>
-<section><h2>Get the data</h2><a download href="data/f1-2027-weekends.ics">2027 calendar</a><a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a>
-<a href="credits.html">Data sources and coverage</a><a href="credits.html#timing-tools">Compare timing sources</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a></section>
+<section id="about"><h2>Learn by example</h2>
+<a href="about/">About and site guide</a>
+<a href="walkthrough.html">Follow a race lap</a>
+<a href="demo/">Historical demo</a>
+<a href="car/?view=tunnel#benchCar">Wind tunnel</a>
+<a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Try the Bahrain pit strategy</a></section>
+<section id="demos"><h2>Race replays</h2>
+<a href="replay.html?session=10014&amp;mode=ghost&amp;drivers=RUS,PIA&amp;lap=13"><span><small>Bahrain 2025 · Lap 13</small>Russell pits before Piastri</span></a>
+<a href="replay.html?session=9693&amp;mode=ghost&amp;lap=43&amp;drivers=NOR,VER"><span><small>Australia 2025 · Lap 43</small>When to switch to intermediates</span></a>
+<a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR"><span><small>Japan 2025 · Lap 24</small>Compare speed at Suzuka</span></a></section>
+<section><h2>Data and credits</h2>
+<a download href="data/f1-2027-weekends.ics">2027 calendar</a>
+<a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a>
+<a href="credits.html">Data sources and coverage</a><a href="credits.html#timing-tools">Compare timing sources</a>
+<a href="credits.html#software">Licenses and attribution</a></section>
 <section><h2>Run and build</h2><a href="#getting-started">Installation</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/historical_demo.py">Python dashboard</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/historical-demo.md">Deployment guide</a>
-<a href="https://github.com/Vivekp088/f1-race-intelligence/tree/main/docs">Developer documentation</a><a href="#community">Contribute</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/CHANGELOG.md">Release notes</a></section>
-<section id="privacy"><h2>Privacy and credits</h2><a href="credits.html">Source directory</a><a href="credits.html#software">Licenses and attribution</a><p>Analytics are optional. Open Privacy settings to review your choice.</p></section></div>"""
+<a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a><a href="https://github.com/Vivekp088/f1-race-intelligence/tree/main/docs">Developer documentation</a><a href="#community">Contribute</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/CHANGELOG.md">Release notes</a></section>
+<p id="privacy"><strong>Privacy</strong> Analytics are optional. Open Privacy settings to review your choice.</p></div>"""
         if route == "calendar.html":
             intro = '<a href="app/">Browse historical seasons</a>'
         if route == "explore.html":
@@ -451,12 +460,11 @@ def library(out, articles, topics, terms, sources, publish):
         cards[slug] = entry(title, "", slug + "/", keywords + " " + lead + " " + a["group"])
     head = """<section class="reading primer">
 <div class="pit-intro"><div><h1>F1 <span class="ri-brand">Explained</span></h1>
-<p class="lead">Follow one driver, read the timing screen and see how a pit stop can change the race.</p>
-<a class="go" href="first-race/">Start with the basics</a></div>
+<p class="lead">Follow a race in six steps, from the first practice lap to the final inspection. Each step ends with something to try.</p>
+<a class="go" href="first-race/">Start with race weekend</a></div>
 <a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Papaya and black McLaren racing car">
-<span>Explore the 3D Garage →</span></a></div>
+<span>Explore the 3D Garage</span></a></div>
 
-<nav class="lesson-path" aria-label="Weekend field guide"><a href="practice-runs/"><b>Practice</b>Read an aero rake</a><a href="../car/checks/"><b>Qualifying</b>Follow the FIA checks</a><a href="pit-wall/"><b>Race day</b>Make a pit call</a></nav>
 <div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tires, brakes or pit stops"></label>
 <nav class="topicLinks" aria-label="Reference tools"><a href="../labs/">Engineering Labs</a><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
 </div><span id="matches" role="status"></span>"""
@@ -475,22 +483,24 @@ def library(out, articles, topics, terms, sources, publish):
         raise ValueError("Every lesson needs exactly one place in the topic directory")
     # Keep guides and the corresponding hands-on activity together.
     activities = {
-        "flags": ("Start here", "Follow a race", "watch-along/"),
-        "telemetry": ("Start here", "Compare two laps", "../labs/?lab=TEL-01") if "TEL-01" in series.RELEASED else ("Start here", "Lap delta in Labs", "../labs/?lab=TEL-01"),
-        "pit-stop": ("Build skills", "Test a pit call", "../studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA"),
-        "engineering": ("Build skills", "Take the car apart", "../car/?car=2025&amp;view=anatomy#benchCar"),
-        "team": ("Go deeper", "Rescore a championship", "../labs/?lab=DS-01") if "DS-01" in series.RELEASED else ("Go deeper", "Points calculator in Labs", "../labs/?lab=DS-01"),
-        "history": ("Go deeper", "Inspect a car", "../car/checks/"),
+        "flags": ("Follow practice, qualifying and the race. Learn what each flag means.", "Follow a race", "watch-along/"),
+        "telemetry": ("Trace a corner and use sector times to find where a gap opened.", "Compare two laps", "../labs/?lab=TEL-01") if "TEL-01" in series.RELEASED else ("Trace a corner and use sector times to find where a gap opened.", "Compare laps in Replay", "../replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR"),
+        "pit-stop": ("Read tire wear and decide when to bring a driver into the pits.", "Test a pit call", "../studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA"),
+        "engineering": ("See how airflow creates grip and how braking recovers energy.", "Take the car apart", "../car/?car=2025&amp;view=anatomy#benchCar"),
+        "team": ("Add up both drivers’ points and compare champions across eras.", "Rescore a championship", "../labs/?lab=DS-01") if "DS-01" in series.RELEASED else ("Add up both drivers’ points and compare champions across eras.", "Explore the standings", "../standings/"),
+        "history": ("See how a new rule changes the car and what inspectors measure.", "Inspect a car", "../car/checks/"),
     }
     entries = ""
-    for label, icon, keys in sections:
-        level, activity, url = activities[icon]
+    for step, (label, icon, keys) in enumerate(sections, 1):
+        goal, activity, url = activities[icon]
         entries += (
-            f'<section><small>{level}</small><h2><img width="24" height="24" src="../assets/evolution/icons/{icon}.svg" alt="">{label}</h2>'
+            f'<section id="step-{step}"><small>Step {step} of {len(sections)}</small><h2><img width="24" height="24" src="../assets/evolution/icons/{icon}.svg" alt="">{label}</h2><p class="lesson-goal">{goal}</p>'
             + "".join(cards[key].replace("<span></span>", "") for key in keys)
             + f'<a data-activity href="{url}">{activity}</a></section>'
         )
-    publish("learn/index.html", "F1 Explained", head + '<div class="catalogue academy">' + entries + "</div></section>")
+    weekend = '<nav class="lesson-path" aria-label="Weekend field guide"><a href="practice-runs/"><b>Practice</b>Read an aero rake</a><a href="../car/checks/"><b>Qualifying</b>Follow the FIA checks</a><a href="pit-wall/"><b>Race day</b>Make a pit call</a></nav>'
+    publish("learn/index.html", "F1 Explained", head + '<div class="catalogue academy">' + entries
+            + '</div><h2 class="field-heading">Put it to work on race weekend</h2>' + weekend + "</section>")
     definitions = "".join(
         entry(
             k,
