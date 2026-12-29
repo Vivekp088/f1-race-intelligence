@@ -45,6 +45,10 @@ const guide = host + "learn/engineering/";
         );
         continue;
       }
+      for (const selector of [".k-kicker a", '[data-set="100"]', '[data-set="0"]']) {
+        const box = await l(selector).boundingBox();
+        assert(box && box.height >= 44, selector + " must be easy to tap");
+      }
       await l('[data-set="100"]').click();
       for (const n of ["-1", "1"])
         assert.match(
@@ -57,6 +61,9 @@ const guide = host + "learn/engineering/";
       await l('[data-module="teams"]').click();
       await l('#module-teams [href="./constructors/"]').click();
       const season = l('[data-key="season"]');
+      const team = l("button.k-team").first();
+      await team.waitFor();
+      assert((await team.boundingBox()).height >= 44);
       await season.selectOption("2009");
       const lead = l(".k-meter-row").first();
       assert.match(await lead.textContent(), /Brawn/);

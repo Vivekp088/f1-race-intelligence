@@ -397,6 +397,11 @@
   margin-top: auto;
   padding-top: 0.35rem;
 }
+#history .ctx-links a:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 #history #shape {
   display: flex;
   align-items: center;

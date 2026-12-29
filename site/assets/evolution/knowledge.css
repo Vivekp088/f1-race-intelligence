@@ -499,7 +499,7 @@
 .k-read button.k-team {
   color: var(--ink);
   background: transparent;
-  min-height: 36px;
+  min-height: 44px;
   padding: 2px 0;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -659,6 +659,9 @@
   display: none;
 }
 .k-kicker a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--action);
 }
 .k-kicker span {
@@ -729,7 +732,7 @@
   padding: 7px 13px;
   background: none;
   border-radius: 7px;
-  min-height: 34px;
+  min-height: 44px;
 }
 .k-read [data-compare] button:is([aria-pressed="true"], :hover) {
   color: var(--ink);
