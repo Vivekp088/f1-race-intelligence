@@ -80,6 +80,10 @@ const { chromium } = require("playwright"),
       }
       await fit();
       assert.match(await p.innerText("#traceValue"), /VER .*km\/h at .*PIA /);
+      const transfer = new URL(await p.getAttribute("#toLab", "href"), origin);
+      assert.equal(transfer.searchParams.get("venue"),"yas");
+      assert.equal(transfer.searchParams.get("reference"),"VER");
+      assert.equal(transfer.searchParams.get("comparison"),"PIA");
       const before=Number(await p.inputValue("#cursor"));
       await p.locator("#cursor").press("ArrowRight");
       assert(Number(await p.inputValue("#cursor")) > before);

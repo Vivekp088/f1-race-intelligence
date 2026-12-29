@@ -14,6 +14,21 @@
   workspace.href="app/";
   workspace.textContent="Workspace";
   $("single").before(workspace);
+  const targets = JSON.parse($("toLab").dataset.labPairs);
+  function linkLab(lap) {
+    const a=$("toLab"), record=targets[race.id];
+    const pair=chosen().slice(0,2);
+    const exact=lap===24 && record && pair.length===2 && pair.every(c=>record[1].includes(c));
+    const args=new URLSearchParams({lab:"TEL-01",units:$("units").value});
+    if (exact) {
+      args.set("venue",record[0]);
+      args.set("reference",pair[0]);
+      args.set("comparison",pair[1]);
+    }
+    a.href="labs/?"+args;
+    a.textContent=exact ? "Compare "+pair.join(" and ")+" on lap 24 in Labs →" :
+      "Try a different lap in Labs · Suzuka 2025, lap 24 →";
+  }
   function displayUnits() {
     const speed = $("signal").options[0], label = "Speed · "+RaceUnits.speedLabel();
     if (speed.textContent !== label) speed.textContent = label;
@@ -23,7 +38,7 @@
   }
   window.addEventListener("unitschange",()=>{
     displayUnits();
-    if($("drivers").childElementCount) {graph();paint(elapsed||0)}
+    if (ready) {graph();paint(elapsed||0);linkLab(inspectedLap)}
   });
   const colors = ["#ff5148", "#f8f8ff", "#46d8ff", "#ffcc47", "#c597ff"];
   const picks = ["a", "b", "c", "d", "e"].map($);
@@ -174,6 +189,7 @@
   function share(t) {
     const args = new URLSearchParams({
       session: race.id,
+      units: $("units").value,
       drivers: chosen().join(","),
       lap: $("lap").value,
     });
@@ -915,6 +931,7 @@
     const currentLap=mode?model.marks[Math.max(0,m)].n:+$("lap").value;
     if (currentLap!==inspectedLap) {
       inspectedLap=currentLap;
+      linkLab(currentLap);
       if ($("paceTrends").open) trendUpdate?.(currentLap);
     }
     if($("toDirector").dataset.lap!==String(currentLap)||$("toDirector").dataset.seq!==String(seq)){

@@ -396,7 +396,7 @@ function sessionStudy(s) {
   const replay =
     "../replay.html?session=" +
     current.session +
-    "&lap=24&drivers=" +
+    "&lap=24&units=" + $("units").value + "&drivers=" +
     [...new Set([s.reference, s.comparison])].join(",");
   related([
     ["Replay lap 24", replay],

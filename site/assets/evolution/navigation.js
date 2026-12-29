@@ -227,6 +227,29 @@
 })();
 
 {
+  const cells=document.querySelectorAll("[data-era-photo]");
+  if (cells.length) {
+    const show=cell=>{
+      const photo=new Image(640,360);
+      photo.alt=cell.getAttribute("aria-label");
+      photo.decoding="async";
+      photo.src=cell.dataset.eraPhoto;
+      cell.replaceWith(photo);
+    };
+    if ("IntersectionObserver" in window) {
+      const frames=new IntersectionObserver(entries=>{
+        for (const {isIntersecting, target} of entries) if (isIntersecting) {
+          frames.unobserve(target);
+          show(target);
+        }
+      },{rootMargin:"130px"});
+      cells.forEach(cell=>frames.observe(cell));
+    } else cells.forEach(show);
+    window.addEventListener("beforeprint",()=>cells.forEach(cell=>{if(cell.isConnected)show(cell)}),{once:true});
+  }
+}
+
+{
   const boot = document.getElementById("bootCar");
   const entry = new URL(document.currentScript.src);
   const moduleUrl = new URL("car.js", entry);

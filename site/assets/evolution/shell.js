@@ -123,7 +123,25 @@
     hint.textContent = tools.id === "garage-tools" ? "Garage" : "View";
     switcher.append(hint, current);
     const selected = () => tools.querySelector('[aria-current="page"],[aria-pressed="true"]');
+    const actions = new Map([
+      ["Race director","Watch the field"], ["Workspace","Study a race"],
+      ["Telemetry","Compare traces"], ["Replay","Follow a battle"],
+      ["Circuit 3D","Ride a lap"], ["Lap heatmap","Spot pace changes"],
+      ["Strategy","Test a pit stop"], ["Driver DNA","Compare drivers"],
+      ["Championship","Rescore a season"], ["World tour","Tour the tracks"],
+      ["Race detective","Investigate a gap"], ["My passport","Review visits"],
+    ]);
     function sync() {
+      if (tools.classList.contains("studio-tools")) {
+        for (const control of tools.querySelectorAll("a,button")) {
+          const hint=actions.get(control.textContent.trim());
+          if (hint && control.dataset.purpose!==hint) {
+            control.dataset.purpose=hint;
+            control.setAttribute("aria-description",hint);
+            if (!control.title) control.title=hint;
+          }
+        }
+      }
       const label = selected()?.textContent.trim() || tools.getAttribute("aria-label");
       if (current.textContent !== label) current.textContent = label;
     }

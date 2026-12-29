@@ -4,6 +4,11 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ## Unreleased
 
+- Private staging now groups the 34 Labs under 12 questions and links six learning paths to exercises. Existing experiment URLs still work. Compatible experiments share inputs.
+- Navigation, search, mobile controls and light and dark surfaces now share one layout. Motion respects the system preference. The Garage inspector and globe controls stay near their views.
+- Replay shows sample times and lap times by stint. Supported driver pairs on lap 24 at Suzuka 2025 or Yas Marina 2026 can continue in Labs. Other laps link to an explicitly labeled example.
+- Grid and Design Eras use smaller images with full-size originals available on request. The historical demo opens a saved Bahrain race.
+
 - The Data science group adds a points calculator, a podium model with a time split, matched teammate laps, weather playback and a data playground. Championship and Driver DNA now link to the experiments. Added mobile result summaries and downloadable projects.
 - Separate dependency installation from the Firefox and WebKit test budget. Include changes to the lab data and importer in Pages checks.
 

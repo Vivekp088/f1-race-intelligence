@@ -18,7 +18,15 @@ TECH26 = "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_s
 
 def photograph(year, name, photo, prefix="../../", *, cover=False):
     asset = f"{year}.jpg" if cover else f"cards/{year}.webp"
-    return f"""<figure><img src="{prefix}assets/car-history/{asset}" loading="lazy" decoding="async" alt="{escape(name)}">
+    url = f"{prefix}assets/car-history/{asset}"
+    image = f'<img src="{url}" width="640" height="360" decoding="async" alt="{escape(name)}">'
+    if not cover:
+        # A stable 16:9 frame keeps the jump targets in place before loading.
+        image = (f'<a class="era-photo" href="{prefix}assets/car-history/{year}.jpg" '
+                 f'aria-label="Full photograph of the {year} {escape(name)}">'
+                 f'<span data-era-photo="{url}" role="img" aria-label="{escape(name)}"></span>'
+                 f'<noscript>{image}</noscript></a>')
+    return f"""<figure>{image}
 <figcaption>{year} · {escape(name)} · <a href="{escape(photo['file'])}">{escape(photo['author'])}</a>
  / <a href="{escape(photo['url'])}">{escape(photo['license'])}</a></figcaption></figure>"""
 

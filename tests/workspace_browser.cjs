@@ -15,6 +15,11 @@ const origin = "http://127.0.0.1:8927/";
       const fits = async () => assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.url());
       await p.goto(origin+"grid/");
       await p.waitForSelector("#passport h1, #passport h2");
+      await p.waitForFunction(()=>document.querySelector("#passport .portrait")?.naturalWidth>0);
+      const portrait=await p.getAttribute("#passport a[href*=portraits]", "href");
+      assert.match(portrait, /^portraits\//);
+      if (width===390)
+        assert.match(await p.getAttribute("#passport .portrait","src"),/^thumbs\//);
       for (const id of ["drivers","teams"]) {
         await p.click("#"+id);
         const before = await p.innerText("#passport h2");
@@ -26,6 +31,13 @@ const origin = "http://127.0.0.1:8927/";
         assert(await p.isVisible("#passport"));
         await fits();
       }
+      await p.goto(origin+"car/eras/");
+      await p.locator(".era-photo").last().scrollIntoViewIfNeeded();
+      await p.waitForFunction(()=>[...document.querySelectorAll(".era-photo")].at(-1)?.querySelector("img")?.naturalWidth>0);
+      assert.match(await p.locator(".era-photo").last().getAttribute("href"),/car-history\/\d{4}\.jpg$/);
+      await p.goto(origin+"demo/");
+      await p.waitForSelector("#pace-screening");
+      assert.equal(await p.inputValue("#race-select"),"2025|Bahrain|1257");
       await p.goto(origin+"app/");
       await p.click("#load-race");
       await p.waitForSelector("#pace-screening");

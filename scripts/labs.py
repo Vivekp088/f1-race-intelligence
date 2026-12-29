@@ -78,6 +78,20 @@ def install(out, publish):
             "Reference drawing only.",
         )
         sources[name] = dict(session=session, file=file, venue=venue, year=year, key=key, cars=cars, manifest=manifest)
+    # Only advertise a direct handoff when both drivers’ traces exist.
+    # No extra fetch or parallel list of drivers in the replay client.
+    transfer = {
+        str(r["session"]): [key, [d["code"] for d in r["cars"]]]
+        for key, r in sources.items()
+    }
+    replay = out / "replay.html"
+    html = replay.read_text(encoding="utf-8")
+    if html.count("data-lab-pairs=") != 1:
+        raise ValueError("Expected a single comparison link in Replay")
+    payload = json.dumps(transfer, separators=(",", ":"))
+    if not re.fullmatch(r'[\w\[\]{}",:]+', payload):
+        raise ValueError("Unexpected characters in replay destinations")
+    replay.write_text(html.replace("data-lab-pairs='{}'", "data-lab-pairs='" + payload + "'"), encoding="utf-8")
     # Identify the existing payload, not the entire HTML with mutable analytics and site navigation.
     board = (out / "learn/tyres/index.html").read_text(encoding="utf-8").split('data-runs="')[1].split('"')[0]
     sources["bahrain"] = source(
