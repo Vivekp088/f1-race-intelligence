@@ -41,7 +41,8 @@ export function teach() {
   const root = by("assembly");
   const tip = document.createElement("div");
   tip.id="viewerHint";tip.setAttribute("role","tooltip");tip.hidden=true;
-  let anchor;
+  root.append(tip);
+  let anchor, lastTop;
   const hide=()=>{tip.hidden=true;anchor=null};
   function show(target) {
     const label = target.closest("label");
@@ -54,6 +55,7 @@ export function teach() {
     parent.append(tip);
     tip.textContent=msg;tip.hidden=false;
     const box=field.getBoundingClientRect();
+    lastTop=box.top;
     const max=innerWidth-tip.offsetWidth-10;
     tip.style.left=Math.max(10,Math.min(max,box.left+box.width/2-tip.offsetWidth/2))+"px";
     tip.style.top=Math.max(8,box.top>tip.offsetHeight+18?box.top-tip.offsetHeight-9:
@@ -75,10 +77,14 @@ export function teach() {
   root.addEventListener("focusout",hide);
   root.addEventListener("pointerdown",e=>{
     if(e.pointerType==="touch")show(e.target);
-    hide();
+    else hide();
   });
   root.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
-  for(const evt of ["resize","scroll"]) window.addEventListener(evt,hide,{capture:true,passive:true});
+  window.addEventListener("resize",hide);
+  // Focus and pointer events can arrive before a queued scroll notification.
+  window.addEventListener("scroll",()=>{
+    if (anchor && Math.abs(lastTop-anchor.getBoundingClientRect().top)>1) hide();
+  },{capture:true,passive:true});
   by("helpToggle").onclick=()=>{
     const readout=by("helpReadout");
     readout.hidden=!readout.hidden;
