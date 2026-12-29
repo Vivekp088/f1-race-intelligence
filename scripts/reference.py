@@ -37,6 +37,17 @@ GROUPS = {
 
 
 def build(out, data):
+    # Version the static ES imports too. Changing a child now refreshes its
+    # parents up to the existing entry script, including on GitHub Pages.
+    assets = out / "assets/evolution"
+    for name in ("drive.mjs", "car.js"):
+        path = assets / name
+        source = path.read_text(encoding="utf-8")
+        for child in ("driveline.mjs", "drive.mjs"):
+            if f'"./{child}"' in source:
+                tag = sha256((assets / child).read_bytes()).hexdigest()[:12]
+                source = source.replace(f'"./{child}"', f'"./{child}?v={tag}"')
+        path.write_text(source, encoding="utf-8")
     original = (out / "index.html").read_text(encoding="utf-8")
     course = json.loads((out / "learn/course.json").read_text(encoding="utf-8"))
     articles = json.loads((out / "learn/articles.json").read_text(encoding="utf-8"))

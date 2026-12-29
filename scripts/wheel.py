@@ -144,7 +144,7 @@ def cockpit(publish, instrument_map, tech26, tech):
 <a href="{TEAM}">Team guide</a></nav>
 </div></section>
 <div class="field-panels">
-<article><h2>What sits behind the grips?</h2><p>Drivers use rear paddles for gear changes and clutch control. Watch the shift lights across the top, then listen for the engine pitch to drop as the next gear engages. The front view shows only the controls visible from the seat.</p></article>
+<article><h2>What sits behind the grips?</h2><p>Drivers use rear paddles for gear changes and clutch control. Watch the shift lights across the top, then listen for the engine pitch to drop as the next gear engages. The front view shows only the controls visible from the seat. <a href="../?view=drive#benchCar">Try the paddles and watch the gears change</a></p></article>
 <article><h2>Do Norris and Piastri use the same layout?</h2><p>McLaren says the two drivers could assign different functions to similar buttons on the 2025 MCL39. Each had personal grips, display preferences and rear toggle settings. <a href="{DRIVERS}">Read McLaren’s explanation</a></p></article>
 </div>
 {instrument_map()}
