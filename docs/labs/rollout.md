@@ -1,6 +1,6 @@
 # Engineering Labs release plan
 
-The public website launches with an empty release list. The Labs link opens a starting-grid preview. Keep the full staging PR separate. The production build uses the reviewed tree at `b562f30233815ae7fc95db4399ad7019a408b0b2`.
+The public website launches with an empty release list. The Labs link opens a starting-grid preview. Keep the full staging PR separate. The production build uses the reviewed tree at `8d9111985dc5553b8cb44920ed0f6e76cc046ad1`.
 
 ## Cadence
 
