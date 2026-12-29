@@ -4,6 +4,101 @@
   function read() {
     try { return localStorage.getItem(key); } catch { return null; }
   }
+  // Only measure navigations that started with consent. A new opt-in applies
+  // to the next load, so buffered entries never include a pre-consent period.
+  let endVitals = () => {};
+  if (read() === "yes" && !document.hidden && !document.prerendering &&
+      typeof PerformanceObserver === "function") {
+    endVitals = observeVitals();
+  }
+
+  function observeVitals() {
+    const observers = [];
+    const interactions = new Map();
+    let stopped = false, lcp, cls, sum = 0, first = 0, last = 0;
+    let lastInteraction = Infinity;
+    function watch(type, consume, options = {}) {
+      if (!PerformanceObserver.supportedEntryTypes?.includes(type)) return false;
+      try {
+        const observer = new PerformanceObserver(list => {
+          if (!stopped) consume(list.getEntries());
+        });
+        observer.observe({type, buffered: true, ...options});
+        observers.push({observer, consume});
+        return true;
+      } catch { return false; }
+    }
+    watch("largest-contentful-paint", entries => {
+      for (const e of entries) if (e.startTime < lastInteraction) lcp = e.startTime;
+    });
+    if (watch("layout-shift", entries => {
+      for (const e of entries) {
+        if (e.hadRecentInput) continue;
+        if (e.startTime - last >= 1000 || e.startTime - first >= 5000 || !sum) {
+          first = e.startTime;
+          sum = 0;
+        }
+        last = e.startTime;
+        sum += e.value;
+        cls = Math.max(cls, sum);
+      }
+    })) cls = 0;
+    function record(entries) {
+      for (const e of entries) {
+        if (!e.interactionId || !Number.isFinite(e.duration)) continue;
+        lastInteraction = Math.min(lastInteraction, e.startTime);
+        interactions.set(e.interactionId, Math.max(e.duration, interactions.get(e.interactionId) || 0));
+        if (interactions.size > 2000) {
+          // Bound memory on long-running pages. Omit incomplete INP.
+          interactions.clear();
+          overflow = true;
+          return;
+        }
+      }
+    }
+    let overflow = false;
+    watch("event", record, {durationThreshold: 16});
+    watch("first-input", record);
+    function send(metric, value, good, poor) {
+      if (!Number.isFinite(value) || value < 0 || read() !== "yes" ||
+          typeof window.gtag !== "function" || window["ga-disable-G-QLDVV8LLSF"]) return;
+      const band = value <= good ? "good" : value <= poor ? "fair" : "poor";
+      window.gtag("event", "ecc_" + metric + "_" + band, {
+        send_to: "G-QLDVV8LLSF", non_interaction: true, transport_type: "beacon"
+      });
+    }
+    function finish() {
+      if (stopped) return;
+      for (const {observer, consume} of observers) consume(observer.takeRecords());
+      stop();
+      if (!window.__vpAnalyticsStarted || read() !== "yes") return;
+      send("lcp", lcp, 2500, 4000);
+      send("cls", cls, 0.1, 0.25);
+      if (!overflow && interactions.size) {
+        const durations = Array.from(interactions.values()).sort((a,b) => b-a);
+        const count = performance.interactionCount || durations.length;
+        const rank = Math.floor(count / 50);
+        send("inp", durations[rank], 200, 500);
+      }
+      interactions.clear();
+    }
+    function visibility() { if (document.hidden) finish(); }
+    function stop() {
+      stopped = true;
+      for (const {observer} of observers) observer.disconnect();
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("pagehide", finish);
+      window.removeEventListener("storage", revoke);
+    }
+    function revoke(e) {
+      if ((!e.key || e.key === key) && read() !== "yes") stop();
+    }
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("pagehide", finish);
+    window.addEventListener("storage", revoke);
+    return stop;
+  }
+
   function start() {
     if (window.__vpAnalyticsStarted) return;
     window.__vpAnalyticsStarted = true;
@@ -62,7 +157,7 @@
       </button>
       <section aria-label="Privacy preferences" hidden>
         <details><summary>Optional analytics</summary>
-          <p>Google Analytics measures visits, approximate location and engagement. Microsoft Clarity provides heatmaps. All features work without analytics. Use the shield at the foot of the page to change your choice.</p>
+          <p>Google Analytics measures visits, approximate location, engagement and page performance. Microsoft Clarity provides heatmaps. All features work without analytics. Use the shield at the foot of the page to change your choice.</p>
         </details>
         <div>
           <button id="no">Decline</button><button id="yes">Accept</button>
@@ -100,6 +195,7 @@
       }
     }
     function stop() {
+      endVitals();
       window["ga-disable-G-QLDVV8LLSF"] = true;
       if (window.gtag) window.gtag("consent", "update", {analytics_storage:"denied"});
       if (typeof window.clarity === "function") window.clarity("consent", false);
