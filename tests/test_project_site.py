@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 import ast
 import hashlib
 import json
+import os
 import re
 import unittest
 
@@ -68,7 +69,13 @@ class ProjectSiteTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        build()
+        # Pages already built the verified archive. A default build here would
+        # delete that output and replace it with the smaller offline website.
+        if os.environ.get("F1_VERIFY_RELEASE") == "1":
+            if not (OUTPUT / "history.html").is_file():
+                raise FileNotFoundError("Expected the prebuilt Pages release with Race History")
+        else:
+            build()
         cls.pages = {name: (OUTPUT / (name+".html")).read_text(encoding="utf-8")
                      for name in ("index","calendar","analyze","explore","resources","credits","walkthrough")}
         cls.html = "\n".join(cls.pages.values())
