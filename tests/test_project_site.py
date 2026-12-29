@@ -29,6 +29,14 @@ class Markup(HTMLParser):
 
 
 class ProjectSiteTests(unittest.TestCase):
+    def test_garage_entry_versions_its_lazy_controls(self):
+        parts = OUTPUT / "assets/evolution"
+        page = (OUTPUT / "car/index.html").read_text(encoding="utf-8")
+        bundle = b"".join((parts / name).read_bytes()
+                          for name in ("navigation.js", "car.js", "explorer.js", "rig.mjs"))
+        key = hashlib.sha256(bundle).hexdigest()[:12]
+        self.assertIn(f'evolution/navigation.js?v={key}"', page)
+
     def test_no_pillow_image_math_imports(self):
         """Guard against introducing the affected Pillow image-expression API."""
         paths = list(ROOT.glob("*.py"))
