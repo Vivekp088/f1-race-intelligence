@@ -60,8 +60,13 @@ def build(out, data):
         urls.append(canonical)
 
         def version(path):
-            digest = sha256((out / path).read_bytes()).hexdigest()[:12]
-            return f"{root}{path}?v={digest}"
+            fingerprint = sha256((out / path).read_bytes())
+            if route == "car/index.html" and path == "assets/evolution/navigation.js":
+                # The viewer imports these lazily using the entry script's query.
+                # Hash the built files so each staged wind-tunnel release refreshes too.
+                for module in ("car.js", "explorer.js", "rig.mjs"):
+                    fingerprint.update((out / "assets/evolution" / module).read_bytes())
+            return f"{root}{path}?v={fingerprint.hexdigest()[:12]}"
 
         def anchor(text, url):
             return f'<a href="{root}{url}">{esc(text)}</a>'
