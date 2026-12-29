@@ -195,6 +195,7 @@ def build(out, data):
     paths = [
         ("Race results", "Compare finishes", "analyze.html", "telemetry"),
         ("Circuits", "Tour the circuits", "explore.html", "world-tour"),
+        ("Engineering guide", "Explore car design", "learn/engineering/", "learn"),
         ("Engineering Labs", "Test a car setup", "labs/", "engineering") if series.RELEASED
         else ("Engineering Labs", "Coming soon · Warming the tires", "labs/", "engineering"),
     ]

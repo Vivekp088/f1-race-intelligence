@@ -67,3 +67,22 @@ def test_official_podium_snapshot():
     assert all(len(pod) == 3 and link.endswith("/race-result") for link, pod in rows)
     assert Counter(n for _, pod in rows for n, t in pod if t == "red-bull") == {"3": 14, "6": 3}
     assert sum(pod[0][1] == "red-bull" for _, pod in rows) == 5
+
+
+def test_guide_module_routes_and_steering():
+    from scripts import wayfinding
+
+    index, refs = knowledge.registry()
+    assert len(knowledge.MODULES) == 8 and len(index) == 47
+    assert set(knowledge.FAMILIES) == set(index)
+    for name in ("Learn", "Garage"):
+        assert dict(wayfinding.SECTIONS[name])["Engineering guide"] == knowledge.ROUTE
+    cards = knowledge.module_cards()
+    reading = knowledge.reading(index["das"], refs, ())
+    assert "10.4.2" in reading and refs["das2021"]["url"] in reading
+    assert all(f'data-set="{v}"' in reading for v in (0, 100))
+    for key in knowledge.MODULES:
+        assert cards.count(f'href="#module-{key}"') == 1
+        assert f'id="module-{key}"' in knowledge.linkcards(index)
+    for k in ("pit-stop", "wake", "cooling", "differential"):
+        assert "data-plot" in knowledge.reading(index[k], refs, ())

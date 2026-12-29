@@ -8,6 +8,165 @@
     if (text !== undefined) el.textContent = text;
     return el;
   };
+  // Group by constructor, or by year when a single constructor is selected.
+  // Supplier filters select complete season rows, exactly as the table does.
+  function historyPlot(rows, team, view) {
+    const chart = node("section");
+    chart.className = "k-history-plot";
+    chart.dataset.historyPlot = "";
+    const head = node("div"),
+      title = node("b"),
+      picker = node("select"),
+      graphic = node("div");
+    picker.setAttribute("aria-label", "Statistic to compare");
+    head.className = "k-chart-head";
+    for (const [name, key] of [
+      ["Wins", 4],
+      ["Podiums", 5],
+      ["Poles", 6],
+      ["Starts", 3],
+    ]) {
+      const opt = node("option", name);
+      opt.value = key;
+      picker.append(opt);
+    }
+    if (view.dataset.metric) picker.value = view.dataset.metric;
+    head.append(title, picker);
+    chart.append(head, graphic);
+    const draw = () => {
+      const field = Number(picker.value);
+      view.dataset.metric = picker.value;
+      graphic.replaceChildren();
+      const groups = new Map();
+      for (const r of rows) {
+        const key = r[team ? 0 : 1];
+        groups.set(key, (groups.get(key) || 0) + r[field]);
+      }
+      const values = [...groups].sort((a, b) =>
+        team ? a[0] - b[0] : b[1] - a[1] || a[0].localeCompare(b[0]),
+      );
+      const metric = picker.selectedOptions[0].textContent;
+      const peak = Math.max(...groups.values());
+      title.textContent = team
+        ? team + " by season"
+        : groups.size > 6
+          ? "Top six constructors"
+          : "Constructor comparison";
+      if (peak === 0) {
+        graphic.append(
+          node(
+            "p",
+            "No " + metric.toLowerCase() + " recorded for this selection.",
+          ),
+        );
+        return;
+      }
+      if (team && values.length > 6) {
+        const bars = node("div");
+        bars.className = "k-years";
+        const [from, to] = [values[0][0], values.at(-1)[0]];
+        const label = node("div");
+        label.className = "k-chart-value";
+        label.setAttribute("role", "status");
+        const seasonChoice = node("select");
+        seasonChoice.setAttribute("aria-label", "Inspect chart season");
+        const inset = node("div");
+        inset.className = "k-chart-head k-inspect";
+        inset.append(label, seasonChoice);
+        for (const [year] of values) {
+          const opt = node("option", year);
+          opt.value = year;
+          seasonChoice.append(opt);
+        }
+        const mark = (year, focus = false) => {
+          seasonChoice.value = year;
+
+          label.textContent =
+            year +
+            " · " +
+            groups.get(year) +
+            " " +
+            (groups.get(year) === 1
+              ? metric.slice(0, -1)
+              : metric
+            ).toLowerCase();
+          for (const b of all("button", bars)) {
+            const current = b.dataset.year === String(year);
+            b.tabIndex = current ? 0 : -1;
+            b.setAttribute("aria-pressed", String(current));
+            if (current && focus) b.focus({ preventScroll: true });
+          }
+        };
+        seasonChoice.onchange = () => mark(Number(seasonChoice.value));
+        for (let year = from; year <= to; year++) {
+          if (!groups.has(year)) {
+            bars.append(node("span"));
+            continue;
+          }
+          const n = groups.get(year);
+          const b = node("button");
+          b.type = "button";
+          b.setAttribute(
+            "aria-label",
+            year + " · " + n + " " + metric.toLowerCase(),
+          );
+          b.dataset.year = year;
+          b.style.setProperty("--val", (100 * n) / peak + "%");
+          b.addEventListener("click", () => mark(year));
+          b.addEventListener("pointerenter", (e) => {
+            if (
+              e.pointerType === "mouse" &&
+              !chart.contains(document.activeElement)
+            )
+              mark(year);
+          });
+          b.addEventListener("keydown", (e) => {
+            const years = values.map((x) => x[0]),
+              index = years.indexOf(year);
+            const slot = {
+              ArrowLeft: index - 1,
+              ArrowRight: index + 1,
+              Home: 0,
+              End: years.length - 1,
+            }[e.key];
+            if (slot != null) {
+              e.preventDefault();
+              mark(years[Math.max(0, Math.min(slot, years.length - 1))], true);
+            }
+          });
+          bars.append(b);
+        }
+        const axis = node("div");
+        axis.className = "k-chart-head";
+        axis.append(
+          node("span", from),
+          node("span", "Peak · " + peak),
+          node("span", to),
+        );
+        const note = node(
+          "small",
+          "Choose a season or use the arrow keys on the chart. Gaps mark missing or filtered seasons.",
+        );
+        graphic.append(inset, bars, axis, note);
+        mark(values.find((x) => x[1] === peak)[0]);
+      } else {
+        for (const [name, n] of values.slice(0, 6)) {
+          const row = node("div"),
+            rail = node("div"),
+            bar = node("i");
+          row.className = "k-meter-row";
+          rail.className = "k-meter";
+          bar.style.width = (n / peak) * 100 + "%";
+          rail.append(bar);
+          row.append(node("span", name), rail, node("b", n));
+          graphic.append(row);
+        }
+      }
+    };
+    picker.onchange = draw;
+    draw();
+    view.append(chart);
+  }
   function setupHistory(root) {
     const data = JSON.parse(select("#entry-rows").textContent),
       form = select(".k-tools", root);
@@ -74,7 +233,7 @@
         rows.length +
         " constructor-seasons · " +
         rows[0][0] +
-        (rows.at(-1)[0]===rows[0][0]?"":"–"+rows.at(-1)[0]) +
+        (rows.at(-1)[0] === rows[0][0] ? "" : "–" + rows.at(-1)[0]) +
         (team
           ? " · " +
             total(4) +
@@ -86,6 +245,7 @@
             total(7) +
             " titles"
           : "");
+      historyPlot(rows, team, view);
       const wrap = node("div");
       wrap.className = "k-over";
       wrap.tabIndex = 0;

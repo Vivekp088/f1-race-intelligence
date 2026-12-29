@@ -42,10 +42,12 @@ SECTIONS = {
         ("Research &amp; development", "learn/research/"),
         ("Tires and compounds", "learn/tyres/"),
         ("How the car works", "learn/car/"),
+        ("Engineering guide", "learn/engineering/"),
     ],
     "Labs": [("Engineering Labs", "labs/")],
     "Learn": [
         ("F1 Explained", "learn/"),
+        ("Engineering guide", "learn/engineering/"),
         ("F1 facts", "learn/facts/"),
         ("Free practice", "learn/practice-runs/"),
         ("Pit wall", "learn/pit-wall/"),
@@ -162,12 +164,12 @@ MENU_TITLES = {
     "Garage": [
         ("Inspect", ("Car explorer", "Cockpit and cameras", "Component guide")),
         ("History", ("Cars through the years", "Design eras")),
-        ("Engineering", ("How the car works", "Tires and compounds", "Research &amp; development", "FIA checks &amp; costs")),
+        ("Engineering", ("Engineering guide", "How the car works", "Tires and compounds", "Research &amp; development", "FIA checks &amp; costs")),
     ],
     "Learn": [
         ("Start here", ("F1 Explained", "First race", "Watch along", "Glossary")),
         ("At the track", ("Free practice", "Pit wall", "Undercut and overcut")),
-        ("Go deeper", ("Reading telemetry", "Investigations", "F1 facts")),
+        ("Go deeper", ("Engineering guide", "Reading telemetry", "Investigations", "F1 facts")),
     ],
     "Resources": [
         ("Using this site", ("Resource directory", "About and site guide", "Demos")),
@@ -205,7 +207,7 @@ def header(path, title, prefix):
     )
     if path.startswith("car/"):
         active = "Garage"
-    if path.startswith("learn/") and not active:
+    if path.startswith("learn/engineering/") or (path.startswith("learn/") and not active):
         active = "Learn"
     if path.startswith("demo/"):
         active = "Resources"

@@ -6,34 +6,59 @@ import csv
 import json
 import re
 from datetime import date
+from functools import lru_cache
 
 if __package__:
-    from . import industry, plates, wayfinding
+    from . import engineering_art, industry, plates, wayfinding
 else:
-    import industry, plates, wayfinding
+    import engineering_art, industry, plates, wayfinding
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "scripts/knowledge_data"
 ROUTE = "learn/engineering/"
 REVIEWED = "29 Dec 2026"
-GROUPS = {
-    "The teams and their money": "constructors suppliers lineage ford economics",
-    "Inside the car": "alignment wheels differential cooling controls",
-    "Driving physics": "wake balance loads",
-    "On the pit wall": "pit-stop signals freight flags",
-    "Safety and rules": "safety decisions testing",
-    "Across motorsport": "motorsport",
-    "Aerodynamics": "sf26-vane blown-floor renault rb6 macarena rb22 f-duct double flex mini-drs halo-fins monkey-seat venturi twin fan p34 active-aero",
-    "Mechanical and power": "das brake-steer active traction launch fuel oil brake-duct hybrid",
+# A stable fragment identifies each module. Old topic URLs never depend on the group.
+MODULES = {
+    "ideas": (
+        "Design innovations",
+        "Mercedes DAS, the F-duct and active wings",
+        "das f-duct macarena rb22 flex mini-drs active-aero p34 twin",
+    ),
+    "aero": (
+        "Aerodynamics",
+        "Diffusers, floor tunnels and exhaust flow",
+        "venturi double fan sf26-vane blown-floor renault rb6 halo-fins monkey-seat",
+    ),
+    "garage": (
+        "Inside the car",
+        "Wheel geometry, controls and cooling",
+        "alignment wheels differential controls cooling brake-duct",
+    ),
+    "dynamics": ("Driving physics", "Dirty air, cornering lines and G-forces", "wake balance loads"),
+    "race": ("Race operations", "Pit stops, team radio and race control", "pit-stop signals flags freight"),
+    "power": (
+        "Power and control",
+        "Hybrid energy, traction and suspension",
+        "hybrid launch traction active brake-steer fuel oil",
+    ),
+    "rules": ("Safety and rules", "The Halo, penalties and testing limits", "safety decisions testing motorsport"),
+    "teams": (
+        "Teams and finance",
+        "Wins, engine suppliers and budgets",
+        "constructors suppliers lineage ford economics",
+    ),
 }
+GROUPS = {title: ids for title, _, ids in MODULES.values()}
+FAMILIES = {slug: key for key, (_, _, ids) in MODULES.items() for slug in ids.split()}
+
 DEMO = {
     "toe": (
-        "Column travel",
+        "Column pull (%)",
         0,
         100,
         0,
         1,
-        "Pull the column. The dashed lines stay straight while the two wheels change toe together. Travel is normalized and angles are exaggerated.",
+        "The dashed lines point straight ahead. The teal arrows show the tire directions. Travel is relative and the angles are exaggerated.",
     ),
     "duct": (
         "Cover the vent",
@@ -81,7 +106,7 @@ DEMO = {
         3000,
         2200,
         100,
-        "A constant-temperature atmosphere with an 8,400 m scale height. Compare air mass flow and aerodynamic force at the same speed. Heat transfer is more complex.",
+        "At altitude, thinner air carries less heat away and produces less downforce at the same speed. The curve assumes constant temperature and an 8,400 m scale height.",
     ),
     "wake": (
         "Separation (car lengths)",
@@ -89,7 +114,7 @@ DEMO = {
         8,
         3,
         0.5,
-        "Two illustrative indices recover toward 100 in clean air. A lower drag index favors straight-line speed. A lower load index costs cornering reserve. These curves use assumed values, without CFD.",
+        "Closer to the lead car, lower drag helps on straights. Less downforce costs grip in corners. These are illustrative curves with clean air set to 100.",
     ),
     "pit": (
         "Stationary time (s)",
@@ -97,7 +122,7 @@ DEMO = {
         2,
         0,
         0.05,
-        "One illustrative stop at quarter speed. The four crews work concurrently. Stabilizers steady the chassis and release waits for a clear lane.",
+        "Quarter speed. At each corner, the gun operator works with two tire handlers. The car can leave only after all four wheels are secure and the lane is clear. Timings are illustrative.",
     ),
     "signals": (
         "Signal progress (%)",
@@ -121,6 +146,11 @@ DEMO = {
 def rows(name):
     with (DATA / (name + ".psv")).open(encoding="utf-8") as f:
         return list(csv.DictReader(f, delimiter="|"))
+
+
+@lru_cache(maxsize=1)
+def reading_titles():
+    return {r["slug"]: r["title"] for group in ("innovations", "lessons", "industry") for r in rows(group)}
 
 
 def registry():
@@ -151,6 +181,7 @@ def search(r):
                 r["car"],
                 r["slug"].replace("-", " "),
                 r["question"],
+                MODULES[FAMILIES[r["slug"]]][0],
                 r.get("status", ""),
                 {
                     "das": "DAS mercedes toe",
@@ -175,13 +206,23 @@ def search(r):
 
 def linkcards(index, stem="./"):
     result = ""
-    for title, ids in GROUPS.items():
+    for key, (title, description, ids) in MODULES.items():
         content = "".join(
             f'<a data-find="{search(index[k])}" href="{stem}{k}/"><b>{e(index[k]["title"])}</b><span>{e(index[k]["car"])}</span></a>'
             for k in ids.split()
         )
-        result += f"<section><h2>{title}</h2>{content}</section>"
+        identity = f' id="module-{key}" data-family-key="{key}"' if stem == "./" else ""
+        result += f"<section{identity}><h2>{title}</h2>{content}</section>"
     return result
+
+
+def module_cards():
+    return "".join(
+        f'<a class="k-module" href="#module-{key}" data-module="{key}">'
+        f"{engineering_art.module_art(key)}<div><span>{len(ids.split())} topics</span>"
+        f"<h3>{e(title)}</h3><p>{e(description)}</p></div></a>"
+        for key, (title, description, ids) in MODULES.items()
+    )
 
 
 def figure(r, poster=False):
@@ -204,7 +245,14 @@ def figure(r, poster=False):
         if k in ("pit", "signals", "balance"):
             controls += '<button type="button" data-play>Play</button>'
         controls = f'<div class="k-controls" hidden>{controls}<button type="button" data-reset>Reset</button><p role="status" data-result></p></div>'
-    return f'<figure class="k-figure" data-plate="{k}"><div class="k-draft">{plates.svg(r)}</div>{controls}<figcaption>{e(caption)}</figcaption></figure>'
+    chart = "<div data-plot hidden></div>" if k in ("pit", "wake", "density", "diff") else ""
+    if k == "toe":
+        intro = "Mercedes W11 · 2020" if poster else "Front axle · Top view"
+        panel = f'<div class="k-comparison"><span>{intro}</span><div role="group" aria-label="Compare steering positions" hidden data-compare><button type="button" data-set="0" aria-pressed="true">Normal</button><button type="button" data-set="100" aria-pressed="false">Pulled</button></div></div>'
+        controls = panel + controls
+        if poster:
+            return f'<figure class="k-figure" data-plate="toe"><div class="k-draft">{plates.svg(r)}</div>{controls}<p data-result role="status" class="k-sr"></p></figure>'
+    return f'<figure class="k-figure" data-plate="{k}"><div class="k-draft">{plates.svg(r)}</div>{controls}{chart}<figcaption>{e(caption)}</figcaption></figure>'
 
 
 def switches(labels, title):
@@ -215,6 +263,20 @@ def switches(labels, title):
         + "".join(f'<option value="{i}">{e(v)}</option>' for i, v in enumerate(labels))
         + "</select></label></div>"
     )
+
+
+def records():
+    # The comparison axis measures time above the quickest stop in this selection.
+    stops = [("Germany 2019", "Red Bull", 188), ("Brazil 2019", "Red Bull", 182), ("Qatar 2023", "McLaren", 180)]
+    best = min(v for _, _, v in stops)
+    span = max(v for _, _, v in stops) - best
+    bars = "".join(
+        f"<li><span>{name}<small>{team}</small></span><strong>{v / 100:.2f} s</strong>"
+        f'<span class="k-gap" aria-hidden="true"><i style="width:{(v - best) / span * 100:.2f}%"></i></span>'
+        f"<b>{f'+{(v - best) / 100:.2f} s' if v > best else 'Fastest'}</b></li>"
+        for name, team, v in stops
+    )
+    return f'<h2>Three record stops</h2><p>Just {span / 100:.2f} seconds separate these stops. The bars show the gap to the quickest of the three.</p><ol class="k-stops">{bars}</ol>'
 
 
 def table(head, lines):
@@ -318,14 +380,7 @@ def extras(r, refs):
             ],
         )
     if k == "pit-stop":
-        return "<h2>Stationary time</h2>" + table(
-            "Grand Prix|Team|Seconds",
-            [
-                ("Germany 2019", "Red Bull", "1.88"),
-                ("Brazil 2019", "Red Bull", "1.82"),
-                ("Qatar 2023", "McLaren", "1.80"),
-            ],
-        )
+        return records()
     return ""
 
 
@@ -334,6 +389,10 @@ def reading(r, refs, opened):
     is_case = "status" in r
     title = e(r["title"])
     rule_label = "FIA regulations" if is_case else "Evidence and limits"
+    family = FAMILIES[k]
+    group_name, _, members = MODULES[family]
+    vehicle = r["car"].removeprefix(group_name + " · ")
+    series = members.split()
     code = r["lab"]
     active = code in opened
     target = "labs/" + ("?lab=" + code if active else "")
@@ -362,8 +421,8 @@ def reading(r, refs, opened):
         "brake-duct": "cooling",
     }
     garage = "car/?car=2025&amp;view=anatomy#benchCar"
-    target2 = related.get(k, "motorsport" if k != "motorsport" else "das")
-    learn = "Compare camber, toe and the contact patch" if k == "das" else target2.replace("-", " ").capitalize()
+    target2 = related.get(k, series[(series.index(k) + 1) % len(series)])
+    learn = "Compare camber, toe and the contact patch" if k == "das" else e(reading_titles()[target2])
     garage_hint = (
         "Locate the front suspension on the 2025 reference car" if k == "das" else "Explore the 2025 car in 3D"
     )
@@ -386,7 +445,7 @@ def reading(r, refs, opened):
         f'<li><a href="{e(refs[x]["url"])}">{e(refs[x]["title"])}</a> <small>{e(refs[x]["publisher"])}</small></li>'
         for x in r["sources"].split()
     )
-    status = r.get("status", "Engineering guide")
+    status = r.get("status", "")
     note = (
         "Published technical interpretation"
         if is_case
@@ -400,7 +459,7 @@ def reading(r, refs, opened):
         note = "Derived from public telemetry"
     if k in ("pit-stop", "flags"):
         note = "Confirmed historical result"
-    business = k in GROUPS["The teams and their money"].split()
+    business = FAMILIES[k] == "teams"
     add = industry.widget(k, table) if business else extras(r, refs)
     if k in ("constructors", "suppliers", "ford"):
         note = "Confirmed historical result"
@@ -446,15 +505,20 @@ def reading(r, refs, opened):
         "suppliers": "standings/",
     }.get(k, studio)
     action = {"standings/": "Compare standings", "car/history/": "Open car history"}.get(studio, "Open Race Studio")
+    sequence = ""
+    rules = f"<p>{e(r['rule'])}</p>"
+    if k == "das":
+        sequence = """<ol class="k-process"><li><b>Pull the wheel</b>The driver slides it toward the cockpit.</li><li><b>Move the links</b>The steering rack changes both front wheel angles.</li><li><b>Reduce toe-out</b>The fronts point closer to parallel, changing tire scrub.</li></ol>"""
+        rules = """<div class="k-eras"><div><b>2020 · Permitted</b>At the Austrian GP, the stewards accepted the second movement as part of the steering system.</div><div><b>2021 · Prohibited</b>Article 10.4.2 tied front wheel alignment to the steering wheel’s rotation. Sliding the column could no longer change toe.</div></div><p>The drawing shows a possible motion. The actual angle, rack design and lap-time effect remain unknown.</p>"""
     return f"""<article class="k-read" data-topic="{k}">
-    <header><div class="k-kicker">{e(r["car"])} · {e(status)}</div><h1>{title}</h1><p>{e(r["question"])}</p></header>
-    <div class="k-layout"><div class="k-copy">{"" if business else figure(r)}{add}
+    <header><div class="k-kicker"><a href="../#module-{family}">{group_name}</a><span>{e(vehicle)}</span></div><h1>{title}</h1><p>{e(r["question"])}</p></header>
+    <div class="k-layout"><div class="k-copy">{"" if business else figure(r)}{sequence}{add}
     <section><h2>{heading}</h2><p>{e(r["method"])}</p>
     <details class="k-more"><summary>{rivals}</summary><p>{e(r["rivals"])}</p></details>
-    <section id="rules"><h2>{rule_label}</h2><p>{e(r["rule"])}</p></section></section>
+    <section id="rules"><h2>{rule_label}</h2>{f'<p class="k-decision">{e(status)}</p>' if status and k != "das" else ""}{rules}</section></section>
     <section id="evidence"><h2>Sources and method</h2><p class="k-note">{note} · Reviewed {REVIEWED}</p>
     <p class="k-note">{"Original data view · Scoped to the records shown." if business else "Original illustration · Simplified simulation. Controls use teaching assumptions." if r["plate"] in DEMO else "Schematic geometry. No team drawings used."}</p><ol>{sources}</ol></section></div>
-    <aside><h2>Follow the idea</h2>{rail}<a class="k-next" href="../../../{studio}">{action} →</a><a href="../">All engineering topics →</a></aside></div></article>"""
+    <aside><h2>Explore further</h2>{rail}<a class="k-next" href="../../../{studio}">{action} →</a><a href="../">All modules →</a></aside></div></article>"""
 
 
 def connect(out, index):
@@ -482,17 +546,12 @@ def connect(out, index):
             raise ValueError(page)
         prefix = "../" * len(page.split("/")) + ROUTE
         nav = (
-            f'<nav class="lab-links k-related" aria-label="Further engineering reading"><a href="{prefix}">Engineering guide →</a>'
+            f'<nav class="k-related" aria-label="Further engineering reading"><a href="{prefix}">Engineering guide →</a>'
             + "".join(f'<a href="{prefix}{i}/">{e(index[i]["title"])}</a>' for i in links.split())
             + "</nav>"
         )
         html = file.read_text(encoding="utf-8")
-        tag = "</main>"
-        if page in ("learn/facts", "learn/research", "car/checks"):
-            m = re.search(r"</h1>.*?</p>", html, re.S)
-            if m:
-                tag = m[0]
-        html = html.replace(tag, nav + tag if tag == "</main>" else tag + nav, 1)
+        html = html.replace("</main>", nav + "</main>", 1)
         file.write_text(html, encoding="utf-8")
     file = out / "learn/index.html"
     html = file.read_text(encoding="utf-8").replace(
@@ -523,16 +582,20 @@ def install(out, publish, released):
     args = dict(scripts=("evolution/knowledge",))
     for k, r in index.items():
         options = args
-        if k in GROUPS["The teams and their money"].split():
+        if FAMILIES[k] == "teams":
             options = dict(
                 scripts=("evolution/budget", "evolution/industry") if k == "economics" else ("evolution/industry",)
             )
         publish(ROUTE + k + "/index.html", r["title"], reading(r, sources, released), desc=r["question"], **options)
     home = f"""<article class="k-read k-home">
-    <div class="k-lead"><header><div class="k-kicker">Inside the W11 · 2020</div><h1>The steering wheel that pulled back</h1>
-    <p>Mercedes gave its drivers a second way to steer. Follow the movement from the cockpit to the front tires.</p><a class="k-next" href="das/">Try Dual Axis Steering →</a></header>
+    <div class="k-lead"><header><h1>Engineering <span>guide</span></h1>
+    <p>Pull the steering wheel, follow a car through dirty air or step through a two-second pit stop.</p>
+    <a class="k-next" href="das/">Explore Mercedes DAS <span aria-hidden="true">→</span></a></header>
     <div class="k-cover">{figure(index["das"], True)}</div></div>
-    <div class="k-find"><h2>Engineering guide</h2><label>Search {len(index)} topics<input type="search" placeholder="Try tire, pit stop or FIA" id="k-search"></label></div><div role="status" id="k-count"></div>
+    <div class="k-find" id="browse"><h2 tabindex="-1" id="k-title">Browse modules</h2>
+    <label hidden data-search-field><span class="k-sr">Search all {len(index)} topics</span><input type="search" placeholder="Search {len(index)} topics" id="k-search" autocomplete="off"></label></div>
+    <div class="k-back" hidden><a href="#browse" data-back>← All modules</a><span id="k-count" role="status"></span></div>
+    <div class="k-modules">{module_cards()}</div>
     <div class="k-index">{linkcards(index)}</div></article>"""
     publish(
         ROUTE + "index.html",

@@ -144,3 +144,8 @@ test("cost assumptions use one integer boundary for both cost views", () => {
   assert.equal(teamBudget(2090,103,24).material,true);
   assert.equal(teamBudget(2090,60,26).cap,2186);
 });
+
+test("Engineering browser checks can load their shared private file router", () => {
+  assert.equal(typeof require("./staged_files.cjs"), "function");
+  assert.ok(require.resolve("./engineering_modules.cjs"));
+});

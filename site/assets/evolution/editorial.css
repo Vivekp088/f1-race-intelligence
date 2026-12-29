@@ -250,7 +250,7 @@ a {
 }
 .paths {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px;
   margin-top: 34px;
 }
@@ -958,4 +958,35 @@ a {
 @media (max-width:900px) {
   .publication .paths a {gap:10px}
   .publication .paths b {font-size:17px}
+}
+
+@media (min-width:660px) and (max-width:1199px) {
+  .publication .paths {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1200px) and (max-width:1399px) {
+  .publication .paths b {font-size:17px}
+  .publication .paths a {gap:11px}
+}
+
+/* Keep related diagrams next to their existing lessons and garage pages. */
+.publication .k-related {
+  width:min(1320px,100% - clamp(32px,7vw,128px));
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 22px;
+  margin:clamp(32px,5vw,72px) auto 0;
+  border-top:1px solid var(--edge);
+  padding:20px 0 8px;
+}
+.publication .k-related a {
+  display:inline-flex;align-items:center;min-height:44px;
+  font:700 .925rem/1.5 Manrope,sans-serif;
+  color:var(--dim);text-decoration:none;
+}
+.publication .k-related a:first-child{color:var(--action);margin-right:8px}
+.publication .k-related a:is(:hover,:focus-visible){color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){
+ .publication .k-related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;}
+ .publication .k-related a:first-child{grid-column:1/-1}
 }

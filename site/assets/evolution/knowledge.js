@@ -26,26 +26,109 @@
   const one = (sel, el = document) => el.querySelector(sel),
     all = (sel, el = document) => Array.from(el.querySelectorAll(sel));
   const search = one("#k-search");
-  if (search)
-    search.oninput = () => {
-      const terms = search.value
-        .trim()
-        .toLowerCase()
-        .replace(/tyre/g, "tire")
-        .split(/\s+/);
+  if (search) {
+    const catalogue = one(".k-modules"),
+      results = one(".k-index"),
+      title = one("#k-title"),
+      back = one(".k-back"),
+      count = one("#k-count");
+    const sections = all("[data-family-key]");
+    const field = one("[data-search-field]");
+    field.hidden = false;
+    function browse(go = false) {
+      const query = search.value.trim().toLowerCase().replace(/tyre/g, "tire");
+      const terms = query.split(/\s+/);
+      const selected =
+        !query && sections.find((s) => "#" + s.id === location.hash);
       let n = 0;
-      for (const link of all(".k-index [data-find]")) {
-        link.hidden = !terms.every((t) => link.dataset.find.includes(t));
-        if (!link.hidden) n++;
-      }
-      for (const section of all(".k-index section"))
+      for (const section of sections) {
+        const omit = selected && section !== selected;
+        for (const link of all("a[data-find]", section)) {
+          link.hidden =
+            !!omit || !terms.every((t) => link.dataset.find.includes(t));
+          if (!link.hidden) n++;
+        }
         section.hidden = !one("a:not([hidden])", section);
-      one("#k-count").textContent = !search.value.trim()
+        one("h2", section).hidden = !!selected;
+      }
+      one(".k-home").classList.toggle("k-browsing", !!selected);
+      catalogue.hidden = !!(query || selected);
+      results.hidden = !catalogue.hidden;
+      back.hidden = results.hidden;
+      title.textContent = selected
+        ? one("h2", selected).textContent
+        : query
+          ? "Search results"
+          : "Browse modules";
+      count.textContent = !catalogue.hidden
         ? ""
         : n
-          ? n + " topics"
-          : "No matches. Try tire or wing.";
-    };
+          ? n + (n === 1 ? " topic" : " topics")
+          : "No match. Try “tire” or “pit stop”.";
+      results.classList.toggle("k-single", !!selected);
+      if (go) {
+        title.focus({ preventScroll: true });
+        one("#browse").scrollIntoView({ block: "start" });
+      }
+    }
+    function follow() {
+      search.value = "";
+      browse(true);
+    }
+    search.addEventListener("input", () => browse());
+    one("[data-back]").addEventListener("click", (e) => {
+      if (location.hash === "#browse") {
+        e.preventDefault();
+        follow();
+      }
+    });
+    window.addEventListener("hashchange", follow);
+    window.addEventListener("pageshow", () => browse());
+    browse(sections.some((s) => "#" + s.id === location.hash));
+  }
+  const compare = one("[data-compare]");
+  function aim(v) {
+    const angle = 10 * (1 - v / 100),
+      t = (angle * Math.PI) / 180;
+    one("[data-column]").setAttribute(
+      "transform",
+      "translate(" + -0.46 * v + " 0)",
+    );
+    for (const el of all("[data-toe]")) {
+      const sign = Number(el.dataset.toe),
+        cy = 175 + sign * 106;
+      el.setAttribute(
+        "transform",
+        "rotate(" + sign * angle + " 414 " + cy + ")",
+      );
+      const x = 414 - 58 * Math.cos(t) + 34 * Math.sin(t);
+      const y = cy - sign * (58 * Math.sin(t) + 34 * Math.cos(t));
+      one('[data-link="' + sign + '"]').setAttribute(
+        "d",
+        "M322 " + (175 + sign * 34) + "L" + x + " " + y,
+      );
+    }
+    for (const btn of all("[data-set]", compare))
+      btn.setAttribute("aria-pressed", String(Number(btn.dataset.set) === v));
+    return v === 100
+      ? "Pulled · front tires parallel in this example"
+      : v === 0
+        ? "Normal · front tires point outward in this example"
+        : "Pulling the column reduces toe-out";
+  }
+  if (compare) {
+    compare.hidden = false;
+    const input = one("[data-sim=primary]");
+    for (const btn of all("[data-set]", compare))
+      btn.addEventListener("click", () => {
+        if (input) {
+          input.value = btn.dataset.set;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        } else {
+          one("[data-result]").textContent = aim(Number(btn.dataset.set));
+        }
+      });
+  }
   const panel = one("[data-decisions]");
   if (panel) {
     const filter = () => {
@@ -81,41 +164,171 @@
     choice = one("select", controls),
     play = one("[data-play]");
   const transform = (el, value) => el.setAttribute("transform", value);
+  // These charts use the same arithmetic as the controls and text readout.
+  function mountChart() {
+    const node = one("[data-plot]");
+    if (!node) return () => {};
+    node.hidden = false;
+    if (plate === "pit") {
+      const steps = [
+        ["Settle", 0, 0.25],
+        ["Loosen", 0.25, 0.55],
+        ["Remove", 0.55, 0.95],
+        ["Fit", 0.95, 1.4],
+        ["Confirm", 1.4, 1.75],
+        ["Release", 1.75, 2],
+      ];
+      node.innerHTML =
+        '<div class="k-chart-head"><b>Four corners in parallel</b><span>Example · 2.00 s</span></div><div class="k-timing"></div><div class="k-phases"></div>';
+      const timeline = one(".k-timing", node),
+        phases = one(".k-phases", node);
+      for (const [i, [name, begin, end]] of steps.entries()) {
+        const marker = document.createElement("span");
+        marker.textContent = name;
+        const span = document.createElement("span");
+        span.className = "k-sr";
+        span.textContent = " " + begin + " to " + end + " s";
+        marker.append(span);
+        marker.style.setProperty("--phase", "var(--p" + i + ")");
+        phases.append(marker);
+      }
+      for (const label of [
+        "Front left",
+        "Front right",
+        "Rear left",
+        "Rear right",
+      ]) {
+        const text = document.createElement("span"),
+          lane = document.createElement("div");
+        text.textContent = label;
+        lane.className = "k-lane";
+        for (const [i, [, begin, end]] of steps.entries()) {
+          const bar = document.createElement("i");
+          bar.style.width = (end - begin) * 50 + "%";
+          bar.style.background = "var(--p" + i + ")";
+          lane.append(bar);
+        }
+        timeline.append(text, lane);
+      }
+      const ticks = document.createElement("div");
+      ticks.className = "k-ticks";
+      for (const text of ["0", "0.5", "1.0", "1.5", "2 s"]) {
+        const el = document.createElement("span");
+        el.textContent = text;
+        ticks.append(el);
+      }
+      timeline.append(ticks);
+      const labels = all(":scope > span", phases);
+      return (t) => {
+        timeline.style.setProperty("--cursor", t * 50 + "%");
+        for (const [i, [, begin, end]] of steps.entries())
+          labels[i].classList.toggle(
+            "is-now",
+            t >= begin && (t < end || end === 2),
+          );
+      };
+    }
+    if (plate === "diff") {
+      node.innerHTML =
+        '<div class="k-chart-head"><b>Wheel speeds</b><span>rpm</span></div>';
+      const bars = ["Inner", "Outer"].map((name, i) => {
+        const row = document.createElement("div");
+        row.className = "k-meter-row";
+        row.innerHTML =
+          '<span></span><div class="k-meter"><i></i></div><b></b>';
+        one("span", row).textContent = name;
+        node.append(row);
+        return row;
+      });
+      return (lock) => {
+        const rpm = Number(choice.value);
+        models.diff(rpm, lock).forEach((n, i) => {
+          one("i", bars[i]).style.width = (n / 1200) * 100 + "%";
+          one("b", bars[i]).textContent = n.toFixed(1);
+        });
+      };
+    }
+    const wake = plate === "wake";
+    const start = Number(slider.min),
+      end = Number(slider.max);
+    const ticks = wake ? [1, 2, 4, 6, 8] : [0, 1000, 2000, 3000];
+    const values = wake ? models.wake : (v) => [100 * models.density(v)];
+    const names = wake ? ["Drag", "Downforce"] : ["Air density"];
+    const x = (v) => 42 + (330 * (v - start)) / (end - start),
+      y = (n) => 16 + (100 - n) * 2.65;
+    const make = (tag, attrs, txt) => {
+      const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+      if (txt != null) e.textContent = String(txt);
+      return e;
+    };
+    const head = document.createElement("div");
+    head.className = "k-chart-head";
+    const heading = document.createElement("b");
+    heading.textContent = wake
+      ? "Recovery behind the lead car"
+      : "Air density with altitude";
+    const unit = document.createElement("span");
+    unit.textContent = wake ? "Clean air = 100" : "Sea level = 100%";
+    head.append(heading, unit);
+    const svg = make("svg", {
+      viewBox: "0 0 396 156",
+      "aria-hidden": "true",
+      class: "k-trend",
+    });
+    for (const n of [60, 80, 100]) {
+      svg.append(
+        make("path", { d: "M42 " + y(n) + "H372", class: "grid-line" }),
+        make("text", { x: 33, y: y(n) + 4, "text-anchor": "end" }, n),
+      );
+    }
+    for (const t of ticks)
+      svg.append(make("text", { x: x(t), y: 144, "text-anchor": "middle" }, t));
+    const cursor = make("line", { y1: 9, y2: 124, class: "chart-cursor" });
+    svg.append(cursor);
+    const legend = document.createElement("div");
+    legend.className = "k-legend";
+    const series = names.map((label, i) => {
+      const points = [];
+      for (let j = 0; j <= 72; j++) {
+        const v = start + ((end - start) * j) / 72;
+        points.push(x(v).toFixed(2) + "," + y(values(v)[i]).toFixed(2));
+      }
+      const dot = make("circle", { r: i ? 4.5 : 5, class: "series-" + i });
+      svg.append(
+        make("polyline", { points: points.join(" "), class: "series-" + i }),
+        dot,
+      );
+      const item = document.createElement("span");
+      legend.append(item);
+      return { dot, item, label };
+    });
+    const axis = document.createElement("div");
+    axis.className = "k-axis";
+    axis.textContent = wake ? "Separation (car lengths)" : "Altitude (m)";
+    node.append(head, svg, axis, legend);
+    return (v) => {
+      cursor.setAttribute("x1", x(v));
+      cursor.setAttribute("x2", x(v));
+      const nums = values(v);
+      series.forEach(({ dot, item, label }, i) => {
+        dot.setAttribute("cx", x(v));
+        dot.setAttribute("cy", y(nums[i]));
+        item.textContent = label + " " + nums[i].toFixed(1) + (wake ? "" : "%");
+      });
+    };
+  }
+  const syncPlot = mountChart();
   let frame = 0;
   function update() {
     const v = slider.valueAsNumber;
     let info = "";
     for (const el of all("[data-sim]"))
-      one(".k-value", el.parentNode).textContent = el.value;
+      one(".k-value", el.parentNode).textContent =
+        plate === "pit" ? el.valueAsNumber.toFixed(2) + " s" : el.value;
     switch (plate) {
       case "toe":
-        transform(one("[data-column]"), "translate(" + -0.47 * v + " 0)");
-        all("[data-toe]").forEach((el) => {
-          const s = Number(el.dataset.toe);
-          transform(
-            el,
-            "rotate(" +
-              s * 10 * (1 - v / 100) +
-              " 373 " +
-              (155 + s * 100) +
-              ")",
-          );
-        });
-        all("[data-link]").forEach((el) =>
-          el.setAttribute(
-            "d",
-            "M325 " +
-              (155 + Number(el.dataset.link) * 28) +
-              "L330 " +
-              (155 + Number(el.dataset.link) * (71 + 0.07 * v)),
-          ),
-        );
-        info =
-          v === 100
-            ? "Pulled · fronts parallel in this example"
-            : v === 0
-              ? "Normal · toe-out exaggerated"
-              : "Toe-out decreases as the driver pulls";
+        info = aim(v);
         break;
       case "duct":
         one("[data-vent]").setAttribute("fill", v ? "#ff9156" : "#0c1824");
@@ -208,7 +421,7 @@
         info =
           "Drag " +
           drag.toFixed(1) +
-          " · Corner load " +
+          " · Downforce " +
           load.toFixed(1) +
           " · Clean air 100";
         break;
@@ -248,7 +461,7 @@
           transform(
             el,
             "translate(0 " +
-              sign * 44 * Math.max(0, 1 - Math.abs(v - 0.95) / 0.42) +
+              sign * 28 * Math.max(0, 1 - Math.abs(v - 0.95) / 0.4) +
               ")",
           );
           el.setAttribute("fill", v < 0.95 ? "#101824" : "#138078");
@@ -275,6 +488,7 @@
             : "Receiving systems → engineering and broadcast";
         break;
     }
+    syncPlot(v);
     const out = one("[data-result]");
     if (out.textContent !== info) out.textContent = info;
   }
