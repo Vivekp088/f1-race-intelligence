@@ -73,10 +73,10 @@ def steering():
     return s
 
 
-def profile():
+def profile(halo=False):
     s = paint("M27 213L128 182L211 159L282 158L320 83L358 81L418 109L523 142L547 187L634 204L637 226L27 226Z")
     s += paint("M170 184L268 160L344 130L391 143L509 194L400 215L190 214Z", "#223d52")
-    s += path("M155 213H497", "ice", 3) + path("M216 157Q229 96 299 139L304 155", "ink", 8)
+    s += path("M155 213H497", "ice", 3) + (path("M216 157Q229 96 299 139L304 155", "ink", 8) if halo else "")
     s += ring(277, 137, 14, "heat", 4, "#152331")
     for x in (120, 540):
         s += ring(x, 192, 56, "rim", 2, "url(#rubber)") + ring(x, 192, 33, "ink", 3, "#111b27")
@@ -87,7 +87,7 @@ def profile():
 
 def side(row):
     k = row["plate"]
-    s = profile()
+    s = profile("202" in row["car"])
     if k in ("wing", "flex", "duct", "exhaust", "fan"):
         s += path("M599 202V89", "rim", 8) + paint("M490 91 Q528 117 618 86L620 98Q549 140 490 91")
     if k in ("wing", "flex"):
@@ -138,6 +138,9 @@ def side(row):
         for x in (83, 176):
             s += ring(x, 209, 42, "rim", 2, "#141f27") + ring(x, 209, 22, "ice", 3)
         return s + arrow("M28 156H199"), "Two front axles", "Small tires"
+    if row["slug"] == "brake-steer":
+        s += ring(540, 192, 26, "heat", 6) + box(191, 167, 11, 23, "#eb8043") + arrow("M193 178H361L506 191", "ice")
+        return s, "Extra pedal", "Inside rear disc"
     if k in ("brake", "tethers"):
         s += ring(120, 192, 27, "heat", 6)
         if k == "tethers":
@@ -156,10 +159,10 @@ def side(row):
     return s, "Front", "Rear"
 
 
-def car(x, y, attr="", c="#e9603d"):
+def car(x, y, attr="", c="#e9603d", wheels=True):
     s = paint("M-65 -16H-42L-25 -22H7L22 -9L68 -4V4L22 9L7 22H-25L-42 16H-65Z", c)
     s += path("M-58 -24V24M57 -24V24M38 -22V22M-40 -21V21", "ink", 4) + ring(0, 0, 8, "carbon", 6, "#203044")
-    for a in (-40, 38):
+    for a in (-40, 38) if wheels else ():
         for b in (-24, 24):
             s += box(a - 12, b - 6, 24, 12, "#091017", "#cbd6e2", 3)
     return group(s, f'transform="translate({x} {y})" {attr}')
@@ -235,13 +238,13 @@ def plate(r):
         )
     if k == "pit":
         s = path("M30 62H640M30 254H640", "rim", 2, 'stroke-dasharray="14 10"')
-        s += group(car(0, 0), 'transform="translate(342 155) scale(2.5)"')
+        s += group(car(0, 0, wheels=False), 'transform="translate(342 155) scale(2.5)"')
         for x in (242, 437):
             for sign in (-1, 1):
                 y = 155 + sign * 63
                 s += box(x - 32, y - 16, 64, 32, "#101824", "#6ee7ff", 6, 'data-wheel=""')
                 for dx in (-48, 0, 48):
-                    s += ring(x + dx, 155 + sign * 110, 14, "ice", 3, "#22516e")
+                    s += ring(x + dx, 155 + sign * 106, 13, "ice", 3, "#22516e")
         for x in (154, 530):
             s += box(x - 18, 122, 36, 66, "#de693e", "#ffc8a1", 8, 'data-jack=""')
         return (
@@ -249,7 +252,7 @@ def plate(r):
             + ring(605, 155, 22, "white", 3, "#e44e42", 'data-go=""')
             + label(28, 111, "Jack")
             + label(562, 101, "Release")
-            + label(340, 290, "Gun + two handlers per corner", "ice", "middle")
+            + label(340, 302, "Gun + two handlers per corner", "ice", "middle")
         )
     if k == "loads":
         return (

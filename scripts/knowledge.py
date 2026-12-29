@@ -8,15 +8,16 @@ import re
 from datetime import date
 
 if __package__:
-    from . import plates, wayfinding
+    from . import industry, plates, wayfinding
 else:
-    import plates, wayfinding
+    import industry, plates, wayfinding
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "scripts/knowledge_data"
 ROUTE = "learn/engineering/"
 REVIEWED = "29 Dec 2026"
 GROUPS = {
+    "The teams and their money": "constructors suppliers lineage ford economics",
     "Inside the car": "alignment wheels differential cooling controls",
     "Driving physics": "wake balance loads",
     "On the pit wall": "pit-stop signals freight flags",
@@ -123,7 +124,7 @@ def rows(name):
 
 
 def registry():
-    items = rows("innovations") + rows("lessons")
+    items = rows("innovations") + rows("lessons") + rows("industry")
     index = {r["slug"]: r for r in items}
     order = " ".join(GROUPS.values()).split()
     sources = json.loads((DATA / "sources.json").read_text(encoding="utf-8"))
@@ -251,7 +252,7 @@ def extras(r, refs):
     if k == "decisions":
         return decisions(refs)
     if k == "freight":
-        races = json.loads((ROOT / "data/calendar_2027.json").read_text())["races"]
+        races = json.loads((ROOT / "data/calendar_2027.json").read_text(encoding="utf-8"))["races"]
         legs = [
             (a["venue"], b["venue"], (date.fromisoformat(b["start_date"]) - date.fromisoformat(a["end_date"])).days)
             for a, b in zip(races, races[1:])
@@ -266,7 +267,7 @@ def extras(r, refs):
             + '<a href="../../../explore.html#atlas">World Tour</a> · <a href="../../../circuits/">Circuit Explorer</a> · <a href="../../../calendar.html">Calendar</a></div>'
         )
     if k == "flags":
-        messages = json.loads((ROOT / "site/assets/notices.json").read_text())["7787"][0]
+        messages = json.loads((ROOT / "site/assets/notices.json").read_text(encoding="utf-8"))["7787"][0]
         return "<h2>Melbourne · 2023</h2><p>Archived race control · OpenF1 session 7787</p>" + "".join(
             f'<a class="k-line" href="../../../studio.html?session=7787&amp;view=director&amp;lap={m[1]}">Lap {m[1]} · {e(m[3].capitalize())} →</a>'
             for m in messages
@@ -338,6 +339,11 @@ def reading(r, refs, opened):
     target = "labs/" + ("?lab=" + code if active else "")
     other = wayfinding.QUEUE[code]
     related = {
+        "constructors": "suppliers",
+        "lineage": "constructors",
+        "suppliers": "ford",
+        "ford": "suppliers",
+        "economics": "decisions",
         "alignment": "das",
         "das": "alignment",
         "wake": "hybrid",
@@ -394,9 +400,34 @@ def reading(r, refs, opened):
         note = "Derived from public telemetry"
     if k in ("pit-stop", "flags"):
         note = "Confirmed historical result"
-    add = extras(r, refs)
+    business = k in GROUPS["The teams and their money"].split()
+    add = industry.widget(k, table) if business else extras(r, refs)
+    if k in ("constructors", "suppliers", "ford"):
+        note = "Confirmed historical result"
+    if k == "economics":
+        note = "Simplified simulation"
+    if k == "lineage":
+        note = "Published technical interpretation"
+    if k == "safety":
+        note = "Officially documented"
+    if k == "motorsport":
+        note = "Published technical interpretation"
     heading = "How it works" if is_case else "Look closer"
-    rivals = "Rival response" if is_case else "On track"
+    rivals = {
+        "economics": "Commercial income and valuation",
+        "lineage": "From Jaguar to champions",
+        "suppliers": "The 2026 grid",
+        "constructors": "Compare the 2009 season",
+        "ford": "Developing a new power unit",
+        "freight": "Setting up the next garage",
+        "signals": "Inside the broadcast",
+        "safety": "Bahrain 2020",
+        "testing": "Planning a test",
+        "decisions": "Who makes the decision?",
+        "pit-stop": "When to release",
+        "wheels": "What breaks first?",
+        "alignment": "What changes with toe?",
+    }.get(k, "Rival response" if is_case else "On track")
     studio = (
         "studio.html?session=7787&amp;view=director&amp;lap=18"
         if k == "flags"
@@ -404,15 +435,26 @@ def reading(r, refs, opened):
         if k == "pit-stop"
         else "replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR"
     )
+    studio = {
+        "ford": "studio.html?session=11436&amp;view=director&amp;driver=VER&amp;lap=58",
+        "cooling": "studio.html?session=11404&amp;view=director&amp;lap=10",
+        "sf26-vane": "studio.html?session=11731&amp;view=director&amp;driver=LEC&amp;lap=2",
+        "macarena": "studio.html?session=11307&amp;view=director&amp;driver=LEC&amp;lap=2",
+        "decisions": "studio.html?session=7787&amp;view=director&amp;lap=54",
+        "constructors": "standings/",
+        "lineage": "car/history/",
+        "suppliers": "standings/",
+    }.get(k, studio)
+    action = {"standings/": "Compare standings", "car/history/": "Open car history"}.get(studio, "Open Race Studio")
     return f"""<article class="k-read" data-topic="{k}">
     <header><div class="k-kicker">{e(r["car"])} · {e(status)}</div><h1>{title}</h1><p>{e(r["question"])}</p></header>
-    <div class="k-layout"><div class="k-copy">{figure(r)}{add}
+    <div class="k-layout"><div class="k-copy">{"" if business else figure(r)}{add}
     <section><h2>{heading}</h2><p>{e(r["method"])}</p>
     <details class="k-more"><summary>{rivals}</summary><p>{e(r["rivals"])}</p></details>
     <section id="rules"><h2>{rule_label}</h2><p>{e(r["rule"])}</p></section></section>
     <section id="evidence"><h2>Sources and method</h2><p class="k-note">{note} · Reviewed {REVIEWED}</p>
-    <p class="k-note">Original illustration · {"Simplified simulation. Controls use teaching assumptions." if r["plate"] in DEMO else "Schematic geometry. No team drawings used."}</p><ol>{sources}</ol></section></div>
-    <aside><h2>Follow the idea</h2>{rail}<a class="k-next" href="../../../{studio}">Open Race Studio →</a><a href="../">All engineering topics →</a></aside></div></article>"""
+    <p class="k-note">{"Original data view · Scoped to the records shown." if business else "Original illustration · Simplified simulation. Controls use teaching assumptions." if r["plate"] in DEMO else "Schematic geometry. No team drawings used."}</p><ol>{sources}</ol></section></div>
+    <aside><h2>Follow the idea</h2>{rail}<a class="k-next" href="../../../{studio}">{action} →</a><a href="../">All engineering topics →</a></aside></div></article>"""
 
 
 def connect(out, index):
@@ -421,9 +463,9 @@ def connect(out, index):
         "learn/research": "sf26-vane macarena flex testing",
         "car": "alignment wheels differential cooling",
         "car/cockpit": "controls signals",
-        "car/history": "venturi twin active",
-        "car/checks": "decisions safety testing",
-        "learn/teams": "motorsport",
+        "car/history": "constructors suppliers lineage venturi",
+        "car/checks": "decisions safety testing economics",
+        "learn/teams": "constructors suppliers lineage ford economics",
         "learn/engineer": "testing signals",
         "learn/track": "wake balance",
         "learn/tyres": "alignment",
@@ -480,7 +522,12 @@ def install(out, publish, released):
     index, sources = registry()
     args = dict(scripts=("evolution/knowledge",))
     for k, r in index.items():
-        publish(ROUTE + k + "/index.html", r["title"], reading(r, sources, released), desc=r["question"], **args)
+        options = args
+        if k in GROUPS["The teams and their money"].split():
+            options = dict(
+                scripts=("evolution/budget", "evolution/industry") if k == "economics" else ("evolution/industry",)
+            )
+        publish(ROUTE + k + "/index.html", r["title"], reading(r, sources, released), desc=r["question"], **options)
     home = f"""<article class="k-read k-home">
     <div class="k-lead"><header><div class="k-kicker">Inside the W11 · 2020</div><h1>The steering wheel that pulled back</h1>
     <p>Mercedes gave its drivers a second way to steer. Follow the movement from the cockpit to the front tires.</p><a class="k-next" href="das/">Try Dual Axis Steering →</a></header>

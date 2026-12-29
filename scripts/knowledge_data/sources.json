@@ -24,6 +24,21 @@
   "url": "https://www.mercedesamgf1.com/news/what-impact-does-high-altitude-have-on-an-f1-car",
   "publisher": "mercedesamgf1.com"
  },
+ "audi0": {
+  "title": "260901_BasicInfo_Audi_F1_EN",
+  "url": "https://uploads.audi.com/system/production/uploaded_files/39874/file/ffa1dd063344bfc478b99fe31635b00f0f26da18/260901_BasicInfo_Audi_F1_EN.pdf#page=11",
+  "publisher": "uploads.audi.com"
+ },
+ "bar0": {
+  "title": "TEAM PREVIEW: Mercedes – all you need to know about the team ahead of the 2026 F1 season",
+  "url": "https://www.formula1.com/en/latest/article/team-preview-mercedes-all-you-need-to-know-about-the-team-ahead-of-the-2026.2NkQWlgjf5Sn2PmtwMQdTo",
+  "publisher": "formula1.com"
+ },
+ "billion1": {
+  "title": "ANALYSIS: What does new ownership mean for Williams? All the key questions answered",
+  "url": "https://www.formula1.com/en/latest/article/analysis-what-does-new-ownership-mean-for-williams-all-the-key-questions.1junxRSPPwHDqo0vk2IuTJ",
+  "publisher": "formula1.com"
+ },
  "blownoff0": {
   "title": "Q & A: FIA on blown diffuser rules",
   "url": "https://www.autosport.com/f1/news/q-a-fia-on-blown-diffuser-rules-4447381/4447381/",
@@ -39,10 +54,30 @@
   "url": "https://www.mclaren.com/racing/latest-news/mclarenracing/article/mclaren-extra-pedal-3153421/",
   "publisher": "mclaren.com"
  },
+ "brawn0": {
+  "title": "Six-wheelers, outrageous trophies, and a pound coin – 8 museum-worthy items from Formula 1",
+  "url": "https://www.formula1.com/it-IT/latest/article/six-wheelers-outrageous-trophies-and-a-pound-coin-8-museum-worthy-items-from-f1.1KdvUthwJkWEHXIA7bbaj3.1KdvUthwJkWEHXIA7bbaj3.1KdvUthwJkWEHXIA7bbaj3",
+  "publisher": "formula1.com"
+ },
+ "brawn2": {
+  "title": "Brawn: The Impossible Formula 1 Story: 6 of the best moments from the new Brawn F1 documentary",
+  "url": "https://www.formula1.com/fr-FR/latest/article/plumbers-pound-coins-and-politics-6-unbelievable-moments-from-brawn-the.5LkfMpTAn37TSYZbhPtGpl",
+  "publisher": "formula1.com"
+ },
+ "budget": {
+  "title": "Section D · Financial regulations · Issue 5",
+  "url": "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_d_financial_-_f1_teams_-_iss_05_-_2026-02-27.pdf",
+  "publisher": "fia.com"
+ },
  "calendar": {
   "title": "F1 · 2027 calendar",
   "url": "https://www.formula1.com/en/racing/2027",
   "publisher": "formula1.com"
+ },
+ "cap2": {
+  "title": "10-K - 02/26/2026 - Liberty Media Corporation",
+  "url": "https://www.libertymedia.com/investors/financial-information/sec-filings/content/0001104659-26-020653/0001104659-26-020653.pdf#page=8",
+  "publisher": "libertymedia.com"
  },
  "coach3": {
   "title": "World champion Raikkonen to make top-tier NASCAR Cup Series debut at Watkins Glen",
@@ -109,6 +144,11 @@
   "url": "https://www.fia.com/sites/default/files/judgements/ICA-14-04-2009-a.pdf",
   "publisher": "fia.com"
  },
+ "f1db": {
+  "title": "F1DB v2026.23.0 · CC BY 4.0",
+  "url": "https://github.com/f1db/f1db/releases/tag/v2026.23.0",
+  "publisher": "github.com"
+ },
  "f1tv0": {
   "title": "The Invisible Race | Tata group",
   "url": "https://www.tata.com/newsroom/business/tata-communications-formula-1-f1",
@@ -119,10 +159,20 @@
   "url": "https://www.the-race.com/formula-1/inside-the-beating-heart-of-f1-tv-coverage/",
   "publisher": "the-race.com"
  },
+ "factory2": {
+  "title": "Speed of Innovation: The Engineers Driving Ford's Formula 1 Mission with Red Bull Powertrains",
+  "url": "https://wwwqa.fromtheroad.ford.com/eur/en/articles/2026/red-bull-ford-powertrains-formula-1-engineering-innovation",
+  "publisher": "wwwqa.fromtheroad.ford.com"
+ },
  "false0": {
   "title": "2024 · Saudi Arabia · False start",
   "url": "https://www.fia.com/sites/default/files/decision-document/2024%20Saudi%20Arabian%20Grand%20Prix%20-%20Decision%20-%20Car%204%20-%20Alleged%20false%20start.pdf",
   "publisher": "fia.com"
+ },
+ "family0": {
+  "title": "The family tree of Formula 1's 11 teams and how they came to be",
+  "url": "https://www.formula1.com/en/latest/article/the-family-tree-f1-11-teams-and-how-they-came-to-be.2QBA1PPMf0bC8mp2xxqZeq.2QBA1PPMf0bC8mp2xxqZeq",
+  "publisher": "formula1.com"
  },
  "fan2": {
   "title": "Six appeal - 6 fascinating facts about Tyrrell’s six-wheeler",
@@ -174,6 +224,11 @@
   "url": "https://www.formula1.com/it-IT/latest/article/neck-workouts-cardio-sessions-and-mental-exercises-how-to-train-like-an-f1.6c5HZRQvQv2MALjFF295Aq",
   "publisher": "formula1.com"
  },
+ "grid0": {
+  "title": "FIA approve Racing Point Force India F1 entry",
+  "url": "https://www.formula1.com/en/latest/article/fia-approve-racing-point-force-india-f1-entry.3BsgxEhqbYeUqec40OaSEw",
+  "publisher": "formula1.com"
+ },
  "gt31": {
   "title": "Customer racing and GT3",
   "url": "https://api.fia.com/events/gt-world-cup-gt3/season-2026/global-benchmark-customer-gt-racing",
@@ -194,6 +249,26 @@
   "url": "https://api.fia.com/news/auto-medical-safety-our-hans",
   "publisher": "api.fia.com"
  },
+ "hazard0": {
+  "title": "Binotto suggests team at fault should pay for accident damage as he reveals how much crashes have cost Ferrari",
+  "url": "https://www.formula1.com/en/latest/article/binotto-suggests-team-at-fault-should-pay-for-accident-damage-as-he-reveals.69WgIS3BrQ2siNC2fqStYF",
+  "publisher": "formula1.com"
+ },
+ "honda0": {
+  "title": "Eight Years of Red Bull and Honda｜F1｜Honda Global Corporate Website",
+  "url": "https://global.honda/en/F1/redbull/",
+  "publisher": "global.honda"
+ },
+ "honda2": {
+  "title": "Aston Martin Aramco Formula One™ Team｜F1｜Honda Global Corporate Website",
+  "url": "https://global.honda/en/F1/AstonMartin/",
+  "publisher": "global.honda"
+ },
+ "honda3": {
+  "title": "Honda Technical Support for Red Bull Powertrains in F1 Racing Concludes | Honda Global Corporate Website",
+  "url": "https://global.honda/en/topics/2025/c_2025-12-08eng.html",
+  "publisher": "global.honda"
+ },
  "impede0": {
   "title": "2024 · Belgium · Impeding",
   "url": "https://www.fia.com/sites/default/files/decision-document/2024%20Belgian%20Grand%20Prix%20-%20Infringement%20-%20Car%2024%20-%20Impeding%20of%20Car%201.pdf",
@@ -203,6 +278,16 @@
   "title": "INDYCAR Track Types Explained: Ovals, Road Courses & Street Circuits",
   "url": "https://www.indycar.com/Fan-Info/INDYCAR-101/track-types",
   "publisher": "indycar.com"
+ },
+ "jag0": {
+  "title": "Red Bull buys Jaguar Racing",
+  "url": "https://www.autosport.com/f1/news/red-bull-buys-jaguar-racing-5000774/5000774/",
+  "publisher": "autosport.com"
+ },
+ "jag2": {
+  "title": "Red Bull make surprisingly-priced purchase from Ford to kick off new F1 venture - On This Day | RacingNews365",
+  "url": "https://racingnews365.com/red-bull-make-surprisingly-priced-purchase-from-ford-to-kick-off-new-f1-venture-on-this-day",
+  "publisher": "racingnews365.com"
  },
  "knees1": {
   "title": "F-Ducts: How do they work? - Racecar Engineering",
@@ -252,6 +337,11 @@
  "mini20": {
   "title": "McLaren offer to make ‘minor adjustments’ to rear wing after conversations with FIA",
   "url": "https://www.formula1.com/en/latest/article/mclaren-offer-to-make-minor-adjustments-to-rear-wing-after-conversations.61CqNQEdqVMRJaO62fzRBq.61CqNQEdqVMRJaO62fzRBq",
+  "publisher": "formula1.com"
+ },
+ "money0": {
+  "title": "EXPLAINED: What is the F1 cost cap and why has it gone up?",
+  "url": "https://www.formula1.com/en/latest/article/explained-what-is-the-f1-cost-cap-and-why-has-it-gone-up.2tYtDIe5SbE5utjThctBT3?trk=article-ssr-frontend-pulse_little-text-block",
   "publisher": "formula1.com"
  },
  "monkey0": {
@@ -319,6 +409,11 @@
   "url": "https://www.formula1.com/en/latest/article/the-beginner%27s-guide-to-the-2026-regulations.6j0tS0hrHG2T01tpmK6XYz",
   "publisher": "formula1.com"
  },
+ "prizes3": {
+  "title": "‘It’s a whole different mindset’ – How Haas transformed their fortunes as they set their target for 2025",
+  "url": "https://www.formula1.com/it-IT/latest/article/its-a-whole-different-mindset-how-haas-transformed-their-fortunes-as-they.46wHk7OMUm0dKkS2pWd1KA",
+  "publisher": "formula1.com"
+ },
  "radio0": {
   "title": "INSIGHT: How F1 TV’s ever-evolving presenter, pundit and production team take fans to the heart of the action",
   "url": "https://www.formula1.com/en/latest/article/insight-how-f1-tvs-ever-evolving-presenter-pundit-and-production-team-take.73cTy4IgiS71O2k8Fkibir.html",
@@ -333,6 +428,16 @@
   "title": "Tire selection and preparation",
   "url": "https://www.pirelli.com/global/en-ww/race/racingspot/formula-1/formula-1-for-dummies-the-choice-of-tyres-in-formula-1-53864/",
   "publisher": "pirelli.com"
+ },
+ "rbpt0": {
+  "title": "A New Winning Chapter for Ford and Red Bull Ford Powertrains",
+  "url": "https://www.fromtheroad.ford.com/us/en/articles/2026/new-chapter-ford-red-bull-powertrains-bahrain-f1-win",
+  "publisher": "fromtheroad.ford.com"
+ },
+ "rbpt3": {
+  "title": "Verstappen Delivers 5th Win for Red Bull Ford Powertrains in Abu Dhabi",
+  "url": "https://www.fromtheroad.ford.com/us/en/articles/2026/abu-dhabi-grand-prix-verstappen",
+  "publisher": "fromtheroad.ford.com"
  },
  "rbwing0": {
   "title": "Red Bull's big upgrade package and its ‘Macarena’ F1 wing explained",
@@ -354,6 +459,11 @@
   "url": "https://www.formula1.com/en/latest/article/an-innovator-and-trendsetter-adrian-neweys-greatest-f1-contributions.3tFYlbhEcckb7cJAwKFTuy",
   "publisher": "formula1.com"
  },
+ "results": {
+  "title": "Formula 1 · 2026 Grand Prix results",
+  "url": "https://www.formula1.com/en/results/2026/races",
+  "publisher": "formula1.com"
+ },
  "rshift0": {
   "title": "Analysis - Red Bull clutch paddle arrangement",
   "url": "https://www.formula1.com/en/latest/article/analysis-red-bull-clutch-paddle-arrangement.4SlbgWYTw8OtB5ma8orImx.4SlbgWYTw8OtB5ma8orImx",
@@ -369,6 +479,11 @@
   "url": "https://www.auto123.com/en/news/f1-technique-how-to-start-a-formula-1-engine-part-1/35675/",
   "publisher": "auto123.com"
  },
+ "stewart1": {
+  "title": "Red Bull boss confirms Jaguar F1 takeover: report - ABC News",
+  "url": "https://www.abc.net.au/news/2004-11-15/red-bull-boss-confirms-jaguar-f1-takeover-report/585752",
+  "publisher": "abc.net.au"
+ },
  "stock2": {
   "title": "Chevy Racing & Motorsports: NASCAR Teams & Schedule",
   "url": "https://www.chevrolet.com/motorsports/nascar",
@@ -377,6 +492,16 @@
  "supply0": {
   "title": "2026 REGULATIONS EXPLAINED: All you need to know about F1’s new power units",
   "url": "https://www.formula1.com/en/latest/article/2026-regulations-explained-all-you-need-to-know-about-f1-their-new-power-units.14jfv7a36905uDJDdNyfQd.14jfv7a36905uDJDdNyfQd.14jfv7a36905uDJDdNyfQd.14jfv7a36905uDJDdNyfQd.14jfv7a36905uDJDdNyfQd",
+  "publisher": "formula1.com"
+ },
+ "supply2": {
+  "title": "Mercedes to power Williams into new F1 era with engine supply for 2026 regulations",
+  "url": "https://www.formula1.com/en/latest/article/mercedes-to-power-williams-into-new-f1-era-with-engine-supply-for-2026.23SO8qmsy2g4Mes0c8M9kc",
+  "publisher": "formula1.com"
+ },
+ "supply3": {
+  "title": "McLaren agree extension to use Mercedes power until 2030",
+  "url": "https://www.formula1.com/en/latest/article/mclaren-agree-extension-to-use-mercedes-power-until-2030.10wqQXRsRIS84r4mi0vhT5",
   "publisher": "formula1.com"
  },
  "tc2": {

@@ -494,3 +494,132 @@
     padding: 9px;
   }
 }
+.k-read [data-summary],
+.k-read [data-cost] [role="status"],
+.k-read [data-total] {
+  background: var(--panel);
+  border-left: 4px solid var(--action);
+  padding: 1rem 1.1rem;
+  font-weight: 700;
+  margin: 1rem 0 1.5rem;
+}
+.k-read [data-records] {
+  margin-bottom: 1rem;
+}
+.k-read [data-records] table {
+  font-size: 0.91rem;
+  white-space: nowrap;
+}
+.k-read button.k-team {
+  color: var(--ink);
+  background: transparent;
+  min-height: 36px;
+  padding: 2px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.k-read button.k-team:hover {
+  color: var(--action);
+}
+.k-read .k-map {
+  display: grid;
+  grid-template-columns: minmax(25%, 1fr) 2.5fr;
+  gap: 8px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.k-read .k-map h3 {
+  font:
+    700 1.45rem Barlow,
+    sans-serif;
+  color: var(--ink);
+  margin: 0;
+}
+.k-read .k-map ul {
+  border-left: 2px solid var(--telemetry);
+  padding: 0 0 0 12px;
+  margin: 0;
+  list-style: none;
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.k-read .k-map li {
+  margin: 0;
+}
+.k-read .k-map a {
+  display: block;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 5px;
+  padding: 7px 10px;
+  text-decoration-color: var(--telemetry);
+}
+.k-read [data-family] ol {
+  border-left: 2px solid var(--action);
+  list-style: none;
+  padding-left: 24px;
+}
+.k-read [data-family] li {
+  position: relative;
+}
+.k-read [data-family] li:before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  left: -31px;
+  top: 0.35em;
+  border-radius: 50%;
+  background: var(--action);
+}
+.k-read [data-family] strong {
+  font-size: 1.2rem;
+}
+.k-read .k-cost {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
+  gap: 12px;
+}
+.k-read .k-cost label {
+  padding: 12px;
+  background: var(--panel);
+  border-radius: 7px;
+}
+.k-read .k-cost .k-value {
+  color: var(--action);
+  display: block;
+  font-family: Plex, monospace;
+}
+.k-read .k-cost input {
+  padding: 0;
+  accent-color: var(--action);
+  min-height: 32px;
+}
+.k-read .k-bar {
+  display: grid;
+  grid-template-columns: 110px minmax(50px, 1fr) 22px;
+  gap: 15px;
+  align-items: center;
+  padding: 4px 0;
+}
+.k-read meter {
+  width: 100%;
+  height: 30px;
+  accent-color: var(--telemetry);
+}
+.k-read meter::-webkit-meter-optimum-value {
+  background: var(--telemetry);
+}
+.k-read [data-history] .k-tools label {
+  flex-basis: 200px;
+}
+
+.k-read .k-over { overscroll-behavior-x: contain; }
+.k-read[data-topic="ford"] .k-over :is(th,td), .k-read .k-over th { white-space: nowrap; overflow-wrap:normal }
+.k-read[data-topic="ford"] .k-over { margin-bottom:12px }
+.k-read .k-over :is(td,th):first-child { min-width:5.2rem; }
+.k-read .k-over td {overflow-wrap:normal;}
+.k-read :is([data-history], [data-lineage], [data-cost], [data-decisions], .k-data) > h2:first-child {margin-top:0;}
+.k-read .k-over:focus {outline-offset:0}

@@ -1,271 +1,271 @@
-id,milestone,subject,before,reuse,target,status
-E001,1,Ferrari's 2026 exhaust-flow management and diffuser-extending aerodynamic vane,missing,learn/facts · learn/research · car,innovations,queued
-E002,1,Historical exhaust-blown diffusers,missing,learn/facts · learn/research · car,innovations,queued
-E003,1,Renault's early exhaust-blown diffuser developments,missing,learn/facts · learn/research · car,innovations,queued
-E004,1,Red Bull's exhaust-blown diffuser systems,missing,learn/facts · learn/research · car,innovations,queued
-E005,1,Ferrari's 2026 Macarena rotating rear wing,missing,learn/facts · learn/research · car,innovations,queued
-E006,1,Red Bull's interpretation of the rotating rear wing,partial,learn/facts · learn/research · car,innovations,queued
-E007,1,"McLaren's 2010 F-duct, including the driver's knee or leg activation",partial,learn/facts · learn/research · car,innovations,queued
-E008,1,Brawn GP's 2009 double diffuser,partial,learn/facts · learn/research · car,innovations,queued
-E009,1,Flexible wings and FIA deflection testing,partial,learn/facts · learn/research · car,innovations,queued
-E010,1,McLaren's mini-DRS controversy and subsequent regulatory responses,missing,learn/facts · learn/research · car,innovations,queued
-E011,1,Halo-mounted aerodynamic winglets,missing,learn/facts · learn/research · car,innovations,queued
-E012,1,"Historical rear-light, exhaust-area and small winglet innovations",missing,learn/facts · learn/research · car,innovations,queued
-E013,1,Ground effect and venturi tunnels,partial,learn/facts · learn/research · car,innovations,queued
-E014,1,Lotus twin-chassis concepts,missing,learn/facts · learn/research · car,innovations,queued
-E015,1,Brabham fan car,missing,learn/facts · learn/research · car,innovations,queued
-E016,1,Tyrrell six-wheel car,partial,learn/facts · learn/research · car,innovations,queued
-E017,1,"Investigate my reference to a transparent component or wing around the Halo, and the component above the exhaust or rear light. These references are ambiguous. Do not invent an identification if the available evidence is insufficient",missing,learn/facts · learn/research · car,innovations,queued
-E018,1,Mercedes Dual Axis Steering (DAS) in 2020,partial,learn/facts · learn/research · car,innovations,queued
-E019,1,McLaren's brake-steering system,missing,learn/facts · learn/research · car,innovations,queued
-E020,1,Williams active suspension,partial,learn/facts · learn/research · car,innovations,queued
-E021,1,Traction control and why it was banned,partial,learn/facts · learn/research · car,innovations,queued
-E022,1,Historical launch-control systems,missing,learn/facts · learn/research · car,innovations,queued
-E023,1,Ferrari's 2019 power-unit and fuel-flow investigation,partial,learn/facts · learn/research · car,innovations,queued
-E024,1,Historical engine oil-burning controversies,missing,learn/facts · learn/research · car,innovations,queued
-E025,1,"Brake duct airflow and cooling innovations, including documented McLaren developments",partial,learn/facts · learn/research · car,innovations,queued
-E026,1,Modern hybrid energy recovery and deployment,partial,learn/facts · learn/research · car,innovations,queued
-E027,1,Differences between permitted active aerodynamics and previously prohibited movable aerodynamic devices,partial,learn/facts · learn/research · car,innovations,queued
-E028,1,"Team, season and car",partial,learn/facts · learn/research · car,innovations,queued
-E029,1,The engineering problem,partial,learn/facts · learn/research · car,innovations,queued
-E030,1,The relevant regulation at the time,partial,learn/facts · learn/research · car,innovations,queued
-E031,1,How the technology worked,partial,learn/facts · learn/research · car,innovations,queued
-E032,1,Its intended performance benefit,partial,learn/facts · learn/research · car,innovations,queued
-E033,1,An annotated technical illustration,partial,learn/facts · learn/research · car,innovations,queued
-E034,1,How competitors responded,partial,learn/facts · learn/research · car,innovations,queued
-E035,1,"FIA inspections, rulings or regulatory changes",partial,learn/facts · learn/research · car,innovations,queued
-E036,1,"Whether the technology remained permitted, was restricted or was prohibited",partial,learn/facts · learn/research · car,innovations,queued
-E037,1,Verified sources,partial,learn/facts · learn/research · car,innovations,queued
-E038,1,"Create a clear distinction between legal innovations, disputed interpretations, confirmed violations and unresolved allegations",partial,learn/facts · learn/research · car,innovations,queued
-E039,1,Never describe a suspected breach as a proven violation without supporting evidence,partial,learn/facts · learn/research · car,innovations,queued
-E040,1,Include before-and-after illustrations and interactive demonstrations where practical,missing,learn/facts · learn/research · car,innovations,queued
-E041,1,Why Formula 1 tires use negative camber,partial,car · learn/tyres,alignment,queued
-E042,1,"The difference between camber, toe-in and toe-out",partial,car · learn/tyres,alignment,queued
-E043,1,Contact-patch behavior while cornering,partial,car · learn/tyres,alignment,queued
-E044,1,Why suspension geometry affects handling,partial,car · learn/tyres,alignment,queued
-E045,1,How center-lock wheel nuts secure wheels,partial,car · learn/tyres,alignment,queued
-E046,1,How wheel nuts are retained during pit stops,partial,car · learn/tyres,alignment,queued
-E047,1,How wheel tethers prevent detached wheels from freely separating from the car,partial,car · learn/tyres,alignment,queued
-E048,1,What happens when suspension components fail,partial,car · learn/tyres,alignment,queued
-E049,1,How tire blankets work,partial,car · learn/tyres,alignment,queued
-E050,1,Why tire temperature and pressure matter,partial,car · learn/tyres,alignment,queued
-E051,1,Create interactive camber and toe demonstrations with adjustable angles and illustrative tire contact patches,missing,car · learn/tyres,alignment,queued
-E052,1,Sequential gearboxes,partial,car/cockpit,differential,queued
-E053,1,Paddle shifting,partial,car/cockpit,differential,queued
-E054,1,Clutch paddles and standing starts,partial,car/cockpit,differential,queued
-E055,1,Why Formula 1 cars have reverse gear and why reversing can be difficult,missing,car/cockpit,differential,queued
-E056,1,Why drivers adjust differential settings on their steering wheels,partial,car/cockpit,differential,queued
-E057,1,"Entry, mid-corner and exit differential behavior where applicable",partial,car/cockpit,differential,queued
-E058,1,"How differential locking influences traction, rotation and stability",partial,car/cockpit,differential,queued
-E059,1,Create an interactive differential simulator comparing open and progressively locked behavior during corner entry and exit,missing,car/cockpit,differential,queued
-E060,1,How modern Formula 1 power units are started,partial,learn/power · car,cooling,queued
-E061,1,Differences between historical external starters and modern hybrid systems,partial,learn/power · car,cooling,queued
-E062,1,What teams do before starting the car,partial,learn/power · car,cooling,queued
-E063,1,Why stationary cars require external cooling equipment,missing,learn/power · car,cooling,queued
-E064,1,"How fans, cooling ducts and dry ice are used where documented",missing,learn/power · car,cooling,queued
-E065,1,"Radiators, intercoolers, oil cooling and brake cooling",missing,learn/power · car,cooling,queued
-E066,1,Why Mexico City's altitude makes cooling and downforce more challenging,partial,learn/power · car,cooling,queued
-E067,1,"How air density influences turbocharging, aerodynamic performance and heat rejection",partial,learn/power · car,cooling,queued
-E068,1,"Connect these explanations to existing thermal-management, aero and power-unit Engineering Labs",partial,learn/power · car,cooling,queued
-E069,1,Clean air versus dirty air,partial,car · learn/track,wake,queued
-E070,1,Slipstreaming and towing,partial,car · learn/track,wake,queued
-E071,1,Turbulent wakes,partial,car · learn/track,wake,queued
-E072,1,Why following another car can help on a straight but hurt through corners,partial,car · learn/track,wake,queued
-E073,1,DRS and its historical application,partial,car · learn/track,wake,queued
-E074,1,Season-specific active aerodynamics and overtaking systems,partial,car · learn/track,wake,queued
-E075,1,Energy deployment and electrical power clipping,partial,car · learn/track,wake,queued
-E076,1,Why drivers can lose acceleration near the end of a straight,partial,car · learn/track,wake,queued
-E077,1,How drivers prepare overtaking moves,partial,car · learn/track,wake,queued
-E078,1,"Create an interactive two-car demonstration showing how following distance can influence illustrative drag, downforce and cornering performance",missing,car · learn/track,wake,queued
-E079,1,Understeer versus oversteer,partial,learn/telemetry,balance,queued
-E080,1,Front and rear tire grip,partial,learn/telemetry,balance,queued
-E081,1,Weight transfer,planned,learn/telemetry,balance,queued
-E082,1,Brake balance,partial,learn/telemetry,balance,queued
-E083,1,Lockups and flat spots,partial,learn/telemetry,balance,queued
-E084,1,Why ABS is prohibited in Formula 1,partial,learn/telemetry,balance,queued
-E085,1,Why traction control was banned,partial,learn/telemetry,balance,queued
-E086,1,Threshold braking,partial,learn/telemetry,balance,queued
-E087,1,Trail braking,partial,learn/telemetry,balance,queued
-E088,1,Moving under braking and applicable driving standards,missing,learn/telemetry,balance,queued
-E089,1,"Corner entry, apex and exit",partial,learn/telemetry,balance,queued
-E090,1,Create animated demonstrations that allow users to compare different vehicle behaviors,partial,learn/telemetry,balance,queued
-E091,1,"Longitudinal, lateral and vertical acceleration",existing,instruments.js · replay,loads,queued
-E092,1,Typical braking and cornering forces in context,partial,instruments.js · replay,loads,queued
-E093,1,The relationship between acceleration and G-force,partial,instruments.js · replay,loads,queued
-E094,1,Sustained driving loads versus short collision loads,partial,instruments.js · replay,loads,queued
-E095,1,Documented notable high-G experiences,partial,instruments.js · replay,loads,queued
-E096,1,How G-force is calculated from available telemetry,existing,instruments.js · replay,loads,queued
-E097,1,Why public telemetry cannot always reconstruct actual three-axis loads,partial,instruments.js · replay,loads,queued
-E098,1,Improve the existing G-force displays rather than duplicating them. Distinguish estimated longitudinal acceleration from directly measured crash or accelerometer data,partial,instruments.js · replay,loads,queued
-E099,2,Explain the complete process:,partial,learn/pit-wall,pit-stop,queued
-E100,2,Pit crew organization,partial,learn/pit-wall,pit-stop,queued
-E101,2,Front and rear jacks,partial,learn/pit-wall,pit-stop,queued
-E102,2,Wheel guns,partial,learn/pit-wall,pit-stop,queued
-E103,2,Wheel removal and installation,partial,learn/pit-wall,pit-stop,queued
-E104,2,Car stabilization,partial,learn/pit-wall,pit-stop,queued
-E105,2,Release signals,partial,learn/pit-wall,pit-stop,queued
-E106,2,Driver coordination,partial,learn/pit-wall,pit-stop,queued
-E107,2,Unsafe-release rules,partial,learn/pit-wall,pit-stop,queued
-E108,2,Difference between stationary stop time and total pit-lane time,missing,learn/pit-wall,pit-stop,queued
-E109,2,"Build a slow-motion educational pit-stop animation with play, pause, scrubbing and relative event timing",missing,learn/pit-wall,pit-stop,queued
-E110,2,Provide a historical comparison of pit-stop records using clearly attributed data,missing,learn/pit-wall,pit-stop,queued
-E111,2,How drivers drink water through an onboard hydration system,missing,car/cockpit,controls,queued
-E112,2,Why fluid temperature and hydration matter,partial,car/cockpit,controls,queued
-E113,2,How drivers operate steering-wheel controls,existing,car/cockpit,controls,queued
-E114,2,How drivers start the race,partial,car/cockpit,controls,queued
-E115,2,Clutch operation and reaction time,partial,car/cockpit,controls,queued
-E116,2,Why drivers adjust settings throughout a lap,partial,car/cockpit,controls,queued
-E117,2,Explain how teams move between countries and circuits:,missing,calendar · globe,freight,queued
-E118,2,Equipment preparation,missing,calendar · globe,freight,queued
-E119,2,Garage construction,missing,calendar · globe,freight,queued
-E120,2,"Air, sea and road freight",missing,calendar · globe,freight,queued
-E121,2,Duplicate equipment sets,missing,calendar · globe,freight,queued
-E122,2,Customs and transportation,missing,calendar · globe,freight,queued
-E123,2,Factory support,missing,calendar · globe,freight,queued
-E124,2,Back-to-back and triple-header weekends,missing,calendar · globe,freight,queued
-E125,2,Differences between European and flyaway races,missing,calendar · globe,freight,queued
-E126,2,"Connect the logistics explanation to our existing Circuit Explorer, globe and season calendar",missing,calendar · globe,freight,queued
-E127,2,Consider a season logistics visualization showing illustrative freight routes and turnaround periods. Do not imply knowledge of confidential real-time cargo movements or exact operational costs,missing,calendar · globe,freight,queued
-E128,2,How drivers communicate with race engineers,missing,learn/pit-wall · studio,signals,queued
-E129,2,How car-to-pit radio differs from car telemetry,missing,learn/pit-wall · studio,signals,queued
-E130,2,How onboard cameras capture race footage,missing,learn/pit-wall · studio,signals,queued
-E131,2,Wireless transmission and circuit reception infrastructure,missing,learn/pit-wall · studio,signals,queued
-E132,2,Broadcast production and international feeds,missing,learn/pit-wall · studio,signals,queued
-E133,2,"Synchronization of timing, video and graphics",missing,learn/pit-wall · studio,signals,queued
-E134,2,Broadcast selection and delays,missing,learn/pit-wall · studio,signals,queued
-E135,2,Live versus historical data limitations,missing,learn/pit-wall · studio,signals,queued
-E136,2,"Create an animated system architecture illustrating the flow from car sensors, radios and cameras to the garage, timing systems and broadcast viewers",missing,learn/pit-wall · studio,signals,queued
-E137,2,Distinguish publicly documented architecture from illustrative components,missing,learn/pit-wall · studio,signals,queued
-E138,2,Wheel tethers,partial,car/checks,safety,queued
-E139,2,Halo development,partial,car/checks,safety,queued
-E140,2,Carbon-fiber survival cells,partial,car/checks,safety,queued
-E141,2,Crash structures,partial,car/checks,safety,queued
-E142,2,HANS devices,partial,car/checks,safety,queued
-E143,2,Fuel-cell protection,partial,car/checks,safety,queued
-E144,2,Fire suppression,partial,car/checks,safety,queued
-E145,2,Driver extraction,partial,car/checks,safety,queued
-E146,2,Barriers and impact-energy absorption,partial,car/checks,safety,queued
-E147,2,Create a Halo research timeline explaining:,partial,car/checks,safety,queued
-E148,2,The safety problem,partial,car/checks,safety,queued
-E149,2,Alternative concepts,partial,car/checks,safety,queued
-E150,2,Testing and development,partial,car/checks,safety,queued
-E151,2,FIA adoption,partial,car/checks,safety,queued
-E152,2,Documented incidents demonstrating its protective role,partial,car/checks,safety,queued
-E153,2,Subsequent safety improvements,partial,car/checks,safety,queued
-E154,2,Use official investigation reports and clearly distinguish confirmed findings from speculation,partial,car/checks,safety,queued
-E155,2,Season and race,partial,car/checks · financial.py,decisions,queued
-E156,2,Drivers or teams involved,partial,car/checks · financial.py,decisions,queued
-E157,2,Incident category,partial,car/checks · financial.py,decisions,queued
-E158,2,Relevant regulation,partial,car/checks · financial.py,decisions,queued
-E159,2,Available evidence,partial,car/checks · financial.py,decisions,queued
-E160,2,Steward reasoning,partial,car/checks · financial.py,decisions,queued
-E161,2,Decision,partial,car/checks · financial.py,decisions,queued
-E162,2,"Penalty, reprimand or no further action",partial,car/checks · financial.py,decisions,queued
-E163,2,"Review or appeal outcome, where applicable",partial,car/checks · financial.py,decisions,queued
-E164,2,Link to the original FIA document,partial,car/checks · financial.py,decisions,queued
-E165,2,Causing a collision,partial,car/checks · financial.py,decisions,queued
-E166,2,Moving under braking,missing,car/checks · financial.py,decisions,queued
-E167,2,Unsafe releases,partial,car/checks · financial.py,decisions,queued
-E168,2,Track limits,partial,car/checks · financial.py,decisions,queued
-E169,2,Impeding,missing,car/checks · financial.py,decisions,queued
-E170,2,False starts,missing,car/checks · financial.py,decisions,queued
-E171,2,Technical infringements,partial,car/checks · financial.py,decisions,queued
-E172,2,Sporting infringements,partial,car/checks · financial.py,decisions,queued
-E173,2,Financial regulation breaches,partial,car/checks · financial.py,decisions,queued
-E174,2,Do not present our own analysis as an official steward verdict,partial,car/checks · financial.py,decisions,queued
-E175,2,Purpose of the Safety Car,existing,learn/flags · notices.json,flags,queued
-E176,2,Purpose of the Virtual Safety Car,partial,learn/flags · notices.json,flags,queued
-E177,2,Differences in speed control,partial,learn/flags · notices.json,flags,queued
-E178,2,Delta-time requirements,partial,learn/flags · notices.json,flags,queued
-E179,2,Field compression,partial,learn/flags · notices.json,flags,queued
-E180,2,Pit-stop strategy effects,partial,learn/flags · notices.json,flags,queued
-E181,2,Restart procedures,partial,learn/flags · notices.json,flags,queued
-E182,2,"Differences between red flags, yellow flags, VSC and SC",partial,learn/flags · notices.json,flags,queued
-E183,2,Reuse our existing race-control messages and historical replay sessions to show how these procedures change a race,partial,learn/flags · notices.json,flags,queued
-E184,2,Why teams cannot practice whenever they want,partial,learn/practice-runs,testing,queued
-E185,2,Current-car testing restrictions,partial,learn/practice-runs,testing,queued
-E186,2,Testing of previous cars,partial,learn/practice-runs,testing,queued
-E187,2,Filming and promotional running,partial,learn/practice-runs,testing,queued
-E188,2,Tire testing,partial,learn/practice-runs,testing,queued
-E189,2,Aerodynamic testing restrictions,partial,learn/practice-runs,testing,queued
-E190,2,Wind-tunnel allocation and CFD limits,partial,learn/practice-runs,testing,queued
-E191,2,"The relationship between testing restrictions, costs and competitive balance",partial,learn/practice-runs,testing,queued
-E192,2,Always use season-specific FIA regulations,partial,learn/practice-runs,testing,queued
-E193,3,Create an interactive historical team explorer covering available championship history from 1950 onward,missing,car/history · F1DB,constructors,queued
-E194,3,Constructor name,existing,car/history · F1DB,constructors,queued
-E195,3,Participation years,existing,car/history · F1DB,constructors,queued
-E196,3,Race entries and starts,partial,car/history · F1DB,constructors,queued
-E197,3,Race victories,existing,car/history · F1DB,constructors,queued
-E198,3,Podiums,partial,car/history · F1DB,constructors,queued
-E199,3,Poles,partial,car/history · F1DB,constructors,queued
-E200,3,Championships,partial,car/history · F1DB,constructors,queued
-E201,3,Win rate,existing,car/history · F1DB,constructors,queued
-E202,3,Points by season,partial,car/history · F1DB,constructors,queued
-E203,3,Power-unit suppliers,partial,car/history · F1DB,constructors,queued
-E204,3,Ownership changes,missing,car/history · F1DB,constructors,queued
-E205,3,Team renaming,partial,car/history · F1DB,constructors,queued
-E206,3,Team lineage,partial,car/history · F1DB,constructors,queued
-E207,3,"Provide filters by season, team, era and engine manufacturer",partial,car/history · F1DB,constructors,queued
-E208,3,Document major examples:,missing,learn/teams,lineage,queued
-E209,3,Stewart to Jaguar to Red Bull Racing,missing,learn/teams,lineage,queued
-E210,3,Minardi to Toro Rosso to AlphaTauri to Racing Bulls,missing,learn/teams,lineage,queued
-E211,3,Tyrrell to BAR to Honda to Brawn GP to Mercedes,missing,learn/teams,lineage,queued
-E212,3,Jordan and its successor team lineage,missing,learn/teams,lineage,queued
-E213,3,Other historically significant acquisitions,missing,learn/teams,lineage,queued
-E214,3,Explain how Red Bull reportedly acquired Jaguar Racing for a nominal $1 and what investment obligations and business conditions accompanied the purchase,missing,learn/teams,lineage,queued
-E215,3,Explain how the organization developed into a championship-winning operation,missing,learn/teams,lineage,queued
-E216,3,Compare that story with Brawn GP's 2009 turnaround. Do not conflate the two acquisitions,missing,learn/teams,lineage,queued
-E217,3,Create an interactive ownership timeline and team-family tree,missing,learn/teams,lineage,queued
-E218,3,Build a season-selectable power-unit supplier and constructor relationship visualization,partial,learn/power · F1DB,suppliers,queued
-E219,3,Works teams versus customer teams,partial,learn/power · F1DB,suppliers,queued
-E220,3,Why manufacturers supply engines to competitors,partial,learn/power · F1DB,suppliers,queued
-E221,3,"Mercedes' relationships with McLaren, Williams and other applicable teams",partial,learn/power · F1DB,suppliers,queued
-E222,3,Ferrari customer teams,partial,learn/power · F1DB,suppliers,queued
-E223,3,Red Bull Racing and Racing Bulls,partial,learn/power · F1DB,suppliers,queued
-E224,3,Why Red Bull operates two teams,partial,learn/power · F1DB,suppliers,queued
-E225,3,Shared ownership and permitted component supply,missing,learn/power · F1DB,suppliers,queued
-E226,3,Technical and financial limitations on collaboration,partial,learn/power · F1DB,suppliers,queued
-E227,3,How manufacturers and technology partners contribute to power-unit development,partial,learn/power · F1DB,suppliers,queued
-E228,3,Use verified supplier relationships for each selected season rather than permanently hardcoding one grid,partial,learn/power · F1DB,suppliers,queued
-E229,3,Create a case study of:,missing,standings · F1DB,ford,queued
-E230,3,Red Bull Powertrains,missing,standings · F1DB,ford,queued
-E231,3,Its partnership with Ford,missing,standings · F1DB,ford,queued
-E232,3,Honda's relationship with Red Bull before 2026,missing,standings · F1DB,ford,queued
-E233,3,Honda's transition to Aston Martin,missing,standings · F1DB,ford,queued
-E234,3,The challenges of developing a new power unit,missing,standings · F1DB,ford,queued
-E235,3,Factory investment and engineering development,missing,standings · F1DB,ford,queued
-E236,3,"2026 race performances, wins, podiums and reliability",missing,standings · F1DB,ford,queued
-E237,3,A comparison with other manufacturers,missing,standings · F1DB,ford,queued
-E238,3,Verify the stated five wins and seventeen podiums against official final results before publication. Distinguish Grand Prix results from Sprint results and driver results from combined constructor results,missing,standings · F1DB,ford,queued
-E239,3,Connect this case study to existing telemetry and performance analytics,planned,standings · F1DB,ford,queued
-E240,3,Create a learning section explaining the financial side of motorsport,partial,financial.py,economics,queued
-E241,3,How much it costs to develop and manufacture an F1 car,partial,financial.py,economics,queued
-E242,3,Estimated component manufacturing costs,partial,financial.py,economics,queued
-E243,3,Research and development expenditure,partial,financial.py,economics,queued
-E244,3,Factory and infrastructure costs,partial,financial.py,economics,queued
-E245,3,Replacement parts,partial,financial.py,economics,queued
-E246,3,Engine and gearbox expenditure,missing,financial.py,economics,queued
-E247,3,Cost-cap regulations,existing,financial.py,economics,queued
-E248,3,Cost-cap exclusions,existing,financial.py,economics,queued
-E249,3,Accident damage,partial,financial.py,economics,queued
-E250,3,Sponsorship,partial,financial.py,economics,queued
-E251,3,Commercial revenue and prize-money distribution where publicly documented,missing,financial.py,economics,queued
-E252,3,Why Formula 1 teams can have very high valuations,missing,financial.py,economics,queued
-E253,3,Explain what happens financially when two cars collide and a driver is found responsible,partial,financial.py,economics,queued
-E254,3,Distinguish sporting liability from financial responsibility. Do not assume a penalized driver or their team automatically pays another team's repair bill,partial,financial.py,economics,queued
-E255,3,"Create an interactive car-cost breakdown and illustrative team-budget simulator, extending our existing cost-cap calculator",missing,financial.py,economics,queued
-E256,1,Create a comprehensive introductory article explaining the combination of:,missing,F1 Explained,motorsport,queued
-E257,1,Aerodynamic engineering,missing,F1 Explained,motorsport,queued
-E258,1,Power-unit efficiency,missing,F1 Explained,motorsport,queued
-E259,1,Vehicle dynamics,missing,F1 Explained,motorsport,queued
-E260,1,Advanced materials,missing,F1 Explained,motorsport,queued
-E261,1,Manufacturing precision,missing,F1 Explained,motorsport,queued
-E262,1,Driver skill,missing,F1 Explained,motorsport,queued
-E263,1,Data analysis,missing,F1 Explained,motorsport,queued
-E264,1,Software engineering,missing,F1 Explained,motorsport,queued
-E265,1,Sporting strategy,missing,F1 Explained,motorsport,queued
-E266,1,Global logistics,missing,F1 Explained,motorsport,queued
-E267,1,Safety engineering,missing,F1 Explained,motorsport,queued
-E268,1,Financial and regulatory constraints,missing,F1 Explained,motorsport,queued
-E269,1,"Compare Formula 1 fairly with IndyCar, Formula E, WEC Hypercar, GT3 and NASCAR",missing,F1 Explained,motorsport,queued
-E270,1,Explain how each series optimizes for different goals. Avoid claiming that Formula 1 is inherently superior in every technical category,missing,F1 Explained,motorsport,queued
+id,milestone,subject,before,reuse,target,status,limit,page,sources
+E001,1,Ferrari's 2026 exhaust-flow management and diffuser-extending aerodynamic vane,missing,learn/facts · learn/research · car,sf26-vane,implemented,,learn/engineering/sf26-vane/,ferrari0 lm0
+E002,1,Historical exhaust-blown diffusers,missing,learn/facts · learn/research · car,blown-floor,implemented,,learn/engineering/blown-floor/,renault0 blownoff0 blownoff2
+E003,1,Renault's early exhaust-blown diffuser developments,missing,learn/facts · learn/research · car,renault,implemented,,learn/engineering/renault/,renault0 ren1
+E004,1,Red Bull's exhaust-blown diffuser systems,missing,learn/facts · learn/research · car,rb6,implemented,,learn/engineering/rb6/,renault0 blownoff0 blownoff2
+E005,1,Ferrari's 2026 Macarena rotating rear wing,missing,learn/facts · learn/research · car,macarena,implemented,,learn/engineering/macarena/,ferrari0 mac0 rbwing1 lm0
+E006,1,Red Bull's interpretation of the rotating rear wing,partial,learn/facts · learn/research · car,rb22,implemented,,learn/engineering/rb22/,rbwing1 rbwing0 lm0
+E007,1,"McLaren's 2010 F-duct, including the driver's knee or leg activation",partial,learn/facts · learn/research · car,f-duct,implemented,,learn/engineering/f-duct/,fdat0 knees1 duct1
+E008,1,Brawn GP's 2009 double diffuser,partial,learn/facts · learn/research · car,double,implemented,,learn/engineering/double/,f1br0 fdat0 differ0
+E009,1,Flexible wings and FIA deflection testing,partial,learn/facts · learn/research · car,flex,implemented,,learn/engineering/flex/,wing0 wing1
+E010,1,McLaren's mini-DRS controversy and subsequent regulatory responses,missing,learn/facts · learn/research · car,mini-drs,implemented,,learn/engineering/mini-drs/,mini20 wing1
+E011,1,Halo-mounted aerodynamic winglets,missing,learn/facts · learn/research · car,halo-fins,implemented,,learn/engineering/halo-fins/,halowing1 halo0
+E012,1,"Historical rear-light, exhaust-area and small winglet innovations",missing,learn/facts · learn/research · car,monkey-seat,implemented,,learn/engineering/monkey-seat/,monkey0 monkey1
+E013,1,Ground effect and venturi tunnels,partial,learn/facts · learn/research · car,venturi,implemented,,learn/engineering/venturi/,duct1 launch0 renault0
+E014,1,Lotus twin-chassis concepts,missing,learn/facts · learn/research · car,twin,implemented,,learn/engineering/twin/,lk0 launch0
+E015,1,Brabham fan car,missing,learn/facts · learn/research · car,fan,implemented,,learn/engineering/fan/,duct1 lotus2
+E016,1,Tyrrell six-wheel car,partial,learn/facts · learn/research · car,p34,implemented,,learn/engineering/p34/,fan2 duct1 lm0
+E017,1,Identification of the clear Halo-area item and the object above the rear light,missing,learn/facts · learn/research · car,halo-fins,open,No reference image or identifier establishes either part. Related examples only.,learn/engineering/halo-fins/,halowing1 halo0 monkey0 ferrari0
+E018,1,Mercedes Dual Axis Steering (DAS) in 2020,partial,learn/facts · learn/research · car,das,implemented,,learn/engineering/das/,das0 dasrule0 dasrule2
+E019,1,McLaren's brake-steering system,missing,learn/facts · learn/research · car,brake-steer,implemented,,learn/engineering/brake-steer/,brakesteer3
+E020,1,Williams active suspension,partial,learn/facts · learn/research · car,active,implemented,,learn/engineering/active/,launch3 launch0 duct1
+E021,1,Traction control and why it was banned,partial,learn/facts · learn/research · car,traction,implemented,,learn/engineering/traction/,launch3 launch0 aids3 tc2 lm0
+E022,1,Historical launch-control systems,missing,learn/facts · learn/research · car,launch,implemented,,learn/engineering/launch/,aids1 aids2 aids3 lm0
+E023,1,Ferrari's 2019 power-unit and fuel-flow investigation,partial,learn/facts · learn/research · car,fuel,implemented,,learn/engineering/fuel/,fuel0 fuel1
+E024,1,Historical engine oil-burning controversies,missing,learn/facts · learn/research · car,oil,implemented,,learn/engineering/oil/,oil1 oil2
+E025,1,"Brake duct airflow and cooling innovations, including documented McLaren developments",partial,learn/facts · learn/research · car,brake-duct,implemented,,learn/engineering/brake-duct/,fins1 spec2 lm0
+E026,1,Modern hybrid energy recovery and deployment,partial,learn/facts · learn/research · car,hybrid,implemented,,learn/engineering/hybrid/,powers0 supply0 lm0
+E027,1,Differences between permitted active aerodynamics and previously prohibited movable aerodynamic devices,partial,learn/facts · learn/research · car,active-aero,implemented,,learn/engineering/active-aero/,powers0 powers1 lm0 rbwing1
+E028,1,"Team, season and car",partial,learn/facts · learn/research · car,innovations,qualified,Team-specific where documented. Grid-wide controls and general tests identify an era and representative designs.,learn/engineering/,See individual innovation rows
+E029,1,The engineering problem,partial,learn/facts · learn/research · car,innovations,implemented,,learn/engineering/,See individual innovation rows
+E030,1,The relevant regulation at the time,partial,learn/facts · learn/research · car,innovations,implemented,,learn/engineering/,See individual innovation rows
+E031,1,How the technology worked,partial,learn/facts · learn/research · car,innovations,implemented,,learn/engineering/,See individual innovation rows
+E032,1,Its intended performance benefit,partial,learn/facts · learn/research · car,innovations,implemented,,learn/engineering/,See individual innovation rows
+E033,1,An annotated technical illustration,partial,learn/facts · learn/research · car,innovations,implemented,,learn/engineering/,See individual innovation rows
+E034,1,How competitors responded,partial,learn/facts · learn/research · car,innovations,qualified,Only recorded responses. No inference about rivals when the source is silent.,learn/engineering/,See individual innovation rows
+E035,1,"FIA inspections, rulings or regulatory changes",partial,learn/facts · learn/research · car,innovations,qualified,Rule or dated interpretation included where no formal decision is documented.,learn/engineering/,See individual innovation rows
+E036,1,"Whether the technology remained permitted, was restricted or was prohibited",partial,learn/facts · learn/research · car,innovations,implemented,,learn/engineering/,See individual innovation rows
+E037,1,Verified sources,partial,learn/facts · learn/research · car,innovations,implemented,,learn/engineering/,See individual innovation rows
+E038,1,"Create a clear distinction between legal innovations, disputed interpretations, confirmed violations and unresolved allegations",partial,learn/facts · learn/research · car,innovations,implemented,,learn/engineering/,See individual innovation rows
+E039,1,Never describe a suspected breach as a proven violation without supporting evidence,partial,learn/facts · learn/research · car,innovations,implemented,,learn/engineering/,See individual innovation rows
+E040,1,Include before-and-after illustrations and interactive demonstrations where practical,missing,learn/facts · learn/research · car,innovations,qualified,Selected interactive plates. Others use static annotated geometry.,learn/engineering/,See individual innovation rows
+E041,1,Why Formula 1 tires use negative camber,partial,car · learn/tyres,alignment,implemented,,learn/engineering/alignment/,wheel0 wheel1 tires0 tyres1 rake3 das0 lm0
+E042,1,"The difference between camber, toe-in and toe-out",partial,car · learn/tyres,alignment,implemented,,learn/engineering/alignment/,wheel0 wheel1 tires0 tyres1 rake3 das0 lm0
+E043,1,Contact-patch behavior while cornering,partial,car · learn/tyres,alignment,implemented,,learn/engineering/alignment/,wheel0 wheel1 tires0 tyres1 rake3 das0 lm0
+E044,1,Why suspension geometry affects handling,partial,car · learn/tyres,alignment,implemented,,learn/engineering/alignment/,wheel0 wheel1 tires0 tyres1 rake3 das0 lm0
+E045,1,How center-lock wheel nuts secure wheels,partial,car · learn/tyres,wheels,implemented,,learn/engineering/wheels/,lm0 team0 pit3
+E046,1,How wheel nuts are retained during pit stops,partial,car · learn/tyres,wheels,implemented,,learn/engineering/wheels/,lm0 team0 pit3
+E047,1,How wheel tethers prevent detached wheels from freely separating from the car,partial,car · learn/tyres,wheels,implemented,,learn/engineering/wheels/,lm0 team0 pit3
+E048,1,What happens when suspension components fail,partial,car · learn/tyres,wheels,implemented,,learn/engineering/wheels/,lm0 team0 pit3
+E049,1,How tire blankets work,partial,car · learn/tyres,alignment,implemented,,learn/engineering/alignment/,wheel0 wheel1 tires0 tyres1 rake3 das0 lm0
+E050,1,Why tire temperature and pressure matter,partial,car · learn/tyres,alignment,implemented,,learn/engineering/alignment/,wheel0 wheel1 tires0 tyres1 rake3 das0 lm0
+E051,1,Create interactive camber and toe demonstrations with adjustable angles and illustrative tire contact patches,missing,car · learn/tyres,alignment,implemented,,learn/engineering/alignment/,wheel0 wheel1 tires0 tyres1 rake3 das0 lm0
+E052,1,Sequential gearboxes,partial,car/cockpit,differential,implemented,,learn/engineering/differential/,gears1 gears0 lm0 rshift0
+E053,1,Paddle shifting,partial,car/cockpit,differential,implemented,,learn/engineering/differential/,gears1 gears0 lm0 rshift0
+E054,1,Clutch paddles and standing starts,partial,car/cockpit,differential,implemented,,learn/engineering/differential/,gears1 gears0 lm0 rshift0
+E055,1,Why Formula 1 cars have reverse gear and why reversing can be difficult,missing,car/cockpit,differential,implemented,,learn/engineering/differential/,gears1 gears0 lm0 rshift0
+E056,1,Why drivers adjust differential settings on their steering wheels,partial,car/cockpit,differential,implemented,,learn/engineering/differential/,gears1 gears0 lm0 rshift0
+E057,1,"Entry, mid-corner and exit differential behavior where applicable",partial,car/cockpit,differential,implemented,,learn/engineering/differential/,gears1 gears0 lm0 rshift0
+E058,1,"How differential locking influences traction, rotation and stability",partial,car/cockpit,differential,implemented,,learn/engineering/differential/,gears1 gears0 lm0 rshift0
+E059,1,Create an interactive differential simulator comparing open and progressively locked behavior during corner entry and exit,missing,car/cockpit,differential,implemented,,learn/engineering/differential/,gears1 gears0 lm0 rshift0
+E060,1,How modern Formula 1 power units are started,partial,learn/power · car,cooling,implemented,,learn/engineering/cooling/,starter0 orig1 alt1 fins1 lm0
+E061,1,Differences between historical external starters and modern hybrid systems,partial,learn/power · car,cooling,implemented,,learn/engineering/cooling/,starter0 orig1 alt1 fins1 lm0
+E062,1,What teams do before starting the car,partial,learn/power · car,cooling,implemented,,learn/engineering/cooling/,starter0 orig1 alt1 fins1 lm0
+E063,1,Why stationary cars require external cooling equipment,missing,learn/power · car,cooling,implemented,,learn/engineering/cooling/,starter0 orig1 alt1 fins1 lm0
+E064,1,"How fans, cooling ducts and dry ice are used where documented",missing,learn/power · car,cooling,implemented,,learn/engineering/cooling/,starter0 orig1 alt1 fins1 lm0
+E065,1,"Radiators, intercoolers, oil cooling and brake cooling",missing,learn/power · car,cooling,implemented,,learn/engineering/cooling/,starter0 orig1 alt1 fins1 lm0
+E066,1,Why Mexico City's altitude makes cooling and downforce more challenging,partial,learn/power · car,cooling,implemented,,learn/engineering/cooling/,starter0 orig1 alt1 fins1 lm0
+E067,1,"How air density influences turbocharging, aerodynamic performance and heat rejection",partial,learn/power · car,cooling,implemented,,learn/engineering/cooling/,starter0 orig1 alt1 fins1 lm0
+E068,1,"Connect these explanations to existing thermal-management, aero and power-unit Engineering Labs",partial,learn/power · car,cooling,implemented,,learn/engineering/cooling/,starter0 orig1 alt1 fins1 lm0
+E069,1,Clean air versus dirty air,partial,car · learn/track,wake,implemented,,learn/engineering/wake/,gears0 powers0 powers1 supply0
+E070,1,Slipstreaming and towing,partial,car · learn/track,wake,implemented,,learn/engineering/wake/,gears0 powers0 powers1 supply0
+E071,1,Turbulent wakes,partial,car · learn/track,wake,implemented,,learn/engineering/wake/,gears0 powers0 powers1 supply0
+E072,1,Why following another car can help on a straight but hurt through corners,partial,car · learn/track,wake,implemented,,learn/engineering/wake/,gears0 powers0 powers1 supply0
+E073,1,DRS and its historical application,partial,car · learn/track,wake,implemented,,learn/engineering/wake/,gears0 powers0 powers1 supply0
+E074,1,Season-specific active aerodynamics and overtaking systems,partial,car · learn/track,wake,implemented,,learn/engineering/wake/,gears0 powers0 powers1 supply0
+E075,1,Energy deployment and electrical power clipping,partial,car · learn/track,wake,implemented,,learn/engineering/wake/,gears0 powers0 powers1 supply0
+E076,1,Why drivers can lose acceleration near the end of a straight,partial,car · learn/track,wake,implemented,,learn/engineering/wake/,gears0 powers0 powers1 supply0
+E077,1,How drivers prepare overtaking moves,partial,car · learn/track,wake,implemented,,learn/engineering/wake/,gears0 powers0 powers1 supply0
+E078,1,"Create an interactive two-car demonstration showing how following distance can influence illustrative drag, downforce and cornering performance",missing,car · learn/track,wake,implemented,,learn/engineering/wake/,gears0 powers0 powers1 supply0
+E079,1,Understeer versus oversteer,partial,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E080,1,Front and rear tire grip,partial,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E081,1,Weight transfer,planned,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E082,1,Brake balance,partial,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E083,1,Lockups and flat spots,partial,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E084,1,Why ABS is prohibited in Formula 1,partial,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E085,1,Why traction control was banned,partial,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E086,1,Threshold braking,partial,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E087,1,Trail braking,partial,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E088,1,Moving under braking and applicable driving standards,missing,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E089,1,"Corner entry, apex and exit",partial,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E090,1,Create animated demonstrations that allow users to compare different vehicle behaviors,partial,learn/telemetry,balance,implemented,,learn/engineering/balance/,moving2 moving20 lm0 gears0 drive0
+E091,1,"Longitudinal, lateral and vertical acceleration",existing,instruments.js · replay,loads,implemented,,learn/engineering/loads/,gforce1 crash0
+E092,1,Typical braking and cornering forces in context,partial,instruments.js · replay,loads,implemented,,learn/engineering/loads/,gforce1 crash0
+E093,1,The relationship between acceleration and G-force,partial,instruments.js · replay,loads,implemented,,learn/engineering/loads/,gforce1 crash0
+E094,1,Sustained driving loads versus short collision loads,partial,instruments.js · replay,loads,implemented,,learn/engineering/loads/,gforce1 crash0
+E095,1,Documented notable high-G experiences,partial,instruments.js · replay,loads,implemented,,learn/engineering/loads/,gforce1 crash0
+E096,1,How G-force is calculated from available telemetry,existing,instruments.js · replay,loads,implemented,,learn/engineering/loads/,gforce1 crash0
+E097,1,Why public telemetry cannot always reconstruct actual three-axis loads,partial,instruments.js · replay,loads,implemented,,learn/engineering/loads/,gforce1 crash0
+E098,1,Improve the existing G-force displays rather than duplicating them. Distinguish estimated longitudinal acceleration from directly measured crash or accelerometer data,partial,instruments.js · replay,loads,implemented,,learn/engineering/loads/,gforce1 crash0
+E099,2,Full pit service sequence,partial,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E100,2,Pit crew organization,partial,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E101,2,Front and rear jacks,partial,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E102,2,Wheel guns,partial,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E103,2,Wheel removal and installation,partial,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E104,2,Car stabilization,partial,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E105,2,Release signals,partial,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E106,2,Driver coordination,partial,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E107,2,Unsafe-release rules,partial,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E108,2,Difference between stationary stop time and total pit-lane time,missing,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E109,2,"Build a slow-motion educational pit-stop animation with play, pause, scrubbing and relative event timing",missing,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E110,2,Provide a historical comparison of pit-stop records using clearly attributed data,missing,learn/pit-wall,pit-stop,implemented,,learn/engineering/pit-stop/,pit2 pit0 team0 team2 unsafe0
+E111,2,How drivers drink water through an onboard hydration system,missing,car/cockpit,controls,implemented,,learn/engineering/controls/,rshift0 pitdrink1 drink0 lm0 gears1
+E112,2,Why fluid temperature and hydration matter,partial,car/cockpit,controls,implemented,,learn/engineering/controls/,rshift0 pitdrink1 drink0 lm0 gears1
+E113,2,How drivers operate steering-wheel controls,existing,car/cockpit,controls,implemented,,learn/engineering/controls/,rshift0 pitdrink1 drink0 lm0 gears1
+E114,2,How drivers start the race,partial,car/cockpit,controls,implemented,,learn/engineering/controls/,rshift0 pitdrink1 drink0 lm0 gears1
+E115,2,Clutch operation and reaction time,partial,car/cockpit,controls,implemented,,learn/engineering/controls/,rshift0 pitdrink1 drink0 lm0 gears1
+E116,2,Why drivers adjust settings throughout a lap,partial,car/cockpit,controls,implemented,,learn/engineering/controls/,rshift0 pitdrink1 drink0 lm0 gears1
+E117,2,Freight between countries,missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E118,2,Equipment preparation,missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E119,2,Garage construction,missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E120,2,"Air, sea and road freight",missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E121,2,Duplicate equipment sets,missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E122,2,Customs and transportation,missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E123,2,Factory support,missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E124,2,Back-to-back and triple-header weekends,missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E125,2,Differences between European and flyaway races,missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E126,2,"Connect the logistics explanation to our existing Circuit Explorer, globe and season calendar",missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E127,2,Consider a season logistics visualization showing illustrative freight routes and turnaround periods. Do not imply knowledge of confidential real-time cargo movements or exact operational costs,missing,calendar · globe,freight,implemented,,learn/engineering/freight/,logistics1 logistics3 calendar
+E128,2,How drivers communicate with race engineers,missing,learn/pit-wall · studio,signals,implemented,,learn/engineering/signals/,radio0 radio21 f1tv0 f1tv1 lm0
+E129,2,How car-to-pit radio differs from car telemetry,missing,learn/pit-wall · studio,signals,implemented,,learn/engineering/signals/,radio0 radio21 f1tv0 f1tv1 lm0
+E130,2,How onboard cameras capture race footage,missing,learn/pit-wall · studio,signals,implemented,,learn/engineering/signals/,radio0 radio21 f1tv0 f1tv1 lm0
+E131,2,Wireless transmission and circuit reception infrastructure,missing,learn/pit-wall · studio,signals,implemented,,learn/engineering/signals/,radio0 radio21 f1tv0 f1tv1 lm0
+E132,2,Broadcast production and international feeds,missing,learn/pit-wall · studio,signals,implemented,,learn/engineering/signals/,radio0 radio21 f1tv0 f1tv1 lm0
+E133,2,"Synchronization of timing, video and graphics",missing,learn/pit-wall · studio,signals,implemented,,learn/engineering/signals/,radio0 radio21 f1tv0 f1tv1 lm0
+E134,2,Broadcast selection and delays,missing,learn/pit-wall · studio,signals,implemented,,learn/engineering/signals/,radio0 radio21 f1tv0 f1tv1 lm0
+E135,2,Live versus historical data limitations,missing,learn/pit-wall · studio,signals,implemented,,learn/engineering/signals/,radio0 radio21 f1tv0 f1tv1 lm0
+E136,2,"Create an animated system architecture illustrating the flow from car sensors, radios and cameras to the garage, timing systems and broadcast viewers",missing,learn/pit-wall · studio,signals,implemented,,learn/engineering/signals/,radio0 radio21 f1tv0 f1tv1 lm0
+E137,2,Distinguish publicly documented architecture from illustrative components,missing,learn/pit-wall · studio,signals,implemented,,learn/engineering/signals/,radio0 radio21 f1tv0 f1tv1 lm0
+E138,2,Wheel tethers,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E139,2,Halo development,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E140,2,Carbon-fiber survival cells,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E141,2,Crash structures,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E142,2,HANS devices,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E143,2,Fuel-cell protection,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E144,2,Fire suppression,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E145,2,Driver extraction,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E146,2,Barriers and impact-energy absorption,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E147,2,Halo timeline,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E148,2,The safety problem,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E149,2,Alternative concepts,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E150,2,Testing and development,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E151,2,FIA adoption,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E152,2,Documented incidents demonstrating its protective role,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E153,2,Subsequent safety improvements,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E154,2,Use official investigation reports and clearly distinguish confirmed findings from speculation,partial,car/checks,safety,implemented,,learn/engineering/safety/,halo0 cras3 crash0 hans3 lm0
+E155,2,Season and race,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E156,2,Drivers or teams involved,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E157,2,Incident category,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E158,2,Relevant regulation,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E159,2,Available evidence,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E160,2,Steward reasoning,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E161,2,Decision,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E162,2,"Penalty, reprimand or no further action",partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E163,2,"Review or appeal outcome, where applicable",partial,car/checks · financial.py,decisions,qualified,Unknown later reviews are labeled. Coverage is limited to published records.,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E164,2,Link to the original FIA document,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E165,2,Causing a collision,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E166,2,Moving under braking,missing,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E167,2,Unsafe releases,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E168,2,Track limits,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E169,2,Impeding,missing,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E170,2,False starts,missing,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E171,2,Technical infringements,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E172,2,Sporting infringements,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E173,2,Financial regulation breaches,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E174,2,Do not present our own analysis as an official steward verdict,partial,car/checks · financial.py,decisions,implemented,,learn/engineering/decisions/,moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba
+E175,2,Purpose of the Safety Car,existing,learn/flags · notices.json,flags,implemented,,learn/engineering/flags/,testb1
+E176,2,Purpose of the Virtual Safety Car,partial,learn/flags · notices.json,flags,implemented,,learn/engineering/flags/,testb1
+E177,2,Differences in speed control,partial,learn/flags · notices.json,flags,implemented,,learn/engineering/flags/,testb1
+E178,2,Delta-time requirements,partial,learn/flags · notices.json,flags,implemented,,learn/engineering/flags/,testb1
+E179,2,Field compression,partial,learn/flags · notices.json,flags,implemented,,learn/engineering/flags/,testb1
+E180,2,Pit-stop strategy effects,partial,learn/flags · notices.json,flags,implemented,,learn/engineering/flags/,testb1
+E181,2,Restart procedures,partial,learn/flags · notices.json,flags,implemented,,learn/engineering/flags/,testb1
+E182,2,"Differences between red flags, yellow flags, VSC and SC",partial,learn/flags · notices.json,flags,implemented,,learn/engineering/flags/,testb1
+E183,2,Reuse our existing race-control messages and historical replay sessions to show how these procedures change a race,partial,learn/flags · notices.json,flags,implemented,,learn/engineering/flags/,testb1
+E184,2,Why teams cannot practice whenever they want,partial,learn/practice-runs,testing,implemented,,learn/engineering/testing/,testb1 testing0
+E185,2,Current-car testing restrictions,partial,learn/practice-runs,testing,implemented,,learn/engineering/testing/,testb1 testing0
+E186,2,Testing of previous cars,partial,learn/practice-runs,testing,implemented,,learn/engineering/testing/,testb1 testing0
+E187,2,Filming and promotional running,partial,learn/practice-runs,testing,implemented,,learn/engineering/testing/,testb1 testing0
+E188,2,Tire testing,partial,learn/practice-runs,testing,implemented,,learn/engineering/testing/,testb1 testing0
+E189,2,Aerodynamic testing restrictions,partial,learn/practice-runs,testing,implemented,,learn/engineering/testing/,testb1 testing0
+E190,2,Wind-tunnel allocation and CFD limits,partial,learn/practice-runs,testing,implemented,,learn/engineering/testing/,testb1 testing0
+E191,2,"The relationship between testing restrictions, costs and competitive balance",partial,learn/practice-runs,testing,implemented,,learn/engineering/testing/,testb1 testing0
+E192,2,Always use season-specific FIA regulations,partial,learn/practice-runs,testing,implemented,,learn/engineering/testing/,testb1 testing0
+E193,3,Create an interactive historical team explorer covering available championship history from 1950 onward,missing,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E194,3,Constructor name,existing,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E195,3,Participation years,existing,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E196,3,Race entries and starts,partial,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E197,3,Race victories,existing,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E198,3,Podiums,partial,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E199,3,Poles,partial,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E200,3,Championships,partial,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E201,3,Win rate,existing,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E202,3,Points by season,partial,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E203,3,Power-unit suppliers,partial,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E204,3,Ownership changes,missing,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E205,3,Team renaming,partial,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E206,3,Team lineage,partial,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E207,3,"Provide filters by season, team, era and engine manufacturer",partial,car/history · F1DB,constructors,implemented,,learn/engineering/constructors/,f1db family0 results
+E208,3,Major ownership examples,missing,learn/teams,lineage,implemented,,learn/engineering/lineage/,family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0
+E209,3,Stewart to Jaguar to Red Bull Racing,missing,learn/teams,lineage,implemented,,learn/engineering/lineage/,family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0
+E210,3,Minardi to Toro Rosso to AlphaTauri to Racing Bulls,missing,learn/teams,lineage,implemented,,learn/engineering/lineage/,family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0
+E211,3,Tyrrell to BAR to Honda to Brawn GP to Mercedes,missing,learn/teams,lineage,implemented,,learn/engineering/lineage/,family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0
+E212,3,Jordan and its successor team lineage,missing,learn/teams,lineage,implemented,,learn/engineering/lineage/,family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0
+E213,3,Other historically significant acquisitions,missing,learn/teams,lineage,implemented,,learn/engineering/lineage/,family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0
+E214,3,Explain how Red Bull reportedly acquired Jaguar Racing for a nominal $1 and what investment obligations and business conditions accompanied the purchase,missing,learn/teams,lineage,implemented,,learn/engineering/lineage/,family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0
+E215,3,Explain how the organization developed into a championship-winning operation,missing,learn/teams,lineage,implemented,,learn/engineering/lineage/,family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0
+E216,3,Compare that story with Brawn GP's 2009 turnaround. Do not conflate the two acquisitions,missing,learn/teams,lineage,implemented,,learn/engineering/lineage/,family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0
+E217,3,Create an interactive ownership timeline and team-family tree,missing,learn/teams,lineage,qualified,"Five selectable operating histories, including the two Red Bull branches. No exhaustive ownership register.",learn/engineering/lineage/,family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0
+E218,3,Build a season-selectable power-unit supplier and constructor relationship visualization,partial,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E219,3,Works teams versus customer teams,partial,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E220,3,Why manufacturers supply engines to competitors,partial,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E221,3,"Mercedes' relationships with McLaren, Williams and other applicable teams",partial,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E222,3,Ferrari customer teams,partial,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E223,3,Red Bull Racing and Racing Bulls,partial,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E224,3,Why Red Bull operates two teams,partial,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E225,3,Shared ownership and permitted component supply,missing,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E226,3,Technical and financial limitations on collaboration,partial,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E227,3,How manufacturers and technology partners contribute to power-unit development,partial,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E228,3,Use verified supplier relationships for each selected season rather than permanently hardcoding one grid,partial,learn/power · F1DB,suppliers,implemented,,learn/engineering/suppliers/,f1db family0 supply0 supply2 supply3 lm0 budget
+E229,3,2026 Red Bull Ford case study,missing,standings · F1DB,ford,implemented,,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E230,3,Red Bull Powertrains,missing,standings · F1DB,ford,implemented,,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E231,3,Its partnership with Ford,missing,standings · F1DB,ford,implemented,,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E232,3,Honda's relationship with Red Bull before 2026,missing,standings · F1DB,ford,implemented,,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E233,3,Honda's transition to Aston Martin,missing,standings · F1DB,ford,implemented,,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E234,3,The challenges of developing a new power unit,missing,standings · F1DB,ford,implemented,,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E235,3,Factory investment and engineering development,missing,standings · F1DB,ford,qualified,Factory and development roles. No inferred private investment figures.,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E236,3,"2026 race performances, wins, podiums and reliability",missing,standings · F1DB,ford,implemented,,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E237,3,A comparison with other manufacturers,missing,standings · F1DB,ford,implemented,,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E238,3,Verify the stated five wins and seventeen podiums against official final results before publication. Distinguish Grand Prix results from Sprint results and driver results from combined constructor results,missing,standings · F1DB,ford,implemented,,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E239,3,Connect this case study to existing telemetry and performance analytics,planned,standings · F1DB,ford,implemented,,learn/engineering/ford/,results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3
+E240,3,Create a learning section explaining the financial side of motorsport,partial,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E241,3,How much it costs to develop and manufacture an F1 car,partial,financial.py,economics,qualified,Hypothetical spending and scenario bounds. No asserted exact bill.,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E242,3,Estimated component manufacturing costs,partial,financial.py,economics,qualified,User-editable assumptions only.,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E243,3,Research and development expenditure,partial,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E244,3,Factory and infrastructure costs,partial,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E245,3,Replacement parts,partial,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E246,3,Engine and gearbox expenditure,missing,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E247,3,Cost-cap regulations,existing,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E248,3,Cost-cap exclusions,existing,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E249,3,Accident damage,partial,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E250,3,Sponsorship,partial,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E251,3,Commercial revenue and prize-money distribution where publicly documented,missing,financial.py,economics,qualified,Public commercial sources only. No proprietary payout formula.,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E252,3,Why Formula 1 teams can have very high valuations,missing,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E253,3,Explain what happens financially when two cars collide and a driver is found responsible,partial,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E254,3,Distinguish sporting liability from financial responsibility. Do not assume a penalized driver or their team automatically pays another team's repair bill,partial,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E255,3,"Create an interactive car-cost breakdown and illustrative team-budget simulator, extending our existing cost-cap calculator",missing,financial.py,economics,implemented,,learn/engineering/economics/,budget cap2 money0 hazard0 prizes3 billion1
+E256,1,Motorsport disciplines and design priorities,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E257,1,Aerodynamic engineering,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E258,1,Power-unit efficiency,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E259,1,Vehicle dynamics,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E260,1,Advanced materials,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E261,1,Manufacturing precision,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E262,1,Driver skill,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E263,1,Data analysis,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E264,1,Software engineering,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E265,1,Sporting strategy,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E266,1,Global logistics,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E267,1,Safety engineering,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E268,1,Financial and regulatory constraints,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E269,1,"Compare Formula 1 fairly with IndyCar, Formula E, WEC Hypercar, GT3 and NASCAR",missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0
+E270,1,Explain how each series optimizes for different goals. Avoid claiming that Formula 1 is inherently superior in every technical category,missing,F1 Explained,motorsport,implemented,,learn/engineering/motorsport/,indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0

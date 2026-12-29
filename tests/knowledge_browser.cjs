@@ -128,6 +128,58 @@ const shots = process.env.GUIDE_SHOTS,
         await snap(slug, 1440, "dark");
         await audit(slug, "dark");
       }
+      if (slug === "constructors") {
+        const sel = (key) => page.locator('[data-key="' + key + '"]');
+        await sel("season").selectOption("2009");
+        assert((await page.locator("tbody").textContent()).includes("Brawn"));
+        await page.getByRole("button", { name: "Brawn", exact: true }).click();
+        assert(
+          (await page.locator("[data-summary]").textContent()).includes(
+            "47.1%",
+          ),
+        );
+        await sel("decade").selectOption("1960");
+        assert.equal(await page.locator("tbody tr").count(), 0);
+        await page.locator("[data-history-reset]").click();
+        assert.equal(await page.locator("tbody tr").count(), 11);
+        await sel("engine").selectOption("Mercedes");
+        assert.equal(await page.locator("tbody tr").count(), 4);
+        await page.locator("[data-history-reset]").click();
+      }
+      if (slug === "suppliers") {
+        await page.locator("[data-key=season]").selectOption("2024");
+        assert(
+          (await page.locator("[data-records]").textContent()).includes(
+            "Honda RBPT",
+          ),
+        );
+        await page.locator("[data-history-reset]").click();
+        assert.equal(await page.locator(".k-map").count(), 5);
+      }
+      if (slug === "lineage") {
+        await page.locator("[data-key=family]").selectOption("3");
+        assert(
+          (await page.locator("[data-family]:visible").textContent()).includes(
+            "Jordan",
+          ),
+        );
+      }
+      if (slug === "economics") {
+        const damage = page.locator("[data-damage]");
+        await damage.focus();
+        await damage.press("End");
+        assert(
+          (
+            await page.locator("[data-cost] [role=status]").textContent()
+          ).includes("over"),
+        );
+        await page.locator("[data-cost-reset]").click();
+        assert(
+          (
+            await page.locator("[data-cost] [role=status]").textContent()
+          ).includes("$0.6m left"),
+        );
+      }
       const slide = page.locator("[data-sim=primary]");
       if (await slide.count()) {
         await slide.focus();

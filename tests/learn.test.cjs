@@ -135,3 +135,12 @@ test("four corners must be secure before release", () => {
   assert.match(model.pit(1.95), /traffic/);
   assert.match(model.pit(2), /release/);
 });
+
+const teamBudget = require("../site/assets/evolution/budget.js");
+test("cost assumptions use one integer boundary for both cost views", () => {
+  assert.equal(teamBudget(2090,54,23).gap,-6);
+  assert.equal(teamBudget(2090,60,24).gap,0);
+  assert.equal(teamBudget(2090,102,24).material,false);
+  assert.equal(teamBudget(2090,103,24).material,true);
+  assert.equal(teamBudget(2090,60,26).cap,2186);
+});

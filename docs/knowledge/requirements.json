@@ -8,8 +8,11 @@
    "subject": "Ferrari's 2026 exhaust-flow management and diffuser-extending aerodynamic vane",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "sf26-vane",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/sf26-vane/",
+   "sources": "ferrari0 lm0"
   },
   {
    "id": "E002",
@@ -17,8 +20,11 @@
    "subject": "Historical exhaust-blown diffusers",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "blown-floor",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/blown-floor/",
+   "sources": "renault0 blownoff0 blownoff2"
   },
   {
    "id": "E003",
@@ -26,8 +32,11 @@
    "subject": "Renault's early exhaust-blown diffuser developments",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "renault",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/renault/",
+   "sources": "renault0 ren1"
   },
   {
    "id": "E004",
@@ -35,8 +44,11 @@
    "subject": "Red Bull's exhaust-blown diffuser systems",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "rb6",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/rb6/",
+   "sources": "renault0 blownoff0 blownoff2"
   },
   {
    "id": "E005",
@@ -44,8 +56,11 @@
    "subject": "Ferrari's 2026 Macarena rotating rear wing",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "macarena",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/macarena/",
+   "sources": "ferrari0 mac0 rbwing1 lm0"
   },
   {
    "id": "E006",
@@ -53,8 +68,11 @@
    "subject": "Red Bull's interpretation of the rotating rear wing",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "rb22",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/rb22/",
+   "sources": "rbwing1 rbwing0 lm0"
   },
   {
    "id": "E007",
@@ -62,8 +80,11 @@
    "subject": "McLaren's 2010 F-duct, including the driver's knee or leg activation",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "f-duct",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/f-duct/",
+   "sources": "fdat0 knees1 duct1"
   },
   {
    "id": "E008",
@@ -71,8 +92,11 @@
    "subject": "Brawn GP's 2009 double diffuser",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "double",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/double/",
+   "sources": "f1br0 fdat0 differ0"
   },
   {
    "id": "E009",
@@ -80,8 +104,11 @@
    "subject": "Flexible wings and FIA deflection testing",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "flex",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/flex/",
+   "sources": "wing0 wing1"
   },
   {
    "id": "E010",
@@ -89,8 +116,11 @@
    "subject": "McLaren's mini-DRS controversy and subsequent regulatory responses",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "mini-drs",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/mini-drs/",
+   "sources": "mini20 wing1"
   },
   {
    "id": "E011",
@@ -98,8 +128,11 @@
    "subject": "Halo-mounted aerodynamic winglets",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "halo-fins",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/halo-fins/",
+   "sources": "halowing1 halo0"
   },
   {
    "id": "E012",
@@ -107,8 +140,11 @@
    "subject": "Historical rear-light, exhaust-area and small winglet innovations",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "monkey-seat",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/monkey-seat/",
+   "sources": "monkey0 monkey1"
   },
   {
    "id": "E013",
@@ -116,8 +152,11 @@
    "subject": "Ground effect and venturi tunnels",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "venturi",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/venturi/",
+   "sources": "duct1 launch0 renault0"
   },
   {
    "id": "E014",
@@ -125,8 +164,11 @@
    "subject": "Lotus twin-chassis concepts",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "twin",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/twin/",
+   "sources": "lk0 launch0"
   },
   {
    "id": "E015",
@@ -134,8 +176,11 @@
    "subject": "Brabham fan car",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "fan",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/fan/",
+   "sources": "duct1 lotus2"
   },
   {
    "id": "E016",
@@ -143,17 +188,23 @@
    "subject": "Tyrrell six-wheel car",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "p34",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/p34/",
+   "sources": "fan2 duct1 lm0"
   },
   {
    "id": "E017",
    "milestone": 1,
-   "subject": "Investigate my reference to a transparent component or wing around the Halo, and the component above the exhaust or rear light. These references are ambiguous. Do not invent an identification if the available evidence is insufficient",
+   "subject": "Identification of the clear Halo-area item and the object above the rear light",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "halo-fins",
+   "status": "open",
+   "limit": "No reference image or identifier establishes either part. Related examples only.",
+   "page": "learn/engineering/halo-fins/",
+   "sources": "halowing1 halo0 monkey0 ferrari0"
   },
   {
    "id": "E018",
@@ -161,8 +212,11 @@
    "subject": "Mercedes Dual Axis Steering (DAS) in 2020",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "das",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/das/",
+   "sources": "das0 dasrule0 dasrule2"
   },
   {
    "id": "E019",
@@ -170,8 +224,11 @@
    "subject": "McLaren's brake-steering system",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "brake-steer",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/brake-steer/",
+   "sources": "brakesteer3"
   },
   {
    "id": "E020",
@@ -179,8 +236,11 @@
    "subject": "Williams active suspension",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "active",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/active/",
+   "sources": "launch3 launch0 duct1"
   },
   {
    "id": "E021",
@@ -188,8 +248,11 @@
    "subject": "Traction control and why it was banned",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "traction",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/traction/",
+   "sources": "launch3 launch0 aids3 tc2 lm0"
   },
   {
    "id": "E022",
@@ -197,8 +260,11 @@
    "subject": "Historical launch-control systems",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "launch",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/launch/",
+   "sources": "aids1 aids2 aids3 lm0"
   },
   {
    "id": "E023",
@@ -206,8 +272,11 @@
    "subject": "Ferrari's 2019 power-unit and fuel-flow investigation",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "fuel",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/fuel/",
+   "sources": "fuel0 fuel1"
   },
   {
    "id": "E024",
@@ -215,8 +284,11 @@
    "subject": "Historical engine oil-burning controversies",
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "oil",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/oil/",
+   "sources": "oil1 oil2"
   },
   {
    "id": "E025",
@@ -224,8 +296,11 @@
    "subject": "Brake duct airflow and cooling innovations, including documented McLaren developments",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "brake-duct",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/brake-duct/",
+   "sources": "fins1 spec2 lm0"
   },
   {
    "id": "E026",
@@ -233,8 +308,11 @@
    "subject": "Modern hybrid energy recovery and deployment",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "hybrid",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/hybrid/",
+   "sources": "powers0 supply0 lm0"
   },
   {
    "id": "E027",
@@ -242,8 +320,11 @@
    "subject": "Differences between permitted active aerodynamics and previously prohibited movable aerodynamic devices",
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
-   "target": "innovations",
-   "status": "queued"
+   "target": "active-aero",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/active-aero/",
+   "sources": "powers0 powers1 lm0 rbwing1"
   },
   {
    "id": "E028",
@@ -252,7 +333,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "qualified",
+   "limit": "Team-specific where documented. Grid-wide controls and general tests identify an era and representative designs.",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E029",
@@ -261,7 +345,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E030",
@@ -270,7 +357,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E031",
@@ -279,7 +369,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E032",
@@ -288,7 +381,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E033",
@@ -297,7 +393,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E034",
@@ -306,7 +405,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "qualified",
+   "limit": "Only recorded responses. No inference about rivals when the source is silent.",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E035",
@@ -315,7 +417,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "qualified",
+   "limit": "Rule or dated interpretation included where no formal decision is documented.",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E036",
@@ -324,7 +429,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E037",
@@ -333,7 +441,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E038",
@@ -342,7 +453,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E039",
@@ -351,7 +465,10 @@
    "before": "partial",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E040",
@@ -360,7 +477,10 @@
    "before": "missing",
    "reuse": "learn/facts · learn/research · car",
    "target": "innovations",
-   "status": "queued"
+   "status": "qualified",
+   "limit": "Selected interactive plates. Others use static annotated geometry.",
+   "page": "learn/engineering/",
+   "sources": "See individual innovation rows"
   },
   {
    "id": "E041",
@@ -369,7 +489,10 @@
    "before": "partial",
    "reuse": "car · learn/tyres",
    "target": "alignment",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/alignment/",
+   "sources": "wheel0 wheel1 tires0 tyres1 rake3 das0 lm0"
   },
   {
    "id": "E042",
@@ -378,7 +501,10 @@
    "before": "partial",
    "reuse": "car · learn/tyres",
    "target": "alignment",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/alignment/",
+   "sources": "wheel0 wheel1 tires0 tyres1 rake3 das0 lm0"
   },
   {
    "id": "E043",
@@ -387,7 +513,10 @@
    "before": "partial",
    "reuse": "car · learn/tyres",
    "target": "alignment",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/alignment/",
+   "sources": "wheel0 wheel1 tires0 tyres1 rake3 das0 lm0"
   },
   {
    "id": "E044",
@@ -396,7 +525,10 @@
    "before": "partial",
    "reuse": "car · learn/tyres",
    "target": "alignment",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/alignment/",
+   "sources": "wheel0 wheel1 tires0 tyres1 rake3 das0 lm0"
   },
   {
    "id": "E045",
@@ -404,8 +536,11 @@
    "subject": "How center-lock wheel nuts secure wheels",
    "before": "partial",
    "reuse": "car · learn/tyres",
-   "target": "alignment",
-   "status": "queued"
+   "target": "wheels",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wheels/",
+   "sources": "lm0 team0 pit3"
   },
   {
    "id": "E046",
@@ -413,8 +548,11 @@
    "subject": "How wheel nuts are retained during pit stops",
    "before": "partial",
    "reuse": "car · learn/tyres",
-   "target": "alignment",
-   "status": "queued"
+   "target": "wheels",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wheels/",
+   "sources": "lm0 team0 pit3"
   },
   {
    "id": "E047",
@@ -422,8 +560,11 @@
    "subject": "How wheel tethers prevent detached wheels from freely separating from the car",
    "before": "partial",
    "reuse": "car · learn/tyres",
-   "target": "alignment",
-   "status": "queued"
+   "target": "wheels",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wheels/",
+   "sources": "lm0 team0 pit3"
   },
   {
    "id": "E048",
@@ -431,8 +572,11 @@
    "subject": "What happens when suspension components fail",
    "before": "partial",
    "reuse": "car · learn/tyres",
-   "target": "alignment",
-   "status": "queued"
+   "target": "wheels",
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wheels/",
+   "sources": "lm0 team0 pit3"
   },
   {
    "id": "E049",
@@ -441,7 +585,10 @@
    "before": "partial",
    "reuse": "car · learn/tyres",
    "target": "alignment",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/alignment/",
+   "sources": "wheel0 wheel1 tires0 tyres1 rake3 das0 lm0"
   },
   {
    "id": "E050",
@@ -450,7 +597,10 @@
    "before": "partial",
    "reuse": "car · learn/tyres",
    "target": "alignment",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/alignment/",
+   "sources": "wheel0 wheel1 tires0 tyres1 rake3 das0 lm0"
   },
   {
    "id": "E051",
@@ -459,7 +609,10 @@
    "before": "missing",
    "reuse": "car · learn/tyres",
    "target": "alignment",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/alignment/",
+   "sources": "wheel0 wheel1 tires0 tyres1 rake3 das0 lm0"
   },
   {
    "id": "E052",
@@ -468,7 +621,10 @@
    "before": "partial",
    "reuse": "car/cockpit",
    "target": "differential",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/differential/",
+   "sources": "gears1 gears0 lm0 rshift0"
   },
   {
    "id": "E053",
@@ -477,7 +633,10 @@
    "before": "partial",
    "reuse": "car/cockpit",
    "target": "differential",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/differential/",
+   "sources": "gears1 gears0 lm0 rshift0"
   },
   {
    "id": "E054",
@@ -486,7 +645,10 @@
    "before": "partial",
    "reuse": "car/cockpit",
    "target": "differential",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/differential/",
+   "sources": "gears1 gears0 lm0 rshift0"
   },
   {
    "id": "E055",
@@ -495,7 +657,10 @@
    "before": "missing",
    "reuse": "car/cockpit",
    "target": "differential",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/differential/",
+   "sources": "gears1 gears0 lm0 rshift0"
   },
   {
    "id": "E056",
@@ -504,7 +669,10 @@
    "before": "partial",
    "reuse": "car/cockpit",
    "target": "differential",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/differential/",
+   "sources": "gears1 gears0 lm0 rshift0"
   },
   {
    "id": "E057",
@@ -513,7 +681,10 @@
    "before": "partial",
    "reuse": "car/cockpit",
    "target": "differential",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/differential/",
+   "sources": "gears1 gears0 lm0 rshift0"
   },
   {
    "id": "E058",
@@ -522,7 +693,10 @@
    "before": "partial",
    "reuse": "car/cockpit",
    "target": "differential",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/differential/",
+   "sources": "gears1 gears0 lm0 rshift0"
   },
   {
    "id": "E059",
@@ -531,7 +705,10 @@
    "before": "missing",
    "reuse": "car/cockpit",
    "target": "differential",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/differential/",
+   "sources": "gears1 gears0 lm0 rshift0"
   },
   {
    "id": "E060",
@@ -540,7 +717,10 @@
    "before": "partial",
    "reuse": "learn/power · car",
    "target": "cooling",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/cooling/",
+   "sources": "starter0 orig1 alt1 fins1 lm0"
   },
   {
    "id": "E061",
@@ -549,7 +729,10 @@
    "before": "partial",
    "reuse": "learn/power · car",
    "target": "cooling",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/cooling/",
+   "sources": "starter0 orig1 alt1 fins1 lm0"
   },
   {
    "id": "E062",
@@ -558,7 +741,10 @@
    "before": "partial",
    "reuse": "learn/power · car",
    "target": "cooling",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/cooling/",
+   "sources": "starter0 orig1 alt1 fins1 lm0"
   },
   {
    "id": "E063",
@@ -567,7 +753,10 @@
    "before": "missing",
    "reuse": "learn/power · car",
    "target": "cooling",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/cooling/",
+   "sources": "starter0 orig1 alt1 fins1 lm0"
   },
   {
    "id": "E064",
@@ -576,7 +765,10 @@
    "before": "missing",
    "reuse": "learn/power · car",
    "target": "cooling",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/cooling/",
+   "sources": "starter0 orig1 alt1 fins1 lm0"
   },
   {
    "id": "E065",
@@ -585,7 +777,10 @@
    "before": "missing",
    "reuse": "learn/power · car",
    "target": "cooling",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/cooling/",
+   "sources": "starter0 orig1 alt1 fins1 lm0"
   },
   {
    "id": "E066",
@@ -594,7 +789,10 @@
    "before": "partial",
    "reuse": "learn/power · car",
    "target": "cooling",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/cooling/",
+   "sources": "starter0 orig1 alt1 fins1 lm0"
   },
   {
    "id": "E067",
@@ -603,7 +801,10 @@
    "before": "partial",
    "reuse": "learn/power · car",
    "target": "cooling",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/cooling/",
+   "sources": "starter0 orig1 alt1 fins1 lm0"
   },
   {
    "id": "E068",
@@ -612,7 +813,10 @@
    "before": "partial",
    "reuse": "learn/power · car",
    "target": "cooling",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/cooling/",
+   "sources": "starter0 orig1 alt1 fins1 lm0"
   },
   {
    "id": "E069",
@@ -621,7 +825,10 @@
    "before": "partial",
    "reuse": "car · learn/track",
    "target": "wake",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wake/",
+   "sources": "gears0 powers0 powers1 supply0"
   },
   {
    "id": "E070",
@@ -630,7 +837,10 @@
    "before": "partial",
    "reuse": "car · learn/track",
    "target": "wake",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wake/",
+   "sources": "gears0 powers0 powers1 supply0"
   },
   {
    "id": "E071",
@@ -639,7 +849,10 @@
    "before": "partial",
    "reuse": "car · learn/track",
    "target": "wake",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wake/",
+   "sources": "gears0 powers0 powers1 supply0"
   },
   {
    "id": "E072",
@@ -648,7 +861,10 @@
    "before": "partial",
    "reuse": "car · learn/track",
    "target": "wake",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wake/",
+   "sources": "gears0 powers0 powers1 supply0"
   },
   {
    "id": "E073",
@@ -657,7 +873,10 @@
    "before": "partial",
    "reuse": "car · learn/track",
    "target": "wake",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wake/",
+   "sources": "gears0 powers0 powers1 supply0"
   },
   {
    "id": "E074",
@@ -666,7 +885,10 @@
    "before": "partial",
    "reuse": "car · learn/track",
    "target": "wake",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wake/",
+   "sources": "gears0 powers0 powers1 supply0"
   },
   {
    "id": "E075",
@@ -675,7 +897,10 @@
    "before": "partial",
    "reuse": "car · learn/track",
    "target": "wake",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wake/",
+   "sources": "gears0 powers0 powers1 supply0"
   },
   {
    "id": "E076",
@@ -684,7 +909,10 @@
    "before": "partial",
    "reuse": "car · learn/track",
    "target": "wake",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wake/",
+   "sources": "gears0 powers0 powers1 supply0"
   },
   {
    "id": "E077",
@@ -693,7 +921,10 @@
    "before": "partial",
    "reuse": "car · learn/track",
    "target": "wake",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wake/",
+   "sources": "gears0 powers0 powers1 supply0"
   },
   {
    "id": "E078",
@@ -702,7 +933,10 @@
    "before": "missing",
    "reuse": "car · learn/track",
    "target": "wake",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/wake/",
+   "sources": "gears0 powers0 powers1 supply0"
   },
   {
    "id": "E079",
@@ -711,7 +945,10 @@
    "before": "partial",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E080",
@@ -720,7 +957,10 @@
    "before": "partial",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E081",
@@ -729,7 +969,10 @@
    "before": "planned",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E082",
@@ -738,7 +981,10 @@
    "before": "partial",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E083",
@@ -747,7 +993,10 @@
    "before": "partial",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E084",
@@ -756,7 +1005,10 @@
    "before": "partial",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E085",
@@ -765,7 +1017,10 @@
    "before": "partial",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E086",
@@ -774,7 +1029,10 @@
    "before": "partial",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E087",
@@ -783,7 +1041,10 @@
    "before": "partial",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E088",
@@ -792,7 +1053,10 @@
    "before": "missing",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E089",
@@ -801,7 +1065,10 @@
    "before": "partial",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E090",
@@ -810,7 +1077,10 @@
    "before": "partial",
    "reuse": "learn/telemetry",
    "target": "balance",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/balance/",
+   "sources": "moving2 moving20 lm0 gears0 drive0"
   },
   {
    "id": "E091",
@@ -819,7 +1089,10 @@
    "before": "existing",
    "reuse": "instruments.js · replay",
    "target": "loads",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/loads/",
+   "sources": "gforce1 crash0"
   },
   {
    "id": "E092",
@@ -828,7 +1101,10 @@
    "before": "partial",
    "reuse": "instruments.js · replay",
    "target": "loads",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/loads/",
+   "sources": "gforce1 crash0"
   },
   {
    "id": "E093",
@@ -837,7 +1113,10 @@
    "before": "partial",
    "reuse": "instruments.js · replay",
    "target": "loads",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/loads/",
+   "sources": "gforce1 crash0"
   },
   {
    "id": "E094",
@@ -846,7 +1125,10 @@
    "before": "partial",
    "reuse": "instruments.js · replay",
    "target": "loads",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/loads/",
+   "sources": "gforce1 crash0"
   },
   {
    "id": "E095",
@@ -855,7 +1137,10 @@
    "before": "partial",
    "reuse": "instruments.js · replay",
    "target": "loads",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/loads/",
+   "sources": "gforce1 crash0"
   },
   {
    "id": "E096",
@@ -864,7 +1149,10 @@
    "before": "existing",
    "reuse": "instruments.js · replay",
    "target": "loads",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/loads/",
+   "sources": "gforce1 crash0"
   },
   {
    "id": "E097",
@@ -873,7 +1161,10 @@
    "before": "partial",
    "reuse": "instruments.js · replay",
    "target": "loads",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/loads/",
+   "sources": "gforce1 crash0"
   },
   {
    "id": "E098",
@@ -882,16 +1173,22 @@
    "before": "partial",
    "reuse": "instruments.js · replay",
    "target": "loads",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/loads/",
+   "sources": "gforce1 crash0"
   },
   {
    "id": "E099",
    "milestone": 2,
-   "subject": "Explain the complete process:",
+   "subject": "Full pit service sequence",
    "before": "partial",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E100",
@@ -900,7 +1197,10 @@
    "before": "partial",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E101",
@@ -909,7 +1209,10 @@
    "before": "partial",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E102",
@@ -918,7 +1221,10 @@
    "before": "partial",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E103",
@@ -927,7 +1233,10 @@
    "before": "partial",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E104",
@@ -936,7 +1245,10 @@
    "before": "partial",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E105",
@@ -945,7 +1257,10 @@
    "before": "partial",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E106",
@@ -954,7 +1269,10 @@
    "before": "partial",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E107",
@@ -963,7 +1281,10 @@
    "before": "partial",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E108",
@@ -972,7 +1293,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E109",
@@ -981,7 +1305,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E110",
@@ -990,7 +1317,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall",
    "target": "pit-stop",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/pit-stop/",
+   "sources": "pit2 pit0 team0 team2 unsafe0"
   },
   {
    "id": "E111",
@@ -999,7 +1329,10 @@
    "before": "missing",
    "reuse": "car/cockpit",
    "target": "controls",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/controls/",
+   "sources": "rshift0 pitdrink1 drink0 lm0 gears1"
   },
   {
    "id": "E112",
@@ -1008,7 +1341,10 @@
    "before": "partial",
    "reuse": "car/cockpit",
    "target": "controls",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/controls/",
+   "sources": "rshift0 pitdrink1 drink0 lm0 gears1"
   },
   {
    "id": "E113",
@@ -1017,7 +1353,10 @@
    "before": "existing",
    "reuse": "car/cockpit",
    "target": "controls",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/controls/",
+   "sources": "rshift0 pitdrink1 drink0 lm0 gears1"
   },
   {
    "id": "E114",
@@ -1026,7 +1365,10 @@
    "before": "partial",
    "reuse": "car/cockpit",
    "target": "controls",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/controls/",
+   "sources": "rshift0 pitdrink1 drink0 lm0 gears1"
   },
   {
    "id": "E115",
@@ -1035,7 +1377,10 @@
    "before": "partial",
    "reuse": "car/cockpit",
    "target": "controls",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/controls/",
+   "sources": "rshift0 pitdrink1 drink0 lm0 gears1"
   },
   {
    "id": "E116",
@@ -1044,16 +1389,22 @@
    "before": "partial",
    "reuse": "car/cockpit",
    "target": "controls",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/controls/",
+   "sources": "rshift0 pitdrink1 drink0 lm0 gears1"
   },
   {
    "id": "E117",
    "milestone": 2,
-   "subject": "Explain how teams move between countries and circuits:",
+   "subject": "Freight between countries",
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E118",
@@ -1062,7 +1413,10 @@
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E119",
@@ -1071,7 +1425,10 @@
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E120",
@@ -1080,7 +1437,10 @@
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E121",
@@ -1089,7 +1449,10 @@
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E122",
@@ -1098,7 +1461,10 @@
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E123",
@@ -1107,7 +1473,10 @@
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E124",
@@ -1116,7 +1485,10 @@
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E125",
@@ -1125,7 +1497,10 @@
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E126",
@@ -1134,7 +1509,10 @@
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E127",
@@ -1143,7 +1521,10 @@
    "before": "missing",
    "reuse": "calendar · globe",
    "target": "freight",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/freight/",
+   "sources": "logistics1 logistics3 calendar"
   },
   {
    "id": "E128",
@@ -1152,7 +1533,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall · studio",
    "target": "signals",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/signals/",
+   "sources": "radio0 radio21 f1tv0 f1tv1 lm0"
   },
   {
    "id": "E129",
@@ -1161,7 +1545,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall · studio",
    "target": "signals",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/signals/",
+   "sources": "radio0 radio21 f1tv0 f1tv1 lm0"
   },
   {
    "id": "E130",
@@ -1170,7 +1557,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall · studio",
    "target": "signals",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/signals/",
+   "sources": "radio0 radio21 f1tv0 f1tv1 lm0"
   },
   {
    "id": "E131",
@@ -1179,7 +1569,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall · studio",
    "target": "signals",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/signals/",
+   "sources": "radio0 radio21 f1tv0 f1tv1 lm0"
   },
   {
    "id": "E132",
@@ -1188,7 +1581,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall · studio",
    "target": "signals",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/signals/",
+   "sources": "radio0 radio21 f1tv0 f1tv1 lm0"
   },
   {
    "id": "E133",
@@ -1197,7 +1593,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall · studio",
    "target": "signals",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/signals/",
+   "sources": "radio0 radio21 f1tv0 f1tv1 lm0"
   },
   {
    "id": "E134",
@@ -1206,7 +1605,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall · studio",
    "target": "signals",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/signals/",
+   "sources": "radio0 radio21 f1tv0 f1tv1 lm0"
   },
   {
    "id": "E135",
@@ -1215,7 +1617,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall · studio",
    "target": "signals",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/signals/",
+   "sources": "radio0 radio21 f1tv0 f1tv1 lm0"
   },
   {
    "id": "E136",
@@ -1224,7 +1629,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall · studio",
    "target": "signals",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/signals/",
+   "sources": "radio0 radio21 f1tv0 f1tv1 lm0"
   },
   {
    "id": "E137",
@@ -1233,7 +1641,10 @@
    "before": "missing",
    "reuse": "learn/pit-wall · studio",
    "target": "signals",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/signals/",
+   "sources": "radio0 radio21 f1tv0 f1tv1 lm0"
   },
   {
    "id": "E138",
@@ -1242,7 +1653,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E139",
@@ -1251,7 +1665,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E140",
@@ -1260,7 +1677,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E141",
@@ -1269,7 +1689,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E142",
@@ -1278,7 +1701,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E143",
@@ -1287,7 +1713,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E144",
@@ -1296,7 +1725,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E145",
@@ -1305,7 +1737,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E146",
@@ -1314,16 +1749,22 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E147",
    "milestone": 2,
-   "subject": "Create a Halo research timeline explaining:",
+   "subject": "Halo timeline",
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E148",
@@ -1332,7 +1773,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E149",
@@ -1341,7 +1785,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E150",
@@ -1350,7 +1797,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E151",
@@ -1359,7 +1809,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E152",
@@ -1368,7 +1821,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E153",
@@ -1377,7 +1833,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E154",
@@ -1386,7 +1845,10 @@
    "before": "partial",
    "reuse": "car/checks",
    "target": "safety",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/safety/",
+   "sources": "halo0 cras3 crash0 hans3 lm0"
   },
   {
    "id": "E155",
@@ -1395,7 +1857,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E156",
@@ -1404,7 +1869,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E157",
@@ -1413,7 +1881,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E158",
@@ -1422,7 +1893,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E159",
@@ -1431,7 +1905,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E160",
@@ -1440,7 +1917,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E161",
@@ -1449,7 +1929,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E162",
@@ -1458,7 +1941,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E163",
@@ -1467,7 +1953,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "qualified",
+   "limit": "Unknown later reviews are labeled. Coverage is limited to published records.",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E164",
@@ -1476,7 +1965,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E165",
@@ -1485,7 +1977,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E166",
@@ -1494,7 +1989,10 @@
    "before": "missing",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E167",
@@ -1503,7 +2001,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E168",
@@ -1512,7 +2013,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E169",
@@ -1521,7 +2025,10 @@
    "before": "missing",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E170",
@@ -1530,7 +2037,10 @@
    "before": "missing",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E171",
@@ -1539,7 +2049,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E172",
@@ -1548,7 +2061,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E173",
@@ -1557,7 +2073,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E174",
@@ -1566,7 +2085,10 @@
    "before": "partial",
    "reuse": "car/checks · financial.py",
    "target": "decisions",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/decisions/",
+   "sources": "moving2 testb1 collide0 moving20 unsafe0 track1 impede0 false0 technical0 unsafe3 aba"
   },
   {
    "id": "E175",
@@ -1575,7 +2097,10 @@
    "before": "existing",
    "reuse": "learn/flags · notices.json",
    "target": "flags",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/flags/",
+   "sources": "testb1"
   },
   {
    "id": "E176",
@@ -1584,7 +2109,10 @@
    "before": "partial",
    "reuse": "learn/flags · notices.json",
    "target": "flags",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/flags/",
+   "sources": "testb1"
   },
   {
    "id": "E177",
@@ -1593,7 +2121,10 @@
    "before": "partial",
    "reuse": "learn/flags · notices.json",
    "target": "flags",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/flags/",
+   "sources": "testb1"
   },
   {
    "id": "E178",
@@ -1602,7 +2133,10 @@
    "before": "partial",
    "reuse": "learn/flags · notices.json",
    "target": "flags",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/flags/",
+   "sources": "testb1"
   },
   {
    "id": "E179",
@@ -1611,7 +2145,10 @@
    "before": "partial",
    "reuse": "learn/flags · notices.json",
    "target": "flags",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/flags/",
+   "sources": "testb1"
   },
   {
    "id": "E180",
@@ -1620,7 +2157,10 @@
    "before": "partial",
    "reuse": "learn/flags · notices.json",
    "target": "flags",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/flags/",
+   "sources": "testb1"
   },
   {
    "id": "E181",
@@ -1629,7 +2169,10 @@
    "before": "partial",
    "reuse": "learn/flags · notices.json",
    "target": "flags",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/flags/",
+   "sources": "testb1"
   },
   {
    "id": "E182",
@@ -1638,7 +2181,10 @@
    "before": "partial",
    "reuse": "learn/flags · notices.json",
    "target": "flags",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/flags/",
+   "sources": "testb1"
   },
   {
    "id": "E183",
@@ -1647,7 +2193,10 @@
    "before": "partial",
    "reuse": "learn/flags · notices.json",
    "target": "flags",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/flags/",
+   "sources": "testb1"
   },
   {
    "id": "E184",
@@ -1656,7 +2205,10 @@
    "before": "partial",
    "reuse": "learn/practice-runs",
    "target": "testing",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/testing/",
+   "sources": "testb1 testing0"
   },
   {
    "id": "E185",
@@ -1665,7 +2217,10 @@
    "before": "partial",
    "reuse": "learn/practice-runs",
    "target": "testing",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/testing/",
+   "sources": "testb1 testing0"
   },
   {
    "id": "E186",
@@ -1674,7 +2229,10 @@
    "before": "partial",
    "reuse": "learn/practice-runs",
    "target": "testing",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/testing/",
+   "sources": "testb1 testing0"
   },
   {
    "id": "E187",
@@ -1683,7 +2241,10 @@
    "before": "partial",
    "reuse": "learn/practice-runs",
    "target": "testing",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/testing/",
+   "sources": "testb1 testing0"
   },
   {
    "id": "E188",
@@ -1692,7 +2253,10 @@
    "before": "partial",
    "reuse": "learn/practice-runs",
    "target": "testing",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/testing/",
+   "sources": "testb1 testing0"
   },
   {
    "id": "E189",
@@ -1701,7 +2265,10 @@
    "before": "partial",
    "reuse": "learn/practice-runs",
    "target": "testing",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/testing/",
+   "sources": "testb1 testing0"
   },
   {
    "id": "E190",
@@ -1710,7 +2277,10 @@
    "before": "partial",
    "reuse": "learn/practice-runs",
    "target": "testing",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/testing/",
+   "sources": "testb1 testing0"
   },
   {
    "id": "E191",
@@ -1719,7 +2289,10 @@
    "before": "partial",
    "reuse": "learn/practice-runs",
    "target": "testing",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/testing/",
+   "sources": "testb1 testing0"
   },
   {
    "id": "E192",
@@ -1728,7 +2301,10 @@
    "before": "partial",
    "reuse": "learn/practice-runs",
    "target": "testing",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/testing/",
+   "sources": "testb1 testing0"
   },
   {
    "id": "E193",
@@ -1737,7 +2313,10 @@
    "before": "missing",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E194",
@@ -1746,7 +2325,10 @@
    "before": "existing",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E195",
@@ -1755,7 +2337,10 @@
    "before": "existing",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E196",
@@ -1764,7 +2349,10 @@
    "before": "partial",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E197",
@@ -1773,7 +2361,10 @@
    "before": "existing",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E198",
@@ -1782,7 +2373,10 @@
    "before": "partial",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E199",
@@ -1791,7 +2385,10 @@
    "before": "partial",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E200",
@@ -1800,7 +2397,10 @@
    "before": "partial",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E201",
@@ -1809,7 +2409,10 @@
    "before": "existing",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E202",
@@ -1818,7 +2421,10 @@
    "before": "partial",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E203",
@@ -1827,7 +2433,10 @@
    "before": "partial",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E204",
@@ -1836,7 +2445,10 @@
    "before": "missing",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E205",
@@ -1845,7 +2457,10 @@
    "before": "partial",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E206",
@@ -1854,7 +2469,10 @@
    "before": "partial",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E207",
@@ -1863,16 +2481,22 @@
    "before": "partial",
    "reuse": "car/history · F1DB",
    "target": "constructors",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/constructors/",
+   "sources": "f1db family0 results"
   },
   {
    "id": "E208",
    "milestone": 3,
-   "subject": "Document major examples:",
+   "subject": "Major ownership examples",
    "before": "missing",
    "reuse": "learn/teams",
    "target": "lineage",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/lineage/",
+   "sources": "family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0"
   },
   {
    "id": "E209",
@@ -1881,7 +2505,10 @@
    "before": "missing",
    "reuse": "learn/teams",
    "target": "lineage",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/lineage/",
+   "sources": "family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0"
   },
   {
    "id": "E210",
@@ -1890,7 +2517,10 @@
    "before": "missing",
    "reuse": "learn/teams",
    "target": "lineage",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/lineage/",
+   "sources": "family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0"
   },
   {
    "id": "E211",
@@ -1899,7 +2529,10 @@
    "before": "missing",
    "reuse": "learn/teams",
    "target": "lineage",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/lineage/",
+   "sources": "family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0"
   },
   {
    "id": "E212",
@@ -1908,7 +2541,10 @@
    "before": "missing",
    "reuse": "learn/teams",
    "target": "lineage",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/lineage/",
+   "sources": "family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0"
   },
   {
    "id": "E213",
@@ -1917,7 +2553,10 @@
    "before": "missing",
    "reuse": "learn/teams",
    "target": "lineage",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/lineage/",
+   "sources": "family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0"
   },
   {
    "id": "E214",
@@ -1926,7 +2565,10 @@
    "before": "missing",
    "reuse": "learn/teams",
    "target": "lineage",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/lineage/",
+   "sources": "family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0"
   },
   {
    "id": "E215",
@@ -1935,7 +2577,10 @@
    "before": "missing",
    "reuse": "learn/teams",
    "target": "lineage",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/lineage/",
+   "sources": "family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0"
   },
   {
    "id": "E216",
@@ -1944,7 +2589,10 @@
    "before": "missing",
    "reuse": "learn/teams",
    "target": "lineage",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/lineage/",
+   "sources": "family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0"
   },
   {
    "id": "E217",
@@ -1953,7 +2601,10 @@
    "before": "missing",
    "reuse": "learn/teams",
    "target": "lineage",
-   "status": "queued"
+   "status": "qualified",
+   "limit": "Five selectable operating histories, including the two Red Bull branches. No exhaustive ownership register.",
+   "page": "learn/engineering/lineage/",
+   "sources": "family0 jag0 jag2 stewart1 brawn0 brawn2 f1db renault0 bar0 audi0 grid0"
   },
   {
    "id": "E218",
@@ -1962,7 +2613,10 @@
    "before": "partial",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E219",
@@ -1971,7 +2625,10 @@
    "before": "partial",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E220",
@@ -1980,7 +2637,10 @@
    "before": "partial",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E221",
@@ -1989,7 +2649,10 @@
    "before": "partial",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E222",
@@ -1998,7 +2661,10 @@
    "before": "partial",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E223",
@@ -2007,7 +2673,10 @@
    "before": "partial",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E224",
@@ -2016,7 +2685,10 @@
    "before": "partial",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E225",
@@ -2025,7 +2697,10 @@
    "before": "missing",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E226",
@@ -2034,7 +2709,10 @@
    "before": "partial",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E227",
@@ -2043,7 +2721,10 @@
    "before": "partial",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E228",
@@ -2052,16 +2733,22 @@
    "before": "partial",
    "reuse": "learn/power · F1DB",
    "target": "suppliers",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/suppliers/",
+   "sources": "f1db family0 supply0 supply2 supply3 lm0 budget"
   },
   {
    "id": "E229",
    "milestone": 3,
-   "subject": "Create a case study of:",
+   "subject": "2026 Red Bull Ford case study",
    "before": "missing",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E230",
@@ -2070,7 +2757,10 @@
    "before": "missing",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E231",
@@ -2079,7 +2769,10 @@
    "before": "missing",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E232",
@@ -2088,7 +2781,10 @@
    "before": "missing",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E233",
@@ -2097,7 +2793,10 @@
    "before": "missing",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E234",
@@ -2106,7 +2805,10 @@
    "before": "missing",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E235",
@@ -2115,7 +2817,10 @@
    "before": "missing",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "qualified",
+   "limit": "Factory and development roles. No inferred private investment figures.",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E236",
@@ -2124,7 +2829,10 @@
    "before": "missing",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E237",
@@ -2133,7 +2841,10 @@
    "before": "missing",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E238",
@@ -2142,7 +2853,10 @@
    "before": "missing",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E239",
@@ -2151,7 +2865,10 @@
    "before": "planned",
    "reuse": "standings · F1DB",
    "target": "ford",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/ford/",
+   "sources": "results f1db rbpt0 rbpt3 factory2 honda0 honda2 honda3"
   },
   {
    "id": "E240",
@@ -2160,7 +2877,10 @@
    "before": "partial",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E241",
@@ -2169,7 +2889,10 @@
    "before": "partial",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "qualified",
+   "limit": "Hypothetical spending and scenario bounds. No asserted exact bill.",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E242",
@@ -2178,7 +2901,10 @@
    "before": "partial",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "qualified",
+   "limit": "User-editable assumptions only.",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E243",
@@ -2187,7 +2913,10 @@
    "before": "partial",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E244",
@@ -2196,7 +2925,10 @@
    "before": "partial",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E245",
@@ -2205,7 +2937,10 @@
    "before": "partial",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E246",
@@ -2214,7 +2949,10 @@
    "before": "missing",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E247",
@@ -2223,7 +2961,10 @@
    "before": "existing",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E248",
@@ -2232,7 +2973,10 @@
    "before": "existing",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E249",
@@ -2241,7 +2985,10 @@
    "before": "partial",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E250",
@@ -2250,7 +2997,10 @@
    "before": "partial",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E251",
@@ -2259,7 +3009,10 @@
    "before": "missing",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "qualified",
+   "limit": "Public commercial sources only. No proprietary payout formula.",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E252",
@@ -2268,7 +3021,10 @@
    "before": "missing",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E253",
@@ -2277,7 +3033,10 @@
    "before": "partial",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E254",
@@ -2286,7 +3045,10 @@
    "before": "partial",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E255",
@@ -2295,16 +3057,22 @@
    "before": "missing",
    "reuse": "financial.py",
    "target": "economics",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/economics/",
+   "sources": "budget cap2 money0 hazard0 prizes3 billion1"
   },
   {
    "id": "E256",
    "milestone": 1,
-   "subject": "Create a comprehensive introductory article explaining the combination of:",
+   "subject": "Motorsport disciplines and design priorities",
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E257",
@@ -2313,7 +3081,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E258",
@@ -2322,7 +3093,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E259",
@@ -2331,7 +3105,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E260",
@@ -2340,7 +3117,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E261",
@@ -2349,7 +3129,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E262",
@@ -2358,7 +3141,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E263",
@@ -2367,7 +3153,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E264",
@@ -2376,7 +3165,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E265",
@@ -2385,7 +3177,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E266",
@@ -2394,7 +3189,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E267",
@@ -2403,7 +3201,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E268",
@@ -2412,7 +3213,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E269",
@@ -2421,7 +3225,10 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   },
   {
    "id": "E270",
@@ -2430,7 +3237,32 @@
    "before": "missing",
    "reuse": "F1 Explained",
    "target": "motorsport",
-   "status": "queued"
+   "status": "implemented",
+   "limit": "",
+   "page": "learn/engineering/motorsport/",
+   "sources": "indyc1 fe0 compar0 gt31 stock2 coach3 lm0 testing0"
   }
- ]
+ ],
+ "retained": {
+  "labs": {
+   "modules": 34,
+   "policy": "scheduled, release list only",
+   "manifest": "data/lab-releases.json"
+  },
+  "streamlit": {
+   "status": "standby",
+   "backlog": [
+    "season records",
+    "engine comparisons",
+    "case lookup",
+    "longitudinal G",
+    "telemetry examples",
+    "braking comparisons",
+    "cost scenarios",
+    "exports"
+   ]
+  },
+  "release": "Owner review required before production"
+ },
+ "method": "An implemented item has a route and scoped evidence. Qualified marks bounded examples or evidence limits. Each line records the prior overlap and links to source IDs. Source IDs resolve in scripts/knowledge_data/sources.json."
 }
