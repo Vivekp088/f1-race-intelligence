@@ -175,6 +175,8 @@
   margin: 16px auto 0;
   overflow-wrap: anywhere;
 }
+nav.ri-trail a {display:inline-flex;align-items:center;min-height:28px;vertical-align:middle}
+@media(max-width:760px){nav.ri-trail a {min-height:40px}}
 .ri-trail a,
 .ri-tools a {
   color: inherit;
@@ -379,7 +381,7 @@ body:has(#broadcast) {
 :root[data-theme="light"] body:has(#broadcast) #more {
   color: var(--action);
 }
-body:has(#tab-director) :is(#out, #tabs, #jump),
+body:has(#tab-director) :is(#out, #jump),
 body:has(#broadcast) :is(#broadcast, #intro) {
   --panel: #171b21;
   --edge: #424854;
@@ -588,7 +590,7 @@ body .garage-tabs,body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-too
   border:1px solid var(--edge);background:var(--paper);border-radius:12px;
   overflow:visible;color:var(--ink);width:100%;
 }
-body .garage-tabs {width:var(--rail);grid-template-columns:repeat(9,minmax(0,1fr))}
+body .garage-tabs {width:var(--rail);grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)}
 body :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is(a,button) {
   display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;
   background:transparent;color:var(--ink);white-space:normal;text-align:center;
@@ -663,7 +665,7 @@ body:has(#broadcast) #broadcast .traces a {color:#ff837f;display:inline-block;mi
 @media(max-width:1399px){
   body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-tools {grid-template-columns:repeat(6,minmax(0,1fr))}
 }
-@media(max-width:990px){body .garage-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:990px){body .garage-tabs {grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:870px){
   body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-tools {grid-template-columns:repeat(3,minmax(0,1fr))}
   .analysis-start,.lesson-path,.publication main article.reader:not(.paired)>ul {grid-template-columns:1fr}
@@ -690,3 +692,166 @@ body:has(#tabs) #tabs.studio-tools button {font:750 clamp(13px,.84vw,18px)/1.22 
 #assembly #mclInfo figcaption {font-size:14px;margin-top:6px;overflow-wrap:anywhere}
 #assembly #mclInfo p {margin:0}
 @media(max-width:800px){#assembly #mclInfo:not([hidden]) {display:flex;flex-direction:column}}
+
+/* A section and its links stay together in the compact menu and on desktop. */
+#ri-top :is(.ri-labs,.ri-flyout) section {display:block;padding:0;margin:0;min-width:0;background:none;border:0;align-self:start}
+#ri-top :is(.ri-labs,.ri-flyout) strong {display:block;padding:8px 10px 4px;font:700 13px/1.35 Manrope,sans-serif;color:var(--dim)}
+#ri-top .ri-flyout>div a {padding:8px 10px;white-space:normal;line-height:1.3;min-height:44px;font-size:15px}
+@media(min-width:1161px){
+ #ri-top .ri-group:has(.ri-flyout){position:static}
+ #ri-top details.ri-flyout > div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 12px;right:2%;left:auto;width:min(1220px,95vw);overflow-y:auto;padding:16px 20px 20px;max-height:calc(100dvh - 100px);overscroll-behavior:contain;border:1px solid var(--edge);box-shadow:0 18px 54px #0004}
+ #ri-top .ri-flyout .ri-all{grid-column:1/-1;color:var(--action);font-weight:800;border-bottom:1px solid var(--edge);border-radius:0}
+ #ri-top .ri-flyout section:nth-child(n+7){border-top:1px solid var(--edge);padding-top:6px}
+}
+@media(max-width:1160px){
+ #ri-top .ri-compact.ri-labs{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px}
+ #ri-top .ri-compact.ri-labs a{color:var(--ink);min-height:44px;line-height:1.4}
+}
+#ri-top #ri-filter,#ri-top #ri-empty {display:none}
+#ri-top #site-nav [hidden] {display:none}
+@media(max-width:1160px){
+ #ri-top #ri-filter {display:block;position:sticky;inset-block-start:0;flex:none;z-index:3;width:100%;min-width:0;min-height:46px;font:500 16px/1.3 Manrope,system-ui;padding:8px 12px;background:var(--paper);border:1px solid var(--edge);border-radius:8px;color:var(--ink);box-shadow:0 0 0 10px var(--panel)}
+ #ri-top #ri-filter::placeholder{color:var(--dim)}
+ #ri-top #ri-empty:not([hidden]) {display:block;padding:14px 8px;font-weight:500}
+ #ri-top #site-nav{scroll-padding-top:72px}
+ #ri-top .ri-compact.ri-labs {grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px}
+ #ri-top .ri-compact.ri-labs a{overflow-wrap:anywhere}
+}
+/* At the first desktop widths keep room for the search and theme controls.
+   The disclosure buttons retain their 44px touch targets. */
+@media(min-width:1161px) and (max-width:1260px){
+ #ri-top #site-nav{gap:3px}
+ #ri-top .ri-group > a{padding-inline:6px}
+ #ri-top .ri-actions{gap:8px}
+}
+
+/* Legacy archive pages share the same text and focus tokens as Learn. */
+:root[data-theme="light"] .passport-main :is(.passport-subtitle,.passport-all-heading p,.passport-credit) {
+  color:var(--dim);
+}
+:root[data-theme="light"] .passport-main .passport-credit a {color:var(--learning)}
+.standings-table-wrap:focus-visible,#roster:focus-visible {outline:3px solid var(--ring);outline-offset:3px}
+:root[data-theme="light"] body :is(.titleRow h1,.chapterBand h1,.finish-heading h2,#season-title,.season-metrics strong,#roster .gridRow strong) {color:var(--ink)}
+body :is(.passport-map-actions,.passport-session,.world-session-row,.hero-tabs,.platform-tabs,#code-output,.standings-tabs) button {
+  min-height:44px;
+}
+body :is(.calendar-links,.finish-heading,.statHeading,.world-times-head,.standings-credits-bar) > a,
+#atlas .switches a,.publication .start-actions .text-link {
+  display:inline-flex;align-items:center;min-height:44px;
+}
+
+/* Keep native edit controls legible at phone zoom, including touch tablets.
+   Sliders, checkboxes and toggles keep their component-specific sizing. */
+@media(max-width:768px),(pointer:coarse) {
+  body :is(select,textarea,input:not([type]),input:is([type=search],[type=text],[type=number],[type=date],[type=time])) {
+    font-size:16px !important;
+    min-height:44px;
+    max-width:100%;
+    min-width:0;
+  }
+}
+@media(max-width:768px) {
+  .publication main:has(.analysis-start) .chapterBand {display:grid;gap:14px;padding-block:16px}
+  .publication main:has(.analysis-start) .chapterBand :is(h1,.topicLinks) {margin:0}
+  .publication main .analysis-start {margin-block:8px 24px;gap:12px}
+  body:has(#tabs) .bar:has(#race:not([hidden])) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  body:has(#tabs) .bar h1 {grid-column:span 2;align-self:center}
+  body:has(#tabs) .bar .unit-picker {grid-column:3}
+  body:has(#tabs) .bar label:has(#race) {grid-column:1/-1}
+  body:has(#tabs) .bar :is(button,select) {width:100%;min-width:0}
+  body:has(#tabs) .bar .unit-picker select,body:has(#broadcast) .title .unit-picker select {padding-inline:5px}
+}
+
+/* Small screens show the chosen view. Expanding reveals the original links
+   and controls, including the active race, lap and driver parameters. */
+#tool-switch.ri-switch {display:none}
+@media screen and (max-width:760px) {
+  body button#tool-switch.ri-switch {
+    display:flex;align-items:center;gap:12px;min-height:48px;
+    margin:12px auto 16px;box-sizing:border-box;padding:10px 15px;
+    border:1px solid var(--edge);border-radius:10px;
+    font:600 16px/1.35 Manrope,system-ui;cursor:pointer;
+    width:100%;min-width:0;text-align:left;
+    background:var(--panel);color:var(--ink);-webkit-text-fill-color:var(--ink)
+  }
+  body button#tool-switch.ri-switch[aria-controls="garage-tools"] {width:var(--rail)}
+  #tool-switch span {color:var(--dim);-webkit-text-fill-color:var(--dim);font-size:14px}
+  .ri-switch strong {overflow-wrap:anywhere;letter-spacing:-.02em}
+  .ri-switch::after {
+    content:"";width:8px;height:8px;flex:none;transform:rotate(45deg);
+    border:solid currentColor;border-width:0 2px 2px 0;margin:-4px 2px 0 auto
+  }
+  body #tool-switch.ri-switch:is(:focus-visible,[aria-expanded=true]) {outline:2px solid var(--action);outline-offset:1px}
+  .ri-switch[aria-expanded=true]::after {transform:rotate(225deg);margin-top:4px}
+  body #tool-switch.ri-switch[aria-expanded=false] + :is(#tabs,#race-tools,#garage-tools) {display:none}
+  body #tool-switch.ri-switch[aria-expanded=true] + :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) {
+    grid-auto-flow:row;
+    grid-template-columns:repeat(auto-fit,minmax(min(134px,100%),1fr));
+    max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;scroll-padding:5px;
+    margin-block:-5px 16px;gap:5px;
+  }
+  body #tool-switch.ri-switch + :is(#tabs.studio-tools,#race-tools.studio-tools,.garage-tabs) :is(a,button) {
+    text-align:left;justify-content:start;padding:9px 11px;font-size:14px;line-height:1.3
+  }
+  .publication :is(.reader,.reading,.chapterBand) {padding-top:22px}
+  .publication .chapterBand {margin-bottom:20px}
+  .publication .front .actions {gap:10px}
+  .publication .front .actions a {padding-inline:10px}
+  .publication .paths a {min-height:55px}
+  .publication .paths {gap:15px}
+  .publication .revisit {gap:6px;margin-top:26px}
+  .publication .revisit a {padding:11px 0}
+}
+#ri-dialog {padding:clamp(14px,3vw,26px)}
+#ri-dialog #ri-results {max-height:50dvh;overflow-y:auto;overscroll-behavior:contain}
+#ri-dialog #ri-results a {display:flex;align-items:center;min-height:44px;gap:10px}
+#ri-dialog #ri-results a::after {content:"→";margin-left:auto;color:var(--dim)}
+#ri-dialog #ri-results a:focus-visible {outline-offset:-3px}
+#ri-dialog #ri-search {padding:10px 12px}
+#ri-top #site-nav {scrollbar-width:thin}
+@media(max-width:1160px) {
+  #ri-top .ri-compact {grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+  #ri-top .ri-compact.ri-labs {grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+  #ri-top .ri-group > a {justify-content:space-between;font-weight:800}
+  #ri-top .ri-group > a::after {content:"→";color:var(--dim);margin-right:6px}
+  #ri-top .ri-compact a {font-size:14px;min-height:44px}
+}
+.publication .ri-directory {grid-template-columns:repeat(4,minmax(0,1fr));gap:24px clamp(18px,2.6vw,56px)}
+.publication .ri-directory section {min-width:0;padding:18px 0 6px}
+.publication .ri-directory section a {line-height:1.45;gap:8px;padding:6px 0;justify-content:space-between;color:var(--ink);text-decoration:none}
+.publication .ri-directory section a::after {content:"→";color:var(--dim);font-weight:700}
+.publication .ri-directory section a[href^="https:"]::after {content:"↗"}
+.publication .ri-directory section a[download]::after {content:"↓"}
+.publication .ri-directory section a:is(:hover,:focus-visible) {text-decoration:underline;text-decoration-color:currentColor}
+@media(max-width:1150px){.publication .ri-directory{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:880px){.publication .ri-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){
+  .publication .ri-directory {grid-template-columns:minmax(0,1fr);gap:14px;margin:10px auto}
+  .publication .ri-directory section {padding-block:14px 0}
+  .publication .ri-directory h2 {margin-bottom:6px}
+}
+
+/* The status is readable at rest. A teaser never looks like a working experiment. */
+#ri-dialog #ri-results a[data-soon]::after,
+a[data-soon]::after {
+  content:attr(data-soon);
+  display:inline-block;
+  font:700 .72rem/1.5 system-ui,sans-serif;
+  letter-spacing:0;
+  white-space:nowrap;
+  background:#ffecd8;
+  color:#823800;
+  vertical-align:middle;
+  padding:.08em .54em;
+  border-radius:6px;
+  margin-inline-start:.55em;
+}
+#ri-top #site-nav .ri-group > a[data-soon]::after {content:"Soon";font-size:.67rem}
+#ri-top .ri-soon > div {min-width:224px}
+#ri-top .ri-soon section {display:grid;gap:4px}
+#ri-top .ri-soon strong {font-size:.85rem;opacity:.84;padding:7px}
+#ri-top .ri-soon a::after,.paths a[data-soon]::after,
+#ri-top .ri-compact section:has(>a[data-soon]) a[data-soon]::after {display:none}
+@media(min-width:1161px) and (max-width:1370px){
+  #ri-top #site-nav .ri-group > a[data-soon]::after {content:"";width:7px;height:7px;padding:0;background:#ed6836}
+}

@@ -80,7 +80,13 @@
   function selection() {
     return snapshot.seasons[String(selectedYear)][view];
   }
-  function setText(id,value) { $(id).textContent=String(value); }
+  function setText(id,value) {
+    const target=$(id);
+    if (target.textContent===String(value)) return;
+    target.textContent=String(value);
+    if (id==="standings-leader-points" && target.animate && value!=="—" && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+      target.animate?.([{transform:"translateY(.2em)",opacity:.8},{transform:"none",opacity:1}],160);
+  }
   function setStatus(text,status) {
     setText("standings-status",text);
     $("standings-status").dataset.status=status || "info";

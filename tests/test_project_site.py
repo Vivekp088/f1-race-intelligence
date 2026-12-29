@@ -29,18 +29,41 @@ class Markup(HTMLParser):
 
 
 class ProjectSiteTests(unittest.TestCase):
+    def test_garage_entry_versions_its_lazy_controls(self):
+        parts = OUTPUT / "assets/evolution"
+        page = (OUTPUT / "car/index.html").read_text(encoding="utf-8")
+        bundle = b"".join((parts / name).read_bytes()
+                          for name in ("navigation.js", "car.js", "explorer.js", "rig.mjs"))
+        key = hashlib.sha256(bundle).hexdigest()[:12]
+        self.assertIn(f'evolution/navigation.js?v={key}"', page)
+
+    def test_power_flow_imports_point_to_built_bytes(self):
+        parts = OUTPUT / "assets/evolution"
+        for parent, child in (("car.js", "drive.mjs"), ("car.js", "driveline.mjs"),
+                              ("drive.mjs", "driveline.mjs")):
+            digest = hashlib.sha256((parts / child).read_bytes()).hexdigest()[:12]
+            self.assertIn(f'"./{child}?v={digest}"', (parts / parent).read_text(encoding="utf-8"))
+
     def test_no_pillow_image_math_imports(self):
         """Guard against introducing the affected Pillow image-expression API."""
         paths = list(ROOT.glob("*.py"))
         for folder in ("scripts", "components", "services", "utils", "views"):
             paths.extend((ROOT / folder).rglob("*.py"))
+        paths.extend((ROOT / "site/labs").glob("*.ipynb"))
         for path in paths:
-            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            source = path.read_text(encoding="utf-8")
+            if path.suffix == ".ipynb":
+                cells = json.loads(source)["cells"]
+                source = "\n".join("".join(cell["source"]) for cell in cells if cell["cell_type"] == "code")
+            for node in ast.walk(ast.parse(source, filename=str(path))):
+                if isinstance(node, ast.Attribute):
+                    self.assertNotIn(node.attr, {"ImageMath", "_imagingmath"}, path)
                 if isinstance(node, (ast.Import, ast.ImportFrom)):
                     prefix = (node.module or "") + "." if isinstance(node, ast.ImportFrom) else ""
                     names = [prefix + target.name for target in node.names]
                     for name in names:
-                        self.assertNotIn(name.split(".")[:2], [["PIL", "ImageMath"], ["PIL", "_imagingmath"]], path)
+                        api = ".".join(name.split(".")[:2])
+                        self.assertNotIn(api, {"PIL.ImageMath", "PIL._imagingmath", "PIL.*"}, path)
 
 
     @classmethod
@@ -310,7 +333,9 @@ class ProjectSiteTests(unittest.TestCase):
             self.assertIn(f'id="{identifier}"', page)
         self.assertIn('data-round="0"', page)
         self.assertNotIn("<!-- @CALENDAR_DATA_JSON@ -->", page)
-        self.assertIn("not animated telemetry", page.lower())
+        self.assertIn("The map shows a recorded layout.", page)
+        self.assertIn('id="backToTour"', page)
+        self.assertIn('id="rideTrack"', page)
 
     def test_standings_archive_is_versioned_and_linked(self) -> None:
         self.assertIn('href="standings/"', self.html)

@@ -147,3 +147,9 @@ The calendar uses reviewed published weekend dates, not inferred race start time
 Source code is available under the [MIT License](LICENSE). Third-party software, racing data, media, and trademarks retain their own terms; see [Third-party notices](docs/legal/THIRD_PARTY_NOTICES.md) and [Security](.github/SECURITY.md).
 
 <sub>Independent community project. Not affiliated with or endorsed by Formula 1, F1 TV, or the FIA. Historical replay coordinates are approximate, and published live data may be delayed or unavailable.</sub>
+
+### Engineering Labs rollout
+
+[Release order and verification](docs/labs/rollout.md) · [Published module list](data/lab-releases.json)
+
+The public website can be built with an empty module list. After the first release use a Git checkout with the original repository available as origin so the build can read the reviewed assets. Run `python scripts/series.py` to check the list.

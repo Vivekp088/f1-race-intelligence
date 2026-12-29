@@ -1,6 +1,6 @@
 """Shared, build-time site directory. Keep the analytical pages directly addressable."""
 
-from html import escape
+from html import escape, unescape
 import re
 from hashlib import sha256
 
@@ -8,8 +8,7 @@ SECTIONS = {
     "Season": [
         ("Calendar", "calendar.html"),
         ("Standings", "standings/"),
-        ("Teams", "grid/?view=teams"),
-        ("Drivers", "grid/"),
+        ("Drivers &amp; teams", "grid/"),
     ],
     "Race Studio": [
         ("Race Director", "studio.html"),
@@ -26,28 +25,27 @@ SECTIONS = {
         ("Finish comparison", "analyze.html#race-files"),
         ("Championship", "studio.html?view=title"),
     ],
-    "Explore": [
+    "Circuits": [
         ("World Tour", "explore.html#atlas"),
-        ("Circuit Atlas", "circuits/"),
+        ("Find a circuit", "circuits/"),
         ("Circuit 3D", "studio.html?view=map"),
-        ("Circuit Passport", "circuits/?round=1"),
         ("My passport", "studio.html?view=passport"),
     ],
     "Garage": [
-        ("3D car atlas", "car/"),
-        ("Anatomy tour", "car/?car=amr23&amp;view=anatomy#benchCar"),
+        ("Car explorer", "car/"),
+        ("Power to the wheels", "car/?view=drive#benchCar"),
         ("Cars through the years", "car/history/"),
         ("Cockpit and cameras", "car/cockpit/"),
-        ("FIA checks", "car/checks/"),
+        ("FIA checks &amp; costs", "car/checks/"),
         ("Design eras", "car/eras/"),
         ("Component guide", "car/#components"),
         ("Research &amp; development", "learn/research/"),
-        ("Tires · C1 to C5", "learn/tyres/#compounds"),
+        ("Tires and compounds", "learn/tyres/"),
         ("How the car works", "learn/car/"),
     ],
+    "Labs": [("Engineering Labs", "labs/")],
     "Learn": [
         ("F1 Explained", "learn/"),
-        ("Tire lab and history", "learn/tyres/"),
         ("F1 facts", "learn/facts/"),
         ("Free practice", "learn/practice-runs/"),
         ("Pit wall", "learn/pit-wall/"),
@@ -60,6 +58,7 @@ SECTIONS = {
     ],
     "Resources": [
         ("Resource directory", "resources.html"),
+        ("About and site guide", "about/"),
         ("Demos", "resources.html#demos"),
         ("Data and methodology", "credits.html"),
         ("Downloads", "app/#power-report"),
@@ -67,6 +66,132 @@ SECTIONS = {
         ("Privacy", "resources.html#privacy"),
     ],
 }
+
+
+# The site menu stays usable without loading a lab module or the 3D renderer.
+LAB_GROUPS = {
+    "Inside the car": [
+        ("3D anatomy", "car/?car=2025&view=anatomy#benchCar"),
+        ("Inside the V6", "car/?car=2025&view=crank#benchCar"),
+        ("Sensors to pit wall", "labs/?lab=OBS-01"),
+        ("Sensor alerts", "labs/?lab=OBS-02"),
+        ("Packet detective", "labs/?lab=OBS-03"),
+        ("Camera positions", "car/?car=2025&view=sensors#benchCar"),
+    ],
+    "Aerodynamics": [
+        ("Wind tunnel", "car/?car=2025&view=tunnel#benchCar"),
+        ("Active wings", "car/?car=2025&view=tunnel&study=forces#benchCar"),
+        ("Aero upgrades", "labs/?lab=AERO-03"),
+        ("Wake survey", "car/?car=2025&view=tunnel&study=wake#benchCar"),
+    ],
+    "Vehicle dynamics": [
+        ("Suspension and ride", "labs/?lab=DYN-01"),
+        ("Braking distance", "labs/?lab=DYN-02"),
+        ("Tire grip", "labs/?lab=DYN-03"),
+        ("Weight transfer", "labs/?lab=DYN-04"),
+    ],
+    "Telemetry": [
+        ("Lap delta", "labs/?lab=TEL-01"),
+        ("Braking zones", "labs/?lab=TEL-02"),
+        ("Lift and coast", "labs/?lab=TEL-03"),
+        ("Tire trend", "labs/?lab=TEL-04"),
+        ("Fuel effect", "labs/?lab=TEL-05"),
+        ("Engine sound", "labs/?lab=TEL-07"),
+    ],
+    "Race strategy": [
+        ("Pit strategy", "labs/?lab=SIM-03"),
+        ("Qualifying traffic", "labs/?lab=TEL-06"),
+    ],
+    "Data science": [
+        ("Points calculator", "labs/?lab=DS-01"),
+        ("Podium predictions", "labs/?lab=DS-02"),
+        ("Teammate pace", "labs/?lab=DS-03"),
+        ("Weather and tires", "labs/?lab=DS-04"),
+        ("Data playground", "labs/?lab=DS-05"),
+    ],
+    "Lap simulation": [
+        ("Racing lines", "labs/?lab=SIM-01"),
+        ("Lap time", "labs/?lab=SIM-02"),
+        ("Circuit profile", "labs/?lab=SIM-04"),
+    ],
+    "Powertrain": [
+        ("Energy deployment", "labs/?lab=PWR-02"),
+        ("Hybrid energy", "labs/?lab=PWR-01"),
+        ("Gears and acceleration", "labs/?lab=PWR-03"),
+        ("Engine eras", "labs/?lab=PWR-04"),
+    ],
+    "Heat and structures": [
+        ("Brake cooling", "labs/?lab=THM-01"),
+        ("Cooling ducts", "labs/?lab=THM-02"),
+        ("Panel design", "labs/?lab=STR-02"),
+        ("Carbon sandwich", "labs/?lab=STR-01"),
+    ],
+}
+
+
+if __package__:
+    from . import series
+else:
+    import series
+
+# Only the next steps appear in the menu. The complete plan is kept outside the public app.
+QUEUE = {key: title for rows in LAB_GROUPS.values() for title, url in rows
+         for key in series.ORDER if "lab="+key in url}
+QUEUE.update({"AERO-01":"Active wings", "AERO-02":"Wake survey"})
+LAB_GROUPS = {
+    group: candidates for group, rows in LAB_GROUPS.items()
+    if (candidates := [(title, url) for title, url in rows if series.permitted(url)
+                        and (title != "Wind tunnel" or "AERO-02" in series.RELEASED)])
+}
+
+
+if len(series.RELEASED) < len(series.ORDER):
+    upcoming = series.ORDER[len(series.RELEASED):len(series.RELEASED)+3]
+    if not series.RELEASED:
+        LAB_GROUPS.clear()
+    LAB_GROUPS["Coming soon"] = [(QUEUE[key], "labs/?lab="+key) for key in upcoming]
+
+# Keep the same destinations in the guide, both menus and search.
+# Task headings describe the choices without introducing a second submenu.
+MENU_TITLES = {
+    "Race Studio": [
+        ("Watch", ("Race Director", "Replay", "Race walkthrough")),
+        ("Compare", ("Telemetry", "Driver comparison", "Lap heatmap", "Finish comparison")),
+        ("Investigate", ("Race Workspace", "Race archive", "Strategy", "Race investigation", "Championship")),
+    ],
+    "Garage": [
+        ("Inspect", ("Car explorer", "Cockpit and cameras", "Component guide")),
+        ("History", ("Cars through the years", "Design eras")),
+        ("Engineering", ("How the car works", "Tires and compounds", "Research &amp; development", "FIA checks &amp; costs")),
+    ],
+    "Learn": [
+        ("Start here", ("F1 Explained", "First race", "Watch along", "Glossary")),
+        ("At the track", ("Free practice", "Pit wall", "Undercut and overcut")),
+        ("Go deeper", ("Reading telemetry", "Investigations", "F1 facts")),
+    ],
+    "Resources": [
+        ("Using this site", ("Resource directory", "About and site guide", "Demos")),
+        ("Data and code", ("Downloads", "Data and methodology", "Installation", "Privacy")),
+    ],
+}
+
+
+def destinations(label):
+    if label == "Labs":
+        return LAB_GROUPS
+    if label not in MENU_TITLES:
+        return {}
+    urls = dict(SECTIONS[label])
+    return {category: [(name, unescape(urls[name])) for name in names]
+            for category, names in MENU_TITLES[label]}
+
+
+def lab_menu(prefix, label="Labs"):
+    sections = []
+    for name, items in destinations(label).items():
+        links = "".join(f'<a href="{prefix}{escape(url)}">{text}</a>' for text, url in items)
+        sections.append(f'<section><strong>{name}</strong>{links}</section>')
+    return "".join(sections)
 
 
 def header(path, title, prefix):
@@ -78,6 +203,8 @@ def header(path, title, prefix):
         ),
         None,
     )
+    if path.startswith("car/"):
+        active = "Garage"
     if path.startswith("learn/") and not active:
         active = "Learn"
     if path.startswith("demo/"):
@@ -88,24 +215,35 @@ def header(path, title, prefix):
         state = ' aria-current="true"' if active == label else ""
         children = "".join(f'<a href="{prefix}{url}">{name}</a>' for name, url in items)
         group = f'<a href="{first}"{state}>{label}</a>'
-        if len(items) > 1:
+        if label in MENU_TITLES or label == "Labs":
+            grouped = lab_menu(prefix, label)
+            style = "ri-flyout" if label == "Labs" else "ri-split"
+            if label == "Resources":
+                style += " ri-narrow"
+            more = f'<a class="ri-all" href="{first}">All engineering labs</a>' if label == "Labs" else ""
+            if label == "Labs" and not series.RELEASED:
+                more = f'<a class="ri-all" href="{first}">Labs · Warming the tires</a>'
+                style = "ri-soon"
+            group += f'<div class="ri-compact {"ri-labs" if label == "Labs" else "ri-columns"}">{grouped}</div>'
+            group += (f'<details class="{style}"><summary aria-label="{label} destinations"></summary>'
+                      f'<div>{more}{grouped}</div></details>')
+        elif len(items) > 1:
             group += '<div class="ri-compact">' + children + "</div>"
             group += f'<details><summary aria-label="{label} destinations"></summary><div>{children}</div></details>'
-        links.append(f'<div class="ri-group">{group}</div>')
+        links.append(f'<div class="ri-group" data-section="{label}">{group}</div>')
     trail = ""
     if path != "index.html":
-        trail = f'<div class="ri-trail"><a href="{prefix or "./"}">Home</a>'
-        if active and title != active:
+        trail = f'<nav class="ri-trail" aria-label="Breadcrumb"><a href="{prefix or "./"}">Home</a>'
+        if active and title != active and active != "Labs":
             trail += f' / <a href="{prefix}{SECTIONS[active][0][1]}">{active}</a>'
-        trail += " / " + escape(title) + "</div>"
+        trail += " / " + escape(title) + "</nav>"
     if path.startswith("car/") or path in {"learn/research/index.html", "learn/tyres/index.html"}:
         tools = [
-            ("Anatomy", "car/"), ("Cockpit", "car/cockpit/"),
-            ("Blueprint", "car/?view=blueprint#benchCar"), ("Wind tunnel", "car/?view=tunnel#benchCar"),
-            ("Tires", "learn/tyres/"), ("R&amp;D", "learn/research/"), ("FIA checks", "car/checks/"),
+            ("Car explorer", "car/"), ("Cockpit &amp; sensors", "car/cockpit/"),
+            ("Tires", "learn/tyres/"), ("R&amp;D", "learn/research/"), ("FIA checks &amp; costs", "car/checks/"),
             ("Design eras", "car/eras/"), ("History", "car/history/"),
         ]
-        trail += '<nav class="garage-tabs" aria-label="Garage tools">'
+        trail += '<nav id="garage-tools" class="garage-tabs" aria-label="Garage tools">'
         for name, url in tools:
             mark = ' aria-current="page"' if url == path.removesuffix("index.html") else ""
             trail += f'<a href="{prefix}{url}"{mark}>{name}</a>'
@@ -116,7 +254,7 @@ def header(path, title, prefix):
 <nav class="demo-nav" id="site-nav" aria-label="Main">{"".join(links)}</nav>
 <div class="ri-actions"><button id="ri-open" aria-label="Search site" aria-haspopup="dialog" hidden></button></div></header>
 <dialog id="ri-dialog" aria-label="Site search"><form method="dialog"><button>Close</button></form>
-<label for="ri-search">Find a tool or topic</label><input type="search" id="ri-search" autofocus>
+<label for="ri-search">Find a tool or topic</label><input type="search" id="ri-search" autocomplete="off" maxlength="80" placeholder="Try tires, strategy or lap time" autofocus>
 <div id="ri-results"></div></dialog>{trail}"""
 
 
@@ -134,7 +272,7 @@ def install(out):
             digest = sha256((out / "assets" / s).read_bytes()).hexdigest()[:12]
             return f"{root}assets/{s}?v={digest}"
 
-        css = ["evolution/shell.css"]
+        css = ["evolution/shell.css", "evolution/surface.css"]
         js = ["evolution/shell.js"]
         if "assets/theme.js" not in html:
             js.insert(0, "theme.js")
@@ -144,7 +282,7 @@ def install(out):
         includes = "".join(f'<link rel="stylesheet" href="{version(s)}">' for s in css)
         includes += "".join(f'<script defer src="{version(s)}"></script>' for s in js)
         html = html.replace("</head>", includes + "</head>", 1)
-        title = re.search(r"<title>(.*?)</title>", html, re.S)[1].split("·")[0].strip()
+        title = unescape(re.search(r"<title>(.*?)</title>", html, re.S)[1].split("·")[0].strip())
         if path == "learn/car/index.html":
             title = "How the car works"
         bar = header(path, title, root)

@@ -7,12 +7,14 @@ import re
 from hashlib import sha256
 
 if __package__:
+    from .site_guide import guide
     from .garage import garage_pages, photograph, photo_inventory
     from .research import research_pages, tire_bench, data_notes, field_links
     from .car_history import gallery, credits as photo_credits
     from .anatomy import anatomy, field_notes
     from .trackside import lap_demo, tyre_guide
 else:
+    from site_guide import guide
     from garage import garage_pages, photograph, photo_inventory
     from research import research_pages, tire_bench, data_notes, field_links
     from car_history import gallery, credits as photo_credits
@@ -25,7 +27,7 @@ GROUPS = {
         ("World Tour", "#atlas"),
         ("Circuit Atlas", "circuits/"),
         ("Circuit 3D", "studio.html?view=map"),
-        ("Circuit Passport", "studio.html?view=passport"),
+        ("My passport", "studio.html?view=passport"),
     ],
     "analyze.html": [
         ("Compare finishes", "#race-files"),
@@ -34,7 +36,23 @@ GROUPS = {
 }
 
 
+if __package__:
+    from . import series
+else:
+    import series
+
 def build(out, data):
+    # Version the static ES imports too. Changing a child now refreshes its
+    # parents up to the existing entry script, including on GitHub Pages.
+    assets = out / "assets/evolution"
+    for name in ("drive.mjs", "car.js"):
+        path = assets / name
+        source = path.read_text(encoding="utf-8")
+        for child in ("driveline.mjs", "drive.mjs"):
+            if f'"./{child}"' in source:
+                tag = sha256((assets / child).read_bytes()).hexdigest()[:12]
+                source = source.replace(f'"./{child}"', f'"./{child}?v={tag}"')
+        path.write_text(source, encoding="utf-8")
     original = (out / "index.html").read_text(encoding="utf-8")
     course = json.loads((out / "learn/course.json").read_text(encoding="utf-8"))
     articles = json.loads((out / "learn/articles.json").read_text(encoding="utf-8"))
@@ -53,8 +71,13 @@ def build(out, data):
         urls.append(canonical)
 
         def version(path):
-            digest = sha256((out / path).read_bytes()).hexdigest()[:12]
-            return f"{root}{path}?v={digest}"
+            fingerprint = sha256((out / path).read_bytes())
+            if route == "car/index.html" and path == "assets/evolution/navigation.js":
+                # The viewer imports these lazily using the entry script's query.
+                # Hash the built files so each staged wind-tunnel release refreshes too.
+                for module in ("car.js", "explorer.js", "rig.mjs"):
+                    fingerprint.update((out / "assets/evolution" / module).read_bytes())
+            return f"{root}{path}?v={fingerprint.hexdigest()[:12]}"
 
         def anchor(text, url):
             return f'<a href="{root}{url}">{esc(text)}</a>'
@@ -62,7 +85,7 @@ def build(out, data):
         footer = " ".join(
             anchor(*pair)
             for pair in [
-                ("About", "resources.html#about"),
+                ("About and site guide", "about/"),
                 ("Resources", "resources.html"),
                 ("Privacy", "resources.html#privacy"),
                 ("Sources and credits", "credits.html"),
@@ -84,8 +107,18 @@ def build(out, data):
         )
         if route.startswith("car/") or route in ("learn/practice-runs/index.html", "learn/pit-wall/index.html", "learn/tyres/index.html", "learn/facts/index.html", "learn/research/index.html", "car/index.html"):
             css.append("evolution/laboratory.css")
+        if route == "labs/index.html":
+            css.append("evolution/launch.css")
+        if route == "walkthrough.html":
+            css.append("quick.css")
+        if route == "about/index.html":
+            css.append("evolution/guide.css")
         if route == "car/history/index.html":
             css.append("evolution/history.css")
+        if route.startswith("car/"):
+            css.append("evolution/explorer.css")
+        if route == "car/cockpit/index.html":
+            css.append("evolution/wheel.css")
         styles = "".join(
             f'<link rel="stylesheet" href="{version("assets/" + n)}">'
             for n in [*css, "theme.css", "evolution/base.css", "evolution/editorial.css"]
@@ -113,10 +146,13 @@ def build(out, data):
 <p>© <span id="year">2026</span> F1 Race Intelligence. Independent project. Not affiliated with Formula 1 or the FIA.</p></footer>
 </body></html>"""
         if route == "credits.html":
-            doc = doc.replace("<h2>Software and artwork</h2>", data_notes() + photo_credits() + "<h2>Software and artwork</h2>")
+            doc = doc.replace("<h2>Software and artwork</h2>", data_notes() + photo_credits() + '<h2 id="software">Software and artwork</h2>')
         path = out / route
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_text(doc, encoding="utf-8")
+
+    publish("about/index.html", "About and site guide", guide(course), scripts=["evolution/guide"],
+            desc="Find a race replay, explore a car and choose a hands-on engineering experiment.")
 
     # Old bookmarks use fragment IDs. Route them before drawing calendar or chart controls.
     sections = {
@@ -155,19 +191,20 @@ def build(out, data):
         return f'<script type="application/json" id="{key}">{encoded}</script>'
 
     paths = [
-        ("Learn", "Understand Formula 1", "learn/", "learn"),
-        ("Explore", "Tour the circuits", "explore.html", "world-tour"),
-        ("Race Studio", "Compare laps, tires and strategy", "studio.html", "telemetry"),
+        ("Race results", "Compare finishes", "analyze.html", "telemetry"),
+        ("Circuits", "Tour the circuits", "explore.html", "world-tour"),
+        ("Engineering Labs", "Test a car setup", "labs/", "engineering") if series.RELEASED
+        else ("Engineering Labs", "Coming soon · Warming the tires", "labs/", "engineering"),
     ]
     discovery = "".join(
         f'<a href="{target}"><img src="assets/evolution/{icon}.svg" alt="" width="48" height="48"><span><b>{label}</b>{text}</span></a>'
         for label, text, target, icon in paths
     )
     home = f"""<section class="front">
-<div><h1 id="hero-title">The Race,<br>Decoded.</h1><p>Follow a Grand Prix from the starting grid to the pit calls that shaped the finish.</p>
-<div class="actions"><a class="go" href="analyze.html">Explore race data</a><a href="learn/">Learn Formula 1</a></div></div>
+<div><h1 id="hero-title">The Race,<br><span>Decoded.</span></h1><p>Follow a race from lights out to the pit calls that decided it.</p>
+<div class="actions"><a class="go" href="studio.html">Open Race Studio</a><a href="learn/">Learn Formula 1</a></div></div>
 <figure class="circuitPlate">
-<figcaption><span id="trace">Sakhir</span><a id="circuitLink" href="circuits/?round=1">Circuit details →</a></figcaption>
+<figcaption><span id="trace">Sakhir</span><a id="circuitLink" href="circuits/?round=1">Circuit details</a></figcaption>
 <div class="circuitPlot">
 <img id="outline" alt="" width="440" height="300" src="assets/tracks/bahrain-1.svg"><span id="drawingPreview" aria-hidden="true"></span></div>
 <div id="sectorTimes"></div><small id="lapSource"></small></figure></section>
@@ -175,9 +212,7 @@ def build(out, data):
 <div><label for="city">Race start</label><select id="city"><option value="local">My time zone</option><option value="venue">Circuit time</option></select>
 <time id="lights" aria-live="polite"></time></div><a href="calendar.html" id="full">Full calendar</a></section>
 <nav class="paths" aria-label="Discover">{discovery}</nav>
-<section class="revisit"><h2>Decisions that shaped the race</h2>
-<a href="replay.html?session=10014&amp;mode=ghost&amp;drivers=RUS,PIA&amp;lap=13">Bahrain 2025 · Russell pits before Piastri</a>
-<a href="replay.html?session=9693&amp;mode=ghost&amp;lap=43&amp;drivers=NOR,VER">Australia 2025 · When to switch to intermediates</a></section>"""
+"""
     publish(
         "index.html",
         "The Race, Decoded.",
@@ -191,7 +226,7 @@ def build(out, data):
         ("calendar.html", "Race calendar", ["season-utils", "site", "circuits", "layouts", "guide", "track-zoom"]),
         (
             "explore.html",
-            "Explore",
+            "Circuits",
             ["season-utils", "circuits", "layouts", "guide", "track-zoom", "earth", "bearing", "atlas"],
         ),
         (
@@ -222,18 +257,41 @@ def build(out, data):
         )
         if route == "resources.html":
             intro = """<div id="resources" class="ri-directory">
-<section id="about"><h2>Getting started</h2><a href="walkthrough.html">Follow a race lap</a><a href="#getting-started">Installation</a></section>
-<section id="demos"><h2>Try a demo</h2><a href="demo/">Historical demo</a><a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Bahrain pit window</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Suzuka speed traces</a><a href="car/?view=tunnel#benchCar">Wind tunnel</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/historical_demo.py">Python dashboard</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/historical-demo.md">Deployment guide</a></section>
-<section><h2>Downloads</h2><a download href="data/f1-2027-weekends.ics">2027 calendar</a><a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a></section>
-<section><h2>Data and methodology</h2><a href="credits.html">Data sources and coverage</a><a href="credits.html#timing-tools">Compare timing sources</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a></section>
-<section><h2>Development</h2><a href="https://github.com/Vivekp088/f1-race-intelligence/tree/main/docs">Developer documentation</a><a href="#community">Contribute</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/CHANGELOG.md">Release notes</a></section>
-<section id="privacy"><h2>Privacy and credits</h2><p>Analytics are optional. Change your choice in Privacy settings.</p><a href="credits.html">Licenses and attribution</a></section></div>"""
+<section id="about"><h2>Learn by example</h2>
+<a href="about/">About and site guide</a>
+<a href="walkthrough.html">Follow a race lap</a>
+<a href="demo/">Historical demo</a>
+<a href="car/?view=tunnel#benchCar">Wind tunnel</a>
+<a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Try the Bahrain pit strategy</a></section>
+<section id="demos"><h2>Race replays</h2>
+<a href="replay.html?session=10014&amp;mode=ghost&amp;drivers=RUS,PIA&amp;lap=13"><span><small>Bahrain 2025 · Lap 13</small>Russell pits before Piastri</span></a>
+<a href="replay.html?session=9693&amp;mode=ghost&amp;lap=43&amp;drivers=NOR,VER"><span><small>Australia 2025 · Lap 43</small>When to switch to intermediates</span></a>
+<a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR"><span><small>Japan 2025 · Lap 24</small>Compare speed at Suzuka</span></a></section>
+<section><h2>Data and credits</h2>
+<a download href="data/f1-2027-weekends.ics">2027 calendar</a>
+<a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a>
+<a href="credits.html">Data sources and coverage</a><a href="credits.html#timing-tools">Compare timing sources</a>
+<a href="credits.html#software">Licenses and attribution</a></section>
+<section><h2>Run and build</h2><a href="#getting-started">Installation</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/historical_demo.py">Python dashboard</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/historical-demo.md">Deployment guide</a>
+<a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a><a href="https://github.com/Vivekp088/f1-race-intelligence/tree/main/docs">Developer documentation</a><a href="#community">Contribute</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/CHANGELOG.md">Release notes</a></section>
+<p id="privacy"><strong>Privacy</strong> Analytics are optional. Open Privacy settings to review your choice.</p></div>"""
         if route == "calendar.html":
             intro = '<a href="app/">Browse historical seasons</a>'
         if route == "explore.html":
             locations = json.loads((out / "assets/places.json").read_text(encoding="utf-8"))
-            intro += blob("locations", locations[: len(compact)])
+            stops = "".join(
+                f'<a href="{url}"' + (' aria-current="page"' if url == "#atlas" else "") + f'>{name}</a>'
+                for name, url in items
+            )
+            intro = (
+                '<div class="circuit-head"><h1>World <span>Tour</span></h1>'
+                '<p>Follow the 2027 calendar around the globe. Pick a circuit, then choose a sector to ride along in 3D.</p></div>'
+                f'<nav class="circuit-rail" aria-label="Circuit tools">{stops}</nav>'
+                + blob("locations", locations[: len(compact)])
+            )
         panel = sections[route].replace("<pre>", '<pre tabindex="0">')
+        if route == "explore.html":
+            panel = panel.replace('<div class="planet">', intro + '<div class="planet">', 1)
         if route == "calendar.html":
             intro = (
                 '<nav class="topicLinks"><a href="standings/">Standings</a><a href="grid/">Drivers</a><a href="grid/?view=teams">Teams</a>'
@@ -265,13 +323,13 @@ def build(out, data):
         if route == "analyze.html":
             intro = intro.replace("<nav ", '<nav id="features" ')
             panel = (
-                '<nav class="analysis-start" aria-label="Choose an analysis"><a href="app/"><b>Race Workspace →</b>Load a race and compare clean laps, tire stints and sectors.</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR"><b>Compare a lap →</b>See where Norris gained speed at Suzuka.</a><a href="studio.html?view=director"><b>Race Director →</b>The replay uses saved timing. It is not a live race stream.</a></nav>'
+                '<nav class="analysis-start" aria-label="Choose an analysis"><a href="app/"><b>Race Workspace →</b>Compare pace, tires and sectors.</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR"><b>Lap telemetry →</b>Compare Norris and Verstappen at Suzuka.</a><a href="studio.html?view=director"><b>Race Director →</b>Watch a replay from saved timing, not a live race stream.</a></nav>'
                 + panel
             )
         publish(
             route,
             title,
-            panel if route == "calendar.html" else f'<div class="chapterBand"><h1>{title}</h1>{intro}</div>' + panel,
+            panel if route in ("calendar.html", "explore.html") else f'<div class="chapterBand"><h1>{title}</h1>{intro}</div>' + panel,
             legacy=True,
             scripts=widgets,
             payload=timings if route != "resources.html" else "",
@@ -280,7 +338,7 @@ def build(out, data):
     publish(
         "credits.html",
         "Sources and credits",
-        """<article class="reader"><a href="resources.html">Resources</a><h1>Sources and credits</h1>
+        """<article class="reader"><h1>Sources and credits</h1>
 <h2>Timing and classification</h2><p><a href="https://openf1.org/docs/">OpenF1</a> supplies session timing, laps, stints and sampled car data. The browser matches saved coverage by session ID. A gap in the feed does not mean a car stopped. Replay interpolates between recorded timings.</p>
 <p>Classifications and grids adapt <a href="https://github.com/f1db/f1db">F1DB v2026.23.0</a>. Circuit outlines adapt <a href="https://github.com/f1db/f1-circuits-svg">Roy Jules’ circuit vectors</a>. Both use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 <h2>Schedule and engineering</h2><p>The <a href="https://www.formula1.com/en/racing/2027">published calendar</a> uses local circuit times converted to UTC and checked at build time. Check the organizer before travelling. Each article links to the rules and source data it uses.</p>
@@ -294,11 +352,20 @@ def build(out, data):
     assembly = assembly.replace("../../assets/", "../assets/").replace('href="../power/', 'href="../learn/power/').replace('href="../telemetry/', 'href="../learn/telemetry/')
     livery = photograph(2025, "McLaren MCL39", photo_inventory()["2025"], "../")
     assembly = assembly.replace('<div id="mclInfo">', '<div id="mclInfo">' + livery)
-    publish("car/index.html", "3D car atlas", '<div class="vehicle">' + anatomy(assembly) + "</div>",
-            desc="Inspect the MCL39 and AMR23, isolate eleven systems and explore the wind tunnel and the instrument map.")
+    publish("car/index.html", "Car explorer", '<div class="vehicle">' + anatomy(assembly) + "</div>",
+            desc="Inspect the 2025 McLaren MCL39, isolate eleven systems and explore the wind tunnel and the instrument map.")
     publish("car/history/index.html", "Cars through the years", gallery(),
             scripts=("evolution/history",), desc="See the winningest F1 constructors and their cars from 1950 to 2026. Compare two seasons by win rate.")
     garage_pages(publish)
+    if __package__:
+        from . import labs
+    else:
+        import labs
+    if series.RELEASED:
+        labs.install(out, publish)
+    else:
+        publish("labs/index.html","Engineering Labs",series.preview(out),
+                desc="Coming soon. Explore how engineers test an idea, one experiment at a time.")
     sitemap = out / "sitemap.xml"
     xml = sitemap.read_text(encoding="utf-8")
     extra = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls if u not in xml)
@@ -310,7 +377,7 @@ def library(out, articles, topics, terms, sources, publish):
         from .illustrations import diagram
     else:
         from illustrations import diagram
-    groups = {}
+    cards = {}
     investigations = []
 
     def browse(title, content):
@@ -417,33 +484,50 @@ def library(out, articles, topics, terms, sources, publish):
                 scripts=("evolution/stints",) if slug == "tyres" else ())
         keywords = " ".join(" ".join(block) for block in a["sections"])
         keywords += " " + {"engineer":"aerodynamic testing wind tunnel FIA CFD occupancy", "history":"W07 W11 RB19 MCL39 W17 rule changes hybrid 2016 2020 2023 2025 2026", "telemetry":"sensors telemetry radio electronics", "strategy":"simulation box traffic pit wall"}.get(slug,"")
-        card = entry(title, "", slug + "/", keywords + " " + lead + " " + a["group"])
-        preview = f'<div class="preview" aria-hidden="true">{plate}</div>'
-        groups.setdefault(a["group"], []).append(
-            card.replace("<b>", preview + f"<small>{esc(a['group'])}</small><b>", 1).replace("<span></span>", "")
-        )
+        cards[slug] = entry(title, "", slug + "/", keywords + " " + lead + " " + a["group"])
     head = """<section class="reading primer">
-<div class="pit-intro"><div><h1>F1 Explained</h1>
-<p class="lead">Pick one driver. Follow their lap times, watch their tires and see why a pit stop can win a race.</p>
-<a class="go" href="first-race/">Watch your first race</a></div>
+<div class="pit-intro"><div><h1>F1 <span class="ri-brand">Explained</span></h1>
+<p class="lead">Follow a race in six steps, from the first practice lap to the final inspection. Each step ends with something to try.</p>
+<a class="go" href="first-race/">Start with race weekend</a></div>
 <a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Papaya and black McLaren racing car">
-<span>Explore the 3D Garage →</span></a></div>
+<span>Explore the 3D Garage</span></a></div>
 
-<nav class="lesson-path" aria-label="Weekend field guide"><a href="practice-runs/"><b>Practice</b>Read an aero rake</a><a href="../car/checks/"><b>Qualifying</b>Follow the FIA checks</a><a href="pit-wall/"><b>Race day</b>Make a pit call</a></nav>
 <div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tires, brakes or pit stops"></label>
-<nav class="topicLinks" aria-label="Reference tools"><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
+<nav class="topicLinks" aria-label="Reference tools"><a href="../labs/">Engineering Labs</a><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
 </div><span id="matches" role="status"></span>"""
-    for label, url, img, alt, words in [
-        ("How rule changes reshape a car", "research/", "2016", "Mercedes W07 study", "research development R&D FIA rules testing engine regulations"),
-        ("F1 facts from the archive", "facts/", "2023", "Red Bull RB19 study", "curiosities fun facts history car records unusual innovations"),
-    ]:
-        card = entry(label, "", url, words)
-        picture = f'<div class="preview"><img loading="lazy" width="640" height="240" src="../assets/evolution/{img}.jpg" alt="{alt}"></div>'
-        groups.setdefault("Engineering history", []).append(card.replace("<b>", picture + "<small>Engineering history</small><b>", 1).replace("<span></span>", ""))
-    entries = "".join(
-        f"<section><h2>{esc(group)}</h2>" + "".join(cards) + "</section>" for group, cards in groups.items()
-    )
-    publish("learn/index.html", "F1 Explained", head + '<div class="catalogue academy">' + entries + "</div></section>")
+    cards["research"] = entry("How rule changes reshape a car", "", "research/", "research development R&D FIA rules testing engine regulations")
+    cards["facts"] = entry("F1 facts from the archive", "", "facts/", "curiosities fun facts history car records unusual innovations")
+    sections = [
+        ("Race weekend", "flags", ["first-race", "weekend", "flags"]),
+        ("Driving and timing", "telemetry", ["track", "timing", "telemetry"]),
+        ("Strategy and tires", "pit-stop", ["tyres", "strategy", "engineer"]),
+        ("Car design", "engineering", ["car", "power"]),
+        ("Teams and history", "team", ["teams", "history"]),
+        ("Rules and records", "history", ["research", "facts"]),
+    ]
+    ordered = [key for _, _, keys in sections for key in keys]
+    if set(ordered) != cards.keys() or len(ordered) != len(cards):
+        raise ValueError("Every lesson needs exactly one place in the topic directory")
+    # Keep guides and the corresponding hands-on activity together.
+    activities = {
+        "flags": ("Follow practice, qualifying and the race. Learn what each flag means.", "Follow a race", "watch-along/"),
+        "telemetry": ("Trace a corner and use sector times to find where a gap opened.", "Compare two laps", "../labs/?lab=TEL-01") if "TEL-01" in series.RELEASED else ("Trace a corner and use sector times to find where a gap opened.", "Compare laps in Replay", "../replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR"),
+        "pit-stop": ("Read tire wear and decide when to bring a driver into the pits.", "Test a pit call", "../studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA"),
+        "engineering": ("See how airflow creates grip and how braking recovers energy.", "Take the car apart", "../car/?car=2025&amp;view=anatomy#benchCar"),
+        "team": ("Add up both drivers’ points and compare champions across eras.", "Rescore a championship", "../labs/?lab=DS-01") if "DS-01" in series.RELEASED else ("Add up both drivers’ points and compare champions across eras.", "Explore the standings", "../standings/"),
+        "history": ("See how a new rule changes the car and what inspectors measure.", "Inspect a car", "../car/checks/"),
+    }
+    entries = ""
+    for step, (label, icon, keys) in enumerate(sections, 1):
+        goal, activity, url = activities[icon]
+        entries += (
+            f'<section id="step-{step}"><small>Step {step} of {len(sections)}</small><h2><img width="24" height="24" src="../assets/evolution/icons/{icon}.svg" alt="">{label}</h2><p class="lesson-goal">{goal}</p>'
+            + "".join(cards[key].replace("<span></span>", "") for key in keys)
+            + f'<a data-activity href="{url}">{activity}</a></section>'
+        )
+    weekend = '<nav class="lesson-path" aria-label="Weekend field guide"><a href="practice-runs/"><b>Practice</b>Read an aero rake</a><a href="../car/checks/"><b>Qualifying</b>Follow the FIA checks</a><a href="pit-wall/"><b>Race day</b>Make a pit call</a></nav>'
+    publish("learn/index.html", "F1 Explained", head + '<div class="catalogue academy">' + entries
+            + '</div><h2 class="field-heading">Put it to work on race weekend</h2>' + weekend + "</section>")
     definitions = "".join(
         entry(
             k,
@@ -466,7 +550,7 @@ def library(out, articles, topics, terms, sources, publish):
     publish(
         "learn/practice/index.html",
         "Practical investigations",
-        '<article class="reader"><a href="../">F1 Explained</a><h1>Practical investigations</h1><p>Use the controls with a saved race or an illustrative model. Each activity stands alone and uses JavaScript.</p><ul>'
+        '<article class="reader"><h1>Practical investigations</h1><p>Use the controls with a saved race or an illustrative model. Each activity stands alone and uses JavaScript.</p><ul>'
         + "".join(investigations)
         + "</ul></article>",
     )

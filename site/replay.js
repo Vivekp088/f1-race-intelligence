@@ -14,6 +14,22 @@
   workspace.href="app/";
   workspace.textContent="Workspace";
   $("single").before(workspace);
+  const targets = JSON.parse($("toLab")?.dataset.labPairs || "{}");
+  function linkLab(lap) {
+    if (!$("toLab") || $("toLab").hasAttribute("data-soon")) return;
+    const a=$("toLab"), record=targets[race.id];
+    const pair=chosen().slice(0,2);
+    const exact=lap===24 && record && pair.length===2 && pair[0]!==pair[1] && pair.every(c=>record[1].includes(c));
+    const args=new URLSearchParams({lab:"TEL-01",units:$("units").value});
+    if (exact) {
+      args.set("venue",record[0]);
+      args.set("reference",pair[0]);
+      args.set("comparison",pair[1]);
+    }
+    a.href="labs/?"+args;
+    a.textContent=exact ? "Compare "+pair.join(" and ")+" on lap 24 in Labs →" :
+      "Try a different lap in Labs · Suzuka 2025, lap 24 →";
+  }
   function displayUnits() {
     const speed = $("signal").options[0], label = "Speed · "+RaceUnits.speedLabel();
     if (speed.textContent !== label) speed.textContent = label;
@@ -23,7 +39,8 @@
   }
   window.addEventListener("unitschange",()=>{
     displayUnits();
-    if($("drivers").childElementCount) {graph();paint(elapsed||0)}
+    if (ready) {graph();paint(elapsed||0)}
+    if (race) linkLab(ready ? inspectedLap : +$("lap").value);
   });
   const colors = ["#ff5148", "#f8f8ff", "#46d8ff", "#ffcc47", "#c597ff"];
   const picks = ["a", "b", "c", "d", "e"].map($);
@@ -59,7 +76,7 @@
     model,
     pack,
     track,
-    series,
+    series, sampleAxis, trendUpdate, inspectedLap,
     mode = q.get("mode") === "ghost",
     lastSingle = 24,
     range = [1, 0],
@@ -75,6 +92,7 @@
     worker?.terminate();
     ready = false;
     $("load").disabled = false;
+    $("note").classList.remove("ri-loading");
     $("intro").hidden = false;
     $("broadcast").hidden = true;
     $("note").textContent =
@@ -89,6 +107,8 @@
     $("hint").textContent = mode
       ? "Pick two to five drivers. Keep the full distance or set your first and last lap."
       : "Select up to five drivers. Lap 24 has saved traces at Suzuka 2025 (VER, NOR) and Yas Marina 2026 (five drivers). Other laps use OpenF1.";
+    // Refresh the destination even when a network-only lap fails to load.
+    linkLab(+$("lap").value);
     $("more").href = Archive.link(
       race,
       chosen().slice(0, 2),
@@ -173,6 +193,7 @@
   function share(t) {
     const args = new URLSearchParams({
       session: race.id,
+      units: $("units").value,
       drivers: chosen().join(","),
       lap: $("lap").value,
     });
@@ -200,12 +221,14 @@
       return;
     }
     $("load").disabled = true;
+    $("note").classList.add("ri-loading");
     $("note").textContent = "Reading archived timing…";
     const saved = await Archive.snapshot(race);
     if (id !== seq) return;
     pack = saved;
     const fail = (msg) => {
       if (id === seq) {
+        $("note").classList.remove("ri-loading");
         $("note").textContent = msg;
         $("load").disabled = false;
         worker?.terminate();
@@ -214,6 +237,7 @@
     function show(message) {
       if (id !== seq) return;
       try {
+        $("note").classList.remove("ri-loading");
         $("intro").hidden = true;
         $("broadcast").hidden = false;
         $("load").disabled = false;
@@ -504,6 +528,8 @@
     }
     if (mode) moments();
     $("traceControls").hidden=mode;
+    $("traceValue").hidden=mode;
+    prepareTrends();
     $("sensorImport").hidden=mode;
     if(!mode) $("sensorHelp").textContent="Match session "+race.id+" and lap "+data[0].single.n+
       " using a loaded driver code. CSV header (up to 4 MB)";
@@ -515,6 +541,78 @@
     $("signal").onchange=$("traceZoom").onchange=()=>{graph();paint(elapsed||0)};
     $("traceZoom").value="1";
     graph();
+  }
+  // No additional request. Use only timed laps in this saved snapshot.
+  // Build the lines on first disclosure, then move just the cursor and text.
+  function prepareTrends() {
+    const details=$("paceTrends"), slider=$("trendLap"), graphs=$("stintGraphs");
+    trendUpdate=null;
+    inspectedLap=0;
+    details.hidden=!pack?.laps?.length || !data.some(d=>d.runs.length);
+    details.ontoggle=slider.oninput=null;
+    graphs.replaceChildren();
+    if (details.hidden) return;
+    const end=race.laps;
+    slider.max=end;
+    const create=()=>{
+      if (!details.open || trendUpdate) return;
+      const cars=data.map(d=>{
+        const rows=pack.laps.filter(r=>r.driver_number===d.num && r.lap_number>=1 &&
+          r.lap_number<=end && Number.isFinite(r.lap_duration) && r.lap_duration>0);
+        return {d, laps:new Map(rows.map(r=>[r.lap_number,r.lap_duration]))};
+      });
+      const all=cars.flatMap(car=>[...car.laps.values()]);
+      if (!all.length) {details.hidden=true; return;}
+      const low=Math.min(...all), high=Math.max(...all);
+      const x=n=>6+588*(n-1)/Math.max(1,end-1);
+      const y=t=>64-56*(t-low)/Math.max(.01,high-low);
+      const svg=(tag,attrs)=>{
+        const s=document.createElementNS("http://www.w3.org/2000/svg",tag);
+        for(const [name,value] of Object.entries(attrs))s.setAttribute(name,value);
+        return s;
+      };
+      for (const car of cars) {
+        const {d,laps}=car;
+        const row=el("div"), info=el("b"), title=el("span",d.code);
+        title.style.color=d.color;
+        const graph=svg("svg",{viewBox:"0 0 600 72","aria-hidden":"true"});
+        for (const stint of d.runs) {
+          let path="", draw=false;
+          for (let n=Math.max(1,stint.lap_start);n<=Math.min(end,stint.lap_end);n++) {
+            if (!laps.has(n)) {draw=false;continue;}
+            const v=y(laps.get(n));
+            path+=(draw?"L":"M")+x(n)+","+v+"l.01,0";
+            draw=true;
+          }
+          if (path) graph.append(svg("path",{d:path,fill:"none",stroke:d.color,
+            "stroke-width":2,"stroke-linecap":"round","vector-effect":"non-scaling-stroke",pathLength:1}));
+        }
+        const line=svg("line",{y1:0,y2:72,stroke:"#fff","stroke-width":2});
+        const dot=svg("circle",{fill:d.color,stroke:"#131820",r:5});
+        graph.append(line,dot);
+        row.append(title,graph,info);
+        graphs.append(row);
+        car.update=n=>{
+          line.setAttribute("x1",x(n));line.setAttribute("x2",x(n));
+          const run=d.runs.find(r=>r.lap_start<=n && r.lap_end>=n);
+          const known=laps.has(n) && run;
+          dot.style.display=known?"":"none";
+          if (known) {dot.setAttribute("cx",x(n));dot.setAttribute("cy",y(laps.get(n)));}
+          info.textContent=known ? laps.get(n).toFixed(3)+" s · "+(run.compound||"Unknown") : "No time";
+        };
+      }
+      trendUpdate=n=>{
+        slider.value=n;
+        $("trendNumber").textContent=n+" / "+end;
+        for (const car of cars) car.update(n);
+        slider.setAttribute("aria-valuetext","Lap "+n+". "+cars.map((car,i)=>
+          car.d.code+" "+graphs.children[i].lastElementChild.textContent).join(". "));
+      };
+      slider.oninput=()=>trendUpdate(+slider.value);
+      trendUpdate(Math.max(1,Math.min(end,inspectedLap || +$("lap").value)));
+    };
+    details.ontoggle=create;
+    create();
   }
   function moments() {
     $("jump").replaceChildren(
@@ -649,6 +747,7 @@
       last = mode ? model.marks.at(-1).n : windowStart+windowSpan;
     const x = (t) => 80 + (895 * (t - start)) / Math.max(1, last - start);
     const y = (v) => 317 - clamp((v - lo) / (hi - lo)) * 284;
+    sampleAxis={x,y,lo,hi,channel};
     for (let i = 0; i <= 4; i++) {
       const t = start + ((last - start) * i) / 4;
       if (mode && !Number.isInteger(t) && last - start < 4) continue;
@@ -709,7 +808,11 @@
           .map((d) => d.code + " " + d.duration.toFixed(3) + " s (+"+(d.duration-fastest).toFixed(3)+")")
           .join("  ·  ");
     $("pace").onpointermove=e=>{
-      if(!mode&&!frame&&e.pointerType==="mouse")go(windowStart+windowSpan*clamp((e.offsetX/$("pace").clientWidth*1000-80)/895));
+      if (mode || frame || e.pointerType!=="mouse") return;
+      const u=(e.offsetX/$("pace").clientWidth*1000-80)/895;
+      if (u<0 || u>1) return;
+      const t=windowStart+windowSpan*u;
+      if (Math.abs(t-elapsed)>.005) go(t);
     };
     $("pace").onclick = (e) => {
       const ratio = clamp(
@@ -723,6 +826,33 @@
         ).t,
       );
     };
+  }
+  function markers(ctx,t,all) {
+    const {x,y,lo,hi,channel}=sampleAxis;
+    const csv=isSensor(channel);
+    const fields=[];
+    for (const {d,sample,sampleIndex} of all) {
+      if (csv && recording?.car!==d) continue;
+      const point=csv ? RaceInstruments.sensorAt(recording.rows,t) : sample;
+      const v = !point ? null : csv ? point[channel] : channel==="accel" ?
+        RaceInstruments.longitudinalG(d.samples,sampleIndex) : RaceInstruments.channelValue(point,channel,race.year);
+      if (v==null || !Number.isFinite(v) || v<lo || v>hi) { fields.push(d.code+" —");continue; }
+      // The vertical cursor is the shared time. Dots sit on each actual sample.
+      const sx=x(point.t);
+      if (sx>=80 && sx<=975) {
+        ctx.beginPath();ctx.arc(sx,y(v),7,0,Math.PI*2);
+        ctx.fillStyle=d.color;ctx.strokeStyle="#090e17";ctx.lineWidth=3;
+        ctx.fill();ctx.stroke();
+      }
+      const label=channel==="speed" ? Math.round(RaceUnits.speed(v))+" "+RaceUnits.speedLabel() :
+        channel==="accel" || csv ? v.toFixed(2)+" g" :
+        channel==="brake" || channel==="drs" ? (v ? "On":"Off") :
+        v+(channel==="throttle"?"%":channel==="rpm"?" rpm":"");
+      fields.push(d.code+" "+label+" at "+point.t.toFixed(2)+" s");
+    }
+    const value=fields.join("  ·  ");
+    const readout=$("traceValue");
+    if (readout.textContent!==value) readout.textContent=value;
   }
   function position(d, t) {
     if (mode) {
@@ -803,6 +933,11 @@
       race.laps;
     if(!mode&&(t<windowStart||t>windowStart+windowSpan))graph();
     const currentLap=mode?model.marks[Math.max(0,m)].n:+$("lap").value;
+    if (currentLap!==inspectedLap) {
+      inspectedLap=currentLap;
+      linkLab(currentLap);
+      if ($("paceTrends").open) trendUpdate?.(currentLap);
+    }
     if($("toDirector").dataset.lap!==String(currentLap)||$("toDirector").dataset.seq!==String(seq)){
       const args=new URLSearchParams({session:race.id,lap:currentLap,drivers:chosen().join(",")});
       for(const [key,a] of Object.entries(links)) a.href="studio.html?view="+key+"&"+args;
@@ -827,6 +962,7 @@
       3,
       302,
     );
+    if (!mode) markers(ctx,t,all);
     let camera;
     sorted.forEach(({ d, lap, sector, f, point, sample, sampleIndex, label }, i) => {
       const p = d.panel;
@@ -942,6 +1078,15 @@
     frame = requestAnimationFrame(tick);
   };
   $("cursor").oninput = () => go(+$("cursor").value);
+  $("cursor").onkeydown = e => {
+    if (!ready || mode || !["ArrowRight","ArrowLeft"].includes(e.key) || e.altKey || e.metaKey || e.ctrlKey) return;
+    const series=isSensor($("signal").value) ? recording.rows : (data.find(d=>d.code===$("follow").value)||data[0]).samples;
+    const right=e.key==="ArrowRight";
+    const idx=indexAt(series,elapsed);
+    const target=right ? idx+1 : (series[idx]?.t===elapsed ? idx-1 : idx);
+    e.preventDefault();
+    go(series[target]?.t ?? (right ? span : 0));
+  };
   $("follow").onchange = () => paint(elapsed);
   $("layers").onclick = (e) => {
     if (!e.target.matches("button")) return;

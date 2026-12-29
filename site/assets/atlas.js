@@ -17,6 +17,10 @@
   const globe = geoOrthographic().scale(249).translate([270, 270]),
     path = geoPath(globe, ctx),
     grid = geoGraticule10();
+  // Keep hit testing in projection units while drawing a sharper globe on HiDPI displays.
+  const ratio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  canvas.width = canvas.height = Math.round(540 * ratio);
+  ctx.scale(canvas.width / 540, canvas.height / 540);
   const instrument=RaceInstrument(canvas,globe);
   const route = { type: "LineString", coordinates: places };
   let center = places[0],
@@ -42,11 +46,13 @@
       }
     }
     const ocean = ctx.createRadialGradient(200, 174, 20, 270, 270, 253);
-    ocean.addColorStop(0, "#26272b");
+    ocean.addColorStop(0, "#203b5c");
     ocean.addColorStop(1, "#09090b");
     layer({ type: "Sphere" }, ocean, "#68686c", 1);
-    layer(land, "#515157", "#858589", 0.6);
+    layer(land, "#607889", "#aac3d0", 0.7);
+    instrument.rim();
     layer(grid, null, "#ffffff20", 0.6);
+    instrument.shade(center);
     if(instrument.routes.checked) layer(route, null, "#ff5855", 1.6);
     if (instrument.routes.checked && index > 0)
       layer(
@@ -104,11 +110,64 @@
     field("Latitude", format(lat,"N","S")); field("Longitude",format(lon,"E","W"));
 
   }
+  // Use the same sector paths and start direction as the Studio reference lap.
+  const rail = document.querySelector("#atlas .circuit-rail");
+  const picks = document.createElement("div");
+  picks.className = "tour-picks";
+  picks.setAttribute("role","group");
+  picks.setAttribute("aria-label","Explore circuit characteristics");
+  for (const [key,sign,title,unit] of [[2,-1,"Shortest lap"," km"],[3,1,"Most turns"," turns"],[4,1,"Elevation range"," m"]]) {
+    const order = races.map((_,id)=>id).filter(id=>Number.isFinite(venues[id][key]));
+    const winner = order.sort((a,b)=>sign*(venues[b][key]-venues[a][key]))[0];
+    if (winner === undefined) continue;
+    const button=document.createElement("button");
+    button.type="button";
+    button.dataset.index=winner;
+    const name=document.createElement("strong"), label=document.createElement("span");
+    label.textContent=title;
+    name.textContent=(races[winner].venue==="Spa-Francorchamps"?"Spa":races[winner].venue)+" · "+venues[winner][key]+unit;
+    button.append(label,name);
+    button.onclick=()=>manual(winner);
+    picks.append(button);
+  }
+  rail?.after(picks);
+  const outline = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  outline.setAttribute("viewBox","0 0 1000 620");
+  outline.setAttribute("aria-hidden","true");
+  $("atlasMap").prepend(outline);
+  function trackPicture(i) {
+    const reference=window.lapLayouts?.[i], map=$("atlasMap");
+    const img=map.querySelector("img");
+    if(!reference) {
+      img.hidden=false;
+      outline.replaceChildren();
+      return;
+    }
+    img.hidden=true;
+    outline.replaceChildren(...reference.s.map((d,k)=>{
+      const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+      path.setAttribute("d",d);
+      path.setAttribute("stroke",["#ff675b","#f0f5ff","#ffc55f"][k]);
+      return path;
+    }));
+    map.querySelector("span").textContent=reference.year+" layout · Enlarge";
+    map.setAttribute("aria-label",map.querySelector("span").textContent+", "+races[i].venue+" circuit");
+  }
   function show(i) {
     index = (i + races.length) % races.length;
     const r = races[index],
       [, , km, turns, height, first] = venues[index];
     pick.value = index;
+    $("roundNow").textContent = "Round " + String(r.round).padStart(2,"0") + " / " + races.length;
+    for (const b of picks.children) b.setAttribute("aria-pressed",String(+b.dataset.index===index));
+    if (rail) {
+      rail.querySelector('a[href^="circuits/"]').href="circuits/?round="+Number(r.round);
+      rail.querySelector('a[href*="view=map"]').href="studio.html?view=map&venue="+index;
+      const here = new URL(location.href);
+      if(follow) here.searchParams.delete("round");
+      else here.searchParams.set("round",r.round);
+      if(here.href!==location.href) history.replaceState(null,"",here);
+    }
     $("flight").textContent = index
       ? "From " +
         races[index - 1].venue +
@@ -157,11 +216,19 @@
           ", " +
           (first - 1950) +
           " years after the inaugural season.";
+    if (!$("atlasBests")) {
+      const sheet=document.createElement("div");
+      sheet.id="atlasBests";
+      $("atlasMap").after(sheet);
+    }
+    trackPicture(index);
+    window.raceBoard($("atlasBests"),index,null,true);
     $("atlasMap").dataset.round = r.round;
     $("atlasMap").dataset.trackName = r.venue;
-    $("atlasMap").querySelector("img").src =
+    if (!window.lapLayouts?.[index]) $("atlasMap").querySelector("img").src =
       "assets/tracks/" + encodeURIComponent(r.track_id) + ".svg";
-    if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&venue=" + index;
+    if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&camera=fly&venue=" + index;
+    if ($("profileLink")) $("profileLink").href = "labs/?lab=SIM-04&round=" + Number(r.round);
     $("passportLink").href = "circuits/?round=" + Number(r.round);
     cancelAnimationFrame(frame);
     const travel = geoInterpolate(center, places[index]),
@@ -224,13 +291,11 @@
     scale(-900);
     show(index);
   };
-  const tourLink=document.querySelector('.brief a[href*="view=globe"]');
-  if(tourLink)tourLink.id="worldTour";
   instrument.wire((x,y)=>{
     const before=center;
     manual(index);cancelAnimationFrame(frame);
     center=instrument.shift(before,x,y);draw();
-  }, d=>scale(d*150),()=>$("focusEarth").click(),draw);
+  }, d=>scale(d*150),()=>$("focusEarth").click(),()=>draw());
   canvas.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     dragged = false;
@@ -268,8 +333,9 @@
       ])
       .sort((a, b) => a[0] - b[0])[0];
     if (hit && hit[0] < 15) {
+      const alreadySelected = hit[1] === index;
       manual(hit[1]);
-      if (hit[0] < 8 && geoDistance(center, places[index]) < 0.001)
+      if (alreadySelected && hit[0] < 8 && geoDistance(center, places[index]) < 0.001)
         $("atlasMap").click();
     }
   };
@@ -284,7 +350,7 @@
     );
     $("sync").textContent = next < 0 ? "Season complete" : "Following season";
     const n = next < 0 ? races.length - 1 : next;
-    if (index !== n) show(n);
+    if (index !== n || new URLSearchParams(location.search).has("round")) show(n);
   }
   async function refresh() {
     clock();
@@ -317,7 +383,10 @@
     follow = true;
     refresh();
   };
-  refresh();
+  const requested = Number(new URLSearchParams(location.search).get("round"));
+  const startAt = races.findIndex(r=>r.round===requested);
+  if (startAt >= 0) manual(startAt);
+  else refresh();
   setInterval(refresh, 60000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) refresh();

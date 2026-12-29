@@ -4,9 +4,11 @@ import json
 from html import escape
 
 if __package__:
+    from .financial import financial
     from .instrumentation import instrument_map
     from .research import DATA, ERA_RULES, photo_inventory
 else:
+    from financial import financial
     from instrumentation import instrument_map
     from research import DATA, ERA_RULES, photo_inventory
 
@@ -16,8 +18,17 @@ PARC = "https://www.fia.com/news/fia-insights-parc-life-how-fias-parc-ferme-regu
 TECH26 = "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_19_-_2026-06-25.pdf"
 
 
-def photograph(year, name, photo, prefix="../../"):
-    return f"""<figure><img src="{prefix}assets/car-history/{year}.jpg" loading="lazy" alt="{escape(name)}">
+def photograph(year, name, photo, prefix="../../", *, cover=False):
+    asset = f"{year}.jpg" if cover else f"cards/{year}.webp"
+    url = f"{prefix}assets/car-history/{asset}"
+    image = f'<img src="{url}" width="640" height="360" decoding="async" alt="{escape(name)}">'
+    if not cover:
+        # A stable 16:9 frame keeps the jump targets in place before loading.
+        image = (f'<a class="era-photo" href="{prefix}assets/car-history/{year}.jpg" '
+                 f'aria-label="Full photograph of the {year} {escape(name)}">'
+                 f'<span data-era-photo="{url}" role="img" aria-label="{escape(name)}"></span>'
+                 f'<noscript>{image}</noscript></a>')
+    return f"""<figure>{image}
 <figcaption>{year} · {escape(name)} · <a href="{escape(photo['file'])}">{escape(photo['author'])}</a>
  / <a href="{escape(photo['url'])}">{escape(photo['license'])}</a></figcaption></figure>"""
 
@@ -35,27 +46,32 @@ def garage_pages(publish):
     def guide(slug, eyebrow, title, intro, drawing, sections, resources, extra=""):
         panels = "".join(f'<article><h2>{title}</h2><p>{text}</p></article>' for title, text in sections)
         sources = "".join(f'<a href="{link}">{label}</a>' for label, link in resources)
+        checks = slug == "car/checks"
+        if checks:
+            extra = ('<nav class="section-switch" aria-label="FIA topics"><a href="#inspection">Race checks</a>'
+                     '<a href="#decisions">Steward decisions</a><a href="#cost-cap">Cost cap &amp; penalties</a></nav>'
+                     '<div id="inspection">' + extra.replace("<h2>What happens when", '<h2 id="decisions">What happens when') + '</div>')
         publish(slug + "/index.html", title, f"""<div class="reading workshop field-guide">
 <div class="research-intro"><div><span class="eyeline">{eyebrow}</span><h1>{title}</h1><p class="lead">{intro}</p></div>{drawing}</div>
-{extra}<div class="field-panels">{panels}</div><h2>Follow the evidence</h2>
-<nav class="lab-links" aria-label="Sources and further reading">{sources}</nav></div>""", desc=intro)
+{extra}<div class="field-panels">{panels}</div>{financial() if checks else ""}<h2>Follow the evidence</h2>
+<nav class="lab-links" aria-label="Sources and further reading">{sources}</nav></div>""", desc=intro, scripts=("evolution/budget",) if checks else ())
 
     eras = []
     for year, category, title, change, response, source in ERA_RULES:
         row = archive[year]
-        if row["wins"] * 2 <= row["races"]:
-            continue
-        eras.append(f"""<article>{photograph(year, row['car'], photos[str(year)])}
+        eras.append(f"""<article id="design-{year}" data-field="{escape(category)}">{photograph(year, row['car'], photos[str(year)])}
 <span class="eyeline">{escape(row['team'])} · {row['wins']} wins in {row['races']} races</span>
-<h2>{title}</h2><p>{change}</p><a href="../../learn/research/#rule-{year}">Team response</a>
- · <a href="../history/?year={year}">Season results</a></article>""")
+<h2>{year} · {title}</h2><p>{change}</p><p><strong>How teams adapted</strong> · {response}</p>
+<nav class="section-switch" aria-label="{year} references"><a href="../history/?year={year}">See the season</a><a href="{escape(source)}">Source ↗</a></nav></article>""")
     publish("car/eras/index.html", "Design eras", f"""<div class="reading workshop field-guide"><h1>Design eras</h1>
 <p class="lead">Which cars won when the rules changed? Start with a photograph, then follow the engineering decision.</p>
-<p>From the <a href="../../learn/research/">R&amp;D timeline</a>, these seasons had a constructor win more than half the Grands Prix. The photo shows a representative car. Wins count the whole constructor, including any other chassis it raced.</p>
-<div class="research-intro">{photograph(2016, archive[2016]['car'], photos['2016'])}
+<p>From the <a href="../../learn/research/">R&amp;D timeline</a>, follow each rule change to the design choice it prompted. The team in the example may differ from the season leader. The photo shows a representative car. Wins count the whole constructor, including any other chassis it raced.</p>
+<div class="research-intro">{photograph(2016, archive[2016]['car'], photos['2016'], cover=True)}
 <div><span class="eyeline">Before the change · 2016</span><h2>Look above the cockpit</h2><p>The W07 won 19 of 21 races. Its cockpit was open. Under the wider 2017 rules the front wing span grew from 1,650 to 1,800 mm. The halo became mandatory in 2018. Follow those two steps in the photos to separate the changes.</p>
 <a href="../history/?year=2016&amp;compare=2018">Compare the W07 and W09</a> · <a href="https://www.formula1.com/en/latest/article/f1-faster-cars-cockpit-protection-set-for-2017.6PhSaGfUmEm9qyeEZB7wqN">2017 dimensions</a></div></div>
-<div class="field-panels era-plates">{''.join(eras)}</div></div>""")
+<div class="era-controls" hidden><label for="eraFilter">Explore a design change</label> <select id="eraFilter"><option value="">All systems</option>
+{"".join(f'<option>{escape(c)}</option>' for c in sorted(set(r[1] for r in ERA_RULES)))}</select>
+<span id="eraCount" role="status"></span></div><div class="field-panels era-plates">{''.join(eras)}</div></div>""", scripts=("evolution/eras",))
 
     def items(phase, rows):
         return f'<fieldset><legend>{phase}</legend>' + "".join(
@@ -111,27 +127,11 @@ def garage_pages(publish):
 <article><h3>Random inspection</h3><p>After the finish, the FIA selected car 23 for a physical throttle pedal inspection against its technical submissions. All reported checks passed. A car appearing in this report does not imply wrongdoing.</p></article></div>
 <h2>What happens when a car fails?</h2><p>The technical delegate reports measurements. Stewards hear the team, consider the rule in force that weekend and decide which result or penalty changes.</p>''')
 
-    wheel = plate("Illustrative steering wheel with shift LEDs, radio, DRS, pit limiter, display, paddles and rotary settings.", """
-<path d="M130 40v190m260-190v190" stroke="#8896aa" stroke-width="34" stroke-linecap="round"/>
-<path d="M97 62Q60 46 56 90L47 208Q49 254 110 229L160 204H360L410 229Q471 254 473 208L464 90Q460 46 423 62L352 42H168Z" stroke="#72849a" stroke-width="3" fill="#202a39"/>
-<path d="M94 96L86 190M426 96L434 190" stroke="#070e17" stroke-linecap="round" stroke-width="48"/>
-<rect x="175" y="64" width="170" height="88" rx="9" fill="#060810"/><path d="M192 52h136" stroke="#34c98a" stroke-width="7" stroke-dasharray="6 4"/>
-<g text-anchor="middle"><text x="260" y="99">GEAR</text><text x="260" y="137" style="font-size:36px">5</text>
-<circle cx="141" cy="94" r="17" fill="#ba0600"/><text x="141" y="101">R</text>
-<circle cx="379" cy="94" r="17" fill="#086a8e"/><text x="379" y="101">P</text>
-<text x="140" y="151">DRS</text><text x="379" y="151">BB</text></g>
-<g stroke="#ffb547" fill="#131821" stroke-width="4"><circle cx="219" cy="185" r="21"/><circle cx="301" cy="185" r="21"/><path d="M218 185l12-12M301 185l-8-14"/></g>""")
-    guide("car/cockpit", "2025 wheel · 2026 instrumentation", "Behind the wheel",
-          "Follow a driver into the pits. Shift with the paddles, confirm the call by radio and slow down before engaging the limiter. Each team arranges the controls differently.", wheel, [
-           ("R · Talk to the engineer", "A radio button opens the voice channel. A driver can report front locking or poor traction. Engineers compare the report with brake and wheel speed traces. A broadcast clip can reach viewers later."),
-           ("P · Control pit speed", "The driver brakes before the line and engages a speed limiter. That button cannot instantly slow a car arriving too fast. The limiter stays on through the restricted zone."),
-           ("Paddles and rotary dials", "Paddles behind the grips request shifts and control clutch engagement. Shift lights help the driver keep eyes on the road. BB adjusts brake balance. More front bias asks the front tires for more braking force and can raise the risk of a front lockup."),
-           ("DRS · A 2025 control", "In eligible zones a driver could open a rear wing flap to reduce drag. Braking closed it. The 2026 active aero system changes both wings. Overtake assistance is a separate electrical function."),
-           ("Camera or housing?", "The high camera above the air intake looks over the halo. Nose positions give a much lower view. Rear-facing footage helps explain how close a pursuing car was. The 2025 rules specify positions and allow housings at some points, so a visible pod need not contain a live camera."),
-           ("What the pit wall receives", "Pictures, driver radio and the measurements from electronic control units are different streams. A speed trace can show acceleration but cannot recover every wheel setting or the driver’s steering effort.")],
-          [("2026 cameras, recorders and timing · C8", TECH26), ("Mercedes data systems", "https://www.mercedesamgf1.com/news/feature-data-and-electronics-in-f1-explained"), ("McLaren testing", "https://www.mclaren.com/racing/formula-1/guide-to-pre-season-testing/"), ("Wheel photo and controls", "https://www.mercedesamgf1.com/news/how-does-an-f1-steering-wheel-work"), ("2025 cameras · 8.17", TECH),
-           ("Data path", "../../learn/telemetry/#data-link"), ("2026 changes", "../../learn/research/#rule-2026")],
-          instrument_map() + '<h2>Read the 2025 wheel</h2>')
+    if __package__:
+        from .wheel import cockpit
+    else:
+        from wheel import cockpit
+    cockpit(publish, instrument_map, TECH26, TECH)
 
     rake = plate("A rake samples the wake at a grid of points. Tubes connect probes to a pressure scanner.", """
 <text x="26" y="38">AIRFLOW</text><text x="211" y="38">RAKE</text><text x="364" y="38">SCANNER</text>

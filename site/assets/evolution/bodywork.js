@@ -1,6 +1,6 @@
 // Reader specific to the offline-validated, quantized formula.glb. No external buffers.
 import * as T from "../three.module.min.js";
-import { graphics } from "./detailing.js";
+import { graphics } from "./detailing.js?v=paint6";
 export async function bodywork(aston = false) {
   const response = await fetch(new URL(aston ? "amr23.glb" : "formula.glb", import.meta.url));
   if (!response.ok) throw Error("Missing assembly");
@@ -68,42 +68,20 @@ export async function bodywork(aston = false) {
         metalness: /rim|titanium|exhaust/.test(name) ? 0.65 : /paint/.test(name) ? 0.32 : 0.06,
         roughness: /paint|visor/.test(name) ? 0.26 : 0.6,
       });
-      if (!aston && n.name === "BODY" && name === "ext_paint_primary") {
-        // Papaya shoulder above a carbon sweep, applied to the mesh in model space.
-        const pos=geo.attributes.position;
-        const tones=new Float32Array(pos.count*3);
-        const carbon=new T.Color(0x171a21), papaya=new T.Color(0xff7800);
-        const tint=new T.Color();
-        for(let i=0;i<pos.count;i++) {
-          const x=pos.getX(i), y=pos.getY(i), z=Math.abs(pos.getZ(i));
-          const sweep=y-.25-.095*Math.max(0,x+.45);
-          const black=(z>.20 && x>-.98 && sweep<0) || (x>-.24 && y>.84) || (x< -1.38 && z<.05);
-          tint.copy(black?carbon:papaya).toArray(tones,i*3);
-        }
-        geo.setAttribute("color",new T.BufferAttribute(tones,3));
-        mat.vertexColors=true;
-        mat.color.set(0xffffff);
-      }
+      if ((!aston && n.name === "BODY" && name === "ext_paint_primary") ||
+          (aston && n.name==="Bodywork")) graphics(geo,mat,aston);
       if (!aston && name === "indicator_lights") mat.emissive.set(0x27bd7e);
-      if (aston && n.name==="Bodywork") {
-        // Distinguish the exposed carbon floor from the upper shell.
-        const pos=geo.attributes.position;
-        const tones=[];
-        for(let i=0;i<pos.count;i++) {
-          const y=pos.getY(i),x=pos.getX(i),z=Math.abs(pos.getZ(i));
-          const factor=Math.max(0,Math.min(1,(y-.251)/.067));
-          const tint=new T.Color(0x202731).lerp(color,factor);
-          if (z>.29 && x>-.85 && x<1.6){
-            const seam=y-.302-.028*(x+.25);
-            if(Math.abs(seam)<.018)tint.lerp(new T.Color(0xc9eb39),1-Math.abs(seam)/.018);
-          }
-          tones.push(tint.r,tint.g,tint.b);
+      if (!aston && name==="ext_paint_accent")mat.color.set(0x1b2028);
+      if (aston && ["Front wing","Rear wing"].includes(n.name)){
+        const pos=geo.attributes.position,tones=[]
+        for(let i=0;i<pos.count;i++){
+          const x=pos.getX(i),z=Math.abs(pos.getZ(i))
+          const hue=x<0?(z>.89?0x073f42:0x202731):(z>.455?0x112532:0x103734)
+          const tint=new T.Color(hue);tones.push(tint.r,tint.g,tint.b)
         }
-        geo.setAttribute("color",new T.Float32BufferAttribute(tones,3));
-        mat.vertexColors=true;
-        mat.color.set(0xffffff);
+        geo.setAttribute("color",new T.Float32BufferAttribute(tones,3))
+        mat.vertexColors=true;mat.color.set(0xffffff)
       }
-      if (mat.vertexColors) graphics(geo,mat,aston);
       const m = new T.Mesh(geo, mat);
       m.name = n.name + " / " + name;
       let key = "cell",
@@ -196,7 +174,7 @@ export function annotate(svg, parts, camera, selected, anatomy = false) {
   const candidates = anatomy ? [...parts].sort((a,b)=>Number(!!a.userData.external)-Number(!!b.userData.external)) : parts;
   for (const m of candidates) {
     const k = m.userData.key;
-    if (!m.visible || points.has(k) || anatomy && w<610 && k!==selected) continue;
+    if (!m.visible || points.has(k) || anatomy && k!==selected) continue;
     const a = m.geometry.getAttribute("position");
     p.fromBufferAttribute(a, Math.floor(a.count / 2))
       .applyMatrix4(m.matrixWorld)

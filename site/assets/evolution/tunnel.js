@@ -144,7 +144,7 @@ export function tunnel() {
   const paths = [];
   for (let side = -5; side <= 5; side++)
     for (let level = 0; level < 6; level++) paths.push([side * 0.221, level]);
-  const count = paths.length * 17,
+  const count = paths.length * 108,
     positions = new Float32Array(count * 6),
     colors = new Float32Array(count * 6);
   const geometry = new T.BufferGeometry();
@@ -169,6 +169,15 @@ export function tunnel() {
   rig.add(streaks);
   const palette = [amber, cyan, 0x84adff].map((c) => new T.Color(c));
   const hump = (x, center, width) => Math.exp(-(((x - center) / width) ** 2));
+  const wakeTexture=new T.CanvasTexture(document.createElement('canvas'));
+  wakeTexture.colorSpace=T.SRGBColorSpace;
+  const plane=new T.Mesh(new T.PlaneGeometry(2.7,1.6),new T.MeshBasicMaterial({
+    map:wakeTexture,side:T.DoubleSide,transparent:true,opacity:.80,depthWrite:false,toneMapped:false
+  }));
+  plane.material.addEventListener("dispose",()=>wakeTexture.dispose());
+  plane.rotation.y=-Math.PI/2;
+  rig.add(plane);
+  let revision;
   rig.userData.update = (
     time,
     yaw,
@@ -177,7 +186,15 @@ export function tunnel() {
     showRake,
     open,
     rolling,
+    state,
   ) => {
+    const {p,F,sheet}=state;
+    plane.visible=showRake && layer==="wake" && !!sheet;
+    plane.position.set(distance+.08,.8,0);
+    if(plane.visible && sheet.revision!==revision){
+      wakeTexture.image=sheet; wakeTexture.needsUpdate=true;revision=sheet.revision;
+    }
+    streaks.visible=p.speed>0;
     shroud.visible = !open;
     fan.visible = !open;
     fan.rotation.x = -time * 3;
@@ -191,18 +208,19 @@ export function tunnel() {
         floor = l === 0,
         wake = layer === "wake";
       if (
+        (layer==="all" && (j%2===0 || Math.abs(start)>.90) && !floor) ||
         (layer === "floor" && !floor) ||
         (layer === "body" && (floor || Math.abs(start) > 0.66)) ||
         (floor && Math.abs(start) > 0.69)
       )
         continue;
       const tint = palette[floor ? 0 : wake ? 2 : 1];
-      const speed = floor ? 1.31 : 1 + l * 0.022;
-      for (let i = 0; i < 17; i++) {
-        const x = ((((i + ((j * 7.71) % 1)) * 8) / 17 + time * speed) % 8) - 4;
+      const speed = floor ? (1+.31*F.floor) : 1 + l * 0.022;
+      for (let i = 0; i < 108; i++) {
+        const x = i * 8 / 108 - 4;
         if (wake && x < 1.66) continue;
         for (let k = 0; k < 2; k++) {
-          const u = x + 0.17 * k;
+          const u = x + (8/108) * k;
           const tail = Math.max(0, u - 1.93);
           const r = Math.abs(start),
             center = hump(r, 0, 0.48),
@@ -216,9 +234,9 @@ export function tunnel() {
           const rise =
             0.39 * hump(u, -1.52, 1.02) +
             0.85 * hump(u, 0.08, 1.38) +
-            0.8 * hump(u, 2.43, 0.78);
+            (.56+.48*F.r) * hump(u, 2.43, 0.78);
           const y = floor
-            ? 0.032 + 0.02 * hump(u, -2.65, 0.34) + 0.17 * tail
+            ? (.012+p.gap*.0005) + 0.02 * hump(u, -2.65, 0.34) + 0.17 * tail
             : 0.08 +
               0.213 * l +
               (1.16 - 0.146 * l) *
@@ -227,7 +245,7 @@ export function tunnel() {
           positions[n] = u;
           positions[n + 1] = y;
           positions[n + 2] = z;
-          const intensity = k ? 1.3 : 0.08;
+          const intensity = (floor?.32:.14)+1.4*Math.pow(.5+.5*Math.cos(7*(u-time*speed)+j*3),7);
           colors[n++] = tint.r * intensity;
           colors[n++] = tint.g * intensity;
           colors[n++] = tint.b * intensity;

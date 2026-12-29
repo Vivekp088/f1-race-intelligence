@@ -4,7 +4,7 @@
     Math.abs(v).toFixed(digits) + "°" + axis[Number(v < 0)];
   function instrument(canvas, projection) {
     const ctx = canvas.getContext("2d"),
-      mid = canvas.width / 2,
+      mid = projection.translate()[0],
       radius = projection.scale();
     const format = (p) => angle(p[1], "NS", 3) + " · " + angle(p[0], "EW", 3);
     const controls = document.createElement("div");
@@ -17,7 +17,13 @@
     label.append(routes, " Routes");
     label.style.cssText =
       "display:flex;align-items:center;min-height:44px;gap:6px";
-    controls.append(readout, label);
+    const daylight = document.createElement("input");
+    daylight.type="checkbox";
+    daylight.checked=canvas.id==="globe";
+    const sun=document.createElement("label");
+    sun.title="Show an approximate day and night boundary for the current time";
+    sun.append(daylight," Daylight now");
+    controls.append(readout, label, sun);
     canvas.after(controls);
     controls.style.maxWidth = "100%";
     controls.style.boxSizing = "border-box";
@@ -29,6 +35,23 @@
       canvas.getAttribute("aria-label") +
         " Orbit with arrow keys. Plus and minus zoom. Home recenters.",
     );
+    // Both globes share the same edge falloff. Render it beneath the routes
+    // and labels, independently of Studio’s time-of-day shading.
+    function rim() {
+      const [x,y]=projection.translate(), r=projection.scale();
+      const light=ctx.createRadialGradient(x-.31*r,y-.44*r,0,x,y,r);
+      light.addColorStop(0,"rgba(178,218,255,.19)");
+      light.addColorStop(.56,"rgba(17,44,86,.04)");
+      light.addColorStop(.95,"rgba(5,11,24,.48)");
+      light.addColorStop(.994,"rgba(100,172,246,.19)");
+      light.addColorStop(1,"rgba(195,223,255,.64)");
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fillStyle=light;
+      ctx.fill();
+      ctx.restore();
+    }
     function render(center) {
       readout.textContent = "View center · " + format(center);
       ctx.save();
@@ -76,7 +99,46 @@
       ((((lon + dx + 180) % 360) + 360) % 360) - 180,
       Math.max(-90, Math.min(90, lat + dy)),
     ];
+    function shade(center) {
+      if (!daylight.checked) return;
+      // Project the solar vector onto the visible hemisphere. Its z component distinguishes noon from midnight.
+      const now = Date.now(),
+        d = Math.PI / 180,
+        lat = center[1] * d,
+        dl = (180 - (now % 86400000) / 240000 - center[0]) * d,
+        dec =
+          -23.44 *
+          d *
+          Math.cos(
+            (2 *
+              Math.PI *
+              ((now - Date.UTC(new Date(now).getUTCFullYear(), 0, 1)) /
+                86400000 +
+                10)) /
+              365.25,
+          );
+      const sx = Math.cos(dec) * Math.sin(dl),
+        sy =
+          Math.cos(lat) * Math.sin(dec) -
+          Math.sin(lat) * Math.cos(dec) * Math.cos(dl),
+        sz =
+          Math.sin(lat) * Math.sin(dec) +
+          Math.cos(lat) * Math.cos(dec) * Math.cos(dl);
+      const angle = Math.atan2(-sy, sx);
+      ctx.save();
+      ctx.translate(mid, mid);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.arc(0, 0, projection.scale(), Math.PI / 2, Math.PI * 1.5);
+      for (let k = -90; k <= 90; k++)
+        ctx.lineTo(-projection.scale() * sz * Math.cos(k * d), projection.scale() * Math.sin(k * d));
+      ctx.closePath();
+      ctx.fillStyle = "#01051291";
+      ctx.fill();
+      ctx.restore();
+    }
     function wire(pan, scale, reset, redraw) {
+      daylight.onchange=redraw;
       routes.onchange = redraw;
       canvas.onkeydown = (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -96,7 +158,7 @@
     // Draw only on transition frames. The projected tangent supplies the car heading.
     function journey(center, point, name, interpolate, t) {
       const {geoDistance} = window.RaceGeo;
-      const side=canvas.width;
+      const side=2*mid;
       ctx.save();
       if (routes.checked && t>0 && t<1 && interpolate && geoDistance(interpolate(0),point)>.002) {
         const at=interpolate(t);
@@ -126,7 +188,7 @@
       }
       ctx.restore();
     }
-    return { journey, render, wire, routes, shift, controls, format };
+    return { journey, render, rim, shade, wire, routes, shift, controls, format };
   }
   window.RaceInstrument = instrument;
 })();

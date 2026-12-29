@@ -182,12 +182,14 @@
 <div class="planet">
 <div class="sky"><canvas width="540" height="540" id="earth" aria-label="2027 world route. Choose a venue with the round selector."></canvas>
 <div class="maptools"><button id="zoomOut" aria-label="Zoom globe out">−</button><button id="focusEarth">Recenter</button><button id="zoomIn" aria-label="Zoom globe in">+</button></div><div class="switches"><button id="backStop" aria-label="Previous circuit">←</button><select id="stop" aria-label="Choose circuit"></select><button aria-label="Next circuit" id="nextStop">→</button></div></div>
-<div class="brief"><a href="studio.html?view=globe">Open World Tour · 2023–2027 ↗</a>
+<div class="brief"><div class="atlas-round"><strong id="roundNow"></strong><a id="worldTour" href="studio.html?view=globe">Other seasons ↗</a></div>
 <div aria-live="polite"><h2 id="place"></h2><strong id="country"></strong></div>
 <button class="track-zoom-launch" id="atlasMap"><img src="assets/tracks/bahrain-1.svg" alt="" width="160" height="140"><span>Enlarge circuit ↗</span></button>
-<div id="flight"></div><div id="heritage"></div><dl><div><dt>Lap length</dt><dd id="distance"></dd></div><div><dt>Turns</dt><dd id="bends"></dd></div><div><dt>Elevation change</dt><dd id="relief"></dd></div><div><dt>First GP at venue</dt><dd id="debut"></dd></div></dl>
-<div class="switches"><button id="tour">Play tour</button><button id="sync">Follow season</button><a id="orbitLink" href="studio.html?view=map">3D circuit ↗</a><a id="passportLink">Circuit passport ↗</a></div>
-<p>Follows OpenF1 session end times when available, otherwise estimates three hours after lights out. <a href="https://f1-circuits.com/f1-track-stats">Reference layouts and stats ↗</a></p></div>
+<dl><div><dt>Lap length</dt><dd id="distance"></dd></div><div><dt>Turns</dt><dd id="bends"></dd></div><div><dt>Elevation change</dt><dd id="relief"></dd></div><div><dt>First GP at venue</dt><dd id="debut"></dd></div></dl>
+<div class="switches"><button id="tour">Play tour</button><button id="sync">Follow season</button><a id="orbitLink" href="studio.html?view=map">Fly the circuit →</a><a id="profileLink" href="labs/?lab=SIM-04">Circuit profile</a><a id="passportLink" href="circuits/">Weekend times</a></div>
+<details class="atlas-notes"><summary>Route, history and sources</summary>
+<div id="flight"></div><div id="heritage"></div>
+<p>Follow season advances at the OpenF1 session end, or about three hours after lights out if the end time is missing. <a href="https://f1-circuits.com/f1-track-stats">Circuit data ↗</a></p></details></div>
 </div></section>
     <section class="section shell" id="features" aria-labelledby="features-title">
       <div class="section-label">01 / THE PLATFORM</div>

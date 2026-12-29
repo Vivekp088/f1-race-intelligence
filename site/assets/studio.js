@@ -4,7 +4,20 @@
     out = $("out"),
     query = new URLSearchParams(location.search);
   const views = window.StudioViews;
-  window.addEventListener("unitschange", () => go(view));
+  let changeLapUnits;
+  window.addEventListener("unitschange", () => {
+    if(view==="map" && changeLapUnits) {
+      changeLapUnits();
+      return;
+    }
+    if ((view === "map" && $("venue")) || (view === "globe" && $("stopTour"))) {
+      // Preserve the active venue when changing display units.
+      query.delete("sector");
+      for (const id of filters[view]) query.set(id, $(id).value);
+      initial = true;
+    }
+    go(view);
+  });
   let view = Object.hasOwn(views, query.get("view"))
       ? query.get("view")
       : "director",
@@ -77,7 +90,7 @@
     );
   };
   const color = {
-    SOFT: "#ff5047",
+    SOFT: "#ff7772",
     MEDIUM: "#ffcc42",
     HARD: "#eee",
     INTERMEDIATE: "#43d091",
@@ -291,7 +304,7 @@
     const gen = ++generation;
     stop();
     const loading = document.createElement("div");
-    loading.className = "box";
+    loading.className = "box ri-loading";
     loading.textContent = "Loading " + views[view] + "…";
     out.setAttribute("aria-busy", "true");
     out.replaceChildren(loading);
@@ -1157,11 +1170,14 @@
       button("animate", "▶ Season") +
       "<input class=wide id=slide type=range min=1 aria-label=Round><label><span><input id=sprint type=checkbox> Remove Sprint points</span></label></div><div class=controls>" +
       select("swap", "Scenario for this round", []) +
-      "</div><p id=verdict></p><div id=bars></div><p class=muted>Winner swaps exchange awarded Grand Prix points with the selected finisher at this round. Ties keep the published order. This scenario leaves all other results unchanged.</p></div>";
+      "</div><p id=verdict></p><div id=bars></div><p class=muted>Winner swaps exchange awarded Grand Prix points with the selected finisher at this round. Ties keep the published order. This scenario leaves all other results unchanged.</p><p><a id=labPoints href='labs/?lab=DS-01'>Change the full points system in Labs →</a></p></div>";
     let timer;
     function score() {
-      const n = +$("slide").value,
-        rounds = data[$("year").value],
+      const season = Number($("year").value), n = $("slide").valueAsNumber;
+      if (!Object.hasOwn(data, season) || !Number.isInteger(n) || n < 1 || n > data[season].length) return;
+      const target = new URLSearchParams({lab:"DS-01", season, round:n});
+      $("labPoints").href = "labs/?" + target.toString();
+      const rounds = data[season],
         r = rounds[n - 1],
         k = +$("kind").value,
         original = r[k],
@@ -1254,7 +1270,7 @@
       select("pilot", "Driver", choices(), first) +
       select("compare", "Rival", choices(), lineup.find(v => v !== first)) +
       select("scope", "Period", [["race", "Race · " + race.city], ["season", race.year + " season · through R" + race.round]]) +
-      '</div><div id="profiles"></div></section>';
+      '</div><p><a href="labs/?lab=DS-03&session=' + race.id + '">Compare matched teammate laps in Labs · Melbourne and Sakhir 2025 →</a></p><div id="profiles"></div></section>';
     const profiles = $("profiles");
     function profile(code, season) {
       const car = model.cars.find(c => c.code === code);
@@ -1794,6 +1810,9 @@
       }
       geography.before(venue);
       circuitGeography(geography, pt);
+      const board = document.createElement("div");
+      $("descend").after(board);
+      window.raceBoard(board,i,null,true);
       setReplayTargets(r.id ? "session="+r.id : "");
       $("descend").onclick = (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || reduced) return;
@@ -1892,44 +1911,14 @@
           ctx.lineWidth = width;
           ctx.stroke();
         }
-        layer({ type: "Sphere" }, "#142237", "#738594", 2);
-        layer(land, "#757c86", "#909dae", 1);
+        const sea=ctx.createRadialGradient(282,195,45,425,425,proj.scale());
+        sea.addColorStop(0,"#244868");
+        sea.addColorStop(1,"#060f20");
+        layer({ type: "Sphere" }, sea, "#92b8cb", 2);
+        layer(land, "#62798b", "#a3bacc", 1);
+        dial.rim();
         layer(grid, null, "#ffffff24", 1);
-        // Project the solar vector onto the visible hemisphere. Its z component distinguishes noon from midnight.
-        const now = Date.now(),
-          d = Math.PI / 180,
-          lat = center[1] * d,
-          dl = (180 - (now % 86400000) / 240000 - center[0]) * d,
-          dec =
-            -23.44 *
-            d *
-            Math.cos(
-              (2 *
-                Math.PI *
-                ((now - Date.UTC(new Date(now).getUTCFullYear(), 0, 1)) /
-                  86400000 +
-                  10)) /
-                365.25,
-            );
-        const sx = Math.cos(dec) * Math.sin(dl),
-          sy =
-            Math.cos(lat) * Math.sin(dec) -
-            Math.sin(lat) * Math.cos(dec) * Math.cos(dl),
-          sz =
-            Math.sin(lat) * Math.sin(dec) +
-            Math.cos(lat) * Math.cos(dec) * Math.cos(dl);
-        const angle = Math.atan2(-sy, sx);
-        ctx.save();
-        ctx.translate(425, 425);
-        ctx.rotate(angle);
-        ctx.beginPath();
-        ctx.arc(0, 0, proj.scale(), Math.PI / 2, Math.PI * 1.5);
-        for (let k = -90; k <= 90; k++)
-          ctx.lineTo(-proj.scale() * sz * Math.cos(k * d), proj.scale() * Math.sin(k * d));
-        ctx.closePath();
-        ctx.fillStyle = "#010512ab";
-        ctx.fill();
-        ctx.restore();
+        dial.shade(center);
         if(dial.routes.checked)layer(
           { type: "LineString", coordinates: coords },
           null,
@@ -2297,7 +2286,7 @@
       "<label>Lap<input id=lap3 type=number min=1 value=24></label>" +
       button("loadTrace", "Load lap") +
       button("reference", "Restore reference") +
-      '</div><small id=readout role=status></small></details><div id=stage class=screen></div><input aria-label="Lap position" type=range id=travel min=0 max=1000 value=0 class=wide><div id=caption></div></div>';
+      '</div><small id=readout role=status></small></details><div id=stage class=screen></div><input aria-label="Lap position" type=range id=travel min=0 max=1000 value=0 class=wide><div id=lapGuide></div><div id=mapBests></div><div id=caption></div></div>';
     if (initial)
       for (const id of filters.map) {
         const el = $(id),
@@ -2310,6 +2299,8 @@
         )
           el.value = v;
       }
+    // Sector links address the reference lap. Race bests may belong to three different drivers.
+    let entrySector = initial && /^[123]$/.test(query.get("sector")) ? +query.get("sector") : 0;
     let cleanup = () => {},
       serial = 0;
     let custom,
@@ -2414,22 +2405,36 @@
     });
     async function build() {
       const token = ++serial;
+      changeLapUnits=null;
       history.replaceState(null, "", url());
       cleanup();
+      cleanup = () => {};
       const i = +$("venue").value,
         l = layouts[i],
         stage = $("stage"),
         caption = $("caption");
       stage.replaceChildren();
-      drawRacingLine(stage, l);
+      $("lapGuide").replaceChildren();
+      function showGuide() {
+        drawRacingLine(stage, l);
+        if(!entrySector) return;
+        for(const path of stage.querySelectorAll("[data-sector]")) {
+          if (+path.dataset.sector!==entrySector) path.setAttribute("opacity",".32");
+          else path.setAttribute("stroke-width","18");
+        }
+      }
+      showGuide();
+      if (entrySector) {
+        const startTime = l.splits.slice(0,entrySector-1).reduce((sum,v)=>sum+v,0);
+        $("travel").value = Math.ceil(1000*startTime/l.splits.reduce((sum,v)=>sum+v,0));
+        $("rotate").textContent="Play";
+      }
+      window.raceBoard($("mapBests"),i);
       caption.textContent =
         "Numbered guide · " +
         l.year +
-        " · " +
-        l.driver +
-        " · lap " +
-        l.lap +
-        " · Red, white and gold sectors · Dashed pit trace.";
+        " layout · Red, white and gold sectors · Dashed pit trace." +
+        (entrySector ? " Sector "+entrySector+" highlighted." : "");
       $("status").textContent =
         "Circuit reference · " +
         $("venue").selectedOptions[0].text +
@@ -2439,6 +2444,12 @@
       $("rate").disabled = $("camera").value === "2d";
       if ($("camera").value === "2d") return;
       try {
+        // Use the renderer's own canvas for detection. A failed context should
+        // cost no Three.js, archived lap or scenery requests.
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
+        if (!context) throw new Error("WebGL 2 unavailable");
+        cleanup = () => context.getExtension("WEBGL_lose_context")?.loseContext();
         // The venue reference can be from a different year than the archive selector.
         const source = !custom && Archive.races.find(r => pos(r) === i && r.year === l.year);
         const [T, series, area, archive] = await Promise.all([
@@ -2448,10 +2459,13 @@
           source ? Archive.snapshot(source).catch(() => null) : null,
         ]);
         if (gen !== generation || token !== serial) return;
-        const renderer = new T.WebGLRenderer({ antialias: true }),
+        const renderer = new T.WebGLRenderer({ canvas, context, antialias: true }),
           scene = new T.Scene(),
-          camera = new T.PerspectiveCamera(48, 1, 0.15, 4500),
-          canvas = renderer.domElement;
+          camera = new T.PerspectiveCamera(48, 1, 0.15, 4500);
+        cleanup = () => {
+          renderer.dispose();
+          renderer.forceContextLoss?.();
+        };
         canvas.id = "three";
         const quality=$("quality3").value;
         renderer.setPixelRatio(Math.min(devicePixelRatio,quality==="low"?.75:quality==="high"?2:quality==="medium"?1:1.25));
@@ -2748,7 +2762,24 @@
           );
         };
         controls();
-        stage.replaceChildren(canvas);
+        const hud=document.createElement("div");
+        hud.className="ride-hud";
+        const hudValue=document.createElement("span");
+        const rideButton=document.createElement("button");
+        rideButton.type="button";
+        rideButton.onclick=()=>$("rotate").click();
+        hud.append(hudValue,rideButton);
+        stage.replaceChildren(canvas,hud);
+        const playLabel=()=>{
+          rideButton.textContent=playing?"Pause":"Play";
+          rideButton.setAttribute("aria-label",rideButton.textContent+" circuit lap");
+        };
+        playLabel();
+        // While paused, schedule one frame only when a control or size changes.
+        function requestDraw() {
+          if (raf == null && gen === generation && token === serial)
+            raf = requestAnimationFrame(animate);
+        }
         const sizeScene = () => {
           const width = canvas.clientWidth,
             h = canvas.clientHeight;
@@ -2756,6 +2787,7 @@
           camera.aspect = width / h;
           camera.updateProjectionMatrix();
           renderer.setSize(width, h, false);
+          requestDraw();
         };
         sizeScene();
         const resize = new ResizeObserver(sizeScene);
@@ -2763,6 +2795,7 @@
         const pause = () => {
           playing = false;
           $("rotate").textContent = "Play";
+          playLabel();
         };
         canvas.onpointerdown = (e) => {
           drag = [e.clientX, e.clientY];
@@ -2777,25 +2810,36 @@
               Math.min(1.56, tilt + (e.clientY - drag[1]) * 0.005),
             );
             drag = [e.clientX, e.clientY];
+            requestDraw();
           }
         };
         canvas.onlostpointercapture = () => (drag = null);
         canvas.onwheel = (e) => {
           e.preventDefault();
           radius = Math.max(35, Math.min(1800, radius + e.deltaY));
+          requestDraw();
         };
-        $("travel").oninput = (e) => {
+        function seek(seconds) {
           pause();
-          p = +e.target.value / 1000;
-        };
+          p = Math.min(1,Math.max(0, seconds/duration));
+          $("travel").value = Math.round(p*1000);
+          smoothPosition=null;
+          smoothTarget=null;
+          requestDraw();
+        }
+        $("travel").oninput = (e) => seek(+e.target.value*duration/1000);
         action("rotate", () => {
           playing = !playing;
           $("rotate").textContent = playing ? "Pause" : "Play";
+          playLabel();
+          prev = performance.now();
+          requestDraw();
         });
         action("light", () => {
           night = !night;
           $("light").textContent = night ? "Day" : "Night";
           controls();
+          requestDraw();
         });
         caption.innerHTML =
           "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. Stint lap counts laps on this run. On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
@@ -2805,18 +2849,84 @@
             ? 'Map data <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
             : "Surroundings unavailable.") +
           ' · <a href="assets/scenery-license.txt">Sources</a></small>';
-        const us=RaceUnits.speedLabel()==="mph";
-        const readHeight=h=>(h*(us?3.28084:1)).toFixed(1)+(us?" ft":" m");
+        const readHeight=h=>RaceUnits.speedLabel()==="mph"?(h*3.28084).toFixed(1)+" ft":h.toFixed(1)+" m";
         const profile=document.createElement("div");
         profile.id="heightTrace";
         const ridge=[...line,line[0]].map((p,k)=>k*3+","+(68-p.y*60/Math.max(.01,scale*relief))).join(" ");
-        profile.innerHTML='<div><b>Lap elevation</b> · <span id="heightNow"></span> above low point · '+readHeight(relief)+' range</div>'+
+        profile.innerHTML='<div><b>Lap elevation</b> · <span id="heightNow"></span> above low point · <span id=heightRange>'+readHeight(relief)+'</span> range</div>'+
           '<svg viewBox="0 0 720 74" preserveAspectRatio="none" role="img" aria-label="Elevation profile around the reference lap">'+
           '<polygon points="0,74 '+ridge+' 720,74" fill="#50b9d4" opacity=".19"/>'+
           '<polyline points="'+ridge+'" fill="none" stroke="#50b9d4" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
           '<path id="heightCursor" d="M0 0V74" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+
           '<small>Reference lap height samples'+(publishedRange>0?' scaled to the published circuit range':' · range estimated from the lap itself')+'. Nearby terrain is interpolated. Buildings and pit lane heights are modeled.</small>';
-        caption.prepend(profile);
+        const readSpeed=v=>Math.round(RaceUnits.speed(v))+" "+RaceUnits.speedLabel();
+        const readings=[];
+        const moments=document.createElement("div");
+        moments.className="ride-moments";
+        function moment(title,value,seconds) {
+          const control=document.createElement("button");
+          control.type="button";
+          const label=document.createElement("span");
+          label.textContent=title;
+          const reading=document.createElement("b");
+          const units=()=>{
+            reading.textContent=value();
+            control.title="Jump to "+title.toLowerCase()+" on this lap";
+          };
+          units();
+          readings.push(units);
+          control.append(label,reading);
+          control.onclick=()=>seek(seconds);
+          moments.append(control);
+        }
+        const fastest=trace.reduce((a,b)=>b[1]>a[1]?b:a);
+        moment("Peak speed",()=>readSpeed(fastest[1]),fastest[0]/1000);
+        // Trace column 5 runs from 0 to 10,000 per sector. Convert a position
+        // on the displayed profile to elapsed seconds on this particular lap.
+        function secondsAt(x) {
+          if (x<=0) return 0;
+          if (x>=30000) return duration;
+          if (x===10000) return splits[0];
+          if (x===20000) return splits[0]+splits[1];
+          const k=trace.findIndex(sample=>sample[5]>=x);
+          if (k<0) return duration;
+          const b=trace[k],a=trace[k-1]||[0,0,0,0,0,0];
+          const f=b[5]>a[5]?(x-a[5])/(b[5]-a[5]):0;
+          return (a[0]+(b[0]-a[0])*f)/1000;
+        }
+        if (relief>0 && high>low) {
+          const crest=line.reduce((a,b,k)=>b.y>line[a].y?k:a,0);
+          moment("High point",()=>readHeight(line[crest].y/scale),secondsAt(crest*125));
+        }
+        const slowest=trace.reduce((a,b)=>b[1]<a[1]?b:a);
+        moment("Lowest speed",()=>readSpeed(slowest[1]),slowest[0]/1000);
+        const scrub=document.createElement("input");
+        scrub.type="range";
+        scrub.min=0;
+        scrub.max=30000;
+        scrub.step=1;
+        scrub.className="ridge-pick";
+        scrub.setAttribute("aria-label","Position on the elevation profile");
+        scrub.onkeydown=e=>{
+          const step=({ArrowLeft:-125,ArrowDown:-125,ArrowRight:125,ArrowUp:125,PageDown:-1000,PageUp:1000})[e.key];
+          if(step){ e.preventDefault(); seek(secondsAt(scrub.valueAsNumber+step)); }
+        };
+        scrub.oninput=()=>seek(secondsAt(scrub.valueAsNumber));
+        const rail=document.createElement("div");
+        rail.className="ridge";
+        rail.append(profile.querySelector("svg"),scrub);
+        profile.querySelector("small").before(rail);
+        const guide=document.createElement("div");
+        guide.className="ride-lead";
+        const name=document.createElement("strong");
+        name.textContent=meta.year+" · "+driver(meta.driver)+" · Lap "+meta.lap;
+        guide.append(name,"Pick a moment or drag along the elevation chart. Press Play to ride from there.");
+        profile.querySelector("small").prepend("Each third of the chart represents one sector. ");
+        $("lapGuide").append(guide,moments,profile);
+        function seekSector(k) {
+          seek(splits.slice(0,k).reduce((sum,time)=>sum+time,0));
+        }
+        window.raceBoard($("mapBests"),i,seekSector);
         const cursor=profile.querySelector("path"), readingHeight=profile.querySelector("#heightNow");
         const samples = trace.map(row => ({ t: row[0] / 1000, speed: row[1] }));
         const number = source && source.drivers.find(([code]) => code === meta.driver)?.[1];
@@ -2832,11 +2942,28 @@
           " · " +
           fmt(duration);
         let smoothPosition=null, smoothTarget=null;
+        if (entrySector) {
+          seekSector(entrySector-1);
+          entrySector=0;
+        }
         let perfStart=performance.now(),perfFrames=0,adaptiveRatio=renderer.getPixelRatio();
         let lastUpdate = -Infinity,
           previousFrame;
+        changeLapUnits=()=>{
+          for(const update of readings) update();
+          $("heightRange").textContent=readHeight(relief);
+          lastUpdate=-Infinity;
+          previousFrame=null;
+          requestDraw();
+        };
         function animate(now) {
-          if(document.hidden){prev=now;raf=requestAnimationFrame(animate);return;}
+          raf = null;
+          if (gen !== generation || token !== serial) return;
+          if (document.hidden) {
+            prev = now;
+            if (playing) requestDraw();
+            return;
+          }
           const dt = Math.min(.15, (now - prev) / 1000);
           prev = now;
           if (playing && !document.hidden) {
@@ -2853,10 +2980,7 @@
             canvas.width,
             canvas.height,
           ].join("/");
-          if (!playing && frame === previousFrame) {
-            raf = requestAnimationFrame(animate);
-            return;
-          }
+          if (!playing && frame === previousFrame) return;
           previousFrame = frame;
           const t = p * duration,
             ms = t * 1000;
@@ -2922,7 +3046,11 @@
           if (!playing || now - lastUpdate > 100) {
             lastUpdate = now;
             const sector =
-              t < splits[0] ? 0 : t < splits[0] + splits[1] ? 1 : 2;
+              t + 1e-7 < splits[0] ? 0 : t + 1e-7 < splits[0] + splits[1] ? 1 : 2;
+            const jumps=$("mapBests").querySelectorAll("button");
+            if(jumps.length && !jumps[sector].hasAttribute("aria-current")){
+              jumps.forEach((btn,k)=>k===sector ? btn.setAttribute("aria-current","true") : btn.removeAttribute("aria-current"));
+            }
             // The seventh reference field is elevation. Only custom laps carry the raw sample.
             const reading = custom ? row[6] : {
               speed:row[1], brake:row[2], throttle:row[3], n_gear:row[4],
@@ -2931,6 +3059,9 @@
               undefined, RaceInstruments.longitudinalG(samples, row === b ? hi : lo));
             cursor.setAttribute("transform","translate("+720*q+" 0)");
             readingHeight.textContent=readHeight(Math.max(0,Math.min(relief,v.y/scale)));
+            scrub.value=Math.round(q*30000);
+            scrub.setAttribute("aria-valuetext","Sector "+(sector+1)+", "+fmt(t)+", "+readingHeight.textContent+" above low point");
+            hudValue.textContent="S"+(sector+1)+"  ·  "+(ms<row[0]||ms-row[0]>1000?"—":readSpeed(row[1]))+"  ·  "+(t>0?fmt(t):"0:00.000");
             $("timer3").textContent = (t > 0 ? fmt(t) : "0:00.000") + " / " + fmt(duration);
           }
           if (["fly","chase","on"].includes(cam) && !reduced && playing) {
@@ -2951,7 +3082,7 @@
               perfStart=now;perfFrames=0;
             }
           }else{perfStart=now;perfFrames=0;}
-          raf = requestAnimationFrame(animate);
+          if (playing) requestDraw();
         }
         cleanup = () => {
           cancelAnimationFrame(raf);
@@ -2963,26 +3094,31 @@
           });
           renderer.dispose();
           renderer.forceContextLoss?.();
-          $("travel") && ($("travel").oninput = null);
+          if ($("travel")) $("travel").oninput = null;
+          for (const id of ["rotate", "light"]) if ($(id)) $(id).onclick = null;
         };
-        animate(prev);
+        requestDraw();
       } catch (e) {
         if (gen !== generation || token !== serial) return;
         cleanup();
         cleanup=()=>{};
         $("camera").value="2d";
+        $("lapGuide").replaceChildren();
         $("rate").disabled=true;
         stage.replaceChildren();
         for (const id of ["layer", "light", "rotate", "travel"])
           $(id).disabled = true;
-        drawRacingLine(stage, l);
+        showGuide();
+        window.raceBoard($("mapBests"),i);
         caption.textContent =
-          "WebGL unavailable. Use the numbered 2D guide, including pit entry and exit.";
+          "WebGL unavailable. Use the numbered 2D guide, including pit entry and exit." +
+          (entrySector ? " Sector "+entrySector+" highlighted." : "");
         console.warn(e);
       }
     }
     $("venue").onchange = () => {
       cancel();custom = null;
+      entrySector=0;
       sessions();
       $("travel").value = 0;
       $("readout").textContent = "";
@@ -2993,6 +3129,7 @@
       request++;
       worker?.terminate();
       serial++;
+      changeLapUnits=null;
       cleanup();
     };
     await build();

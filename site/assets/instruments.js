@@ -47,6 +47,34 @@
     return {compound, stintLap: lap - lap_start + 1};
   }
 
+  // The DOM always contains the current sample. Roll only changed digits,
+  // with no interpolation across gaps or units, and no animation per frame.
+  function dialReading(node, next, roll) {
+    const text=String(next);
+    if (node.dataset.value === text) return;
+    const last=node.dataset.value;
+    node.dataset.value=text;
+    if (!last || last.length!==text.length || !roll || !/^\d/.test(last) || !/^\d/.test(text)) {
+      node.textContent=text;
+      return;
+    }
+    if (node.childElementCount!==text.length) {
+      node.replaceChildren(...Array.from(text,char=>{
+        const digit=document.createElement("i");
+        digit.textContent=char;
+        return digit;
+      }));
+    }
+    for (let i=0;i<text.length;i++) {
+      if (text[i]===last[i] || !/\d/.test(text[i])) continue;
+      const digit=node.children[i];
+      digit.textContent=text[i];
+      digit.getAnimations?.().forEach(a=>a.cancel());
+      const up=parseFloat(text)>parseFloat(last);
+      digit.animate?.([{transform:up?"translateY(.24em)":"translateY(-.24em)"},{transform:"none"}],
+        {duration:95,easing:"ease-out"});
+    }
+  }
   function create(host, {driver, year, splits, rpm = true, tire = null}) {
     const card = document.createElement("section");
     card.className = "ri-dash";
@@ -91,6 +119,7 @@
     });
     get(".ri-sectors").setAttribute("aria-label", "Recorded sector times in seconds");
     host.append(card);
+    const motion = root.matchMedia?.("(prefers-reduced-motion: reduce)");
     const unit = get(".ri-speed span");
     let previous, lastSector = -1;
     return function update(sample, sector, state, g) {
@@ -104,12 +133,14 @@
       gLabel.textContent = sample && Number.isFinite(g)
         ? (g >= 0.05 ? "+" : "") + (Math.abs(g) < 0.05 ? 0 : g).toFixed(1) + " g" : "—";
       const v = reading(sample, year);
+      if (unit.textContent!==labelUnit) delete speed.dataset.value;
       unit.textContent = labelUnit;
-      speed.textContent = v.speed == null ? (state === "Finish" ? "FIN" : "—") : Math.round(root.RaceUnits?.speed(v.speed) ?? v.speed);
+      dialReading(speed,v.speed == null ? (state === "Finish" ? "FIN" : "—") :
+        Math.round(root.RaceUnits?.speed(v.speed) ?? v.speed),!motion?.matches);
       arc.setAttribute("stroke-dasharray", (v.speed || 0) / 4.5 + " 100");
       gear.textContent = v.gear === 0 ? "N" : v.gear ?? "—";
       if (rpm) {
-        revs.textContent = (v.rpm ?? "—") + " rpm";
+        dialReading(revs,(v.rpm ?? "—") + " rpm",!motion?.matches);
         tach.style.setProperty("--fill", (v.rpm || 0) / 150 + "%");
       }
       throttle.textContent = v.throttle == null ? "—" : v.throttle + "%";
