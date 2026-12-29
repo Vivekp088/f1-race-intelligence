@@ -161,7 +161,7 @@
     $("roundNow").textContent = "Round " + String(r.round).padStart(2,"0") + " / " + races.length;
     for (const b of picks.children) b.setAttribute("aria-pressed",String(+b.dataset.index===index));
     if (rail) {
-      rail.querySelector('a[href^="circuits/"]').href="circuits/?round="+r.round;
+      rail.querySelector('a[href^="circuits/"]').href="circuits/?round="+Number(r.round);
       rail.querySelector('a[href*="view=map"]').href="studio.html?view=map&venue="+index;
       const here = new URL(location.href);
       if(follow) here.searchParams.delete("round");
