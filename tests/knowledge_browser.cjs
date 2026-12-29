@@ -99,15 +99,37 @@ const shots = process.env.GUIDE_SHOTS,
     assert.equal(await page.locator(".k-index a:visible").count(), 0);
     const slugs = await page
       .locator(".k-index a")
-      .evaluateAll((els) =>
-        els.map((x) => x.getAttribute("href").split("/")[1]),
-      );
-    assert(slugs.length >= 42);
+      .evaluateAll((els) => els.flatMap((x) => x.dataset.examples.split(" ")));
+    assert.equal(slugs.length, 47);
+    assert.equal(new Set(slugs).size, 47);
     for (const slug of ["", ...slugs]) {
       await visit(slug);
+      if (slug) {
+        assert.equal(
+          await page.locator("[data-topic]").getAttribute("data-topic"),
+          slug,
+        );
+        const solution = page.locator(".k-deep details");
+        await solution.locator("summary").click();
+        assert(await solution.locator("p").first().isVisible(), slug);
+        const photo = page.locator("figure.k-photo img");
+        if (await photo.count()) {
+          await photo.scrollIntoViewIfNeeded();
+          await page.waitForFunction(() => {
+            const img = document.querySelector(".k-photo img");
+            return img?.complete && img.naturalWidth > 0;
+          });
+          await photo.evaluate((img) => img.decode());
+          assert(
+            await photo.evaluate((img) => img.naturalWidth > 0 && !!img.alt),
+          );
+        }
+      }
       const advanced = [
         "",
         "das",
+        "f-duct",
+        "rb22",
         "alignment",
         "decisions",
         "pit-stop",
@@ -123,7 +145,8 @@ const shots = process.env.GUIDE_SHOTS,
         "balance",
         "safety",
       ].includes(slug);
-      for (const w of [320, 390, 768, 1440]) await widths(slug, w);
+      for (const w of [320, 390, 768, 1440, 1600, 1920, 2560])
+        await widths(slug, w);
       if (advanced) {
         await snap(slug, 1440, "dark");
         await audit(slug, "dark");
@@ -234,7 +257,7 @@ const shots = process.env.GUIDE_SHOTS,
         engine,
         version: b.version(),
         pages: slugs.length + 1,
-        widths: [320, 390, 768, 1440],
+        widths: [320, 390, 768, 1440, 1600, 1920, 2560],
         errors,
         findings,
         localP95ms: times.sort((a, b) => a - b)[

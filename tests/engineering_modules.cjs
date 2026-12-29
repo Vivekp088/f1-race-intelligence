@@ -31,21 +31,32 @@ const guide = host + "learn/engineering/";
       const l = (q) => page.locator(q);
       await page.goto(guide + "#module-ideas");
       assert.equal(await l(".k-module").count(), 8);
-      assert.equal(await l(".k-index a").count(), 47);
+      assert.equal(await l(".k-index a").count(), 40);
       await l("#module-ideas").waitFor({ state: "visible" });
-      assert.equal(await l(".k-index a:visible").count(), js ? 9 : 47);
+      assert.equal(await l(".k-index a:visible").count(), js ? 6 : 40);
       await l('#module-ideas [href="./das/"]').click();
       await page.waitForURL(guide + "das/");
       assert.match(await l("#rules").textContent(), /10\.4\.2/);
       if (!js) {
         assert(await l("[data-plate=toe] svg").isVisible());
         assert(await l("[data-compare]").isHidden());
+        await page.goto(guide + "f-duct/");
+        assert(await l(".k-vent").isHidden());
+        assert(await l("[data-bypass]").isVisible());
+        await l(".k-deep summary").click();
+        assert(await l(".k-deep details p").first().isVisible());
+        await page.goto(guide + "rb22/");
+        assert.equal(await l(".k-compare h3").count(), 3);
         console.log(
-          "Without JavaScript the 47 links, diagram and FIA comparison remain readable.",
+          "Without JavaScript the 40 lessons, diagrams, cases and calculations remain readable.",
         );
         continue;
       }
-      for (const selector of [".k-kicker a", '[data-set="100"]', '[data-set="0"]']) {
+      for (const selector of [
+        ".k-kicker a",
+        '[data-set="100"]',
+        '[data-set="0"]',
+      ]) {
         const box = await l(selector).boundingBox();
         assert(box && box.height >= 44, selector + " must be easy to tap");
       }
@@ -98,6 +109,106 @@ const guide = host + "learn/engineering/";
           );
         }
       }
+      await page.goto(guide);
+      for (const [term, slug] of [
+        ["f-duck", "f-duct"],
+        ["F Duct", "f-duct"],
+        ["Fduct", "f-duct"],
+        ["MP4-25", "f-duct"],
+        ["RB22", "active-aero"],
+        ["mini DRS", "flex"],
+        ["RE40", "blown-floor"],
+        ["monkey seat", "sf26-vane"],
+        ["traction control", "launch"],
+      ]) {
+        await l("#k-search").fill(term);
+        assert(await l('.k-index a[href="./' + slug + '/"]').isVisible(), term);
+      }
+      await l("#k-search").fill("f-duck");
+      await l('.k-index a[href="./f-duct/"]').click();
+      await page.waitForURL(guide + "f-duct/");
+      const state = async (covered) => {
+        assert.equal(
+          await l('[data-vent-set="' + Number(covered) + '"]').getAttribute(
+            "aria-pressed",
+          ),
+          "true",
+        );
+        assert.equal(
+          await l("[data-jet]").getAttribute("opacity"),
+          covered ? "1" : "0",
+        );
+        assert.equal(
+          await l("[data-bypass]").getAttribute("opacity"),
+          covered ? "0" : "1",
+        );
+        assert.match(
+          await l("[data-result]").innerText(),
+          covered ? /separates/ : /bypass/,
+        );
+      };
+      await state(false);
+      await l('[data-vent-set="1"]').click();
+      await state(true);
+      await l('[data-vent-set="0"]').press("Enter");
+      await state(false);
+      await l(".k-deep summary").click();
+      assert.match(await l(".k-deep details").innerText(), /10 kW/);
+      await l(".k-photo img").scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => {
+        const img = document.querySelector(".k-photo img");
+        return img?.complete && img.naturalWidth > 0;
+      });
+      await l(".k-photo img").evaluate((img) => img.decode());
+      assert.equal(await l(".k-photo [rel=license]").count(), 1);
+      await page.goto(guide + "active-aero/");
+      for (const [slug, sign] of [
+        ["rb22", -1],
+        ["macarena", 1],
+      ]) {
+        await l('.k-pick a[href="../' + slug + '/#example"]').click();
+        await page.waitForURL(guide + slug + "/#example");
+        await l("[data-sim=primary]").fill("100");
+        assert(
+          (await l("[data-flap]").getAttribute("transform")).startsWith(
+            "rotate(" + sign * 148 + " ",
+          ),
+        );
+      }
+      for (const [slug, tip] of [
+        ["flex", 215],
+        ["mini-drs", 95],
+      ]) {
+        await page.goto(guide + slug + "/");
+        await l("[data-sim=primary]").fill("100");
+        assert(
+          (await l("[data-bend]").getAttribute("d")).startsWith(
+            "M62 " + tip + "Q",
+          ),
+        );
+        await l("[data-reset]").click();
+        assert(
+          (await l("[data-bend]").getAttribute("d")).startsWith("M62 150Q"),
+        );
+      }
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      for (const route of ["", "f-duct/", "constructors/"]) {
+        await page.goto(guide + route);
+        const offsets = await page.evaluate(() =>
+          [".k-read", "#ri-top"].map(
+            (sel) => document.querySelector(sel).getBoundingClientRect().left,
+          ),
+        );
+        assert(
+          Math.abs(offsets[0] - offsets[1]) < 1 && offsets[0] < 70,
+          "Guide aligns with Learn at desktop width",
+        );
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      console.log(
+        engine,
+        "F-duct, search aliases, merged case links, photo, wide layouts and opposite wing paths passed.",
+      );
       await page.goto(guide + "pit-stop/");
       const slider = l('[data-sim="primary"]');
       for (const [time, name] of [

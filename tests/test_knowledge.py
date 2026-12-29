@@ -86,3 +86,28 @@ def test_guide_module_routes_and_steering():
         assert f'id="module-{key}"' in knowledge.linkcards(index)
     for k in ("pit-stop", "wake", "cooling", "differential"):
         assert "data-plot" in knowledge.reading(index[k], refs, ())
+
+
+def test_comparisons_preserve_every_topic_and_attribution():
+    import re
+
+    index, refs = knowledge.registry()
+    catalogue = knowledge.linkcards(index)
+    labels = re.findall(r'data-examples="([^"]+)"', catalogue)
+    assert len(labels) == len(set(knowledge.LESSON.values())) == 40
+    assert sorted(" ".join(labels).split()) == sorted(index)
+    assert set(knowledge.keyed("worked")) == set(knowledge.LESSON.values())
+    for code, lesson in knowledge.LESSON.items():
+        html = knowledge.reading(index[code], refs, ())
+        assert html.count('class="k-deep"') == 1
+        assert f'data-lesson="{lesson}"' in html
+        for other in knowledge.examples(lesson):
+            if code != other:
+                assert f'href="../{other}/#example"' in html
+            for ref in index[other]["sources"].split():
+                assert refs[ref]["url"].replace("&", "&amp;") in html
+        if lesson in knowledge.keyed("photos"):
+            assert 'rel="license"' in html and 'loading="lazy"' in html
+            assert "commons.wikimedia.org/wiki/File:" in html
+            assert "https://creativecommons.org/licenses/" in html
+            assert '<img src="http' not in html
