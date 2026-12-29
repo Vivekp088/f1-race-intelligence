@@ -518,3 +518,188 @@ html body.publication #resources h2 {
 @media(max-width:680px) {
   .publication .primer .academy .lesson-goal {min-height:0}
 }
+
+/* The navigation and page headings follow the site theme. The data viewers
+   keep a stable dark palette for the sector colors in both themes. */
+:root[data-theme=light] body:has(#tabs) :is(#tabs.studio-tools,.bar :is(button,select),#tool-switch.ri-switch) {
+  color-scheme:light;color:var(--ink);background-color:#fff;border-color:#cdd5df
+}
+:root[data-theme=light] body:has(#tabs) #tabs.studio-tools {
+  background:linear-gradient(120deg,#fff 12%,#f4f7fc 95%)
+}
+:root[data-theme=light] body:has(#tabs) .bar :is(button,select):hover {
+  background-color:#f9fafc;border-color:#848e9c
+}
+:root[data-theme=light] body:has(#tabs) .bar :is(button,select) {-webkit-text-fill-color:currentColor}
+body #passport-main,body.publication #atlas {padding-block-start:0}
+body.publication #atlas {width:var(--rail);margin-inline:auto;box-sizing:border-box}
+:is(#atlas,#passport-main) .circuit-head {
+  display:flex;align-items:center;justify-content:space-between;gap:1.1rem;
+  margin:0 auto;padding:clamp(14px,2vw,34px) 0;
+  background:radial-gradient(ellipse 40% 64% at 18% 50%,var(--ri-air),transparent);
+}
+:is(#atlas,#passport-main) .circuit-head h1 {
+  color:var(--ink);margin:0;font:800 clamp(2.05rem,4.15vw,4.5rem)/1.08 Manrope,system-ui!important;
+  text-transform:none;letter-spacing:-.052em
+}
+:is(#atlas,#passport-main) .circuit-head p {
+  margin:0;max-width:52ch;text-wrap:pretty;color:var(--dim);
+  font:550 clamp(1rem,1.12vw,1.3rem)/1.55 Manrope,system-ui;letter-spacing:-.012em
+}
+:is(#atlas,#passport-main) .circuit-head h1 span {color:var(--action)}
+@supports (background-clip:text) {
+  @media (forced-colors:none) {
+    :is(#atlas,#passport-main) .circuit-head h1 span {
+      background-image:linear-gradient(108deg,var(--action),var(--ri-flare));
+      background-clip:text;color:transparent
+    }
+  }
+}
+:is(#atlas,#passport-main) .circuit-rail {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;gap:4px;
+  margin:0 0 16px;border-radius:18px;border:1px solid var(--edge);
+  background:linear-gradient(125deg,var(--ri-glint),transparent 68%),var(--panel);
+  box-shadow:var(--ri-surface)
+}
+:is(#atlas,#passport-main) .circuit-rail a {
+  display:flex;justify-content:center;align-items:center;text-align:center;
+  text-decoration:none;color:var(--ink);font:750 clamp(14px,.9vw,18px)/1.22 Manrope,system-ui;
+  min-height:44px;padding:6px;border-radius:12px;box-sizing:border-box
+}
+:is(#atlas,#passport-main) .circuit-rail a[aria-current] {background:var(--action);color:var(--on-action)}
+:is(#atlas,#passport-main) .circuit-rail a:hover {box-shadow:inset 0 0 0 1px var(--action)}
+#atlas .tour-picks {
+  display:grid;gap:clamp(8px,1vw,18px);grid-template-columns:repeat(3,minmax(0,1fr));
+  margin:0 auto 16px
+}
+#atlas .tour-picks button {
+  position:relative;text-align:left;min-width:0;min-height:44px;
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:.24rem .8rem;
+  padding:12px 36px 12px clamp(12px,1.2vw,24px);border-radius:16px;border:1px solid var(--edge);
+  background:linear-gradient(125deg,var(--ri-cool),transparent),var(--panel);
+  color:var(--ink);font:700 clamp(.9rem,1.04vw,1.16rem)/1.45 Manrope,system-ui
+}
+#atlas .tour-picks span {font-size:.88em;color:var(--dim);font-weight:600}
+#atlas .tour-picks button::after {content:"→";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--action)}
+#atlas .tour-picks button:is(:hover,[aria-pressed=true]) {border-color:var(--action);background-color:var(--ri-air)}
+#atlas .planet {
+  padding:0;gap:clamp(18px,2vw,36px);border:0;align-items:stretch;
+  background:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+}
+#atlas .planet :is(.sky,.brief) {
+  color-scheme:dark;color:#f5f7fb;box-sizing:border-box;
+  padding:clamp(16px,1.6vw,32px);border-radius:var(--ri-display-radius);
+  border:1px solid #8391a733;box-shadow:var(--ri-surface);
+  background:radial-gradient(ellipse at 80% 0,#213043,transparent 72%),#10151e
+}
+#atlas .planet .sky {
+  align-content:center;gap:14px;
+  background:radial-gradient(ellipse at 45% 33%,#213755,#101725 52%,#0d1119)
+}
+#atlas .sky #earth {width:min(100%,55svh);max-width:660px;margin:0 auto;cursor:grab}
+#atlas .sky #earth:active {cursor:grabbing}
+#atlas .sky .earth-controls {
+  margin:0;box-sizing:border-box;padding:12px;gap:6px 12px;display:flex;
+  flex-wrap:wrap;font:550 14px/1.4 Manrope,system-ui
+}
+#atlas .earth-controls > span {flex:1 0 100%;font:500 12px/1.5 Plex,monospace;text-align:center}
+#atlas .earth-controls .switches {padding-top:8px}
+#atlas .earth-controls :is(button,select),#out .tour .earth-controls :is(button,select) {
+  background-color:#222d3e!important;color:#f4f7fc!important;
+  border-color:#657185!important;font:700 14px/1.4 Manrope,system-ui
+}
+#atlas .earth-controls label:has(input[type=checkbox]) {width:auto;flex:0 0 auto;font-size:14px;gap:6px}
+#atlas .earth-controls input[type=checkbox], #out .tour .earth-controls input[type=checkbox] {
+  width:18px;min-height:18px;margin:0;accent-color:#ff625d
+}
+#atlas .earth-controls #tour,#out .tour .earth-controls #tourPlay {
+  background:#ff625d!important;color:#0c1017!important;border-color:transparent!important
+}
+#atlas .earth-controls #stop {flex:1;text-align:center}
+#atlas .earth-controls .switches:last-child {grid-template-columns:repeat(2,minmax(0,1fr))}
+#atlas .earth-controls .switches:last-child label {grid-column:1/-1}
+#atlas .planet .brief {display:flex;flex-direction:column;justify-content:center;gap:10px}
+#atlas .brief :is(a,summary), #atlas .planet .sky button {min-height:44px}
+#atlas .brief .atlas-round {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#atlas .brief .atlas-round strong {font:500 .87rem/1.2 Plex,monospace;color:#9ae3ff}
+#atlas .brief .atlas-round a {display:inline-flex;align-items:center;text-underline-offset:4px;font-weight:650}
+#atlas .brief #place {font:800 clamp(2rem,3.2vw,4.2rem)/1.1 Manrope,system-ui!important;margin:0 0 8px;letter-spacing:-.045em}
+#atlas .brief #country {font:700 clamp(.95rem,1.1vw,1.14rem)/1.5 Manrope,system-ui}
+#atlas .brief #atlasGeography {margin:0!important;display:flex!important;justify-content:flex-start;flex-wrap:wrap;gap:8px 18px!important}
+#atlas #atlasGeography>div {display:flex;align-items:baseline;gap:6px}
+#atlas #atlasGeography small {font-size:13px;color:#c4ccdb}
+#atlas .brief #atlasMap {
+  display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;margin:0;border-radius:16px;
+  border:1px solid #66748a80!important;
+  background:radial-gradient(ellipse at center,#22334b60,transparent),
+    repeating-linear-gradient(0deg,#9ebfda09 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(90deg,#9ebfda09 0 1px,transparent 1px 28px),#0d141f!important
+}
+#atlasMap :is(svg:empty,img[hidden]) {display:none!important}
+#atlasMap svg {width:55%;height:clamp(125px,16svh,228px);fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:18}
+#atlasMap span {font:650 .9rem/1.5 Manrope,system-ui;color:#e0eafd}
+#atlas #atlasBests {margin:0;border-radius:16px;border-color:#364459}
+#atlas .brief dl {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:0}
+#atlas .brief dl>div {padding:8px 0;border-color:#394453}
+#atlas .brief dl dd {font:750 clamp(1rem,1.13vw,1.3rem)/1.38 Manrope,system-ui;color:#f6f8ff;font-variant-numeric:tabular-nums}
+#atlas .brief .switches {gap:8px;margin:0}
+#atlas .brief .switches a {
+  min-width:0;flex:1 1 auto;display:flex;align-items:center;justify-content:center;
+  background:#243145;color:white!important;border:1px solid #4c5d76;border-radius:12px;
+  text-decoration:none;font:700 .91rem/1.35 Manrope,system-ui;padding:8px 12px;text-align:center
+}
+#atlas .brief .switches #orbitLink {background:#ff625d;color:#0b0d10!important;border-color:transparent}
+#atlas .brief details.atlas-notes {margin:0;padding:0 12px;border:1px solid #435065;border-radius:12px;background:#121a25}
+#atlas .atlas-notes summary {cursor:pointer;padding:12px 0;font:650 .92rem/1.4 Manrope,system-ui}
+#atlas .atlas-notes :is(div,p) {margin-bottom:10px;color:#c9d3e2!important;font-size:14px;line-height:1.55}
+#atlas .brief .race-bests-row a,#passportBests .race-bests-row a,#out .race-bests-row a {
+  color:#f7f9fd!important;min-width:0;text-decoration:none;box-sizing:border-box;padding:9px 2px;border-radius:4px 4px 10px 10px
+}
+:is(#atlas .brief,#arrival,#passportBests) .race-bests-row a:is(:hover,:focus-visible) {background:#ffffff22;box-shadow:inset 0 0 0 1px #c8dcff}
+#atlas .brief:has(.race-bests-row a:is(:hover,:focus-visible)) #atlasMap path {opacity:.22}
+#atlas .brief:has(.race-bests-row a:nth-child(1):is(:hover,:focus-visible)) #atlasMap path:nth-child(1),
+#atlas .brief:has(.race-bests-row a:nth-child(2):is(:hover,:focus-visible)) #atlasMap path:nth-child(2),
+#atlas .brief:has(.race-bests-row a:nth-child(3):is(:hover,:focus-visible)) #atlasMap path:nth-child(3) {opacity:1;stroke-width:25}
+@media(max-width:960px) {
+  #atlas .planet {grid-template-columns:minmax(0,1fr)}
+  #atlas .sky #earth {width:min(100%,45svh)}
+  :is(#passport-main,#atlas) .circuit-head {display:grid;gap:10px}
+  #atlas .tour-picks button {flex-direction:column}
+}
+@media(max-width:630px) {
+  :is(#atlas,#passport-main) .circuit-rail {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #atlas .tour-picks {grid-template-columns:1fr;gap:6px}
+  #atlas .tour-picks button {flex-direction:row;align-items:center;justify-content:space-between;padding-block:7px;column-gap:5px}
+  #atlas .tour-picks button::after {right:10px}
+  #atlas .tour-picks strong {font-size:.92rem}
+  #atlas .planet :is(.sky,.brief) {padding:12px}
+  #atlas .planet .sky {gap:10px}
+  #atlas .brief .switches #orbitLink {flex-basis:100%}
+  #atlas .brief #atlasMap {gap:8px;flex-direction:column}
+  #atlas .brief #atlasMap svg {width:94%;height:120px}
+  #atlas .sky .earth-controls {padding:8px}
+  #atlas .earth-controls button {padding-inline:6px}
+  #atlas .earth-controls select {font-size:16px;text-overflow:ellipsis}
+  #atlas .earth-controls .switches {gap:5px}
+  #atlas .earth-controls #stop {max-width:calc(100% - 98px)}
+  #atlas .brief dl {gap:2px 8px}
+}
+@media(min-width:1240px) {
+  #atlas .brief dl {grid-template-columns:1.5fr .65fr 1fr 1fr}
+  #atlas .earth-controls .switches:last-child {grid-template-columns:1.4fr 1fr 1fr}
+  #atlas .earth-controls .switches:last-child label {grid-column:1;min-width:0}
+}
+
+#passport-main .passport-visual #passport-track.annotated {
+  display:grid;place-items:center;box-sizing:border-box;
+  background:radial-gradient(ellipse at 50% 35%,#243349,#0c141f)!important;
+  height:clamp(200px,26vw,420px);padding:12px;border-radius:16px;filter:none!important;
+}
+#passport-track.annotated .racingLine {width:100%;height:100%;min-height:0}
+#passport-track.annotated .turnLayer {display:none}
+#passport-main .passport-visual:has(.race-bests-row a:is(:hover,:focus-visible)) [data-sector] {opacity:.22}
+#passport-main .passport-visual:has(.race-bests-row a:nth-child(1):is(:hover,:focus-visible)) [data-sector="1"],
+#passport-main .passport-visual:has(.race-bests-row a:nth-child(2):is(:hover,:focus-visible)) [data-sector="2"],
+#passport-main .passport-visual:has(.race-bests-row a:nth-child(3):is(:hover,:focus-visible)) [data-sector="3"] {opacity:1;stroke-width:18}
+#passport-main .passport-track-caption {text-transform:none;letter-spacing:normal;font:600 .92rem/1.5 Manrope,system-ui}
+#passport-main .passport-info #passport-title {font:800 clamp(1.6rem,2.1vw,2.9rem)/1.15 Manrope,system-ui!important;letter-spacing:-.035em}

@@ -252,6 +252,40 @@ const base = "http://127.0.0.1:8927/";
         assert.match(await p.innerText("#heightTrace"), /3.6 m range/);
         await fit();
       }
+      if (width === 390 || width === 1280) {
+        await p.goto(base + "explore.html?round=12#atlas");
+        assert.equal(await p.inputValue("#stop"), "11");
+        assert.equal(await p.locator("#atlasMap svg path").count(), 3);
+        await p.getByRole("checkbox", {name:"Daylight now"}).check();
+        await p.click(".circuit-rail a:nth-child(2)");
+        await p.waitForSelector("#passport-track .racingLine");
+        assert.equal(await p.inputValue("#passport-race"), "12");
+        await p.click("#passportBests .race-bests-row a:nth-child(2)");
+        await p.waitForSelector("#heightNow:not(:empty)");
+        assert.equal(await p.inputValue("#venue"), "11");
+        assert.match(await p.innerText(".ride-hud"), /^S2/);
+        assert.equal(await p.innerText("#rotate"), "Play");
+        await p.fill(".ridge-pick","20000");
+        await p.waitForFunction(()=>document.querySelector(".ride-hud").textContent.startsWith("S3"));
+        const where = await p.inputValue("#travel");
+        await p.selectOption("#units", "us");
+        await p.waitForFunction(()=>document.querySelector(".ride-hud").textContent.includes("mph"));
+        assert.equal(await p.inputValue("#travel"),where);
+        await p.selectOption("#units", "metric");
+        await p.locator(".ride-moments button").first().click();
+        await p.waitForFunction(()=>document.querySelector(".ride-hud").textContent.includes(
+          document.querySelector(".ride-moments b").textContent));
+        await fit();
+        await p.evaluate(()=>localStorage.setItem("f1-race-intelligence-theme","light"));
+        await p.reload();
+        await p.waitForSelector("#tab-director", {state:"attached"});
+        if (width === 1280) {
+          const ink=await p.locator("#tabs").evaluate(el=>getComputedStyle(el).backgroundImage);
+          assert(!ink.includes("rgb(23, 27, 33)"),"Light navigation must stay independent of the instrument panel");
+          assert.match(ink,/rgb\(255, 255, 255\)/);
+        }
+        await p.evaluate(()=>localStorage.removeItem("f1-race-intelligence-theme"));
+      }
       await p.goto(base + "explore.html");
       assert(await p.isVisible(".earth-controls #focusEarth"));
       assert(await p.isVisible(".earth-controls #stop"));

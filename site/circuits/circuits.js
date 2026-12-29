@@ -69,7 +69,6 @@
     const race = selectRace(races,round);
     if (!race) return false;
     selected = race;
-    window.raceBoard?.($("passportBests"),race.round-1);
     $("passport-detail").hidden = false;
     $("passport-race").value = String(race.round);
     $("passport-round").textContent = "ROUND " + String(race.round).padStart(2,"0");
@@ -77,10 +76,13 @@
     $("passport-track").setAttribute("data-round",String(race.round));
     if ($("profileLink")) $("profileLink").href = "../labs/?lab=SIM-04&round=" + Number(race.round);
     if ($("orbitLink")) $("orbitLink").href = "../studio.html?view=map&venue=" + (race.round-1);
+    $("backToTour").href = "../explore.html?round=" + race.round + "#atlas";
+    $("rideTrack").href = $("orbitLink").href;
     $("passport-track-zoom").setAttribute("data-round",String(race.round));
     $("passport-track").setAttribute("aria-label","Reviewed 2027 circuit outline for " + race.name);
     $("passport-title").textContent = race.name + " Grand Prix";
     $("passport-venue").textContent = race.venue;
+    window.drawAtlasCard?.(race.round-1);
     $("passport-weekend").textContent = race.start_date + " to " + race.end_date;
     $("passport-zone").textContent = race.venue_timezone;
     $("passport-sprint-fact").textContent = race.sprint ? "Yes" : "No";
