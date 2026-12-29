@@ -20,10 +20,10 @@
 }
 #bench h1 {
   font:
-    700 clamp(2.6rem, 5vw, 5rem)/1 Barlow,
+    800 clamp(2.05rem, 4.15vw, 4.5rem)/1.08 Manrope,
     sans-serif;
   letter-spacing: -0.026em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 #bench h1 span,
 #bench #identity {
@@ -31,13 +31,13 @@
 }
 #bench h2 {
   font:
-    700 clamp(1.34rem, 2.25vw, 2.05rem)/1.22 Grotesk,
+    700 clamp(1.34rem, 2.25vw, 2.05rem)/1.22 Manrope,
     sans-serif;
   letter-spacing: -0.038em;
 }
 #bench h3 {
   font:
-    700 1.14rem/1.35 Grotesk,
+    700 1.14rem/1.35 Manrope,
     sans-serif;
   letter-spacing: -0.015em;
 }
@@ -139,7 +139,7 @@
 #bench #readings b {
   display: block;
   font:
-    700 clamp(1.38rem, 2.3vw, 2.3rem)/1.4 Grotesk,
+    700 clamp(1.38rem, 2.3vw, 2.3rem)/1.4 Manrope,
     sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
@@ -350,8 +350,8 @@
   font-family: Plex, monospace;
   font-weight: 500;
 }
-#bench .labsIntro {display:grid;grid-template-columns: .8fr 1.65fr;gap:clamp(18px,3vw,62px);align-items:center}
-#bench .labsIntro h1{font-size:clamp(3.65rem,6vw,7.6rem);line-height:.94;max-width:11ch}
+#bench .labsIntro {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(18px,3vw,62px);align-items:center}
+#bench .labsIntro>div {min-width:0}
 #bench .labsIntro p{margin:14px 0 19px;font-size:clamp(1rem,1.17vw,1.32rem);max-width:45ch;color:var(--dim)}
 #bench .labsIntro a{font-weight:750;color:var(--action);text-underline-offset:4px}
 #bench .firstRun{background:radial-gradient(ellipse at 23% 50%,#314059 0,transparent 52%),#101825;color:#f7f9ff;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;border-radius:18px;overflow:hidden;gap:0;min-width:0;border:1px solid #35415b}
@@ -374,7 +374,7 @@
 #bench .vehicleBench{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #bench .vehicleBench header{margin:clamp(22px,2.5vw,42px) 0}
 #bench .vehicleBench header>small{color:var(--action);text-transform:uppercase;font-weight:800;letter-spacing:.08em}
-#bench .vehicleBench header h1{font-size:clamp(2.65rem,4.7vw,5rem);margin:8px 0 12px}
+#bench .vehicleBench header h1{margin:8px 0 12px}
 #bench .vehicleBench header p{font-size:clamp(16px,1.24vw,22px);max-width:85ch}
 #bench .returnLab,#bench .vSwitch,#bench .vTransport,#bench .vButtons{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
 #bench .returnLab{margin:16px 0}
@@ -387,7 +387,7 @@
 #statsV{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-bottom:1px solid #46576a;padding-bottom:15px}
 #statsV div{display:grid;grid-template-rows:1fr auto auto}
 #statsV span,#statsV small{font-size:clamp(12px,1vw,16px)}
-#statsV b{font:600 clamp(17px,2.1vw,38px)/1.45 Grotesk,sans-serif;color:var(--blue)}
+#statsV b{font:600 clamp(17px,2.1vw,38px)/1.45 Manrope,sans-serif;color:var(--blue)}
 #drawV{text-align:center;padding-block:6px;background-image:linear-gradient(#bccdf109 1px,transparent 1px),linear-gradient(90deg,#bccdf109 1px,transparent 1px);background-size:24px 24px}
 #drawV svg{width:100%;max-height:clamp(230px,30vh,400px);display:block}
 #traceLab svg{width:100%;display:block;max-height:280px;cursor:crosshair}
@@ -472,7 +472,7 @@
 #bench #shelf .experiment:is(:hover,:focus-visible) {border-color:var(--action)}
 #bench .experiment h4 {
   display:flex;justify-content:space-between;align-items:baseline;
-  gap:5px;font:700 clamp(1.13rem,1.22vw,1.35rem)/1.2 Grotesk,sans-serif;
+  gap:5px;font:700 clamp(1.13rem,1.22vw,1.35rem)/1.2 Manrope,sans-serif;
   letter-spacing:-.02em;color:var(--ink);margin:0 0 5px;
 }
 #bench .experiment h4 svg {flex:none;color:var(--action);width:16px;height:16px}
@@ -568,20 +568,20 @@
 
 /* A task is a short list of real deep links. Only one illustration loads per task. */
 #bench #shelf.pathways {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   gap:clamp(16px,1.6vw,32px);margin-bottom:32px;
 }
 #bench #shelf.pathways .task {
   margin:0;padding:16px;min-width:0;align-content:start;
-  grid-template-columns:clamp(100px,8.6vw,148px) minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);
   gap:14px 16px;align-items:center;border:1px solid var(--line);border-radius:24px;
   background:linear-gradient(135deg,var(--ri-glint),transparent 80%),var(--panel);
   box-shadow:var(--ri-surface);
 }
 #bench .task h3 {font-size:clamp(1.18rem,1.3vw,1.6rem);line-height:1.17;letter-spacing:-.03em}
 #bench #shelf.pathways .task h3::after {content:none}
-#bench #shelf.pathways .tileArt {aspect-ratio:1.32;border-radius:11px}
-#bench #shelf.pathways .tileArt svg {padding:2%}
+#bench #shelf.pathways .tileArt {aspect-ratio:16/9;border-radius:14px;background:#141b24}
+#bench #shelf.pathways .tileArt img {object-fit:contain}
 #bench .task p {color:var(--dim);line-height:1.42;font-size:1rem;margin:6px 0 0}
 #bench .modeList {grid-column:1/-1;display:grid;align-self:start}
 #bench #shelf.pathways .modeList .experiment {
@@ -616,7 +616,7 @@
 #bench :is(#quickF,#statsV b,#readings b,#sample) {font-variant-numeric:tabular-nums}
 #bench :is(#plot,#traceLab,#dragCurve) svg,#bench #dragCurve {cursor:crosshair}
 @media(max-width:680px) {
-  #bench #shelf.pathways .task {padding:14px;grid-template-columns:clamp(78px,24vw,122px) minmax(0,1fr);gap:12px}
+  #bench #shelf.pathways .task {padding:14px;grid-template-columns:minmax(0,1fr);gap:12px}
   #bench .task p {font-size:.96rem}
   #bench #labModes strong {width:100%;margin-bottom:4px}
   #bench #labModes a {font-size:.875rem;flex:1 1 90px;padding:7px 8px}
@@ -624,4 +624,48 @@
   #bench #labModes {gap:6px}
   #bench #experiments {margin-bottom:10px}
   #bench #shelf.pathways .modeList .experiment {font-size:.96rem}
+}
+
+/* Keep controls, explanatory copy and long result tables inside the same gutters. */
+#bench .labNotes {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+  align-items:start;gap:clamp(14px,1.4vw,28px);margin:20px 0
+}
+#bench .labNotes .vehicleDocs, #bench details.readingKey {
+  box-sizing:border-box;min-width:0;margin:0;
+  background:var(--panel);border:1px solid var(--edge);border-radius:18px;
+  padding:.6rem clamp(1rem,1.5vw,1.75rem);color:var(--ink)
+}
+#bench .labNotes .vehicleDocs[open], #bench details.readingKey[open] {padding-bottom:1.25rem}
+#bench .labNotes .vehicleDocs summary, #bench .readingKey summary {
+  font:750 1.02rem/1.45 Manrope,system-ui;padding:.7rem 2px
+}
+#bench .labNotes .vehicleDocs[open] summary, #bench .readingKey[open] summary {border-bottom:1px solid var(--edge)}
+#bench .labNotes :is(p,li), #bench .readingKey p {font-size:1rem;max-width:72ch;line-height:1.6;overflow-wrap:anywhere}
+#bench .labNotes :is(#dataV,#xTable) {margin:1rem 0 0;max-width:100%;border-radius:10px;overscroll-behavior-inline:contain}
+#bench .labNotes :is(td,th) {padding:.7rem .9rem;font-size:.94rem;font-variant-numeric:tabular-nums}
+#bench .labNotes #dataV td:first-child {text-align:left}
+#bench .labNotes a[hidden],#bench .labNotes p:has(>a[hidden]:only-child) {display:none}
+#bench details.readingKey {margin:1rem 0 1.4rem}
+#bench details.readingKey p {margin:1rem 0 0;color:var(--dim)}
+#bench .readingKey .keyText a {display:inline-block;padding:.5rem .2rem}
+#bench #domains {width:100%;max-width:74rem}
+#bench #shelf.pathways .task {align-items:start;padding:clamp(14px,1.15vw,24px);gap:1rem}
+#bench #shelf.pathways .task :is(h3,p) {text-wrap:pretty}
+#bench #shelf.pathways .task p {margin-top:0}
+#bench #shelf.pathways .tileArt {width:100%;height:auto;overflow:hidden}
+#bench #shelf.pathways:has(>.task:only-child) {grid-template-columns:minmax(0,32rem)}
+#bench #shelf.pathways .modeList .experiment {padding-inline:0}
+#bench #shelf.pathways .modeList .experiment .evidence {font-size:.88rem}
+#bench #shelf.pathways .task:focus-within {border-color:var(--ring)}
+#bench .vSetup>p:first-of-type {line-height:1.55;font-size:1rem}
+#bench :is(.returnLab,.vSwitch,.vKnobs) select {min-height:46px;font-size:1rem}
+@media(max-width:1640px) {#bench #shelf.pathways {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px) {#bench #shelf.pathways {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:880px) {#bench .labNotes {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px) {
+  #bench #shelf.pathways {grid-template-columns:minmax(0,1fr)}
+  #bench #shelf.pathways .task {gap:.85rem}
+  #bench #shelf.pathways .modeList .experiment {padding-block:12px}
+  #bench #domains :is(input,select,button) {width:100%}
 }

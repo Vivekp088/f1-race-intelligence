@@ -304,7 +304,7 @@ const paths = [
   ["Test aerodynamics", "What changes when a wing opens?", "aero", ["AERO-02", "AERO-01", "AERO-03", "car"]],
   ["Balance the car", "Which tire runs out of grip first?", "arms", ["DYN-01", "DYN-03", "DYN-04"]],
   ["Stop and cool", "How do the brakes shed heat?", "brakes", ["DYN-02", "THM-01", "THM-02"]],
-  ["Build a panel", "Can a lighter panel stay stiff enough?", "safety", ["STR-01", "STR-02"]],
+  ["Build a panel", "Can a lighter panel stay stiff enough?", "panel", ["STR-01", "STR-02"]],
   ["Manage energy", "Where should the driver spend stored energy?", "energy", ["PWR-01", "PWR-02"]],
   ["Understand the engine", "What changes when a driver shifts up?", "engine", ["PWR-03", "PWR-04", "TEL-07", "v6"]],
   ["Model a lap", "Is the shortest line always the quickest?", "corner", ["SIM-01", "SIM-02", "SIM-04"]],
@@ -392,7 +392,7 @@ async function directory() {
  <header class="labsIntro">
  <div><h1>Engineering <span>Labs</span></h1>
  <p>Change a car setup and compare the results, or use recorded laps to see where a driver gained time.</p>
- <a href="#choose">Browse experiments</a></div>
+ <a href="#choose">Find an experiment</a></div>
  <section class="firstRun">
  <div class="illustrated">
  <svg id="dragCurve" viewBox="0 0 360 214" aria-hidden="true">
@@ -431,9 +431,9 @@ async function directory() {
  <div id="domains"><label>Topic<select id="labKind"><option value="All">All topics</option><option value="List">Individual experiments</option></select></label>
  <label>Search Labs<input type="search" id="lookFor" maxlength="64" placeholder="Try grip, braking or sensors"></label>
  <button id="clearV">Clear filters</button></div>
- <details class="readingKey"><summary>What do the data labels mean?</summary><p>Recorded values come from past sessions. Derived results use math on those records. Estimates rely on assumptions. Simulations let you test a hypothetical car. Illustrations explain how components fit together.</p></details>
+ <details class="readingKey"><summary>How to read the data labels</summary><p>Recorded values come from past sessions. Derived results use math on those records. Estimates rely on assumptions. Simulations let you test a hypothetical car. Illustrations explain how components fit together.</p></details>
  <section id="shelf" aria-label="Available experiments"></section><p id="empty" role="status"></p>
- <details class="readingKey"><summary>Student notebooks · download a Python project</summary><p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a> · <a href="vehicle.ipynb" download>Vehicle notebook ↓</a> · <a href="circuit.ipynb" download>Simulation notebook ↓</a> · <a href="signals.ipynb" download>Sensor notebook ↓</a> · <a href="instruments.ipynb" download>Engines and signals ↓</a> · <a href="science.ipynb" download>Race data ↓</a> · <a href="podium.ipynb" download>Podium model ↓</a></p></details>`;
+ <details class="readingKey"><summary>Student notebooks</summary><p class="keyText"><a href="../assets/evolution/LICENSES.txt">Illustration credits</a> · <a href="project.ipynb" download>Lap analysis notebook ↓</a> · <a href="vehicle.ipynb" download>Vehicle notebook ↓</a> · <a href="circuit.ipynb" download>Simulation notebook ↓</a> · <a href="signals.ipynb" download>Sensor notebook ↓</a> · <a href="instruments.ipynb" download>Engines and signals ↓</a> · <a href="science.ipynb" download>Race data ↓</a> · <a href="podium.ipynb" download>Podium model ↓</a></p></details>`;
   const $ = (k) => document.getElementById(k);
   $("quickRef").textContent = Math.round(drag(20)) + " N";
   const change = () => {
@@ -567,7 +567,7 @@ async function directory() {
       return (
         '<img src="../assets/evolution/studies/cards/' +
         k +
-        '.webp" loading="lazy" decoding="async" fetchpriority="low" alt="" width="480" height="270">'
+        '.webp?v=2" loading="lazy" decoding="async" fetchpriority="low" alt="" width="480" height="270">'
       );
     const d = cases[k],
       wing = k === "wing";
@@ -611,13 +611,20 @@ async function directory() {
   ]));
   // Reuse the same nodes while filtering, keeping the decoded artwork.
   const cards = new Map();
+  // Directory illustrations are separate from the signal plots used for individual results.
+  function cover(key) {
+    const src = ["pace","stints","panel","corner","traffic","duel"].includes(key)
+      ? "cover-" + key + ".webp"
+      : "../assets/evolution/studies/cards/" + key + ".webp?v=2";
+    return '<img width="480" height="270" loading="lazy" decoding="async" alt="" src="' + src + '">';
+  }
   function pathways() {
     const collection = document.createDocumentFragment();
     for (const [label, prompt, illustration, keys] of paths) {
       const section = document.createElement("section");
       section.className = "task";
       // Only local constants select a diagram. Search terms never enter HTML.
-      section.innerHTML = '<div class="tileArt">' + art(illustration) +
+      section.innerHTML = '<div class="tileArt">' + cover(illustration) +
         '</div><div><h3></h3><p></p></div><div class="modeList"></div>';
       section.querySelector("h3").textContent = label;
       section.querySelector("p").textContent = prompt;

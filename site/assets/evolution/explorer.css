@@ -51,7 +51,7 @@
   #assembly #garage button {flex:1 1 0;padding-inline:6px;line-height:1.25}
   #assembly #garage {width:100%}
 }
-@media(min-width:1700px){ #assembly .guide-grid {grid-template-columns:repeat(3,minmax(0,1fr))} }
+
 
 
 .section-switch,.era-controls {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
@@ -75,3 +75,103 @@
 .cap-track b {position:absolute;background:var(--ink);width:3px;top:-6px;bottom:-6px}
 .era-plates [hidden] {display:none!important}
 @media(max-width:760px){.budget-columns{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep all six camera actions together and preserve a whole word on each tour key. */
+#assembly #benchCar .poses[aria-label="Camera"] {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%
+}
+#assembly #benchCar .poses[aria-label="Camera"] button {
+  padding:8px 3px;border-radius:11px;font-size:.9rem;min-width:0;line-height:1.25;
+  overflow-wrap:normal;word-break:normal
+}
+#assembly #benchCar #tourPanel:not([hidden]) {
+  display:flex;flex-direction:column;align-items:stretch;gap:14px;
+  padding:clamp(14px,1.25vw,20px);border:1px solid var(--edge)
+}
+#assembly #benchCar #tourPanel[hidden] {display:none}
+#assembly #tourPanel .stepTools {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px}
+#assembly #tourTitle {font:800 1rem/1.35 Manrope,system-ui;text-align:center;text-wrap:balance}
+#assembly #tourCopy {margin:0;font-size:1rem;line-height:1.52}
+#assembly #tourKeys {display:flex;flex-wrap:wrap;gap:7px;margin:0}
+#assembly #tourPanel #tourKeys button {
+  flex:1 1 calc((100% - 14px)/3);box-sizing:border-box;min-width:max-content;
+  min-height:44px;white-space:nowrap;word-break:normal;overflow-wrap:normal;
+  padding:8px 7px;font:700 .9rem/1.25 Manrope,system-ui;border-radius:10px
+}
+#assembly #tourPanel #crankJump {font:700 .94rem/1.3 Manrope,system-ui}
+#assembly #benchCar :is(button,select,label) {border-radius:11px}
+#assembly #benchCar :is(button,select):hover {border-color:var(--action)}
+#assembly #benchCar>label:first-child,#assembly #benchCar .system-pick>label:has(select) {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:7px;text-align:left;
+  padding:0 0 4px;border:0;background:none;min-width:0;width:100%;flex-basis:100%;
+  color:var(--dim);font:700 .9rem/1.3 Manrope,system-ui
+}
+#assembly #benchCar :is(#carView,#pickPart,#probePick) {min-width:0;width:100%;font-size:1rem}
+#assembly #benchCar .poses:has(#spread),#assembly #benchCar .system-pick {
+  background:var(--panel);padding:14px 16px;border:1px solid var(--edge);border-radius:16px;gap:10px;
+  align-items:center;box-sizing:border-box;max-width:100%
+}
+#assembly #benchCar .poses:has(#spread) label {
+  display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:12px;min-height:36px;
+  flex:1 1 100%;border:none;padding:0;text-align:left;width:100%
+}
+#assembly #benchCar .poses input[type=range] {width:100%;margin:0;min-width:0}
+#assembly #benchCar .system-pick {display:flex;flex-wrap:wrap;justify-content:center}
+#assembly #benchCar .system-pick label:has(input) {
+  justify-content:center;flex:1 1 6rem;padding:7px 5px;background:var(--paper)
+}
+#assembly #benchCar .system-pick #study:not([hidden]) {
+  flex-basis:100%;min-height:44px;display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;font-weight:700;text-underline-offset:4px
+}
+#assembly #windNote, #assembly #crankControls {box-sizing:border-box;padding:clamp(12px,1vw,18px)}
+#assembly #windNote .flow-row {gap:9px;align-items:stretch}
+#assembly #windNote .flow-row label {padding:8px 10px;overflow-wrap:normal;row-gap:6px}
+#assembly #windNote .flow-row label:has(select) {flex:1 1 100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+#assembly #windNote .flow-row select {width:100%;min-width:0}
+#assembly #windNote .flow-row label:has(input[type=checkbox]) {flex:1 1 7rem;justify-content:center}
+#assembly #windNote .flow-row label:has(input[type=range]) {flex:1 0 100%}
+#assembly #windNote .flow-row label input[type=range] {flex:1 0 100%;width:100%;margin:0}
+@media(min-width:660px) and (max-width:1209px) {
+  #assembly #benchCar .poses[aria-label="Camera"] {grid-template-columns:repeat(6,minmax(0,1fr))}
+  #assembly #tourPanel #tourKeys button {flex-basis:14%}
+}
+@media(max-width:375px) {
+  #assembly #benchCar .poses[aria-label="Camera"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Center incomplete rows too. Card size follows the available content width. */
+#assembly .guide-grid {
+  --study-gap:clamp(16px,1.4vw,26px);--columns:3;
+  display:flex;flex-wrap:wrap;justify-content:center;gap:var(--study-gap);
+  max-width:1950px;margin:24px auto
+}
+#assembly .guide-grid details {
+  flex:0 0 calc((100% + var(--study-gap))/var(--columns) - var(--study-gap));
+  box-sizing:border-box;box-shadow:var(--ri-surface);border-radius:18px
+}
+#assembly .guide-grid details:is(:hover,[open]) {border-color:color-mix(in srgb,var(--action) 55%,var(--edge))}
+#assembly .guide-grid details summary {
+  display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr) auto;
+  padding:clamp(12px,1vw,20px);gap:clamp(12px,1.1vw,22px);
+  font:780 clamp(1.04rem,1.05vw,1.32rem)/1.32 Manrope,system-ui;text-align:left
+}
+#assembly .guide-grid details summary img {width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:12px}
+#assembly .guide-grid details summary span {overflow-wrap:normal;hyphens:auto}
+#assembly .guide-grid details[open] summary {grid-template-columns:minmax(0,1fr) auto}
+#assembly .guide-grid details[open] summary img {grid-column:1/-1}
+#assembly .guide-grid details[open] summary span {padding:0}
+#assembly .guide-grid details summary::after {margin-right:3px}
+@media(max-width:1470px){#assembly .guide-grid {--columns:2}}
+@media(max-width:950px){#assembly .guide-grid {--columns:1;max-width:720px}}
+@media(max-width:480px){
+  #assembly .guide-grid details:not([open]) summary {
+    grid-template-columns:minmax(0,35%) minmax(0,1fr) auto;
+    font-size:1rem;padding:12px;gap:10px
+  }
+  #assembly .guide-grid details:not([open]) summary::after {margin:0;font-size:22px}
+}
+@media(max-width:319px) {
+  #assembly .guide-grid details:not([open]) summary {grid-template-columns:minmax(0,1fr) auto}
+  #assembly .guide-grid details:not([open]) summary img {grid-column:1/-1}
+}

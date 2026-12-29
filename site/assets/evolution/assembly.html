@@ -18,7 +18,7 @@
 <div id="tourPanel" hidden>
 <div class="stepTools"><button id="backPart" aria-label="Previous system">←</button><strong id="tourTitle"></strong><button id="nextPart" aria-label="Next system">→</button></div>
 <p id="tourCopy" role="status"></p>
-<div id="tourKeys"></div><button type="button" id="crankJump">Inside the V6 →</button></div>
+<div id="tourKeys" role="group" aria-label="Jump to a system"></div><button type="button" id="crankJump">Inside the V6</button></div>
 <div id="crankControls" hidden>
 <b>V6 · Slow motion</b><p>Turn the crank. Follow the gold wrist pin as the connecting rod swings around the crankpin.</p>
 <label>Crank angle <output id="crankAngle"></output><input type="range" id="crankPhase" min="0" max="719" step="1" value="30"></label>
@@ -50,18 +50,17 @@
 <output id="windDelta"></output><p id="tunnelLesson"></p>
 <p>Teaching rig · Cyan shows external flow, amber the floor and blue the wake survey. Paths and wake are illustrative. No CFD or measured team data.</p>
 <div id="mathRig"></div><nav class="rigLinks" aria-label="Wind tunnel guides"><a href="../learn/engineer/#tunnel">How the rig measures load</a><a href="../learn/practice-runs/">Track testing</a><a href="../labs/?lab=AERO-03">Aero upgrades</a></nav></div>
-<p id="dimension" hidden>Wheelbase limits · <a href="https://www.fia.com/system/files/documents/fia_2025_formula_1_technical_regulations_-_issue_02_-_2025-02-26.pdf#page=15">2025 §3.4.2</a> 3,600 mm · 2026 §C2.3.3 3,400 mm. Axle to axle, not overall length.</p><div class="poses">
+<p id="dimension" hidden>Wheelbase limits · <a href="https://www.fia.com/system/files/documents/fia_2025_formula_1_technical_regulations_-_issue_02_-_2025-02-26.pdf#page=15">2025 §3.4.2</a> 3,600 mm · 2026 §C2.3.3 3,400 mm. Axle to axle, not overall length.</p><div class="poses" role="group" aria-label="Model adjustments">
 <label>Assembly <input type="range" id="spread" min="0" max="100" value="0"></label>
 <label>Zoom <input type="range" id="sizeCar" min="70" max="240" value="100"></label>
-<label><input type="checkbox" id="openCar"> Cutaway</label>
-
 </div>
 <div class="system-pick"><label>Component <select id="pickPart"><option value="">Whole car</option></select></label>
+<label><input type="checkbox" id="openCar"> Cutaway</label>
 <label><input type="checkbox" id="isolate"> Isolate</label><a hidden id="study">Read the guide</a></div>
 <p id="inspectPart" aria-live="polite"></p>
 </div>
 <header class="assembly-heading"><h2 id="components">Car anatomy</h2>
-<p>Choose a system to compare its illustration with a schematic or isolate it in 3D. Article numbers refer to 2025.</p></header>
+<p>Open a system to see how it works, then isolate it on the car. The images illustrate typical parts. Rule references use 2025 articles.</p></header>
 <div class="guide-grid">
 <details id="aero"><summary>Aerodynamics</summary><p>The front wing directs air around the front wheels and towards the floor. Under the car, shaped tunnels accelerate flow. The diffuser lets it expand again. The rear wing adds rear load, but more wing can cost straight-line speed. Ride height affects the floor, so an aggressive setup can lose grip over bumps. See Article 3.</p></details>
 <details id="engine"><summary>Power unit</summary><p>The turbocharged V6 behind the driver turns the crankshaft. Exhaust gas drives a turbine connected to a compressor. Packing this assembly tightly helps the body taper towards the rear, but makes heat harder to remove. Trackside speed alone cannot identify engine output. See Article 5.</p></details>

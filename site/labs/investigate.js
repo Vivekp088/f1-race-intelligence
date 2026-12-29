@@ -362,10 +362,10 @@ export async function investigate(root, item) {
     esc(intro) +
     "</p></header>" +
     '<div class="xGrid"><section class="vScene" id="chartX" tabindex="-1" aria-label="Experiment results"><div id="statsV"></div><div id="diagramX" role="img">Loading experiment…</div><div id="transportX" class="vTransport" hidden><button id="playX" aria-pressed="false">Play</button><input id="seekX" type="range" aria-label="Time cursor" min="0" step="1"><output id="timeX"></output></div><div id="directX" class="vButtons"></div><p id="explainX"></p><div id="readX"></div></section>' +
-    '<section class="vSetup"><button id="miniButtonX"><span id="miniX"></span><b>Chart ↑</b></button><h2>Try this</h2><p id="tryX"></p><div class="vButtons"><button id="presetX"></button><button id="resetX">Reset</button></div><div id="controlsX"></div><div id="answerX" role="status"></div></section></div>' +
+    '<section class="vSetup"><button id="miniButtonX"><span id="miniX"></span><b>Chart ↑</b></button><h2>Try it yourself</h2><p id="tryX"></p><div class="vButtons"><button id="presetX"></button><button id="resetX">Reset</button></div><div id="controlsX"></div><div id="answerX" role="status"></div></section></div>' +
     '<div id="extraX"></div><div class="exportX"><div class="vButtons"><button id="xJson" disabled>Save run · JSON</button><button id="xCsv" disabled>Results · CSV</button></div><a id="bookX" download>Student notebook ↓</a></div>' +
-    '<details class="vehicleDocs"><summary>How it works and where the data comes from</summary><p id="howX"></p><p id="refsX"></p></details>' +
-    '<details class="vehicleDocs"><summary>Results table</summary><div id="xTable" class="xScroll" role="region" aria-label="Results table" tabindex="0"></div></details><div class="returnLab" id="nextX"></div>';
+    '<div class="labNotes"><details class="vehicleDocs"><summary>Method and data sources</summary><p id="howX"></p><p id="refsX"></p></details>' +
+    '<details class="vehicleDocs"><summary>Results table</summary><div id="xTable" class="xScroll" role="region" aria-label="Results table" tabindex="0"></div></details></div><div class="returnLab" id="nextX"></div>';
   $("miniButtonX").onclick = () => {
     $("chartX").focus({ preventScroll: true });
     $("chartX").scrollIntoView({ block: "start" });

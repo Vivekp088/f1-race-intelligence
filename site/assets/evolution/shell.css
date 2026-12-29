@@ -590,7 +590,7 @@ body .garage-tabs,body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-too
   border:1px solid var(--edge);background:var(--paper);border-radius:12px;
   overflow:visible;color:var(--ink);width:100%;
 }
-body .garage-tabs {width:var(--rail);grid-template-columns:repeat(9,minmax(0,1fr))}
+body .garage-tabs {width:var(--rail);grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)}
 body :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is(a,button) {
   display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;
   background:transparent;color:var(--ink);white-space:normal;text-align:center;
@@ -665,7 +665,7 @@ body:has(#broadcast) #broadcast .traces a {color:#ff837f;display:inline-block;mi
 @media(max-width:1399px){
   body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-tools {grid-template-columns:repeat(6,minmax(0,1fr))}
 }
-@media(max-width:990px){body .garage-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:990px){body .garage-tabs {grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:870px){
   body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-tools {grid-template-columns:repeat(3,minmax(0,1fr))}
   .analysis-start,.lesson-path,.publication main article.reader:not(.paired)>ul {grid-template-columns:1fr}
@@ -785,6 +785,7 @@ body :is(.calendar-links,.finish-heading,.statHeading,.world-times-head,.standin
   .ri-switch[aria-expanded=true]::after {transform:rotate(225deg);margin-top:4px}
   body #tool-switch.ri-switch[aria-expanded=false] + :is(#tabs,#race-tools,#garage-tools) {display:none}
   body #tool-switch.ri-switch[aria-expanded=true] + :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) {
+    grid-auto-flow:row;
     grid-template-columns:repeat(auto-fit,minmax(min(134px,100%),1fr));
     max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;scroll-padding:5px;
     margin-block:-5px 16px;gap:5px;

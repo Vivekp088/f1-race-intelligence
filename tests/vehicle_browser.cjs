@@ -100,6 +100,12 @@ module.exports = async function check(browser) {
   await page.setViewportSize({ width: 390, height: 810 });
   assert.equal(await page.innerText("#foundV"), "34 labs · 2 car views");
   assert.equal(await page.locator("#shelf h3").count(), 12);
+  const covers = page.locator("#shelf .task img");
+  assert.equal(await covers.count(), 12);
+  await covers.evaluateAll(images => Promise.all(images.map(img => {
+    img.loading = "eager";
+    return img.decode();
+  })));
   const entries = await page.locator("#shelf a").evaluateAll(list => list.map(a => a.dataset.entry));
   assert.equal(entries.length, 36);
   assert.equal(new Set(entries).size, 36);
@@ -236,6 +242,11 @@ module.exports = async function check(browser) {
         /station=C2/,
       );
     } else await page.click("#pinV");
+    assert(await page.locator(".labNotes details").evaluateAll(items =>
+      items.length === 2 && items.every(el => {
+        const css = getComputedStyle(el);
+        return parseFloat(css.paddingLeft) >= 16 && parseFloat(css.paddingRight) >= 16;
+      })), "Both explanation and results need a gutter");
     await page.locator(".vehicleDocs summary").last().click();
     await page.waitForSelector("#dataV tbody tr");
     assert.doesNotMatch(

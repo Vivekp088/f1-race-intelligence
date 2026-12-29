@@ -266,7 +266,7 @@ export async function open(outlet, item) {
  </section>
  <section class="vSetup" aria-label="Experiment controls">
  <button id="miniButtonV" type="button" aria-controls="chartV"><span id="miniV"></span><b>Chart ↑</b></button>
- <h2>${obs ? "Inspect a signal" : "Try a setup"}</h2>
+ <h2>Try it yourself</h2>
  <p>${tryIt}</p>
  <div class="vButtons"><button id="presetV">${preset}</button><button id="resetV">Reset</button>${obs ? "" : '<button id="pinV">Set reference</button>'}</div>
  ${obs ? '<label>Lap 24<select id="pilotV"><option value="0">Verstappen · 2025</option><option value="1">Norris · 2025</option></select></label><label>Sensor or camera<select id="stationV"></select></label><p id="stationText"></p><a id="stationLink">Inspect in 3D →</a>' : ""}
@@ -275,8 +275,8 @@ export async function open(outlet, item) {
  <div class="vButtons"><button id="saveV">${obs ? "Export quality report" : "Save run · JSON"}</button>${obs ? "" : '<button id="csvV">Series · CSV</button>'}</div>
  </section></div>
  ${extra ? '<section class="vehicleDocs" id="comparison"><h2>Compare results</h2><div id="compareV"></div></section>' : ""}
- <details class="vehicleDocs"><summary>How it works · equations and limits</summary><p>${equation}</p><p id="checksV"></p><p><a href="${more}">${title} ↗</a> · <a href="${id === "OBS-02" ? "signals" : extra ? "circuit" : "vehicle"}.ipynb" download>Student notebook ↓</a></p></details>
- <details class="vehicleDocs"><summary>Numerical table</summary><div tabindex="0" role="region" aria-label="Scrollable results" id="dataV"></div></details>
+ <div class="labNotes"><details class="vehicleDocs"><summary>How the model works</summary><p>${equation}</p><p id="checksV"></p><p><a href="${id === "OBS-02" ? "signals" : extra ? "circuit" : "vehicle"}.ipynb" download>Student notebook ↓</a></p></details>
+ <details class="vehicleDocs"><summary>Results table</summary><div tabindex="0" role="region" aria-label="Scrollable results" id="dataV"></div></details></div>
  <div class="returnLab"><a href="./">All labs</a><a href="${more}">${title} →</a></div>`;
   const play = $("playV"),
     slider = $("scrubV"),

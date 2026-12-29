@@ -338,6 +338,20 @@ const base = "http://127.0.0.1:8927/";
           await p.waitForSelector("#drawing:visible");
           await p.click('[data-explore="anatomy"]');
           await p.waitForSelector("#tourPanel:visible");
+          const keys = p.locator("#tourKeys button");
+          assert.equal(await keys.count(), 11);
+          assert(await keys.evaluateAll(buttons => buttons.every(button => {
+            const text = document.createRange();
+            text.selectNodeContents(button);
+            return button.offsetHeight >= 44 && button.scrollWidth <= button.clientWidth + 1 &&
+              text.getClientRects().length === 1;
+          })), "Tour controls must keep each name on one line");
+          // Changing views must not wait on an offscreen WebGL draw.
+          await p.locator("#components").scrollIntoViewIfNeeded();
+          await p.selectOption("#carView", "tunnel");
+          assert(await p.isVisible("#windNote"));
+          await p.selectOption("#carView", "anatomy");
+          assert(await p.isHidden("#windNote"));
           assert.equal(await p.locator("#assembly details .component-study svg").count(), 11);
           await p.tap("#brakes summary");
           await p.tap('[data-inspect="brakes"]');

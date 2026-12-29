@@ -99,7 +99,7 @@ def anatomy(html):
     html = html.replace('<div id="mclInfo">', '<div id="mclInfo" class="modelReference">')
     for key, (slug, title, label1, label2, label3, metal, signal, desc) in PARTS.items():
         subject, observation = STUDIES[key]
-        html = html.replace(f'<details id="{key}"><summary>', f'<details id="{key}"><summary><img width="480" height="270" loading="lazy" decoding="async" src="../assets/evolution/studies/cards/{key}.webp" data-full="../assets/evolution/studies/{key}.webp" alt=""><span>')
+        html = html.replace(f'<details id="{key}"><summary>', f'<details id="{key}"><summary><img width="480" height="270" loading="lazy" decoding="async" src="../assets/evolution/studies/cards/{key}.webp?v=2" data-full="../assets/evolution/studies/{key}.webp?v=2" alt=""><span>')
         card = f'''<div class="inspection"><h3>{subject}</h3><p>{observation}</p></div><div class="component-study"><figure>
 <svg viewBox="0 0 420 208" role="img" aria-label="{label1}, {label2} and {label3}. Schematic.">
 <path d="{metal}" fill="#2b415a" stroke="#b6c3d4" stroke-width="2" fill-rule="evenodd"/>
