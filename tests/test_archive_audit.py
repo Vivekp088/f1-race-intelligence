@@ -17,10 +17,30 @@ from scripts.archive_audit import (
 from scripts.archive_audit.__main__ import output_folder, run
 from scripts.archive_audit.history import partition
 from scripts.archive_audit.policy import review_policy
+from scripts.archive_audit.review import review, review_rounds
 from scripts.archive_audit.timing import classify, number_map, site_data
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_calendar_rejects_a_unique_date_with_the_wrong_name(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE races(raceId, name, date, round, year)")
+        db.execute("INSERT INTO races VALUES(1, 'Other Grand Prix', '2024-04-21', 5, 2024)")
+        row = dict(calendar_name="Chinese", day="2024-04-21", season=2024, candidate_race=1, candidate_round=5)
+        with self.assertRaisesRegex(Mismatch, "unique event and date"):
+            review_rounds(db, [row])
+
+    def test_calendar_rejects_two_matching_events(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE races(raceId, name, date, round, year)")
+        db.executemany("INSERT INTO races VALUES(?, 'Mexico City Grand Prix', '2024-10-27', ?, 2024)",
+                       [(1, 21), (2, 20)])
+        row = dict(calendar_name="Mexican", day="2024-10-27", season=2024, candidate_race=2, candidate_round=20)
+        with self.assertRaisesRegex(Mismatch, "unique event and date"):
+            review_rounds(db, [row])
+
     def test_lock_is_complete(self):
         sources = LOCK["sources"]
         self.assertEqual([s["id"] for s in sources], list(range(1, 8)))
@@ -138,6 +158,16 @@ class ArchiveTests(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("F1_AUDIT_PACK"), "External research snapshot was not provided")
 class FullSnapshotTests(unittest.TestCase):
+    def test_follow_up_reproduces_the_exception_groups(self):
+        with pack_root(Path(os.environ["F1_AUDIT_PACK"])) as root:
+            result = review(root)
+        self.assertEqual(result["opening"]["exact"], 1087)
+        self.assertEqual(result["opening"]["exact_with_site_opening"], 0)
+        self.assertEqual(result["missing"]["same_duration_one_lap_earlier"], 15)
+        self.assertEqual(result["missing"]["site_only_blank"], 307)
+        self.assertEqual(result["calendar"]["exact_date"], 32)
+        self.assertEqual(result["map_bounds_checked"], 2)
+
     def test_full_snapshot(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp) / "report"

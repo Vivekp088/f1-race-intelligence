@@ -6,8 +6,9 @@ Find setup instructions, feature explanations, architecture diagrams, and develo
 
 | Guide | What it covers |
 | --- | --- |
-| [Historical demo](historical-demo.md) | Public browser explorer and Streamlit deployment | Everyone |
-| [Phase B offline archive pilot](phase-b-local-pilot.md) | Read-only SQLite selector, paired laps, offline validation, and acceptance evidence | Contributors |
+| [Historical demo](historical-demo.md) | Public browser explorer and Streamlit deployment |
+| [Offline archive pilot](phase-b-local-pilot.md) | Local race selector, paired laps and [test evidence](phase-b-test-log.md) |
+| [Archive audit](archive-audit/README.md) | Source permissions, reference counts and [follow-up findings](archive-audit/phase-a-issue-resolution.md) |
 | [Project website](website.md) | Public homepage, local preview, and publishing |
 | [Install and run](getting-started.md) | First launch and a completed-race walkthrough |
 | [Platform support](platforms.md) | Windows, macOS, Linux, Docker, and virtual machines |

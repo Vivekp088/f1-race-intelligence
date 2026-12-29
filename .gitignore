@@ -55,3 +55,6 @@ F1-Free-Data-Pack/
 F1-Free-Data-Pack.zip
 F1-Phase-A-Evidence*/
 F1-Phase-A-Evidence*.zip
+
+# Local race exports include third-party timing and results.
+f1-[0-9][0-9][0-9][0-9]-[0-9]*-archive.json
