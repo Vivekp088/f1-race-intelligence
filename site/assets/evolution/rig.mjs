@@ -16,14 +16,19 @@ export function connect(year) {
   if (wings) {
     $("scales").innerHTML='<small>SIMULATED · ACTIVE WINGS</small><div id="modeSwitch"><label>Wing mode <select id="wingMode"><option value="corner">Corner</option><option value="straight">Straight</option></select></label></div><p class="rigContext">2026 wing experiment on a 2025 silhouette. Save a corner run, then flatten the wings at the same speed.</p><output id="loads"></output>';
   }
-  $("mathRig").innerHTML='<details><summary>How the numbers work</summary><p>Dynamic pressure q = ½ρv². Air density ρ is set to 1.2 kg/m³ and v is air speed in m/s. Doubling the speed quadruples q. Yaw changes the angle of flow, leaving q unchanged.</p></details>';
+  $("mathRig").innerHTML='<button type="button" aria-expanded="false" aria-controls="rigEq">How the numbers work</button><div id="rigEq" hidden><p>Dynamic pressure q = ½ρv². Air density ρ is set to 1.2 kg/m³ and v is air speed in m/s. Doubling the speed quadruples q. Yaw changes the angle of flow, leaving q unchanged.</p></div>';
+  $("mathRig").firstChild.onclick = e => {
+    const text = $("rigEq");
+    text.hidden = !text.hidden;
+    e.currentTarget.setAttribute("aria-expanded", String(!text.hidden));
+  };
   if (wings) {
     const data=document.createElement("p");
     data.textContent="Illustrative values only. S = 1.5q cos²(yaw). Front and rear factors f, r start at 0.45 and 0.50. Straight mode scales them by 0.62 and 0.32. Floor factor g = 0.68 + 0.32 exp(−(5/27)²) at a 40 mm gap. A fixed belt multiplies g by 0.88. Load = 3.3 S (0.38f + 0.50r + 0.50g). Drag = 0.88 S (0.68 + 0.22f² + 0.42r² + 0.08g).";
     const rule=document.createElement("a");
     rule.href=wings.FIA;
     rule.textContent="2026 FIA wing positions · C3.10.10 and C3.11.6";
-    $("mathRig").firstChild.append(data,rule);
+    $("rigEq").append(data,rule);
   }
   let reference;
   function render() {
