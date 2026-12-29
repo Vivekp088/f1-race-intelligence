@@ -18,7 +18,7 @@
   function linkLab(lap) {
     const a=$("toLab"), record=targets[race.id];
     const pair=chosen().slice(0,2);
-    const exact=lap===24 && record && pair.length===2 && pair.every(c=>record[1].includes(c));
+    const exact=lap===24 && record && pair.length===2 && pair[0]!==pair[1] && pair.every(c=>record[1].includes(c));
     const args=new URLSearchParams({lab:"TEL-01",units:$("units").value});
     if (exact) {
       args.set("venue",record[0]);
@@ -38,7 +38,8 @@
   }
   window.addEventListener("unitschange",()=>{
     displayUnits();
-    if (ready) {graph();paint(elapsed||0);linkLab(inspectedLap)}
+    if (ready) {graph();paint(elapsed||0)}
+    if (race) linkLab(ready ? inspectedLap : +$("lap").value);
   });
   const colors = ["#ff5148", "#f8f8ff", "#46d8ff", "#ffcc47", "#c597ff"];
   const picks = ["a", "b", "c", "d", "e"].map($);
@@ -105,6 +106,8 @@
     $("hint").textContent = mode
       ? "Pick two to five drivers. Keep the full distance or set your first and last lap."
       : "Select up to five drivers. Lap 24 has saved traces at Suzuka 2025 (VER, NOR) and Yas Marina 2026 (five drivers). Other laps use OpenF1.";
+    // Refresh the destination even when a network-only lap fails to load.
+    linkLab(+$("lap").value);
     $("more").href = Archive.link(
       race,
       chosen().slice(0, 2),

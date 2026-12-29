@@ -423,11 +423,9 @@ body:has(#tabs) #out :is(button,select), body:has(#broadcast) #broadcast :is(but
   @keyframes ri-in {from {opacity:.7}}
   @keyframes ri-scale {from {transform:scaleX(0)}}
   @keyframes ri-sheen {from {background-position:110% 0} to {background-position:-50% 0}}
-  @view-transition {navigation:auto}
-  ::view-transition-old(root),::view-transition-new(root) {animation-duration:.14s}
-}
-@media(prefers-reduced-motion:reduce) {
-  ::view-transition-group(*), ::view-transition-old(*),::view-transition-new(*) {animation:none!important}
+  /* Keep the previous page out of the transition. Quick links can cross a
+     document boundary before all stylesheets have loaded. */
+  .publication main h1, #bench h1 {animation:ri-in .14s ease-out}
 }
 
 /* Both Demo and Workspace reveal these sections after loading a session. */

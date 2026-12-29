@@ -12,7 +12,7 @@ const { chromium } = require("playwright"),
       const p = await browser.newPage({
         viewport: { width, height: 900 },
         serviceWorkers: "block",
-        reducedMotion: "reduce",
+        reducedMotion: width === 390 ? "reduce" : "no-preference",
       });
       const errors = [];
       p.on("pageerror", (e) => {
@@ -97,6 +97,17 @@ const { chromium } = require("playwright"),
       assert.match(await p.innerText("#trendNumber"),/^23 /);
       assert.match(await p.innerText("#stintGraphs"),/\d+\.\d{3} s/);
       await fit();
+      await p.click("#toLab");
+      await p.waitForFunction(() => document.querySelector("#figureTitle")?.textContent.includes("Yas Marina"));
+      assert.equal(await p.inputValue("[name=reference]"), "VER");
+      assert.equal(await p.inputValue("[name=comparison]"), "PIA");
+      await p.locator('#next a[href*="replay.html"]').click();
+      await p.waitForSelector("#traceValue");
+      await p.fill("#lap", "23");
+      assert.match(await p.innerText("#toLab"), /different lap in Labs · Suzuka/);
+      await p.fill("#lap", "24");
+      await p.click("#load");
+      await p.waitForSelector("#traceValue");
       await p.click("#toStrategy");
       await p.waitForSelector(".gap-window");
       assert.equal(await p.inputValue("#car"), "VER");
