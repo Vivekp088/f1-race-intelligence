@@ -1,0 +1,77 @@
+/* The three views operate on one mounted model. */
+#assembly #garage {
+  margin:16px auto 22px;display:flex;gap:4px;width:fit-content;max-width:100%;flex-wrap:nowrap;
+  padding:5px;background:var(--panel);border:1px solid var(--edge);border-radius:16px
+}
+#assembly #garage button {background:transparent;color:var(--ink);border:0;min-height:44px;
+  font:inherit;font-size:clamp(.85rem,1vw,1rem);font-weight:720;padding:8px clamp(7px,1.4vw,24px);border-radius:11px;cursor:pointer}
+#assembly #garage button[aria-pressed=true] {background:var(--action);color:var(--bg)}
+#assembly #garage button[aria-pressed=false]:hover {background:color-mix(in srgb,var(--ink) 9%,transparent)}
+#assembly .assembly-heading {display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin:36px auto 20px}
+#assembly .assembly-heading :is(h2,p) {margin:0;max-width:68ch}
+#assembly #mclInfo.modelReference {
+  display:grid;grid-template-columns:minmax(0, .93fr) minmax(0,1.07fr);align-items:center;
+  gap:clamp(18px,3.4vw,64px);margin:clamp(28px,4vw,58px) auto 8px;max-width:1320px;
+  padding:clamp(14px,2vw,32px);border:1px solid var(--edge);border-radius:22px;
+  background:linear-gradient(125deg,color-mix(in srgb,#e67c23 6%,var(--panel)),var(--panel));box-shadow:var(--ri-surface)
+}
+#assembly #mclInfo.modelReference>* {min-width:0;max-width:none;margin:0;width:auto}
+#assembly #mclInfo.modelReference figure img {object-fit:contain;aspect-ratio:16/9;border-radius:14px;width:100%;height:auto;background:#131519}
+#assembly #mclInfo.modelReference :is(p,h2,figcaption) {text-align:left;margin:0;line-height:1.52;max-width:68ch}
+#assembly #mclInfo.modelReference h2 {font-size:clamp(1.5rem,2vw,2.1rem)}
+#assembly #mclInfo.modelReference p {margin-top:12px}
+#assembly #mclInfo.modelReference figcaption {font-size:.85rem;margin-top:9px}
+#assembly #mclInfo .model-source {font-size:.9rem}
+#assembly .guide-grid {align-items:start}
+#assembly .guide-grid summary img {width:clamp(116px,38%,332px);object-fit:cover}
+#assembly .guide-grid details[open] summary {flex-wrap:wrap}
+#assembly .guide-grid details[open] summary img {flex:1 0 100%;width:100%;max-height:370px;object-fit:contain}
+#assembly .guide-grid details[open] summary span {font-size:1.15rem;padding-inline:8px}
+#assembly #windNote {border-radius:18px;display:flex;flex-direction:column;gap:10px}
+#assembly #windNote[hidden] {display:none}
+#assembly #windNote :is(.rigCoach,.rigLinks) {display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:0}
+#assembly #windNote :is(.rigCoach button, .rigLinks a) {flex:1;display:flex;align-items:center;justify-content:center;
+  text-align:center;min-height:44px;padding:6px 9px;font-size:.88rem;font-weight:650;text-decoration:none;line-height:1.3;
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);background:var(--panel)}
+#assembly #windNote .rigLinks a {flex-basis:115px}
+#assembly #windNote .rigContext {margin:.42rem 0;font-size:.84rem;line-height:1.4}
+#assembly #windNote #helpReadout {flex-basis:100%;margin:0;line-height:1.52;font-size:.94rem;padding:10px;border-left:3px solid var(--action)}
+#assembly #windNote #windTabs {display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#assembly #windNote #windTabs button {min-width:0;padding:6px;line-height:1.25;min-height:44px}
+#assembly #windNote canvas {width:100%;height:auto}
+#assembly #viewerHint {position:fixed;z-index:10002;pointer-events:none;width:min(300px,calc(100vw - 24px));box-sizing:border-box;
+  padding:12px 15px;border:1px solid #657181;border-radius:12px;box-shadow:0 6px 20px #0003;
+  background:#101824;color:#f6fafc;font-size:.94rem;line-height:1.48;text-align:left}
+#assembly #viewerHint[hidden] {display:none}
+#assembly .turntable img {object-fit:contain}
+@media(max-width:800px){
+  #assembly #mclInfo.modelReference {grid-template-columns:1fr;gap:18px}
+  #assembly #benchCar:not([hidden])>.car-frame {position:relative;top:auto}
+  #assembly #windNote .flow-row label {min-height:44px}
+  #assembly #garage button {flex:1 1 0;padding-inline:6px;line-height:1.25}
+  #assembly #garage {width:100%}
+}
+@media(min-width:1700px){ #assembly .guide-grid {grid-template-columns:repeat(3,minmax(0,1fr))} }
+
+
+.section-switch,.era-controls {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.section-switch a,.budget-sim button,.era-controls select {
+  display:inline-flex;align-items:center;min-height:44px;padding:.65rem 1rem;border:1px solid var(--edge);
+  text-decoration:none;border-radius:12px;background:var(--panel);color:var(--ink);font-weight:700
+}
+.section-switch a:is(:hover,:focus-visible),.budget-sim button:hover{border-color:var(--action);text-decoration:underline}
+:is(#cost-cap,#inspection,#decisions,[id^=design-]) {scroll-margin-top:6rem}
+#cost-cap {border-top:1px solid var(--edge);padding-block:clamp(24px,4vw,64px);margin-top:32px}
+#cost-cap h3,.era-plates h2 {margin-block:1rem .55rem}
+.budget-columns {display:grid;grid-template-columns:1.12fr 1fr;align-items:start;gap:clamp(16px,4vw,70px)}
+.budget-sim {padding:clamp(16px,2.5vw,38px);border-radius:22px;border:1px solid var(--edge);background:linear-gradient(135deg,color-mix(in srgb,#1b9dca 9%,var(--panel)),var(--panel))}
+.budget-sim label {display:flex;gap:.4rem;justify-content:space-between;margin-top:1rem;font-weight:700}
+.budget-sim input {width:100%;height:32px;accent-color:var(--action)}
+.budget-sim output,#capResult {font-variant-numeric:tabular-nums;font-weight:750}
+.budget-sim small {display:block;margin-block:8px 1rem}
+.cap-track {border-radius:8px;position:relative;height:12px;background:var(--edge);margin-block:20px}
+.cap-track i {display:block;border-radius:8px;height:100%;background:#099981}
+.budget-sim[data-risk=over] i {background:#e4672c}
+.cap-track b {position:absolute;background:var(--ink);width:3px;top:-6px;bottom:-6px}
+.era-plates [hidden] {display:none!important}
+@media(max-width:760px){.budget-columns{grid-template-columns:minmax(0,1fr)}}

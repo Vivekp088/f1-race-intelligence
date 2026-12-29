@@ -237,7 +237,7 @@ export const studies = {
       { dc: 0, dl: 0, bias: 0 },
       "Model changes are illustrative. A 3-by-3 coefficient sweep compares each 240-point lap and drag at 60 m/s. A Pareto option cannot be improved in one measure without worsening the other. Balance uses an assumed 0.2% grip penalty per absolute percentage point from target. It is a sensitivity test without a measured aero map." +
         physics,
-      "../car/?car=2026&view=tunnel&study=forces#benchCar",
+      "../car/?car=2025&view=tunnel&study=forces#benchCar",
       "Wind tunnel",
     ],
   },

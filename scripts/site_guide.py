@@ -29,8 +29,8 @@ PATHS = [
     ]),
     ("Inside the car", "How does a car turn air into grip?", [
         ("Inspect the wings", "Rotate the McLaren and isolate its aerodynamic parts.", "car/?car=2025&view=anatomy#benchCar"),
-        ("Change the setup", "Pin a reference and switch between the 2026 wing settings. Compare drag and downforce.", "car/?car=2026&view=tunnel&study=forces#benchCar"),
-        ("Measure the modeled wake", "Slide the probe behind a wheel. Compare the air speed with the center of the car.", "car/?car=2026&view=tunnel&study=wake#benchCar"),
+        ("Change the setup", "Pin a reference and switch between the 2026 wing settings. Compare drag and downforce.", "car/?car=2025&view=tunnel&study=forces#benchCar"),
+        ("Measure the modeled wake", "Slide the probe behind a wheel. Compare the air speed with the center of the car.", "car/?car=2025&view=tunnel&study=wake#benchCar"),
     ]),
     ("Pit strategy", "Why pit before a rival?", [
         ("Learn the undercut", "See how a fast lap on fresh tires can change the order.", "learn/strategy/"),
@@ -67,7 +67,7 @@ def guide(course):
                     ("Engine and telemetry notebook", "labs/instruments.ipynb"),
                     ("Race data notebook", "labs/science.ipynb"), ("Podium model notebook", "labs/podium.ipynb")]
         if name == "Garage":
-            rows = [*rows, ("Blueprint", "car/?view=blueprint#benchCar")]
+            rows = [*rows, ("FIA cost cap and penalties", "car/checks/#cost-cap")]
         if name == "Race Studio":
             rows = [*rows, ("Pit stops and strategy", "learn/strategy/")]
         if name == "Labs":

@@ -1795,6 +1795,9 @@
       }
       geography.before(venue);
       circuitGeography(geography, pt);
+      const board = document.createElement("div");
+      $("descend").after(board);
+      window.raceBoard(board,i);
       setReplayTargets(r.id ? "session="+r.id : "");
       $("descend").onclick = (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || reduced) return;
@@ -1893,8 +1896,11 @@
           ctx.lineWidth = width;
           ctx.stroke();
         }
-        layer({ type: "Sphere" }, "#142237", "#738594", 2);
-        layer(land, "#757c86", "#909dae", 1);
+        const sea=ctx.createRadialGradient(282,195,45,425,425,proj.scale());
+        sea.addColorStop(0,"#244868");
+        sea.addColorStop(1,"#060f20");
+        layer({ type: "Sphere" }, sea, "#92b8cb", 2);
+        layer(land, "#62798b", "#a3bacc", 1);
         dial.rim();
         layer(grid, null, "#ffffff24", 1);
         // Project the solar vector onto the visible hemisphere. Its z component distinguishes noon from midnight.
@@ -2299,7 +2305,7 @@
       "<label>Lap<input id=lap3 type=number min=1 value=24></label>" +
       button("loadTrace", "Load lap") +
       button("reference", "Restore reference") +
-      '</div><small id=readout role=status></small></details><div id=stage class=screen></div><input aria-label="Lap position" type=range id=travel min=0 max=1000 value=0 class=wide><div id=caption></div></div>';
+      '</div><small id=readout role=status></small></details><div id=stage class=screen></div><input aria-label="Lap position" type=range id=travel min=0 max=1000 value=0 class=wide><div id=mapBests></div><div id=caption></div></div>';
     if (initial)
       for (const id of filters.map) {
         const el = $(id),
@@ -2425,14 +2431,11 @@
         caption = $("caption");
       stage.replaceChildren();
       drawRacingLine(stage, l);
+      window.raceBoard($("mapBests"),i);
       caption.textContent =
         "Numbered guide · " +
         l.year +
-        " · " +
-        l.driver +
-        " · lap " +
-        l.lap +
-        " · Red, white and gold sectors · Dashed pit trace.";
+        " layout · Red, white and gold sectors · Dashed pit trace.";
       $("status").textContent =
         "Circuit reference · " +
         $("venue").selectedOptions[0].text +
@@ -2841,6 +2844,14 @@
           '<path id="heightCursor" d="M0 0V74" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+
           '<small>Reference lap height samples'+(publishedRange>0?' scaled to the published circuit range':' · range estimated from the lap itself')+'. Nearby terrain is interpolated. Buildings and pit lane heights are modeled.</small>';
         caption.prepend(profile);
+        window.raceBoard($("mapBests"),i,k=>{
+          pause();
+          p=splits.slice(0,k).reduce((sum,time)=>sum+time,0)/duration;
+          $("travel").value=Math.round(1000*p);
+          smoothPosition=null;
+          smoothTarget=null;
+          requestDraw();
+        });
         const cursor=profile.querySelector("path"), readingHeight=profile.querySelector("#heightNow");
         const samples = trace.map(row => ({ t: row[0] / 1000, speed: row[1] }));
         const number = source && source.drivers.find(([code]) => code === meta.driver)?.[1];
@@ -2950,6 +2961,10 @@
             lastUpdate = now;
             const sector =
               t < splits[0] ? 0 : t < splits[0] + splits[1] ? 1 : 2;
+            const jumps=$("mapBests").querySelectorAll("button");
+            if(jumps.length && !jumps[sector].hasAttribute("aria-current")){
+              jumps.forEach((btn,k)=>k===sector ? btn.setAttribute("aria-current","true") : btn.removeAttribute("aria-current"));
+            }
             // The seventh reference field is elevation. Only custom laps carry the raw sample.
             const reading = custom ? row[6] : {
               speed:row[1], brake:row[2], throttle:row[3], n_gear:row[4],
@@ -3004,6 +3019,7 @@
         for (const id of ["layer", "light", "rotate", "travel"])
           $(id).disabled = true;
         drawRacingLine(stage, l);
+      window.raceBoard($("mapBests"),i);
         caption.textContent =
           "WebGL unavailable. Use the numbered 2D guide, including pit entry and exit.";
         console.warn(e);

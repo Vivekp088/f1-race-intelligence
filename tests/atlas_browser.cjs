@@ -305,7 +305,7 @@ const base = "http://127.0.0.1:8927/";
         await p.click('a[href="#station-09"]');
         assert(await p.isVisible("#station-09 p"));
         await fit();
-        for (const year of [2016, 2020, 2023, 2026]) {
+        for (const year of [2025, 2026]) {
           await p.goto(base + "car/?car=" + year + "&view=tunnel#assembly");
           await p.waitForSelector("#machine:visible");
           await p.waitForSelector("#windNote:visible");
@@ -330,7 +330,12 @@ const base = "http://127.0.0.1:8927/";
             await p.waitForFunction(()=>document.querySelector("#pointerTag").textContent.startsWith("02"));
             await fit();
           }
-          assert.equal(await p.getAttribute("#garage [aria-current]", "data-year"), String(year));
+          assert.equal(new URL(p.url()).searchParams.get("car"), "2025");
+          assert.equal(await p.locator("#garage button").count(),3);
+          await p.click('[data-explore="blueprint"]');
+          await p.waitForSelector("#drawing:visible");
+          await p.click('[data-explore="anatomy"]');
+          await p.waitForSelector("#tourPanel:visible");
           assert.equal(await p.locator("#assembly details .component-study svg").count(), 11);
           await p.tap("#brakes summary");
           await p.tap('[data-inspect="brakes"]');
@@ -386,14 +391,11 @@ const base = "http://127.0.0.1:8927/";
         }
         await p.tap("#homeCar");
         assert.equal(await p.inputValue("#carView"), "showroom");
-        assert.equal(await p.locator("#assemblyPiece option").count(),19);
-        await p.selectOption("#assemblyPiece","Front wing");
-        assert.equal(await p.inputValue("#pickPart"),"aero");
+        assert.match(await p.innerText(".vehicle-title h1"), /McLaren MCL39/);
+        await p.selectOption("#pickPart", "arms");
+        await p.check("#isolate");
         assert(await p.isChecked("#isolate"));
-        await p.selectOption("#assemblyPiece","Suspension_L");
-        assert.equal(await p.inputValue("#pickPart"),"arms");
         await p.tap("#homeCar");
-        assert.equal(await p.inputValue("#assemblyPiece"),"");
         assert(!(await p.isChecked("#isolate")));
         await fit();
       }

@@ -1,7 +1,6 @@
 // Licensed exterior and independent illustrative internal systems.
-import { heritage } from "./heritage.js?v=rig2";
 import { engineStudy } from "./crank.mjs";
-import { details } from "./detailing.js?v=paint6";
+import { details } from "./detailing.js?v=paint7";
 import { tunnel } from "./tunnel.js?v=rig2";
 import { bodywork, annotate } from "./bodywork.js?v=paint6";
 import * as T from "../three.module.min.js";
@@ -391,9 +390,10 @@ function build(root,year) {
 
 }
 
-export async function mount(year = 2025) {
-  const aston = year === "amr23";
-  const outer = year === 2025 || aston ? await bodywork(aston) : heritage(year);
+export async function mount() {
+  const year = 2025;
+  const aston = false;
+  const outer = await bodywork(false);
   const el = (id) => document.getElementById(id);
   const canvas = el("machine"),
     panel = el("benchCar"),

@@ -8,8 +8,9 @@ export function details(aston) {
   function lettering() {
     if (type) return type;
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 512;
+    canvas.width = canvas.height = 1024;
     const ctx = canvas.getContext("2d");
+    ctx.scale(2,2);
     ctx.translate(256, 256);
     ctx.textAlign = "center";
     ctx.fillStyle = "#ffe455";
@@ -120,6 +121,20 @@ export function details(aston) {
       hub(rim - 0.004, 0.002, 0x252b32);
       for (const r of [0.09, 0.17, rim - 0.018])
         ring(r, 0.002, 0.008, 0x444952);
+      // Concentric markings and locking socket on the 2025 rear cover.
+      if (!aston) {
+        ring(0.189,0.004,0.009,0x575a60);
+        ring(0.145,0.005,0.009,0x1596ce);
+        ring(0.135,0.004,0.009,0xef5a22);
+        ring(0.11,0.009,0.009,0xf2ca20);
+        ring(0.083,0.004,0.01,0x4a6027);
+        ring(0.06,0.003,0.019,0x1b1c21);
+        ring(0.307,0.0014,0.013,0xf8ca14);
+        for(let i=0; i<12; i++) {
+          const phi = i*Math.PI/6;
+          add(new T.BoxGeometry(.009,.008,.006).rotateZ(phi),x+.045*Math.cos(phi),y+.045*Math.sin(phi),z+sign*.026,0x32343a);
+        }
+      }
       hub(0.071, 0.009, carbon);
       hub(0.053, 0.018, 0xa7b1b9, 12);
       hub(0.036, 0.024, sign === 1 ? 0xcf3b28 : 0x1a69b1, 6);

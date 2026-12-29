@@ -62,7 +62,7 @@ export function connect(year) {
   const note = $("windNote"),
     panel = $("benchCar"),
     slot = document.createComment("Tunnel"),
-    active = year === "2026";
+    active = true;
   note.before(slot);
   const params = new URLSearchParams(location.search);
   const speed = $("flowSpeed"),
@@ -75,10 +75,8 @@ export function connect(year) {
       ? String(initial)
       : "30";
   $("scales").innerHTML =
-    '<small>SIMULATED · AERO 01 / 02</small><div id="modeSwitch"></div><div id="balanceRig"></div><div id="beamBar"><i></i></div><div id="frontRead"></div>';
-  $("modeSwitch").innerHTML = active
-    ? '<label>2026 wings <select id="wingMode"><option value="corner">Corner</option><option value="straight">Straight</option></select></label>'
-    : '<a href="?car=2026&view=tunnel&study=forces#benchCar">Try 2026 active wings →</a>';
+    '<small>SIMULATED · AIR LOADS</small><div id="modeSwitch"></div><div id="balanceRig"></div><div id="beamBar"><i></i></div><div id="frontRead"></div>';
+  $("modeSwitch").innerHTML = '<label>Wing mode <select id="wingMode"><option value="corner">Corner</option><option value="straight">Straight</option></select></label><p class="rigContext">2026 wing experiment on a 2025 silhouette. Forces are simulated.</p>';
   $("windTabs").innerHTML =
     "<button>Airflow</button><button>Setup</button><button>Wake map</button>";
   $("trim").innerHTML =
@@ -98,6 +96,10 @@ export function connect(year) {
     n.hidden = !n.hidden;
     e.currentTarget.setAttribute("aria-expanded", String(!n.hidden));
   };
+  const guide = document.createElement("div");
+  guide.className="rigCoach";
+  guide.innerHTML='<button type="button" id="helpToggle" aria-controls="helpReadout" aria-expanded="false">Control guide</button><button id="windReset" type="button">Reset run</button><p hidden id="helpReadout">Hover, focus or tap a control to learn what it changes.</p>';
+  $("windTabs").after(guide);
   const row = $("chamber").children[1],
     track = $("surveyX").parentElement;
   const rake = $("probeRake"),
@@ -285,6 +287,23 @@ export function connect(year) {
   $("windSave").onclick = () => {
     ref = { p: note.state.p, F: note.state.F };
     render();
+  };
+  $("windReset").onclick=()=>{
+    speed.value="30";
+    $("windYaw").value="0";
+    $("surveyX").value="3.05";
+    $("beltRoll").checked=true;
+    $("openRig").checked=false;
+    rake.checked=false;
+    slice.value="all";
+    if (active) $("wingMode").value="corner";
+    for(const [key] of controls) $("rIn"+key).value=String(base[key]);
+    $("rInz").value="0";
+    $("rInh").value="1.05";
+    tab(0);
+    speed.dispatchEvent(new Event("input",{bubbles:true}));
+    speed.dispatchEvent(new Event("change",{bubbles:true}));
+    $("windSave").click();
   };
   $("windExport").onclick = () => {
     const { p, F, probe } = note.state,

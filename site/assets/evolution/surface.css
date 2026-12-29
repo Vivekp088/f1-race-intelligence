@@ -442,3 +442,8 @@ body:has(#tabs) #out :is(button,select), body:has(#broadcast) #broadcast :is(but
 #race-main .metric {box-shadow:var(--ri-surface)}
 #race-main .table-scroll:focus-visible {outline:3px solid var(--ring);outline-offset:2px}
 #race-main :is(.compare-section,.detail-panel) .panel-head {flex-wrap:wrap;gap:12px}
+
+.publication .raceCases {margin-block:12px 22px;border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
+.publication .raceCases summary {padding:16px 20px;cursor:pointer;font-weight:700}
+.publication .raceCases nav {display:flex;gap:12px;flex-wrap:wrap;margin:0;padding:0 18px 14px}
+.publication .raceCases a {display:flex;align-items:center;min-height:44px}

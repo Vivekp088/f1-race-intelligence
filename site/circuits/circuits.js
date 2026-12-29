@@ -69,6 +69,7 @@
     const race = selectRace(races,round);
     if (!race) return false;
     selected = race;
+    window.raceBoard?.($("passportBests"),race.round-1);
     $("passport-detail").hidden = false;
     $("passport-race").value = String(race.round);
     $("passport-round").textContent = "ROUND " + String(race.round).padStart(2,"0");

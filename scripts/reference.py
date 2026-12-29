@@ -92,6 +92,10 @@ def build(out, data):
             css.append("evolution/guide.css")
         if route == "car/history/index.html":
             css.append("evolution/history.css")
+        if route.startswith("car/"):
+            css.append("evolution/explorer.css")
+        if route == "car/cockpit/index.html":
+            css.append("evolution/wheel.css")
         styles = "".join(
             f'<link rel="stylesheet" href="{version("assets/" + n)}">'
             for n in [*css, "theme.css", "evolution/base.css", "evolution/editorial.css"]
@@ -184,9 +188,7 @@ def build(out, data):
 <div><label for="city">Race start</label><select id="city"><option value="local">My time zone</option><option value="venue">Circuit time</option></select>
 <time id="lights" aria-live="polite"></time></div><a href="calendar.html" id="full">Full calendar</a></section>
 <nav class="paths" aria-label="Discover">{discovery}</nav>
-<section class="revisit"><h2>Decisions that shaped the race</h2>
-<a href="replay.html?session=10014&amp;mode=ghost&amp;drivers=RUS,PIA&amp;lap=13">Bahrain 2025 · Russell pits before Piastri</a>
-<a href="replay.html?session=9693&amp;mode=ghost&amp;lap=43&amp;drivers=NOR,VER">Australia 2025 · When to switch to intermediates</a></section>"""
+"""
     publish(
         "index.html",
         "The Race, Decoded.",
@@ -232,7 +234,9 @@ def build(out, data):
         if route == "resources.html":
             intro = """<div id="resources" class="ri-directory">
 <section id="about"><h2>Learn by example</h2><a href="about/">About and site guide</a><a href="walkthrough.html">Follow a race lap</a><a href="demo/">Historical demo</a>
-<div id="demos"><a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Bahrain pit window</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Suzuka speed traces</a><a href="car/?view=tunnel#benchCar">Wind tunnel</a></div></section>
+<details class="raceCases"><summary>Two race strategy replays</summary><nav aria-label="Race case studies">
+<a href="replay.html?session=10014&amp;mode=ghost&amp;drivers=RUS,PIA&amp;lap=13">Bahrain 2025 · Russell pits before Piastri</a>
+<a href="replay.html?session=9693&amp;mode=ghost&amp;lap=43&amp;drivers=NOR,VER">Australia 2025 · When to switch to intermediates</a></nav></details>\n<div id="demos"><a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Bahrain pit window</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR">Suzuka speed traces</a><a href="car/?view=tunnel#benchCar">Wind tunnel</a></div></section>
 <section><h2>Get the data</h2><a download href="data/f1-2027-weekends.ics">2027 calendar</a><a href="app/#power-report">Power BI files</a><a download href="assets/results.csv">Race results CSV</a>
 <a href="credits.html">Data sources and coverage</a><a href="credits.html#timing-tools">Compare timing sources</a><a href="https://github.com/Vivekp088/f1-race-intelligence/wiki/Race-Studio">Studio models</a></section>
 <section><h2>Run and build</h2><a href="#getting-started">Installation</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/historical_demo.py">Python dashboard</a><a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/historical-demo.md">Deployment guide</a>
@@ -304,8 +308,8 @@ def build(out, data):
     assembly = assembly.replace("../../assets/", "../assets/").replace('href="../power/', 'href="../learn/power/').replace('href="../telemetry/', 'href="../learn/telemetry/')
     livery = photograph(2025, "McLaren MCL39", photo_inventory()["2025"], "../")
     assembly = assembly.replace('<div id="mclInfo">', '<div id="mclInfo">' + livery)
-    publish("car/index.html", "3D car atlas", '<div class="vehicle">' + anatomy(assembly) + "</div>",
-            desc="Inspect the MCL39 and AMR23, isolate eleven systems and explore the wind tunnel and the instrument map.")
+    publish("car/index.html", "Car explorer", '<div class="vehicle">' + anatomy(assembly) + "</div>",
+            desc="Inspect the 2025 McLaren MCL39, isolate eleven systems and explore the wind tunnel and the instrument map.")
     publish("car/history/index.html", "Cars through the years", gallery(),
             scripts=("evolution/history",), desc="See the winningest F1 constructors and their cars from 1950 to 2026. Compare two seasons by win rate.")
     garage_pages(publish)

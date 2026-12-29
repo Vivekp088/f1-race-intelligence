@@ -2,7 +2,7 @@
 const rev = new URL(import.meta.url).search,
   id = new URL(location.href).searchParams.get("lab");
 const outlet = document.getElementById("startLab");
-const garage = "../car/?car=2026&view=tunnel";
+const garage = "../car/?car=2025&view=tunnel";
 const catalog = [
   [
     "car",

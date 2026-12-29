@@ -67,8 +67,8 @@ def inventory():
     # The two Garage workspaces use named controls. The other 32 open by ID.
     paths = {f"labs/?lab={key}": key for key in rows}
     paths.update({
-        "car/?car=2026&view=tunnel": "AERO-02",
-        "car/?car=2026&view=tunnel&study=forces": "AERO-01",
+        "car/?car=2025&view=tunnel": "AERO-02",
+        "car/?car=2025&view=tunnel&study=forces": "AERO-01",
     })
     links = [href.split("#", 1)[0] for group in LAB_GROUPS.values() for _, href in group]
     match_ids(rows, [paths.get(link, link) for link in links if link in paths or "?lab=" in link], "Labs menu")

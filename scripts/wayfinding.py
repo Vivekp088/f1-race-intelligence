@@ -32,13 +32,10 @@ SECTIONS = {
         ("My passport", "studio.html?view=passport"),
     ],
     "Garage": [
-        ("3D car atlas", "car/"),
-        ("McLaren MCL39 · 2025", "car/?car=2025&amp;view=showroom#benchCar"),
-        ("Aston Martin AMR23 · 2023", "car/?car=amr23&amp;view=showroom#benchCar"),
-        ("Anatomy tour", "car/?car=amr23&amp;view=anatomy#benchCar"),
+        ("Car explorer", "car/"),
         ("Cars through the years", "car/history/"),
         ("Cockpit and cameras", "car/cockpit/"),
-        ("FIA checks", "car/checks/"),
+        ("FIA checks &amp; costs", "car/checks/"),
         ("Design eras", "car/eras/"),
         ("Component guide", "car/#components"),
         ("Research &amp; development", "learn/research/"),
@@ -81,10 +78,10 @@ LAB_GROUPS = {
         ("Camera positions", "car/?car=2025&view=sensors#benchCar"),
     ],
     "Aerodynamics": [
-        ("Wind tunnel", "car/?car=2026&view=tunnel#benchCar"),
-        ("Active wings", "car/?car=2026&view=tunnel&study=forces#benchCar"),
+        ("Wind tunnel", "car/?car=2025&view=tunnel#benchCar"),
+        ("Active wings", "car/?car=2025&view=tunnel&study=forces#benchCar"),
         ("Aero upgrades", "labs/?lab=AERO-03"),
-        ("Wake survey", "car/?car=2026&view=tunnel&study=wake#benchCar"),
+        ("Wake survey", "car/?car=2025&view=tunnel&study=wake#benchCar"),
     ],
     "Vehicle dynamics": [
         ("Suspension and ride", "labs/?lab=DYN-01"),
@@ -140,9 +137,9 @@ MENU_TITLES = {
         ("Investigate", ("Race Workspace", "Race archive", "Strategy", "Race investigation", "Championship")),
     ],
     "Garage": [
-        ("Inspect", ("3D car atlas", "Anatomy tour", "Cockpit and cameras", "Component guide")),
-        ("Choose a car", ("McLaren MCL39 · 2025", "Aston Martin AMR23 · 2023", "Cars through the years", "Design eras")),
-        ("Engineering", ("How the car works", "Tires and compounds", "Research &amp; development", "FIA checks")),
+        ("Inspect", ("Car explorer", "Cockpit and cameras", "Component guide")),
+        ("History", ("Cars through the years", "Design eras")),
+        ("Engineering", ("How the car works", "Tires and compounds", "Research &amp; development", "FIA checks &amp; costs")),
     ],
     "Learn": [
         ("Start here", ("F1 Explained", "First race", "Watch along", "Glossary")),
@@ -216,9 +213,8 @@ def header(path, title, prefix):
         trail += " / " + escape(title) + "</nav>"
     if path.startswith("car/") or path in {"learn/research/index.html", "learn/tyres/index.html"}:
         tools = [
-            ("Anatomy", "car/"), ("Cockpit", "car/cockpit/"),
-            ("Blueprint", "car/?view=blueprint#benchCar"), ("Wind tunnel", "car/?view=tunnel#benchCar"),
-            ("Tires", "learn/tyres/"), ("R&amp;D", "learn/research/"), ("FIA checks", "car/checks/"),
+            ("Car explorer", "car/"), ("Cockpit &amp; sensors", "car/cockpit/"),
+            ("Tires", "learn/tyres/"), ("R&amp;D", "learn/research/"), ("FIA checks &amp; costs", "car/checks/"),
             ("Design eras", "car/eras/"), ("History", "car/history/"),
         ]
         trail += '<nav id="garage-tools" class="garage-tabs" aria-label="Garage tools">'

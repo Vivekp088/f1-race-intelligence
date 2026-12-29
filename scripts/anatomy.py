@@ -79,7 +79,7 @@ STUDIES = {
     "engine": ("Exhaust headers and turbo", "Follow each bank of three cylinders to the turbine. The shaft drives the compressor on the intake side. Compare boost pressure with turbo speed and intake temperature. A hot charge can be less dense at the same pressure."),
     "arms": ("Upright and inboard damper", "The diagonal link transmits wheel movement through a pivot to a spring and damper. The spring supports load. The damper resists motion. After a curb strike, check how quickly suspension travel settles back to its earlier value."),
     "brakes": ("Disc, hub and fixed caliper", "The disc turns with the hub while the caliper stays on the upright. Compare line pressure and individual wheel speeds. A single front wheel slowing abruptly while the car is still moving suggests a lockup. Check the onboard picture for smoke."),
-    "rubber": ("Rim, center lock and valve", "A single central nut clamps the wheel to the hub. Drive pegs transfer torque. A pressure sensor travels around with the rim. Check whether a pressure rise tracks temperature over several laps before diagnosing a leak."),
+    "rubber": ("Rear slick and center lock", "On the 2025 rear slick, 405/720–18 gives the nominal width and diameter in millimeters, then the rim diameter in inches. The yellow marking identifies the weekend’s medium compound. A single central nut clamps the wheel to the hub. Drive pegs transfer torque. A pressure sensor travels around with the rim. Check whether a pressure rise tracks temperature over several laps before diagnosing a leak."),
     "energy": ("Battery modules and busbars", "Copper links join groups of cells. A cold plate carries heat away. Compare voltage and current at the same instant for electrical power, then integrate power over time to find energy. Heat losses reduce what reaches the wheels."),
     "cell": ("Cockpit opening and bulkhead", "Look for the attachment points that spread concentrated loads into the shell. Carbon skins separated by a light core resist bending. An impact can separate layers beneath intact paint, so engineers can use ultrasound to inspect the bond."),
     "electronics": ("Controller and wiring connectors", "A transducer converts pressure into an electrical signal. Calibration turns that signal into a pressure reading. When several unrelated channels drop together, check the shared supply, connector and timestamps before blaming the parts."),
@@ -95,17 +95,8 @@ def anatomy(html):
         for code, _, _, label, text in STATIONS
     )
     html = html.replace('id="probePick"></select>', 'id="probePick">' + stations + '</select>')
-    choices = []
-    for year, code, name, wins, races, note in CARS:
-        text = f"{wins} wins in {races} Grands Prix · {wins / races:.1%}. {note}"
-        poster = "assembly.webp" if year == 2025 else f"{year}.jpg"
-        visible = "" if year == 2025 else "hidden "
-        choices.append(f'<a {visible}href="?car={year}#assembly" data-year="{year}" data-title="{name}" '
-                       f'data-description="{escape(text)}" data-poster="../assets/evolution/{poster}">{year} <b>{code}</b></a>')
-    choices.append('<a href="?car=amr23#assembly" data-year="amr23" data-title="2023 Aston Martin AMR23" data-poster="../assets/evolution/amr23.jpg" data-description="A different way to study 2023. Aston Martin earned eight podiums. Separate the front wing, brake ducts and suspension to see how closely they fit around each wheel.">2023 <b>AMR23</b></a>')
-    html = html.replace('id="garage" aria-label="Select a car" role="group"></div>',
-                        'id="garage" aria-label="Select a car" role="group">' + "".join(choices) + '</div>')
-    html = html.replace('<div id="mclInfo">', '<div id="amrInfo" hidden><p class="model-note">Exterior by <a href="https://commons.wikimedia.org/wiki/File:Aston_Martin_F1_AMR23_2023.stl">Redgrund</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Rescaled, grouped and repainted. Internal systems are teaching models. <a href="https://www.astonmartin.com/en/our-world/brand-stories/the-best-aston-martin-f1-season-yet">Season results</a></p></div><div id="mclInfo">')
+    # One geometry throughout the viewer. Historical cars live in the photo archive.
+    html = html.replace('<div id="mclInfo">', '<div id="mclInfo" class="modelReference">')
     for key, (slug, title, label1, label2, label3, metal, signal, desc) in PARTS.items():
         subject, observation = STUDIES[key]
         html = html.replace(f'<details id="{key}"><summary>', f'<details id="{key}"><summary><img width="480" height="270" loading="lazy" decoding="async" src="../assets/evolution/studies/cards/{key}.webp" data-full="../assets/evolution/studies/{key}.webp" alt=""><span>')
@@ -132,7 +123,7 @@ def eras():
 <p><strong>2014 to 2025.</strong> The 1.6-litre turbo V6 had two electric machines. The MGU-K worked with the crankshaft and could contribute up to 120 kW. The MGU-H worked on the turbo shaft. It could harvest energy or spin the compressor up before exhaust flow built. That helped the driver get power sooner.</p>
 <p><strong>2018 to 2022.</strong> The halo became mandatory in 2018. The 2022 rules brought 18-inch wheels and shaped tunnels beneath the floor. Suspension movement now had a particularly visible effect on how much the floor could contribute. Bouncing on the straight could erase gains seen on a smooth test rig.</p>
 <p><strong>2026.</strong> The turbo V6 remains. The MGU-H is gone and the MGU-K has a 350 kW electrical ceiling. Available power depends on speed, energy and operating rules. Multiplying peak power by a full lap would overstate what a driver can use. Front and rear wings can switch to lower drag on eligible straights. This is distinct from the electrical overtaking aid and from the old rear-wing DRS.</p>
-<p>Compare the W07 cockpit with the RB19, then look at the W17. In the viewer, the four original studies illustrate changes in architecture. The MCL39 and AMR23 use licensed exterior meshes. Internal layouts are schematic throughout.</p>
+<p>Compare the W07 and the RB19 in <a href="../../car/history/?year=2016&amp;compare=2023">the photo archive</a>. The <a href="../../car/">Car explorer</a> uses one licensed McLaren MCL39 exterior. Its internal layout is schematic.</p>
 <p><a href="https://api.fia.com/news/new-era-competition-fia-showcases-future-focused-formula-1-regulations-2026-and-beyond">FIA power and aero changes</a> · <a href="{TECH}">2026 technical rules, C2–C5</a> · <a href="https://www.mercedesamgf1.com/car/2026">Mercedes W17</a></p></section>'''
 
 

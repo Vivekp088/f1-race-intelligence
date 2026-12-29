@@ -126,6 +126,14 @@ def build() -> Path:
         shutil.rmtree(OUTPUT)
 
     shutil.copytree(SOURCE, OUTPUT)
+    # Retain licensed archival sources in Git. Only the MCL39 ships in the viewer.
+    for archived in ("amr23.glb", "heritage.js"):
+        (OUTPUT / "assets/evolution" / archived).unlink(missing_ok=True)
+    if __package__:
+        from .sector_bests import install as install_sectors
+    else:
+        from sector_bests import install as install_sectors
+    install_sectors(OUTPUT)
     build_grid_previews(OUTPUT / "grid")
     destination = OUTPUT / "data"
     destination.mkdir(parents=True, exist_ok=True)

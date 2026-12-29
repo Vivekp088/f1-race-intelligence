@@ -189,13 +189,10 @@
       if (lap && venue && window.drawRacingLine) {
         window.drawRacingLine(preview, lap);
         by("outline").hidden = true;
-        lap.splits.forEach((split, index) => {
-          const span = document.createElement("span");
-          span.textContent = "S" + (index + 1) + "  " + split.toFixed(3) + " s";
-          by("sectorTimes").append(span);
-        });
+        const race = window.raceSectorBests[r.round-1];
+        window.raceBoard(by("sectorTimes"),r.round-1);
         by("lapSource").textContent = venue[2].toFixed(3) + " km · " + venue[3] +
-          " turns · " + lap.year + " reference · " + lap.driver + " lap " + lap.lap;
+          " turns · " + race.year + " race bests · Independent sectors";
       }
     }
     by("lights").dateTime = r.race_start_utc;
@@ -251,6 +248,7 @@
 
 {
   const boot = document.getElementById("bootCar");
+  const by = id => document.getElementById(id);
   const entry = new URL(document.currentScript.src);
   const moduleUrl = new URL("car.js", entry);
   // Invalidate the previous viewer when the versioned entry changes.
@@ -270,39 +268,37 @@
     boot.hidden = false;
     const preview = document.getElementById("posterCar");
     const year = new URLSearchParams(location.search).get("car");
-    const entries = [...document.querySelectorAll("#garage a[data-year]")];
-    const chosen = entries.find(a=>a.dataset.year===year) || entries.find(a=>a.dataset.year==="2025");
-    const current = chosen.dataset.year;
-    chosen.hidden = false;
-    const tabs = document.querySelector(".garage-tabs");
-    const view = document.getElementById("carView");
+    const current = "2025";
+    const view = by("carView");
+    const buttons = [...by("garage").querySelectorAll("[data-explore]")];
     function markTab() {
-      if (!tabs) return;
-      const active = ["blueprint","tunnel"].includes(view.value) ? view.value : null;
-      for (const a of tabs.querySelectorAll("a")) {
-        const url = new URL(a.href);
-        if (!url.pathname.endsWith("/car/")) continue;
-        if (url.searchParams.get("view") === active) a.setAttribute("aria-current","page");
-        else a.removeAttribute("aria-current");
-        url.searchParams.set("car",current);
-        a.href = url.href;
-      }
+      const name = ["blueprint","tunnel"].includes(view.value) ? view.value : "anatomy";
+      for (const button of buttons) button.setAttribute("aria-pressed",String(button.dataset.explore === name));
     }
-    document.getElementById("benchCar").addEventListener("input",()=>queueMicrotask(markTab));
-    document.getElementById("benchCar").addEventListener("click",()=>queueMicrotask(markTab));
+    function address(mode) {
+      const url = new URL(location.href);
+      url.searchParams.set("car",current);
+      url.searchParams.set("view",mode);
+      if (mode !== "tunnel") ["study","speed","from"].forEach(key=>url.searchParams.delete(key));
+      if (url.hash==="#benchCar") url.hash="assembly";
+      history.replaceState(null,"",url);
+    }
+    for(const button of buttons) button.onclick = () => {
+      const mode = button.dataset.explore;
+      address(mode);
+      view.value=mode;
+      if (!by("benchCar").hidden) {
+        view.dispatchEvent(new Event("input",{bubbles:true}));
+      } else if (!boot.disabled) boot.click();
+      markTab();
+    };
+    view.addEventListener("input",()=>{if (boot.hidden) address(view.value);markTab()});
+    by("benchCar").addEventListener("click",()=>queueMicrotask(markTab));
     markTab();
-    chosen.setAttribute("aria-current","page");
-    const facts = document.getElementById("eraFacts");
-    facts.textContent=chosen.dataset.description;
-    if(current!=="2025") {
-      document.querySelector(".vehicle-title h1").textContent=chosen.dataset.title;
-      document.getElementById("mclInfo").hidden=true;
-      preview.src=chosen.dataset.poster;
-      preview.alt=chosen.dataset.title+" · independent reconstruction";
-      if(current==="amr23") {
-        document.getElementById("amrInfo").hidden=false;
-      } else
-      facts.append(" Original 3D study of the era. Proportions and internal parts are illustrative.");
+    if(year && year!==current) {
+      const url=new URL(location.href);
+      url.searchParams.set("car",current);
+      history.replaceState(null,"",url);
     }
     preview.style.cursor = "pointer";
     preview.addEventListener("click", () => { if (!boot.hidden) boot.click(); });
@@ -315,15 +311,16 @@
       try {
         rig ??= (await import(new URL("rig.mjs" + entry.search, entry))).connect(current);
         rig.attach();
+        (await import(new URL("explorer.js"+entry.search,entry))).teach();
         // The wind tunnel also has a fully local 2D instrument panel. Avoid
         // loading the 3D engine and car meshes when the GPU is unavailable.
         const context = document.getElementById("machine")
           .getContext("webgl2", { alpha: true, antialias: true });
         if (!context) throw new Error("WebGL 2 unavailable");
         const { mount } = await import(moduleUrl);
-        await mount(current==="amr23" ? current : Number(current));
+        await mount(2025);
         const preset = new URLSearchParams(location.search).get("view");
-        if(["driver","onboard","tunnel","crank","sensors","anatomy","cutaway","exploded","blueprint"].includes(preset)){
+        if(["driver","onboard","tunnel","crank","sensors","anatomy","cutaway","exploded","blueprint","systems"].includes(preset)){
           const select=document.getElementById("carView");
           select.value=preset;select.dispatchEvent(new Event("input",{bubbles:true}));
         }
@@ -354,7 +351,7 @@
         status.removeAttribute("aria-busy");
       }
     };
-    if(year===current || new URLSearchParams(location.search).has("view")) boot.click();
+    if(year || new URLSearchParams(location.search).has("view")) boot.click();
   }
 }
 
