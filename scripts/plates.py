@@ -48,19 +48,13 @@ def tyre(x, y, attr="", w=126, h=64):
 def side(row):
     k = row["plate"]
     s = profile("202" in row["car"])
-    if k in ("wing", "flex", "duct", "exhaust", "fan"):
+    if k in ("wing", "exhaust", "fan"):
         s += path("M599 202V89", "rim", 8) + paint("M490 91 Q528 117 618 86L620 98Q549 140 490 91")
-    if k in ("wing", "flex"):
+    if k == "wing":
         s += group(paint("M546 70Q585 80 639 41L644 56Q588 94 546 70", "#f98159"), 'data-flap=""')
-        s += ring(592, 67, 5, "white", 2, "#09171d") + arrow("M532 80q-7-42 47-47", "ice")
-        return s, "Fixed plane", "Flap rotation" if k == "wing" else "Test load"
-    if k == "duct":
-        s += path("M124 109L159 109L216 171H336L476 130L575 112", "ice", 7)
-        s += path("M231 171V141", "heat", 6) + ring(231, 141, 8, "heat", 2, "#0c1824", 'data-vent=""')
-        s += group(
-            arrow("M334 166L483 126L608 100", "heat", 5) + path("M612 100q50 18 10 38t38 15", "heat", 3), 'data-jet=""'
-        )
-        return s, "Cockpit vent", "Wing slot"
+        rotation = "M579 33Q525 38 532 80" if row["slug"] == "rb22" else "M532 80q-7-42 47-47"
+        s += ring(592, 67, 5, "white", 2, "#09171d") + arrow(rotation, "ice")
+        return s, "Fixed plane", "Flap rotation"
     if k == "floor":
         s += arrow("M45 246H381Q473 244 626 202", "ice", 5)
         if row["slug"] == "double":
@@ -69,13 +63,25 @@ def side(row):
             s += arrow("M315 191V232") + arrow("M400 191V232")
         return s, "Narrow throat", "Upper channel" if row["slug"] == "double" else "Expansion"
     if k == "exhaust":
+        if row["slug"] == "rb6":
+            s += path("M324 155L416 216H477", "rim", 12)
+            s += arrow("M454 216Q537 205 635 190", "heat", 5)
+            s += arrow("M250 244H448L626 207", "ice", 4)
+            return s, "Low exhaust exit", "Diffuser edge"
+        if row["slug"] == "renault":
+            s += path("M322 172L454 184L525 167", "rim", 11)
+            s += arrow("M470 180Q538 164 639 155", "heat", 5)
+            s += arrow("M250 243H386Q464 241 635 177", "ice", 4)
+            return s, "Exhaust toward the exit", "Expansion region"
         s += path("M390 155L471 128H543", "rim", 10)
         early = row["slug"] in ("blown-floor", "renault", "rb6")
         s += arrow("M468 128Q534 191 625 208" if early else "M469 128Q564 129 650 107", "heat", 6)
         s += arrow("M257 243H401L632 194", "ice", 4)
         if not early:
             s += path("M573 122l37 -16", "white", 5)
-        return s, "Exhaust jet", "Floor exit"
+        if row["slug"] == "monkey-seat":
+            s += paint("M529 130Q551 148 585 120L587 128Q551 164 529 130", "#f98159")
+        return s, "Exhaust jet", "Floor exit" if early else "Winglet" if row["slug"] == "monkey-seat" else "Vane"
     if k == "fan":
         s += ring(597, 159, 48, "ice", 4, "#1f344a")
         s += "".join(
@@ -108,6 +114,18 @@ def side(row):
         else:
             s += arrow("M37 94Q66 109 109 164", "ice") + arrow("M133 199L203 228")
         return s, "Hub", "Three tethers" if k == "tethers" else "Brake circuit"
+    if row["slug"] == "launch":
+        return (
+            s + box(351, 160, 40, 35) + arrow("M224 154L353 175", "ice", 4) + arrow("M387 181L506 192"),
+            "Clutch paddle",
+            "Clutch engagement",
+        )
+    if row["slug"] == "traction":
+        return (
+            s + arrow("M535 189Q495 62 329 128", "ice", 4) + arrow("M328 154L510 191"),
+            "Speed feedback",
+            "Torque correction",
+        )
     if k in ("control", "meter"):
         a, b = ("Sensors", "Torque request") if k == "control" else ("Fluid path", "Combustion")
         if row["slug"] == "hybrid":
@@ -143,11 +161,73 @@ def car(x, y, attr="", c="#e9603d", wheels=True):
     return group(s, f'transform="translate({x} {y})" {attr}')
 
 
+def duct():
+    """The control signal and the airbox supply follow different paths."""
+    base = (
+        label(24, 36, "Nose inlet", "ice")
+        + label(283, 36, "Airbox", "white", "middle")
+        + label(650, 36, "Fixed wing", "white", "end")
+        + path("M45 70H170V144H304 M283 51V89 M340 94H472L550 66 M340 112L440 166H510", "rim", 13)
+        + box(249, 87, 100, 78, "#0e1926", "#738aa0", 16)
+        + label(299, 207, "Air switch", "white", "middle")
+        + label(24, 207, "Vent", "ice")
+        + label(475, 207, "Bypass", "white", "middle")
+        + arrow("M35 70H169", "ice", 5)
+        + arrow("M283 52V107", "ink", 5)
+        + path("M170 70V144H254", "rim", 4)
+        + path("M170 144H62V169", "rim", 13)
+        + paint("M517 77Q552 86 613 47L617 57Q558 110 517 77", "#e4effa")
+        + path("M24 227H656", "rim", 1)
+    )
+    bypass = (
+        arrow("M170 70V144H62V172", "ice", 5)
+        + arrow("M283 104Q283 112 320 112H340L440 166H513", "ink", 5)
+        + path("M511 94Q560 114 645 48 M512 109Q570 136 652 64", "ice", 3)
+        + label(24, 277, "Open vent", "ice")
+        + label(654, 277, "Flow follows the flap", "white", "end")
+    )
+    jet = (
+        arrow("M170 70V144H285V124", "ice", 5)
+        + path("M43 173H81", "heat", 10)
+        + arrow("M283 100Q283 94 325 94H472L555 68", "heat", 6)
+        + arrow("M552 75L578 116", "heat", 4)
+        + path("M516 99Q548 114 591 129C654 152 665 76 624 96C596 110 622 136 651 114", "heat", 4)
+        + path("M528 116Q589 150 652 156", "heat", 3)
+        + label(24, 277, "Vent covered", "heat")
+        + label(654, 277, "Flow separates", "white", "end")
+    )
+    return base + group(bypass, 'data-bypass=""') + group(jet, 'data-jet="" opacity="0"')
+
+
 def plate(r):
     k = r["plate"]
     s = ""
+    if k == "duct":
+        return duct()
     if k == "toe":
         return steering()
+    if k == "flex":
+        # Two different tests. The dashed trace is the unloaded reference.
+        rear = r["slug"] == "mini-drs"
+        s = label(26, 39, "Rear wing" if rear else "Front wing", "white")
+        s += label(650, 39, "Slot opening" if rear else "Symmetric load", "ice", "end")
+        s += path("M57 150H623", "rim", 2, 'stroke-dasharray="9 8"')
+        if rear:
+            s += box(42, 67, 19, 163, "#445a6a") + box(619, 67, 19, 163, "#445a6a")
+            s += box(63, 168, 554, 38, "url(#alloy)")
+            s += arrow("M110 165V97", "heat", 4) + arrow("M570 165V97", "heat", 4)
+        else:
+            s += box(275, 65, 130, 72, "url(#alloy)")
+            s += arrow("M89 64V127", "heat", 5) + arrow("M591 64V127", "heat", 5)
+        s += path("M62 150Q204 150 340 150Q476 150 618 150", "ice", 14, 'data-bend=""')
+        s += label(
+            340,
+            276,
+            "Ends lift away from the lower plane" if rear else "Both tips deflect under load",
+            "white",
+            "middle",
+        )
+        return s
     if k == "density":
         return (
             profile()
@@ -306,6 +386,8 @@ def svg(r):
         if r["plate"] == "toe"
         else r["question"]
     )
+    if r["plate"] == "duct":
+        alt = "An open vent sends airbox flow to a bypass. Covering it redirects flow to the fixed rear wing."
     return f"""<svg viewBox="0 0 {view}" role="img" aria-label="{escape(r["title"])} · schematic. {escape(alt)}" xmlns="http://www.w3.org/2000/svg"><defs>{arrows}{COAT}
 <linearGradient id="alloy" x2="0" y2="1"><stop stop-color="#526477"/><stop offset=".22" stop-color="#ebf9ff"/><stop offset=".5" stop-color="#a5b7c3"/><stop offset=".73" stop-color="#556677"/><stop offset="1" stop-color="#c6d5de"/></linearGradient>
 <linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#303947"/><stop offset=".23" stop-color="#090e15"/><stop offset=".7" stop-color="#1f2b36"/><stop offset="1" stop-color="#030612"/></linearGradient>

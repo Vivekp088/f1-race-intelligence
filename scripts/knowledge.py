@@ -51,6 +51,64 @@ MODULES = {
 GROUPS = {title: ids for title, _, ids in MODULES.values()}
 FAMILIES = {slug: key for key, (_, _, ids) in MODULES.items() for slug in ids.split()}
 
+# Publish one lesson per concept. A historical URL selects that example within the comparison.
+COMPARISONS = {
+    "active-aero": (
+        "Active wings",
+        "2026 rules, Ferrari SF-26 and Red Bull RB22",
+        {
+            "active-aero": "2026 rules",
+            "macarena": "Ferrari SF-26",
+            "rb22": "Red Bull RB22",
+        },
+    ),
+    "flex": (
+        "Wing flex and mini-DRS",
+        "Front-wing tests and McLaren’s rear slot",
+        {
+            "flex": "Front wing",
+            "mini-drs": "McLaren mini-DRS",
+        },
+    ),
+    "blown-floor": (
+        "Blown diffusers",
+        "From Renault’s RE40 to Red Bull’s RB6 and RB7",
+        {
+            "blown-floor": "Flow principle",
+            "renault": "Renault RE40",
+            "rb6": "Red Bull RB6 / RB7",
+        },
+    ),
+    "sf26-vane": (
+        "Exhaust vanes and winglets",
+        "Ferrari SF-26 and the monkey seat",
+        {
+            "sf26-vane": "Ferrari vane",
+            "monkey-seat": "Monkey seat",
+        },
+    ),
+    "launch": (
+        "Launch and traction control",
+        "Getting away and controlling slip",
+        {
+            "launch": "Race start",
+            "traction": "Corner exit",
+        },
+    ),
+}
+LESSON = {k: k for k in FAMILIES}
+for parent, (_, _, cases) in COMPARISONS.items():
+    LESSON.update(dict.fromkeys(cases, parent))
+
+
+def syllabus(members):
+    return list(dict.fromkeys(LESSON[key] for key in members.split()))
+
+
+def examples(key):
+    return list(COMPARISONS[key][2]) if key in COMPARISONS else [key]
+
+
 DEMO = {
     "toe": (
         "Column pull (%)",
@@ -60,16 +118,8 @@ DEMO = {
         1,
         "The dashed lines point straight ahead. The teal arrows show the tire directions. Travel is relative and the angles are exaggerated.",
     ),
-    "duct": (
-        "Cover the vent",
-        0,
-        1,
-        0,
-        1,
-        "Switch the vent to redirect the illustrative airflow. The rear wing itself remains fixed.",
-    ),
     "wing": (
-        "Flap travel",
+        "Flap travel (%)",
         0,
         100,
         0,
@@ -77,12 +127,12 @@ DEMO = {
         "Compare two profiles. This is a generic motion study with exaggerated rotation, not a measured hinge path.",
     ),
     "flex": (
-        "Applied load",
+        "Applied load (%)",
         0,
         100,
         0,
         1,
-        "An illustrative load moves the flap tip. The exaggerated rotation is separate from the FIA’s measured deflection test.",
+        "Move the load control to compare the cyan edge with its dashed resting position. The bend is exaggerated. The scale represents relative load.",
     ),
     "alignment": (
         "Camber (°)",
@@ -153,6 +203,15 @@ def reading_titles():
     return {r["slug"]: r["title"] for group in ("innovations", "lessons", "industry") for r in rows(group)}
 
 
+@lru_cache(maxsize=None)
+def keyed(name):
+    items = rows(name)
+    result = {r["slug"]: r for r in items}
+    if len(items) != len(result) or any(None in r or not all(r.values()) for r in items):
+        raise ValueError(f"Incomplete or duplicate {name} entry")
+    return result
+
+
 def registry():
     items = rows("innovations") + rows("lessons") + rows("industry")
     index = {r["slug"]: r for r in items}
@@ -160,6 +219,12 @@ def registry():
     sources = json.loads((DATA / "sources.json").read_text(encoding="utf-8"))
     if sorted(order) != sorted(x["slug"] for x in items) or len(index) != len(items):
         raise ValueError("Each reading needs exactly one place in the index")
+    if set(keyed("worked")) != set(LESSON.values()):
+        raise ValueError("Every lesson needs a worked example")
+    for code, entry in keyed("photos").items():
+        asset = ROOT / "site/assets/evolution/photos" / (entry["asset"] + ".webp")
+        if code not in index or not asset.is_file():
+            raise ValueError(f"Unknown photo or topic {code}")
     for item in items:
         if (
             not re.fullmatch("[a-z0-9-]+", item["slug"])
@@ -185,6 +250,12 @@ def search(r):
                 r.get("status", ""),
                 {
                     "das": "DAS mercedes toe",
+                    "f-duct": "f-duct f duct fduct f-duck f duck fduck mclaren mp4-25 mp425 stall rear wing",
+                    "rb22": "rb22 red bull active wing",
+                    "mini-drs": "mini drs mini-drs wing flex",
+                    "blown-floor": "blown diffuser off throttle",
+                    "sf26-vane": "exhaust vane winglet",
+                    "launch": "launch control clutch",
                     "loads": "g-force g force telemetry",
                     "alignment": "camber toe tire",
                     "decisions": "penalty regulations fia penalties rules",
@@ -204,13 +275,25 @@ def search(r):
     )
 
 
+def lesson_title(index, key):
+    return COMPARISONS[key][0] if key in COMPARISONS else index[key]["title"]
+
+
+def lesson_search(index, key):
+    return " ".join([e(lesson_title(index, key).lower()), *(search(index[x]) for x in examples(key))])
+
+
 def linkcards(index, stem="./"):
     result = ""
     for key, (title, description, ids) in MODULES.items():
-        content = "".join(
-            f'<a data-find="{search(index[k])}" href="{stem}{k}/"><b>{e(index[k]["title"])}</b><span>{e(index[k]["car"])}</span></a>'
-            for k in ids.split()
-        )
+        content = ""
+        for k in syllabus(ids):
+            subtitle = COMPARISONS[k][1] if k in COMPARISONS else index[k]["car"]
+            cases = " ".join(examples(k))
+            content += (
+                f'<a data-find="{lesson_search(index, k)}" data-examples="{cases}" href="{stem}{k}/">'
+                f"<b>{e(lesson_title(index, k))}</b><span>{e(subtitle)}</span></a>"
+            )
         identity = f' id="module-{key}" data-family-key="{key}"' if stem == "./" else ""
         result += f"<section{identity}><h2>{title}</h2>{content}</section>"
     return result
@@ -219,7 +302,7 @@ def linkcards(index, stem="./"):
 def module_cards():
     return "".join(
         f'<a class="k-module" href="#module-{key}" data-module="{key}">'
-        f"{engineering_art.module_art(key)}<div><span>{len(ids.split())} topics</span>"
+        f"{engineering_art.module_art(key)}<div><span>{len(syllabus(ids))} lessons</span>"
         f"<h3>{e(title)}</h3><p>{e(description)}</p></div></a>"
         for key, (title, description, ids) in MODULES.items()
     )
@@ -233,7 +316,14 @@ def figure(r, poster=False):
         return f'<label>{title}<span class="k-value"></span><input type="range" data-sim="{key}" min="{mn}" max="{mx}" value="{v}" step="{step}"></label>'
 
     caption = "Original diagram · schematic, not to scale"
-    if k in DEMO and not poster:
+    if k == "duct":
+        caption = "Cyan traces the control air. Follow the airbox supply to the bypass or the rear wing. The wing stays fixed."
+        controls = """<div class="k-vent" hidden>
+        <div role="group" aria-label="Cockpit vent">
+        <button type="button" data-vent-set="0" aria-pressed="true">Vent open</button>
+        <button type="button" data-vent-set="1" aria-pressed="false">Vent covered</button>
+        </div><p role="status" data-result>Corner · Air exits the bypass. Flow stays attached to the flap.</p></div>"""
+    elif k in DEMO and not poster:
         name, mn, mx, v, step, caption = DEMO[k]
         controls = slider(name, mn, mx, v, step)
         if k == "alignment":
@@ -384,15 +474,61 @@ def extras(r, refs):
     return ""
 
 
+def worked(key):
+    w = keyed("worked")[key]
+    return f"""<section class="k-deep"><span class="k-tag">Worked example</span>
+    <h2>{e(w["title"])}</h2><p>{e(w["setup"])}</p>
+    <details><summary>{e(w["reveal"])}</summary><p>{e(w["answer"])}</p>
+    <p class="k-limit">{e(w["limit"])}</p></details></section>"""
+
+
+def photograph(key):
+    photo = keyed("photos").get(key)
+    if not photo:
+        return ""
+    commons = "https://commons.wikimedia.org/wiki/File:"
+    source = commons + photo["file"]
+    creator = e(photo["creator"])
+    if key == "f-duct":
+        creator = f'<a href="{commons}Hamilton_Canadian_GP_2010.jpg">Mark McArdle</a>, annotated by Pitlane02'
+    license_url = "https://creativecommons.org/licenses/" + photo["license"] + "/"
+    licence = "CC " + photo["license"].replace("/", " ").upper()
+    return f"""<figure class="k-photo">
+    <img alt="{e(photo["alt"])}" width="{photo["width"]}" height="{photo["height"]}" loading="lazy" decoding="async"
+    src="../../../assets/evolution/photos/{photo["asset"]}.webp">
+    <figcaption><p>{e(photo["caption"])}</p>{creator} · <a href="{e(source)}">Wikimedia Commons</a>
+    · <a rel="license" href="{license_url}">{licence}</a> · Original framing · WebP conversion.</figcaption></figure>"""
+
+
+def compare_cases(key, selected):
+    if key not in COMPARISONS:
+        return "", "", ""
+    title, _, cases = COMPARISONS[key]
+    links, rows_html, rules = [], [], []
+    for code, name in cases.items():
+        data = keyed("innovations")[code]
+        if code == selected:
+            links.append(f'<span aria-current="page">{e(name)}</span>')
+        else:
+            links.append(f'<a href="../{code}/#example">{e(name)}</a>')
+        rows_html.append(f"<div><h3>{e(name)}</h3><p>{e(data['method'])}</p></div>")
+        rules.append(f"<p><strong>{e(name)} · {e(data['status'])}</strong> {e(data['rule'])}</p>")
+    switch = f'<div class="k-pick" role="group" aria-label="{e(title)} examples">{"".join(links)}</div>'
+    reading = f'<section class="k-compare"><h2>Compare the designs</h2><div>{"".join(rows_html)}</div></section>'
+    return switch, reading, "".join(rules)
+
+
 def reading(r, refs, opened):
     k = r["slug"]
     is_case = "status" in r
-    title = e(r["title"])
+    topic = LESSON[k]
+    switch, comparison, common_rules = compare_cases(topic, k)
+    title = e(COMPARISONS[topic][0] if comparison else r["title"])
     rule_label = "FIA regulations" if is_case else "Evidence and limits"
     family = FAMILIES[k]
     group_name, _, members = MODULES[family]
     vehicle = r["car"].removeprefix(group_name + " · ")
-    series = members.split()
+    series = syllabus(members)
     code = r["lab"]
     active = code in opened
     target = "labs/" + ("?lab=" + code if active else "")
@@ -414,15 +550,22 @@ def reading(r, refs, opened):
         "halo-fins": "safety",
         "loads": "balance",
         "f-duct": "active-aero",
-        "rb22": "macarena",
-        "blown-floor": "rb6",
-        "renault": "blown-floor",
-        "sf26-vane": "monkey-seat",
+        "active-aero": "f-duct",
+        "flex": "active-aero",
+        "blown-floor": "double",
+        "sf26-vane": "blown-floor",
+        "launch": "controls",
         "brake-duct": "cooling",
     }
     garage = "car/?car=2025&amp;view=anatomy#benchCar"
-    target2 = related.get(k, series[(series.index(k) + 1) % len(series)])
-    learn = "Compare camber, toe and the contact patch" if k == "das" else e(reading_titles()[target2])
+    target2 = related.get(topic, series[(series.index(topic) + 1) % len(series)])
+    learn = (
+        "Compare camber, toe and the contact patch"
+        if k == "das"
+        else COMPARISONS[target2][0]
+        if target2 in COMPARISONS
+        else reading_titles()[target2]
+    )
     garage_hint = (
         "Locate the front suspension on the 2025 reference car" if k == "das" else "Explore the 2025 car in 3D"
     )
@@ -441,9 +584,10 @@ def reading(r, refs, opened):
         f'<a href="{url}"><img width="24" height="24" src="../../../assets/evolution/icons/{icon}.svg" alt=""><span><b>{heading}</b>{e(detail)}</span><i>→</i></a>'
         for icon, heading, url, detail in path
     )
+    citing = [keyed("innovations")[x] for x in examples(topic)] if comparison else [r]
     sources = "".join(
         f'<li><a href="{e(refs[x]["url"])}">{e(refs[x]["title"])}</a> <small>{e(refs[x]["publisher"])}</small></li>'
-        for x in r["sources"].split()
+        for x in dict.fromkeys(ref for item in citing for ref in item["sources"].split())
     )
     status = r.get("status", "")
     note = (
@@ -492,7 +636,7 @@ def reading(r, refs, opened):
         if k == "flags"
         else "studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS"
         if k == "pit-stop"
-        else "replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR"
+        else "studio.html"
     )
     studio = {
         "ford": "studio.html?session=11436&amp;view=director&amp;driver=VER&amp;lap=58",
@@ -510,15 +654,32 @@ def reading(r, refs, opened):
     if k == "das":
         sequence = """<ol class="k-process"><li><b>Pull the wheel</b>The driver slides it toward the cockpit.</li><li><b>Move the links</b>The steering rack changes both front wheel angles.</li><li><b>Reduce toe-out</b>The fronts point closer to parallel, changing tire scrub.</li></ol>"""
         rules = """<div class="k-eras"><div><b>2020 · Permitted</b>At the Austrian GP, the stewards accepted the second movement as part of the steering system.</div><div><b>2021 · Prohibited</b>Article 10.4.2 tied front wheel alignment to the steering wheel’s rotation. Sliding the column could no longer change toe.</div></div><p>The drawing shows a possible motion. The actual angle, rack design and lap-time effect remain unknown.</p>"""
-    return f"""<article class="k-read" data-topic="{k}">
+    if k == "f-duct":
+        sequence = """<ol class="k-process">
+        <li><b>Send a signal</b>Covering the cockpit vent diverts air from the small nose scoop to the switch.</li>
+        <li><b>Redirect the supply</b>The pressure signal routes the larger airbox stream away from the bypass and toward the wing slot.</li>
+        <li><b>Unload the flap</b>The jet separates flow over part of the wing. Rear downforce and drag fall together.</li></ol>"""
+    if comparison:
+        rules = common_rules
+        status = ""
+        heading = r["title"]
+    primary = e(r["rivals"] if comparison else r["method"])
+    detail = (
+        "" if comparison else f'<details class="k-more"><summary>{rivals}</summary><p>{e(r["rivals"])}</p></details>'
+    )
+    graphic = "" if business else f'<div class="k-visual" id="example">{switch}{figure(r)}</div>'
+    intro = f'<div class="k-intro"><h2>{e(heading)}</h2><p>{primary}</p>{detail}{worked(topic)}</div>'
+    if business:
+        intro = f'<div class="k-business">{intro}</div>'
+    return f"""<article class="k-read" data-topic="{k}" data-lesson="{topic}">
     <header><div class="k-kicker"><a href="../#module-{family}">{group_name}</a><span>{e(vehicle)}</span></div><h1>{title}</h1><p>{e(r["question"])}</p></header>
-    <div class="k-layout"><div class="k-copy">{"" if business else figure(r)}{sequence}{add}
-    <section><h2>{heading}</h2><p>{e(r["method"])}</p>
-    <details class="k-more"><summary>{rivals}</summary><p>{e(r["rivals"])}</p></details>
-    <section id="rules"><h2>{rule_label}</h2>{f'<p class="k-decision">{e(status)}</p>' if status and k != "das" else ""}{rules}</section></section>
+    <div class="k-layout"><div class="k-copy">
+    {f'<div class="k-spread">{graphic}{intro}</div>' if not business else add + intro}
+    {sequence}{comparison}{"" if business else add}
+    <section id="rules"><h2>{rule_label}</h2>{f'<p class="k-decision">{e(status)}</p>' if status and k != "das" else ""}{rules}</section>
     <section id="evidence"><h2>Sources and method</h2><p class="k-note">{note} · Reviewed {REVIEWED}</p>
-    <p class="k-note">{"Original data view · Scoped to the records shown." if business else "Original illustration · Simplified simulation. Controls use teaching assumptions." if r["plate"] in DEMO else "Schematic geometry. No team drawings used."}</p><ol>{sources}</ol></section></div>
-    <aside><h2>Explore further</h2>{rail}<a class="k-next" href="../../../{studio}">{action} →</a><a href="../">All modules →</a></aside></div></article>"""
+    <p class="k-note">{"Original data view · Scoped to the records shown." if business else "Original illustration · Simplified simulation. Controls use teaching assumptions." if r["plate"] in DEMO or k == "f-duct" else "Schematic geometry. No team drawings used."}</p><ol>{sources}</ol></section></div>
+    <aside>{photograph(topic)}<h2>Explore further</h2>{rail}<a class="k-next" href="../../../{studio}">{action} →</a><a href="../">All modules →</a></aside></div></article>"""
 
 
 def connect(out, index):
@@ -566,10 +727,12 @@ def connect(out, index):
         encoding="utf-8",
     )
     file = out / "assets/evolution/shell.js"
+    lessons = list(dict.fromkeys(LESSON.values()))
     labels = [[ROUTE, "Engineering guide"]] + [
-        [ROUTE + k + "/", r["title"] + " · " + r["car"]] for k, r in index.items()
+        [ROUTE + k + "/", lesson_title(index, k) + " · " + (COMPARISONS[k][1] if k in COMPARISONS else index[k]["car"])]
+        for k in lessons
     ]
-    terms = [[ROUTE + k + "/", search(r)] for k, r in index.items()]
+    terms = [[ROUTE + k + "/", lesson_search(index, k)] for k in lessons]
     html = file.read_text(encoding="utf-8")
     for marker, pairs in (("for (const [path,name] of [", labels), ("for (const [link, aliases] of [", terms)):
         assert marker in html
@@ -587,13 +750,15 @@ def install(out, publish, released):
                 scripts=("evolution/budget", "evolution/industry") if k == "economics" else ("evolution/industry",)
             )
         publish(ROUTE + k + "/index.html", r["title"], reading(r, sources, released), desc=r["question"], **options)
+    count = len(set(LESSON.values()))
     home = f"""<article class="k-read k-home">
     <div class="k-lead"><header><h1>Engineering <span>guide</span></h1>
     <p>Pull the steering wheel, follow a car through dirty air or step through a two-second pit stop.</p>
-    <a class="k-next" href="das/">Explore Mercedes DAS <span aria-hidden="true">→</span></a></header>
+    <div class="k-features"><a class="k-next" href="das/">Explore Mercedes DAS <span aria-hidden="true">→</span></a>
+    <a href="f-duct/">Try the F-duct <span aria-hidden="true">→</span></a></div></header>
     <div class="k-cover">{figure(index["das"], True)}</div></div>
     <div class="k-find" id="browse"><h2 tabindex="-1" id="k-title">Browse modules</h2>
-    <label hidden data-search-field><span class="k-sr">Search all {len(index)} topics</span><input type="search" placeholder="Search {len(index)} topics" id="k-search" autocomplete="off"></label></div>
+    <label hidden data-search-field><span class="k-sr">Search all {count} lessons</span><input type="search" placeholder="Search {count} lessons" id="k-search" autocomplete="off"></label></div>
     <div class="k-back" hidden><a href="#browse" data-back>← All modules</a><span id="k-count" role="status"></span></div>
     <div class="k-modules">{module_cards()}</div>
     <div class="k-index">{linkcards(index)}</div></article>"""

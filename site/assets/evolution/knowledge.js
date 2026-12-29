@@ -63,7 +63,7 @@
       count.textContent = !catalogue.hidden
         ? ""
         : n
-          ? n + (n === 1 ? " topic" : " topics")
+          ? n + (n === 1 ? " lesson" : " lessons")
           : "No match. Try “tire” or “pit stop”.";
       results.classList.toggle("k-single", !!selected);
       if (go) {
@@ -155,6 +155,32 @@
         (p, i) => (p.hidden = i !== legs.selectedIndex),
       );
     legs.onchange();
+  }
+  const vent = one(".k-vent");
+  if (vent) {
+    const diagram = vent.closest("figure");
+    const buttons = all("[data-vent-set]", vent);
+    const setVent = (covered) => {
+      for (const button of buttons)
+        button.setAttribute(
+          "aria-pressed",
+          String((button.dataset.ventSet === "1") === covered),
+        );
+      one("[data-bypass]", diagram).setAttribute(
+        "opacity",
+        covered ? "0" : "1",
+      );
+      one("[data-jet]", diagram).setAttribute("opacity", covered ? "1" : "0");
+      one("[data-result]", vent).textContent = covered
+        ? "Straight · The jet separates flow at the flap. Drag and rear downforce fall."
+        : "Corner · Air exits the bypass. Flow stays attached to the flap.";
+    };
+    for (const button of buttons)
+      button.addEventListener("click", () =>
+        setVent(button.dataset.ventSet === "1"),
+      );
+    setVent(false);
+    vent.hidden = false;
   }
   const controls = one(".k-controls");
   if (!controls) return;
@@ -330,35 +356,37 @@
       case "toe":
         info = aim(v);
         break;
-      case "duct":
-        one("[data-vent]").setAttribute("fill", v ? "#ff9156" : "#0c1824");
-        one("[data-jet]").setAttribute("opacity", v ? 1 : 0.1);
-        info = v
-          ? "Vent covered · jet disrupts wing flow"
-          : "Vent open · normal wing load";
-        break;
-      case "wing":
-      case "flex":
-        transform(
-          one("[data-flap]"),
-          "rotate(" +
-            v *
-              (plate === "flex"
-                ? 0.09
-                : one("[data-topic]").dataset.topic === "rb22"
-                  ? -1.48
-                  : 1.48) +
-            " 592 67)",
+      case "flex": {
+        const rear = one("[data-topic]").dataset.topic === "mini-drs";
+        const tip = 150 + v * (rear ? -0.55 : 0.65);
+        one("[data-bend]").setAttribute(
+          "d",
+          "M62 " + tip + "Q204 150 340 150Q476 150 618 " + tip,
         );
         info =
-          plate === "flex"
-            ? "Relative test load · " + v + "%"
-            : v === 100
-              ? "Straight configuration"
-              : v === 0
-                ? "Corner configuration"
-                : "Moving between positions";
+          v === 0
+            ? "Reference shape · no applied load"
+            : (rear
+                ? "The gap opens at the outer ends · "
+                : "Both tips move down · ") +
+              v +
+              "% relative load";
         break;
+      }
+      case "wing": {
+        const direction = one("[data-topic]").dataset.topic === "rb22" ? -1 : 1;
+        transform(
+          one("[data-flap]"),
+          "rotate(" + v * direction * 1.48 + " 592 67)",
+        );
+        info =
+          v === 100
+            ? "Straight configuration"
+            : v === 0
+              ? "Corner configuration"
+              : "Moving between positions";
+        break;
+      }
       case "alignment": {
         const toe = one("[data-sim=toe]").valueAsNumber;
         all("[data-angle]").forEach((el, i) => {
