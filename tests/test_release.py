@@ -61,3 +61,5 @@ class Series(unittest.TestCase):
             self.assertIn("directory.js",lab_files)
             self.assertEqual("bench.js" in lab_files, "TEL-01" in series.RELEASED)
             self.assertEqual("vehicle.js" in lab_files, "DYN-03" in series.RELEASED)
+            for filename in ("conditions.json", "conditions.mjs"):
+                self.assertEqual(filename in lab_files, "DS-03" in series.RELEASED)

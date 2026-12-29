@@ -134,7 +134,7 @@ def install(out, publish):
             (labs / "engines.json").write_text(json.dumps(catalog, separators=(",", ":")), encoding="utf-8")
             sources["engines"] = digest(labs / "engines.json")
             for key in ("weekends", "conditions"):
-                if {"weekends": "DS-01", "conditions": "DS-04"}[key] not in ids:
+                if {"weekends": "DS-01", "conditions": "DS-03"}[key] not in ids:
                     continue
                 target = labs / (key + ".json")
                 target.write_bytes(read("data/lab-" + key + ".json"))

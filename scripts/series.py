@@ -202,7 +202,8 @@ def materialize(out, ids, read):
         names.append("frequency.mjs")
     if "DS-01" in ids:
         names += "science.js championship.mjs".split()
-    if "DS-04" in ids:
+    # The matched teammate study and the later weather study share aligned lap records.
+    if "DS-03" in ids:
         names.append("conditions.mjs")
     if "DS-02" in ids:
         names.append("podium.mjs")
