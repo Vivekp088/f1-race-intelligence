@@ -20,7 +20,7 @@ const base = "http://127.0.0.1:8927/";
       p.on("pageerror", (e) => errors.push(e.message)&&console.log(e.message));
       p.on("request", (r) => assets.push(r.url()));
       await p.route("**/*", (r) =>
-        r.request().url().startsWith(base) ? r.continue() : r.abort(),
+        require("./staged_files.cjs")(r, base),
       );
       const fit = async () =>
         assert.equal(
@@ -202,7 +202,11 @@ const base = "http://127.0.0.1:8927/";
         await card.waitFor();
         assert.equal(await p.locator(".ri-dash").count(), 5);
         assert.equal(await card.locator(".ri-tire").innerText(), "Medium · stint lap 10");
-        assert.equal(await p.locator("#signal option[value=drs]").isDisabled(), true);
+        // Playwright's accessibility state ignores hidden options. Check both native flags.
+        assert.deepEqual(
+          await p.locator("#signal option[value=drs]").evaluate((option) => [option.disabled, option.hidden]),
+          [true, true],
+        );
         assert.equal(await card.locator(".ri-actuator b").innerText(), "Not recorded");
         await seek(7.5);
         const baseSpeed = Number(await card.locator(".ri-speed strong").innerText());
@@ -355,7 +359,7 @@ const base = "http://127.0.0.1:8927/";
             assert.match(await p.innerText("#windDelta"),/-64.0%/);
             await p.selectOption("#flowSlice","wake");
             assert(await p.isChecked("#probeRake"));
-            await p.fill("#surveyX","3.50");
+            await p.fill("#surveyX","3.5");
             assert.match(await p.innerText("#rakeValue"),/1.00 m/);
             await p.selectOption("#carView","crank");
             await p.click("#crankNext");

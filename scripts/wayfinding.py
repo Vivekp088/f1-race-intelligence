@@ -205,6 +205,8 @@ def header(path, title, prefix):
         ),
         None,
     )
+    if path == "history.html":
+        active = "Race Studio"
     if path.startswith("car/"):
         active = "Garage"
     if path.startswith("learn/engineering/") or (path.startswith("learn/") and not active):
@@ -290,6 +292,12 @@ def install(out):
         if path == "learn/car/index.html":
             title = "How the car works"
         bar = header(path, title, root)
+        if (out / "history.html").is_file():
+            anchor = f'<a href="{root}app/#historical-library">'
+            link = f'<a href="{root}history.html">Race history · 1950–2026</a>'
+            bar = bar.replace(anchor, link + anchor)
+            if path == "about/index.html":
+                html = html.replace(anchor, link + anchor)
         # Legacy tools lack the editorial template's early consent slot.
         # Mount after the skip link, before browsers can paint the masthead.
         if "<!--privacy-slot-->" not in html:
@@ -299,6 +307,8 @@ def install(out):
             controls = ""
             if path == "studio.html":
                 controls = '<div class="ri-tools"><button id="command">Jump ⌘K</button></div>'
+                if (out / "history.html").is_file():
+                    controls = controls.replace('<button id="command"', '<a id="race-history" href="history.html">Race history</a><button id="command"')
                 head, trail = bar.rsplit("</dialog>", 1)
                 bar = head + '</dialog><div class="studio-path">' + trail + controls + '</div>'
             html = html[: old.start()] + bar + html[old.end() :]

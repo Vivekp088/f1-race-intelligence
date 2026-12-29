@@ -1,0 +1,515 @@
+.history-page {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    1rem/1.55 Manrope,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.skip-history:not(:focus) {
+  position: absolute;
+  top: -10em;
+}
+#history {
+  width: var(--rail, 92%);
+  max-width: 1350px;
+  margin: 1.2rem auto 4rem;
+  overflow-wrap: anywhere;
+}
+#history [hidden] {
+  display: none !important;
+}
+#history :is(h1, h2, h3, h4, p, figure) {
+  margin: 0;
+}
+#history a {
+  color: var(--learning);
+  font-weight: 700;
+  text-underline-offset: 0.22em;
+}
+#history :focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+#history .intro,
+.picks,
+#history .race-title,
+#history .section-title,
+#history .shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+#history .picks {
+  align-items: end;
+  justify-content: start;
+  gap: 0.7rem;
+}
+#history .eyebrow,
+#history .section-title span,
+#history #coverage {
+  font:
+    500 0.875rem/1.4 Plex,
+    monospace;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+#history .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+#history .eyebrow:before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 6px;
+  transform: skew(-22deg);
+  background: var(--race);
+}
+#history h1,
+#history h2 {
+  font:
+    700 clamp(3.5rem, 6.2vw, 6.2rem)/1 Barlow,
+    sans-serif;
+  letter-spacing: -0.018em;
+  text-transform: uppercase;
+}
+#history h1 em {
+  font-style: normal;
+  color: var(--action);
+}
+#history h2 {
+  font-size: clamp(2.2rem, 3.8vw, 4rem);
+  margin: 0.32rem 0;
+}
+#history h3 {
+  font:
+    700 1.4rem/1.2 Grotesk,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+#history label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--dim);
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-width: 0;
+}
+#history :is(button, select, input, .race-actions a) {
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background-color: var(--panel);
+  font:
+    600 1rem/1.3 Manrope,
+    system-ui,
+    sans-serif;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#history :is(select, input) {
+  width: 100%;
+  max-width: 100%;
+}
+#history select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) center,
+    calc(100% - 12px) center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2rem;
+}
+#history :is(button, select, summary) {
+  cursor: pointer;
+}
+#history :is(button, select):hover {
+  border-color: var(--action);
+}
+#history .shortcuts {
+  justify-content: start;
+  margin: 1.1rem 0 0;
+  gap: 0.3rem 1.4rem;
+  border-block: 1px solid var(--edge);
+  padding: 0.3rem 0;
+}
+#history .shortcuts a {
+  color: var(--dim);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  font-size: 0.94rem;
+}
+#history .shortcuts a[aria-current],
+#history .shortcuts a:hover {
+  color: var(--action);
+}
+#history #choose {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--learning);
+  padding-inline: 0;
+}
+#history .race-title {
+  padding: 1.6rem 0;
+}
+#history #venue,
+#history #limits,
+#history #result-note,
+#history figcaption,
+#history #local-info p,
+#history footer p {
+  color: var(--dim);
+  line-height: 1.55;
+}
+#history .race-actions {
+  display: grid;
+  justify-items: end;
+  gap: 0.65rem;
+}
+#history .race-actions a {
+  background: var(--action);
+  color: var(--on-action);
+  text-decoration: none;
+  border-color: transparent;
+}
+#history .columns {
+  display: grid;
+  align-items: start;
+  gap: 1.4rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+}
+#history .panel {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: clamp(1rem, 1.6vw, 1.55rem);
+  min-width: 0;
+}
+#history .section-title {
+  margin-bottom: 1rem;
+}
+#history #result-note,
+#history #limits,
+#history figcaption,
+#history footer p,
+#history #local-info p {
+  font-size: 0.94rem;
+  margin: 0.55rem 0 1rem;
+}
+#history table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+#history :is(td, th) {
+  padding: 0.66rem 0.28rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--edge) 60%, transparent);
+  vertical-align: middle;
+  font-size: inherit;
+  white-space: normal;
+  text-align: right;
+}
+#history th {
+  font-size: 0.875rem;
+  color: var(--dim);
+}
+#history :is(td, th):first-child,
+#history .finish :is(td, th):nth-child(2) {
+  text-align: left;
+}
+#history .finish :is(td, th):last-child {
+  max-width: 8rem;
+}
+#history .finish td:nth-child(2) {
+  font-weight: 750;
+}
+#history td small {
+  color: var(--dim);
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+#history tbody tr:first-child td:first-child {
+  color: var(--action);
+  font-weight: 800;
+}
+#history .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+#history :is(input, select) {
+  background-color: var(--paper);
+}
+#history #finding {
+  margin: 1.2rem 0 0.85rem;
+}
+#history #finding strong {
+  display: block;
+  font:
+    700 clamp(1.9rem, 3.15vw, 3.3rem)/1.15 Barlow,
+    sans-serif;
+  color: var(--telemetry);
+}
+#history #plot svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+#history #plot {
+  background: var(--paper);
+  border-radius: 0.65rem;
+  padding: 0.6rem;
+}
+#history summary {
+  min-height: 44px;
+  line-height: 1.4;
+  font-weight: 700;
+  padding-top: 0.75rem;
+}
+#history details,
+#history #local-info,
+#history footer {
+  border-top: 1px solid var(--edge);
+  margin-top: 0.8rem;
+}
+#history #local-info,
+#history footer {
+  padding-top: 1.25rem;
+}
+#history #progress:not(:empty),
+#history #file-status:not(:empty) {
+  margin: 0.85rem 0;
+  color: var(--dim);
+}
+#history footer {
+  margin-top: 2rem;
+  max-width: 88ch;
+}
+#history .pos {
+  color: var(--telemetry);
+}
+#history .neg {
+  color: var(--strategy);
+}
+@media (max-width: 950px) {
+  #history .columns {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #history .compare {
+    order: -1;
+  }
+  #history .race-actions {
+    justify-items: start;
+  }
+  #history .picks {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: 7.1rem minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 560px) {
+  #history .picks {
+    grid-template-columns: 6.2rem minmax(0, 1fr);
+  }
+  #history .picks button {
+    grid-column: 1/-1;
+  }
+  #history .shortcuts {
+    gap: 0.1rem 0.85rem;
+    justify-content: space-between;
+  }
+  #history #choose {
+    margin: 0;
+  }
+  #history .race-title {
+    padding: 1rem 0;
+  }
+  #history .panel {
+    padding: 0.9rem;
+  }
+  #history .pair label:nth-child(-n + 2) {
+    grid-column: 1/-1;
+  }
+  #history table {
+    font-size: 0.875rem;
+  }
+  #history .finish :is(td, th):last-child {
+    max-width: 6.2rem;
+  }
+  #history :is(td, th) {
+    padding-inline: 0.16rem;
+  }
+}
+
+#history #weekend {
+  margin-bottom: 1.4rem;
+  border-block: 1px solid var(--edge);
+}
+#history .context-grid,
+#history .calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#history .context-grid section {
+  min-width: 0;
+  padding: 1.15rem clamp(0.8rem, 1.5vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+#history .context-grid section + section {
+  border-inline-start: 1px solid var(--edge);
+}
+#history #weekend :is(p, .ctx-links, td, th),
+#history #review p {
+  font-size: 0.91rem;
+  line-height: 1.5;
+  color: var(--dim);
+}
+#history #weekend strong {
+  color: var(--ink);
+}
+#history .ctx-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+#history #shape {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+}
+#history #circuit-svg {
+  flex: none;
+  width: min(44%, 174px);
+  color: var(--action);
+  background-image: radial-gradient(var(--edge) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+#history #weekend details {
+  margin: 0;
+  padding: 0.3rem 1rem;
+  border-block-start: 1px solid var(--edge);
+}
+#history #weekend summary {
+  padding: 0.5rem 0;
+  box-sizing: border-box;
+  font-weight: 700;
+}
+#history #weekend details p,
+#history #review p {
+  margin: 0.55rem 0;
+}
+#history .calendar-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 2rem;
+  padding: 0.45rem 0 1rem;
+}
+#history .calendar-grid label + label {
+  margin-top: 0.7rem;
+}
+#history .calendar-grid time {
+  display: block;
+  white-space: pre-line;
+}
+#history .calendar-grid table {
+  table-layout: fixed;
+}
+#history #utc-times tr:last-child {
+  background: var(--panel);
+}
+#history #weekend .meteo button {
+  margin: 0.6rem 0;
+  font-size: 0.9rem;
+}
+#history #review table {
+  table-layout: fixed;
+}
+#history #review td,
+#history #review th {
+  white-space: normal;
+  padding-inline: 0.17rem;
+  overflow-wrap: anywhere;
+}
+#history #use-review[aria-pressed="true"] {
+  border-color: var(--action);
+}
+@media (max-width: 930px) {
+  #history .context-grid,
+  #history .calendar-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  #history .context-grid section + section {
+    border-inline-start: none;
+    border-block-start: 1px solid var(--edge);
+  }
+  #history #shape {
+    justify-content: start;
+    gap: 1.5rem;
+  }
+  #history #circuit-svg {
+    width: min(36%, 134px);
+  }
+  #history .calendar-grid table {
+    margin-top: 0.7rem;
+  }
+}
+@media (max-width: 520px) {
+  #history #weekend details {
+    margin-block-end: 0;
+    padding-inline: 0.2rem;
+  }
+  #history #weekend :is(th, td),
+  #history #review :is(th, td) {
+    font-size: 0.795rem;
+  }
+  #history #review table,
+  #history #review thead,
+  #history #review tbody {
+    display: block;
+  }
+  #history #review tr {
+    display: grid;
+    grid-template-columns: 1fr 2.3em 1fr 1fr;
+  }
+  #history #review :is(td, th):last-child {
+    grid-column: 1/-1;
+    text-align: left;
+  }
+  #history #review th:last-child {
+    position: absolute;
+    clip-path: inset(100%);
+  }
+}
+
+#history #review a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-end: 1rem;
+}

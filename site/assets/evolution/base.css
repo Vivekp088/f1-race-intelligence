@@ -89,10 +89,12 @@ body > header:has(.courseLink) nav {
 }
 .guideBand:not([hidden]) {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  flex-flow: row wrap;
+  gap: .5rem 1rem;
   align-items: center;
-  padding: 1rem;
+  padding: .625rem 1rem;
+  border: 1px solid var(--edge, var(--line));
+  border-radius: 12px;
   background: var(--panel);
   color: var(--ink);
   font:
@@ -100,14 +102,19 @@ body > header:has(.courseLink) nav {
     sans-serif;
   grid-column: 1/-1;
 }
+main .guideBand[hidden] {display:none}
 .guideBand a,
 .guideBand button {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
   color: inherit;
   text-decoration: underline;
   background: none;
 }
 .guideBand span {
   flex: 1 1 26rem;
+  min-width: 0;
 }
 .hero-footnote a {
   color: inherit;

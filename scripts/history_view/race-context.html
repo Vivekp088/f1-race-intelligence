@@ -1,0 +1,105 @@
+<section id="weekend" aria-label="Race context" hidden>
+  <div class="context-grid">
+    <section aria-labelledby="track-heading">
+      <h3 id="track-heading">Circuit</h3>
+      <div id="shape">
+        <svg role="img" aria-labelledby="shape-title" viewBox="0 0 500 500" id="circuit-svg">
+          <title id="shape-title">Circuit outline</title>
+          <path
+            id="geometry"
+            fill="none"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            stroke-width="13"
+          />
+        </svg>
+        <div>
+          <strong id="config"></strong>
+          <p id="corners"></p>
+          <p id="schematic"></p>
+        </div>
+      </div>
+      <div class="ctx-links">
+        <a id="other-track" hidden>Other layout</a>
+        <a href="https://github.com/f1db/f1-circuits-svg/tree/c1bcd6fcb1b6fdb662136daa6bc19f3a2f870f65"
+          >Circuit source</a
+        >
+      </div>
+    </section>
+    <section aria-labelledby="garage-heading">
+      <h3 id="garage-heading">Season garage</h3>
+      <label id="driver-chooser">Season entry<select id="crew"></select></label>
+      <div id="car-description" aria-live="polite"></div>
+      <div class="ctx-links">
+        <a href="car/history/">Garage</a>
+        <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB season entries</a>
+      </div>
+    </section>
+    <section aria-labelledby="conditions-heading">
+      <h3 id="conditions-heading">Race weather</h3>
+      <div id="measured"></div>
+      <div id="historic" class="meteo">
+        <p role="status"></p>
+        <button type="button" hidden>Check daily estimate</button>
+      </div>
+      <div class="ctx-links">
+        <a id="reading-link" href="credits.html">OpenF1</a>
+        <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo archive</a>
+      </div>
+    </section>
+  </div>
+  <details id="schedule-panel">
+    <summary>2027 weekend times</summary>
+    <div class="calendar-grid">
+      <div>
+        <label>2027 Grand Prix<select id="future-race"></select></label>
+        <label>Compare time zone<select id="clock-zone"></select></label>
+        <p id="verification"></p>
+        <div class="ctx-links">
+          <a id="official">Official weekend</a>
+          <a href="calendar.html">Full calendar</a>
+        </div>
+      </div>
+      <div>
+        <table aria-label="2027 session start times">
+          <thead>
+            <tr>
+              <th scope="col">Session</th>
+              <th scope="col">UTC</th>
+              <th scope="col" id="venue-clock">Venue</th>
+              <th scope="col" id="city-clock">City</th>
+            </tr>
+          </thead>
+          <tbody id="utc-times"></tbody>
+        </table>
+        <div id="forecast" class="meteo">
+          <p role="status"></p>
+          <button type="button" hidden>Check forecast</button>
+        </div>
+      </div>
+    </div>
+  </details>
+  <details id="context-notes">
+    <summary>Sources and methods</summary>
+    <p>
+      Track drawings © 2024–2026 ROY Jules. Simplified paths from F1DB circuit SVGs are recoloured. Distances
+      and corners follow the race record. The drawing is schematic.
+    </p>
+    <p>
+      F1DB lists driver roles, chassis and engine options by season entry. These lists do not confirm which
+      combination was used at this race.
+    </p>
+    <p>
+      OpenF1 provides the saved session reading. Open-Meteo provides daily model estimates and forecasts.
+      Weather buttons send the circuit coordinates and date to
+      <a href="https://open-meteo.com/">Open-Meteo</a>. Your location is never requested. Up to 12 recent
+      estimates or forecasts may be saved on this device. Reload after an outage to retry.
+    </p>
+    <p>
+      Outlines, season data and Open-Meteo weather are adapted under
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Session times are converted from
+      the official 2027 weekend pages.
+    </p>
+  </details>
+</section>

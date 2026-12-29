@@ -21,7 +21,7 @@ const { chromium } = require("playwright"),
       });
       p.setDefaultTimeout(8000);
       await p.route("**/*", (r) =>
-        r.request().url().startsWith(origin) ? r.continue() : r.abort(),
+        require("./staged_files.cjs")(r, origin),
       );
       const fit = async () =>
         assert.equal(

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Race history · Race Intelligence</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/evolution/base.css" />
+    <link rel="stylesheet" href="assets/history.css" />
+    <script defer src="assets/history-model.js"></script>
+    <script defer src="assets/history.js"></script>
+  </head>
+  <body class="history-page">
+    <a class="skip-history" href="#history">Skip to race history</a>
+    <header></header>
+    <main id="history">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">Race Studio &nbsp; / &nbsp; 1950–2026</p>
+          <h1>Race <em>history</em></h1>
+        </div>
+        <div class="picks">
+          <label>Season<select id="season"></select></label>
+          <label>Grand Prix<select id="event"></select></label>
+          <button id="share" type="button">Copy link</button>
+        </div>
+      </div>
+      <nav class="shortcuts" aria-label="Featured races">
+        <a href="?year=1950&amp;round=1&amp;type=race">Silverstone ’50</a>
+        <a href="?year=2024&amp;round=7&amp;type=race">Imola ’24</a>
+        <a href="?year=2025&amp;round=4&amp;type=race">Bahrain ’25</a>
+        <button id="choose">Open local data</button><input id="zip" hidden type="file" accept=".zip" />
+      </nav>
+      <p id="file-status" role="status"></p>
+      <p id="progress" role="status">Opening the race…</p>
+      <div id="failed" hidden>
+        <button id="retry">Try again</button> <a href="history.html">Open Imola 2024</a>
+      </div>
+      <div id="event-body" hidden>
+        <section class="race-title" aria-labelledby="event-name">
+          <div>
+            <p id="meta" class="eyebrow"></p>
+            <h2 id="event-name"></h2>
+            <p id="venue"></p>
+          </div>
+          <div class="race-actions">
+            <strong id="coverage"></strong><a id="director">Open Race Director</a>
+          </div>
+        </section>
+        <!--race-context-->
+        <div class="columns">
+          <section class="panel finish" aria-labelledby="results">
+            <div class="section-title">
+              <h3 id="results">Classification</h3>
+              <span id="source"></span>
+            </div>
+            <p id="entry-note"></p>
+            <p id="result-note"></p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Pos</th>
+                  <th scope="col">Driver</th>
+                  <th scope="col">Laps</th>
+                  <th scope="col">Result</th>
+                </tr>
+              </thead>
+              <tbody id="standings"></tbody>
+            </table>
+          </section>
+          <section class="panel compare" aria-labelledby="pace-title">
+            <div class="section-title">
+              <h3 id="pace-title">Lap comparison</h3>
+              <span id="timing"></span>
+            </div>
+            <p id="limits"></p>
+            <div id="analysis" hidden>
+              <div class="pair">
+                <label>Driver<select id="left"></select></label>
+                <label>Rival<select id="right"></select></label>
+                <label
+                  >First lap<input id="first" type="number" min="1" inputmode="numeric" required
+                /></label>
+                <label>Last lap<input id="last" type="number" min="1" inputmode="numeric" required /></label>
+              </div>
+              <div id="finding" aria-live="polite"></div>
+              <figure id="figure">
+                <div id="plot"></div>
+                <figcaption id="legend"></figcaption>
+              </figure>
+              <details>
+                <summary>Lap times and differences</summary>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Lap</th>
+                      <th id="a" scope="col"></th>
+                      <th id="b" scope="col"></th>
+                      <th scope="col">Gain (s)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pairs"></tbody>
+                </table>
+              </details>
+            </div>
+            <details id="review" hidden>
+              <summary>Review disputed laps</summary>
+              <p id="evidence-summary"></p>
+              <p>
+                For full-distance finishers, the largest candidate on each disputed lap adds up to the
+                official race time. Any shorter choice would fall below it. This assumes the other lap times
+                are correct. The review also marks identical durations and exact matches to a driver’s
+                published fastest lap.
+              </p>
+              <p>
+                <a id="finish-source">Official finish times</a>
+                <a id="best-source">Official fastest laps</a>
+                <a id="position-source" href="https://www.statsf1.com/en/1988/bresil/tour-par-tour.aspx"
+                  >Lap 24 positions</a
+                >
+              </p>
+              <button id="use-review" aria-pressed="false">Include reviewed times in comparison</button>
+              <p>Both records stay in file order. P indicates position. Unresolved times stay blank.</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Driver</th>
+                    <th scope="col">Lap</th>
+                    <th scope="col">Entry A</th>
+                    <th scope="col">Entry B</th>
+                    <th scope="col">Review</th>
+                  </tr>
+                </thead>
+                <tbody id="variants"></tbody>
+              </table>
+            </details>
+            <div id="local-info">
+              <h4>More lap times on this device</h4>
+              <p>
+                Open the December 29, 2026 copy of <strong>F1-Free-Data-Pack.zip</strong> to compare drivers
+                in earlier races. The file stays on your device. It closes when you leave this page.
+              </p>
+              <button id="local-button">Choose ZIP</button>
+            </div>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <h3>Sources and limits</h3>
+        <p>
+          Race classifications and circuit details adapted from
+          <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB contributors, v2026.23.0</a>
+          under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Entries include shared
+          drives and non-starters. Dates follow F1DB. A dash means no value was supplied.
+        </p>
+        <p>
+          Saved timing uses the existing <a href="credits.html">OpenF1 and TracingInsights snapshots</a>. Lap
+          times alone cannot reconstruct telemetry. <a href="data/@@FOLDER@@/manifest.json">Data manifest</a>
+        </p>
+        <p id="local-source" hidden>
+          Local results and timing use
+          <a href="https://github.com/TracingInsights/RaceData">TracingInsights, jtrotman and Jolpica</a>
+          under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
+          <a href="https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md">Additional terms</a>. This view
+          removes duplicates and disputed laps and applies three verified car 51 links.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

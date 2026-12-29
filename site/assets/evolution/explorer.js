@@ -42,25 +42,33 @@ export function teach() {
   const tip = document.createElement("div");
   tip.id="viewerHint";tip.setAttribute("role","tooltip");tip.hidden=true;
   root.append(tip);
-  let anchor, lastTop;
-  const hide=()=>{tip.hidden=true;anchor=null};
-  function show(target) {
+  let timer;
+  const hide=()=>{clearTimeout(timer);tip.hidden=true};
+  function show(target, floating=false) {
+    hide();
     const label = target.closest("label");
     const field = label?.querySelector("input,select") || target.closest("button,input,select,canvas");
     const msg = field && (hints[field.id] || field.dataset.tip);
-    if (!msg) return hide();
-    if (anchor===field) return;
-    anchor=field;
-    const parent = by("displayCase").open ? by("displayCase") : root;
-    parent.append(tip);
-    tip.textContent=msg;tip.hidden=false;
-    const box=field.getBoundingClientRect();
-    lastTop=box.top;
-    const max=innerWidth-tip.offsetWidth-10;
-    tip.style.left=Math.max(10,Math.min(max,box.left+box.width/2-tip.offsetWidth/2))+"px";
-    tip.style.top=Math.max(8,box.top>tip.offsetHeight+18?box.top-tip.offsetHeight-9:
-      Math.min(innerHeight-tip.offsetHeight-9,box.bottom+9))+"px";
-    if (by("helpReadout")) by("helpReadout").textContent=msg;
+    if (!msg) return;
+    const readout=by("helpReadout");
+    if (readout) readout.textContent=msg;
+    // Touch and keyboard users get the in-flow control guide and field descriptions.
+    // On desktop, use spare space beside the whole column, never above another control.
+    if (!floating || innerWidth<1210 || (readout && !readout.hidden && readout.getClientRects().length)) return;
+    timer=setTimeout(()=>{
+      const panel=field.closest("#benchCar > *");
+      if (!panel || !field.getClientRects().length || field.id==="machine") return;
+      const box=field.getBoundingClientRect();
+      if (box.bottom<0 || box.top>innerHeight) return;
+      const parent = by("displayCase").open ? by("displayCase") : root;
+      parent.append(tip);
+      tip.textContent=msg;tip.hidden=false;
+      const left=panel.getBoundingClientRect().left-tip.offsetWidth-14;
+      if (left<10 || tip.offsetHeight>innerHeight-20) return hide();
+      tip.style.left=left+"px";
+      tip.style.top=Math.max(10,Math.min(innerHeight-tip.offsetHeight-10,
+        box.top+(box.height-tip.offsetHeight)/2))+"px";
+    },350);
   }
   root.querySelectorAll("[data-angle]").forEach(b=>b.dataset.tip="Look at the car from the "+(b.dataset.angle==="top"?"top":b.textContent.toLowerCase())+". Drag the model to leave this angle.");
   [...by("windTabs").children].forEach((b,i)=>b.dataset.tip=["Change air speed, yaw and road movement.","Tune the wing settings and floor gap. Change one variable per run.","Measure the slower air behind the car with a movable probe."][i]);
@@ -71,7 +79,8 @@ export function teach() {
     root.append(text);
     el.setAttribute("aria-describedby",[el.getAttribute("aria-describedby"),text.id].filter(Boolean).join(" "));
   }
-  root.addEventListener("pointerover",e=>{if(e.pointerType==="mouse"&&e.target.id!=="machine")show(e.target)});
+  root.addEventListener("pointerover",e=>{if(e.pointerType==="mouse")show(e.target,true)});
+  root.addEventListener("pointerout",hide);
   root.addEventListener("pointerleave",hide);
   root.addEventListener("focusin",e=>{if(e.target.matches(":focus-visible"))show(e.target)});
   root.addEventListener("focusout",hide);
@@ -81,10 +90,7 @@ export function teach() {
   });
   root.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
   window.addEventListener("resize",hide);
-  // Focus and pointer events can arrive before a queued scroll notification.
-  window.addEventListener("scroll",()=>{
-    if (anchor && Math.abs(lastTop-anchor.getBoundingClientRect().top)>1) hide();
-  },{capture:true,passive:true});
+  window.addEventListener("scroll",hide,{capture:true,passive:true});
   by("helpToggle").onclick=()=>{
     const readout=by("helpReadout");
     readout.hidden=!readout.hidden;
