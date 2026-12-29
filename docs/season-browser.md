@@ -1,5 +1,7 @@
 # Race archive and replay
 
+See the [historical archive audit](archive-audit/README.md) for the pinned data sources, comparison tests and unresolved joins. The offline audit leaves live and saved timing unchanged.
+
 The calendar previews the 2027 season. Race pace, At the finish and Replay use completed races from 2023–2026. The selectors share the same 93 sessions. Each one uses an OpenF1 session and meeting key so races in Miami, Austin and Las Vegas stay separate.
 
 ## Sources

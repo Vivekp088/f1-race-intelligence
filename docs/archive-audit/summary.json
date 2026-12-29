@@ -1,0 +1,128 @@
+{
+  "f1db": {
+    "drivers": 3887,
+    "groups": 1925,
+    "tests": 193
+  },
+  "fields": {
+    "hold": 139,
+    "local": 395,
+    "public": 8
+  },
+  "geometry": {
+    "candidates": 21,
+    "geo_lines": 40,
+    "offset_m": {
+      "jeddah": 12696,
+      "vegas": 7025
+    },
+    "tracks": 25
+  },
+  "history": {
+    "disputed_keys": 272,
+    "events": 1172,
+    "exact_repeats": 1707,
+    "held_rows": 544,
+    "null_sprint_status": 2,
+    "raw": 892621,
+    "raw_table_rows": {
+      "circuits": 78,
+      "constructor_results": 13118,
+      "constructor_standings": 13884,
+      "constructors": 214,
+      "driver_standings": 35888,
+      "drivers": 867,
+      "lap_times": 892621,
+      "pit_stops": 23050,
+      "qualifying": 11474,
+      "races": 1172,
+      "red_flags": 103,
+      "results": 27744,
+      "safety_cars": 381,
+      "seasons": 77,
+      "sprint_results": 612,
+      "status": 141,
+      "virtual_safety_cars": 122
+    },
+    "repeated_result_keys": 85,
+    "results": 27744,
+    "retained": 890370,
+    "timed_events": 815
+  },
+  "layouts": {
+    "assigned": 1169,
+    "outlines": 160,
+    "withheld": [
+      [
+        "2024",
+        "shanghai"
+      ],
+      [
+        "2025",
+        "shanghai"
+      ],
+      [
+        "2026",
+        "sepang"
+      ]
+    ]
+  },
+  "openings": {
+    "differing": 0,
+    "matched": 527,
+    "new_keys": 446,
+    "no_archive": 0,
+    "rows": 527
+  },
+  "originals": 328,
+  "repository": "92988e36d77283857a37f83528afd0078f19dce6",
+  "schedule": {
+    "pending": 62,
+    "round_review": {
+      "2018": 2,
+      "2023": 19,
+      "2024": 12
+    },
+    "shared_utc": 58,
+    "starts": 1098,
+    "weekends": 220
+  },
+  "snapshot": "2026-12-29",
+  "timing": {
+    "different": 1818,
+    "equal": 101922,
+    "later": 17,
+    "missing_identity": 182,
+    "numeric": 103740,
+    "opening": 1801,
+    "pack": 104434,
+    "pack_only": 643,
+    "shared": 103791,
+    "shared_null": 51,
+    "site": 104280,
+    "site_null": 358,
+    "site_only": 489,
+    "stints": 5422
+  },
+  "tum_timing": {
+    "affected": 136,
+    "broken_fk_declarations": 1,
+    "raw_table_rows": {
+      "drivers": 45,
+      "fcyphases": 136,
+      "laps": 134006,
+      "qualifyings": 2472,
+      "races": 121,
+      "retirements": 270,
+      "starterfields": 2479
+    },
+    "starters": 2479,
+    "timed": 131527,
+    "unjoined": 0
+  },
+  "verified_files": 1536,
+  "yaml_expansion": {
+    "associations": 3887,
+    "groups": 1925
+  }
+}

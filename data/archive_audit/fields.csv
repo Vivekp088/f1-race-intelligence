@@ -1,0 +1,543 @@
+table,field,source,decision,reason
+01-RaceData/by-race,attribution,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,bytes,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,circuitId,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,columns,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,conflicting_lap_keys_excluded,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,conflicts,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,data,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,date,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,file,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,laps,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,license,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,name,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,origin,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,race,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,races,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,ref,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,round,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,schema,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,snapshot,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,stops,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,terms,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,time,01,local,RaceData noncommercial timing and results
+01-RaceData/by-race,year,01,local,RaceData noncommercial timing and results
+01-RaceData/clean_laps.csv,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/clean_laps.csv,lap,01,local,RaceData noncommercial timing and results
+01-RaceData/clean_laps.csv,milliseconds,01,local,RaceData noncommercial timing and results
+01-RaceData/clean_laps.csv,position,01,local,RaceData noncommercial timing and results
+01-RaceData/clean_laps.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/clean_laps.csv,time,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,circuitRef,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,clean_laps,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,conflicted_keys,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,date,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,pit_stops,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,qualifying_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,race,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,raw_laps,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,red_flag_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,result_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,round,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,sc_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,sprint_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,timed_stops,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,vsc_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/coverage.csv,year,01,local,RaceData noncommercial timing and results
+01-RaceData/event_index.csv,from_lap,01,local,RaceData noncommercial timing and results
+01-RaceData/event_index.csv,kind,01,local,RaceData noncommercial timing and results
+01-RaceData/event_index.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/event_index.csv,source_name,01,local,RaceData noncommercial timing and results
+01-RaceData/event_index.csv,source_row,01,local,RaceData noncommercial timing and results
+01-RaceData/event_index.csv,to_lap,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,conflict_keys,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,driverRef,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,first_lap,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,gaps_through_last_lap,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,kept_laps,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,kept_minus_result,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,last_lap,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,race,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,result_laps,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,round,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,status,01,local,RaceData noncommercial timing and results
+01-RaceData/lap-review.csv,year,01,local,RaceData noncommercial timing and results
+01-RaceData/lap_conflicts.csv,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/lap_conflicts.csv,lap,01,local,RaceData noncommercial timing and results
+01-RaceData/lap_conflicts.csv,milliseconds,01,local,RaceData noncommercial timing and results
+01-RaceData/lap_conflicts.csv,position,01,local,RaceData noncommercial timing and results
+01-RaceData/lap_conflicts.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/lap_conflicts.csv,time,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,circuitRef,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,date,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,driverRef,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,lap,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,lap_seconds,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,milliseconds,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,position,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,race,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,round,01,local,RaceData noncommercial timing and results
+01-RaceData/pace,year,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/circuits.csv,alt,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/circuits.csv,circuitId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/circuits.csv,circuitRef,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/circuits.csv,country,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/circuits.csv,lat,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/circuits.csv,lng,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/circuits.csv,location,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/circuits.csv,name,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/circuits.csv,url,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_results.csv,constructorId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_results.csv,constructorResultsId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_results.csv,points,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_results.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_results.csv,status,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_standings.csv,constructorId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_standings.csv,constructorStandingsId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_standings.csv,points,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_standings.csv,position,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_standings.csv,positionText,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_standings.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructor_standings.csv,wins,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructors.csv,constructorId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructors.csv,constructorRef,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructors.csv,name,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructors.csv,nationality,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/constructors.csv,url,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/driver_standings.csv,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/driver_standings.csv,driverStandingsId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/driver_standings.csv,points,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/driver_standings.csv,position,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/driver_standings.csv,positionText,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/driver_standings.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/driver_standings.csv,wins,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/drivers.csv,code,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/drivers.csv,dob,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/drivers.csv,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/drivers.csv,driverRef,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/drivers.csv,forename,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/drivers.csv,nationality,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/drivers.csv,number,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/drivers.csv,surname,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/drivers.csv,url,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/lap_times.csv,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/lap_times.csv,lap,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/lap_times.csv,milliseconds,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/lap_times.csv,position,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/lap_times.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/lap_times.csv,time,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/pit_stops.csv,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/pit_stops.csv,duration,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/pit_stops.csv,lap,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/pit_stops.csv,milliseconds,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/pit_stops.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/pit_stops.csv,stop,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/pit_stops.csv,time,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/qualifying.csv,constructorId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/qualifying.csv,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/qualifying.csv,number,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/qualifying.csv,position,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/qualifying.csv,q1,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/qualifying.csv,q2,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/qualifying.csv,q3,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/qualifying.csv,qualifyId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/qualifying.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,circuitId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,date,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,fp1_date,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,fp1_time,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,fp2_date,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,fp2_time,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,fp3_date,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,fp3_time,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,name,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,quali_date,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,quali_time,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,round,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,sprint_date,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,sprint_time,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,time,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,url,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/races.csv,year,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/red_flags.csv,Excluded,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/red_flags.csv,Incident,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/red_flags.csv,Lap,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/red_flags.csv,Race,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/red_flags.csv,Resumed,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,constructorId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,fastestLap,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,fastestLapSpeed,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,fastestLapTime,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,grid,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,laps,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,milliseconds,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,number,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,points,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,position,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,positionOrder,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,positionText,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,rank,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,resultId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,statusId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/results.csv,time,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/safety_cars.csv,Cause,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/safety_cars.csv,Deployed,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/safety_cars.csv,FullLaps,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/safety_cars.csv,Race,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/safety_cars.csv,Retreated,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/seasons.csv,url,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/seasons.csv,year,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,constructorId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,fastestLap,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,fastestLapTime,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,grid,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,laps,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,milliseconds,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,number,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,points,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,position,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,positionOrder,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,positionText,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,rank,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,resultId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,statusId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/sprint_results.csv,time,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/status.csv,status,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/status.csv,statusId,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/virtual_safety_cars.csv,Deployed,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/virtual_safety_cars.csv,FullLaps,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/virtual_safety_cars.csv,Race,01,local,RaceData noncommercial timing and results
+01-RaceData/raw/virtual_safety_cars.csv,Retreated,01,local,RaceData noncommercial timing and results
+01-RaceData/repeated_lap_keys,driverId,01,local,RaceData noncommercial timing and results
+01-RaceData/repeated_lap_keys,first_row,01,local,RaceData noncommercial timing and results
+01-RaceData/repeated_lap_keys,kind,01,local,RaceData noncommercial timing and results
+01-RaceData/repeated_lap_keys,lap,01,local,RaceData noncommercial timing and results
+01-RaceData/repeated_lap_keys,raceId,01,local,RaceData noncommercial timing and results
+01-RaceData/repeated_lap_keys,raw_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,clean_laps,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,conflicted_keys,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,pit_stops,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,qualifying_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,races,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,races_with_laps,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,races_with_stops,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,raw_laps,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,red_flag_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,sc_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,sprint_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,timed_stops,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,vsc_rows,01,local,RaceData noncommercial timing and results
+01-RaceData/season_coverage.csv,year,01,local,RaceData noncommercial timing and results
+02-TUM-Timing/drivers.csv,carno,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/drivers.csv,id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/drivers.csv,initials,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/drivers.csv,name,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/fcyphases.csv,endlap,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/fcyphases.csv,endraceprog,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/fcyphases.csv,endracetime,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/fcyphases.csv,id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/fcyphases.csv,race_id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/fcyphases.csv,startlap,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/fcyphases.csv,startraceprog,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/fcyphases.csv,startracetime,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/fcyphases.csv,type,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,age_sc,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,age_vsc,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,compound,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,driver_id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,endlapprog_sc,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,endlapprog_vsc,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,gap,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,interval,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,lapno,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,laptime,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,nextcompound,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,pitintime,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,pitstopduration,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,position,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,race_id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,racetime,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,startlapprog_sc,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,startlapprog_vsc,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/laps.csv,tireage,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/qualifyings.csv,driver_id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/qualifyings.csv,position,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/qualifyings.csv,q1laptime,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/qualifyings.csv,q2laptime,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/qualifyings.csv,q3laptime,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/qualifyings.csv,race_id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/qualifyings.csv,speedtrap,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/races.csv,availablecompounds,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/races.csv,comment,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/races.csv,date,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/races.csv,id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/races.csv,location,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/races.csv,nolaps,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/races.csv,nolapsplanned,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/races.csv,season,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/races.csv,tracklength,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/retirements.csv,accidents,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/retirements.csv,driver_id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/retirements.csv,failures,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/retirements.csv,season,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/starterfields.csv,completedlaps,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/starterfields.csv,driver_id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/starterfields.csv,enginemanufacturer,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/starterfields.csv,gridposition,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/starterfields.csv,race_id,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/starterfields.csv,resultposition,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/starterfields.csv,speedtrap,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/starterfields.csv,status,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/starterfields.csv,team,02,local,TUM timing under separate share-alike terms
+02-TUM-Timing/starterfields.csv,teamcolor,02,local,TUM timing under separate share-alike terms
+03-F1DB/drivers-and-cars.csv,chassis_options,03,hold,F1DB credit and equipment review
+03-F1DB/drivers-and-cars.csv,constructorId,03,hold,F1DB credit and equipment review
+03-F1DB/drivers-and-cars.csv,countryId,03,hold,F1DB credit and equipment review
+03-F1DB/drivers-and-cars.csv,driverId,03,hold,F1DB credit and equipment review
+03-F1DB/drivers-and-cars.csv,engineManufacturerId,03,hold,F1DB credit and equipment review
+03-F1DB/drivers-and-cars.csv,engine_options,03,hold,F1DB credit and equipment review
+03-F1DB/drivers-and-cars.csv,entrantId,03,hold,F1DB credit and equipment review
+03-F1DB/drivers-and-cars.csv,entry_group,03,local,Group IDs are local
+03-F1DB/drivers-and-cars.csv,rounds_as_listed,03,hold,F1DB credit and equipment review
+03-F1DB/drivers-and-cars.csv,test_driver,03,hold,F1DB credit and equipment review
+03-F1DB/drivers-and-cars.csv,tyre_brands,03,hold,F1DB credit and equipment review
+03-F1DB/drivers-and-cars.csv,year,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,chassis,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,chassisId,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,constructorId,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,constructors,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,countryId,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,driverId,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,drivers,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,engineId,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,engineManufacturerId,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,engines,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,entrantId,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,rounds,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,testDriver,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,tyreManufacturerId,03,hold,F1DB credit and equipment review
+03-F1DB/entrants,tyreManufacturers,03,hold,F1DB credit and equipment review
+03-F1DB/entry-groups.csv,chassis_options,03,hold,F1DB credit and equipment review
+03-F1DB/entry-groups.csv,constructorId,03,hold,F1DB credit and equipment review
+03-F1DB/entry-groups.csv,countryId,03,hold,F1DB credit and equipment review
+03-F1DB/entry-groups.csv,engineManufacturerId,03,hold,F1DB credit and equipment review
+03-F1DB/entry-groups.csv,engine_options,03,hold,F1DB credit and equipment review
+03-F1DB/entry-groups.csv,entrantId,03,hold,F1DB credit and equipment review
+03-F1DB/entry-groups.csv,entry_group,03,local,Group IDs are local
+03-F1DB/entry-groups.csv,tyre_brands,03,hold,F1DB credit and equipment review
+03-F1DB/entry-groups.csv,year,03,hold,F1DB credit and equipment review
+04-Layouts/circuit,countryId,04,hold,Check variant and ROY Jules attribution
+04-Layouts/circuit,id,04,hold,Check variant and ROY Jules attribution
+04-Layouts/circuit,latitude,04,hold,Check variant and ROY Jules attribution
+04-Layouts/circuit,layouts,04,hold,Check variant and ROY Jules attribution
+04-Layouts/circuit,longitude,04,hold,Check variant and ROY Jules attribution
+04-Layouts/circuit,name,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout,layoutId,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout,otherId,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout,seasons,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout-index.csv,circuit_id,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout-index.csv,country_id,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout-index.csv,file,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout-index.csv,latitude,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout-index.csv,layout_id,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout-index.csv,longitude,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout-index.csv,name,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout-index.csv,other_id,04,hold,Check variant and ROY Jules attribution
+04-Layouts/layout-index.csv,seasons,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,path.d,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,path.element,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,path.fill,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,path.stroke,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,path.stroke-width,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,path.style,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,path.transform,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,svg.element,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,svg.height,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,svg.width,04,hold,Check variant and ROY Jules attribution
+04-Layouts/svg,svg.{http://www.w3.org/XML/1998/namespace}space,04,hold,Check variant and ROY Jules attribution
+05-Geometry/maps/f1-circuits.geojson,bbox,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,feature.bbox,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,feature.geometry,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,feature.properties,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,feature.type,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,features,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,geometry.coordinates,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,geometry.type,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,name,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,properties.Location,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,properties.Name,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,properties.altitude,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,properties.firstgp,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,properties.id,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,properties.length,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,properties.opened,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-circuits.geojson,type,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,feature.geometry,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,feature.properties,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,feature.type,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,features,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,geometry.coordinates,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,geometry.type,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,name,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,properties.alt,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,properties.firstgp,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,properties.id,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,properties.lat,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,properties.length,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,properties.location,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,properties.lon,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,properties.name,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,properties.opened,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/f1-locations.geojson,type,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/locations,id,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/locations,lat,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/locations,location,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/locations,lon,05,hold,Check framing and keep Bacinger notice
+05-Geometry/maps/locations,name,05,hold,Check framing and keep Bacinger notice
+05-Geometry/racelines,# x_m,06,hold,Review track variant and OSM terms
+05-Geometry/racelines,y_m,06,hold,Review track variant and OSM terms
+05-Geometry/tracks,# x_m,06,hold,Review track variant and OSM terms
+05-Geometry/tracks,w_tr_left_m,06,hold,Review track variant and OSM terms
+05-Geometry/tracks,w_tr_right_m,06,hold,Review track variant and OSM terms
+05-Geometry/tracks,y_m,06,hold,Review track variant and OSM terms
+05-Geometry/width-summary.csv,calculated_line_points,06,hold,Review track variant and OSM terms
+05-Geometry/width-summary.csv,center_points,06,hold,Review track variant and OSM terms
+05-Geometry/width-summary.csv,center_polyline_m,06,hold,Review track variant and OSM terms
+05-Geometry/width-summary.csv,estimated_max_width_m,06,hold,Review track variant and OSM terms
+05-Geometry/width-summary.csv,estimated_mean_width_m,06,hold,Review track variant and OSM terms
+05-Geometry/width-summary.csv,estimated_min_width_m,06,hold,Review track variant and OSM terms
+05-Geometry/width-summary.csv,track,06,hold,Review track variant and OSM terms
+05-Geometry/width-summary.csv,venue_match_only,06,hold,Review track variant and OSM terms
+06-Calendar/sessions.csv,published_start,07,hold,Confirm schedule and attribution
+06-Calendar/sessions.csv,race,07,hold,Confirm schedule and attribution
+06-Calendar/sessions.csv,round,07,hold,Confirm schedule and attribution
+06-Calendar/sessions.csv,season,07,hold,Confirm schedule and attribution
+06-Calendar/sessions.csv,session,07,hold,Confirm schedule and attribution
+06-Calendar/sessions.csv,tbc,07,hold,Confirm schedule and attribution
+06-Calendar/sessions.csv,venue,07,hold,Confirm schedule and attribution
+06-Calendar/start,fp1,07,hold,Confirm schedule and attribution
+06-Calendar/start,fp2,07,hold,Confirm schedule and attribution
+06-Calendar/start,fp3,07,hold,Confirm schedule and attribution
+06-Calendar/start,gp,07,hold,Confirm schedule and attribution
+06-Calendar/start,qualifying,07,hold,Confirm schedule and attribution
+06-Calendar/start,sprint,07,hold,Confirm schedule and attribution
+06-Calendar/start,sprintQualifying,07,hold,Confirm schedule and attribution
+06-Calendar/weekend,affiliate,07,local,No affiliate export
+06-Calendar/weekend,latitude,07,hold,Confirm schedule and attribution
+06-Calendar/weekend,localeKey,07,hold,Confirm schedule and attribution
+06-Calendar/weekend,location,07,hold,Confirm schedule and attribution
+06-Calendar/weekend,longitude,07,hold,Confirm schedule and attribution
+06-Calendar/weekend,name,07,hold,Confirm schedule and attribution
+06-Calendar/weekend,round,07,hold,Confirm schedule and attribution
+06-Calendar/weekend,sessions,07,hold,Confirm schedule and attribution
+06-Calendar/weekend,slug,07,hold,Confirm schedule and attribution
+06-Calendar/weekend,tbc,07,hold,Confirm schedule and attribution
+07-Links/circuits.csv,circuitId,joins,local,Mixed inputs and provisional mappings
+07-Links/circuits.csv,circuitRef,joins,local,Mixed inputs and provisional mappings
+07-Links/circuits.csv,circuit_name,joins,local,Mixed inputs and provisional mappings
+07-Links/circuits.csv,geojson_venue_id,joins,local,Mixed inputs and provisional mappings
+07-Links/circuits.csv,layout_circuit_id,joins,local,Mixed inputs and provisional mappings
+07-Links/circuits.csv,tum_venue_only,joins,local,Mixed inputs and provisional mappings
+07-Links/map-centers.csv,circuitRef,joins,local,Mixed inputs and provisional mappings
+07-Links/map-centers.csv,geo_id,joins,local,Mixed inputs and provisional mappings
+07-Links/map-centers.csv,line_box_mid_lat,joins,local,Mixed inputs and provisional mappings
+07-Links/map-centers.csv,line_box_mid_lon,joins,local,Mixed inputs and provisional mappings
+07-Links/map-centers.csv,racedata_offset_m,joins,local,Mixed inputs and provisional mappings
+07-Links/map-centers.csv,svg_metadata_offset_m,joins,local,Mixed inputs and provisional mappings
+07-Links/map-centers.csv,warning,joins,local,Mixed inputs and provisional mappings
+07-Links/race-layouts.csv,circuitRef,joins,local,Mixed inputs and provisional mappings
+07-Links/race-layouts.csv,layout_circuit_id,joins,local,Mixed inputs and provisional mappings
+07-Links/race-layouts.csv,layout_id,joins,local,Mixed inputs and provisional mappings
+07-Links/race-layouts.csv,match,joins,local,Mixed inputs and provisional mappings
+07-Links/race-layouts.csv,race,joins,local,Mixed inputs and provisional mappings
+07-Links/race-layouts.csv,raceId,joins,local,Mixed inputs and provisional mappings
+07-Links/race-layouts.csv,round,joins,local,Mixed inputs and provisional mappings
+07-Links/race-layouts.csv,year,joins,local,Mixed inputs and provisional mappings
+07-Links/site-races.csv,city,joins,local,Mixed inputs and provisional mappings
+07-Links/site-races.csv,date_difference_days,joins,local,Mixed inputs and provisional mappings
+07-Links/site-races.csv,name,joins,local,Mixed inputs and provisional mappings
+07-Links/site-races.csv,raceId,joins,local,Mixed inputs and provisional mappings
+07-Links/site-races.csv,race_data_date,joins,local,Mixed inputs and provisional mappings
+07-Links/site-races.csv,round,joins,local,Mixed inputs and provisional mappings
+07-Links/site-races.csv,site_date,joins,local,Mixed inputs and provisional mappings
+07-Links/site-races.csv,site_session_id,joins,local,Mixed inputs and provisional mappings
+07-Links/site-races.csv,year,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-drivers.csv,driverId,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-drivers.csv,driverRef,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-drivers.csv,tum_driver_id,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-drivers.csv,tum_name,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-races.csv,date,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-races.csv,raceId,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-races.csv,race_name,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-races.csv,round,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-races.csv,tum_id,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-races.csv,tum_location,joins,local,Mixed inputs and provisional mappings
+07-Links/tum-races.csv,year,joins,local,Mixed inputs and provisional mappings
+audit/provenance,commit,audit,public,Source citation and reproducibility only
+audit/provenance,license,audit,public,Source citation and reproducibility only
+audit/provenance,notice,audit,public,Source citation and reproducibility only
+audit/provenance,repository,audit,public,Source citation and reproducibility only
+audit/provenance,sha256,audit,public,Source citation and reproducibility only
+audit/provenance,snapshot,audit,public,Source citation and reproducibility only
+audit/provenance,source_id,audit,public,Source citation and reproducibility only
+audit/provenance,tree,audit,public,Source citation and reproducibility only
+site/calendar,end_date,site,local,Existing site input for comparison only
+site/calendar,name,site,local,Existing site input for comparison only
+site/calendar,qualifying_start_local,site,local,Existing site input for comparison only
+site/calendar,qualifying_start_utc,site,local,Existing site input for comparison only
+site/calendar,race_start_local,site,local,Existing site input for comparison only
+site/calendar,race_start_utc,site,local,Existing site input for comparison only
+site/calendar,round,site,local,Existing site input for comparison only
+site/calendar,sprint,site,local,Existing site input for comparison only
+site/calendar,sprint_start_local,site,local,Existing site input for comparison only
+site/calendar,sprint_start_utc,site,local,Existing site input for comparison only
+site/calendar,start_date,site,local,Existing site input for comparison only
+site/calendar,track_id,site,local,Existing site input for comparison only
+site/calendar,venue,site,local,Existing site input for comparison only
+site/calendar,venue_timezone,site,local,Existing site input for comparison only
+site/catalogue,city,site,local,Existing site input for comparison only
+site/catalogue,country,site,local,Existing site input for comparison only
+site/catalogue,date,site,local,Existing site input for comparison only
+site/catalogue,drivers,site,local,Existing site input for comparison only
+site/catalogue,end,site,local,Existing site input for comparison only
+site/catalogue,id,site,local,Existing site input for comparison only
+site/catalogue,key,site,local,Existing site input for comparison only
+site/catalogue,laps,site,local,Existing site input for comparison only
+site/catalogue,meeting,site,local,Existing site input for comparison only
+site/catalogue,round,site,local,Existing site input for comparison only
+site/catalogue,start,site,local,Existing site input for comparison only
+site/catalogue,year,site,local,Existing site input for comparison only
+site/laps,car,site,local,Existing site input for comparison only
+site/laps,duration_ms,site,local,Existing site input for comparison only
+site/laps,lap,site,local,Existing site input for comparison only
+site/laps,pit_out,site,local,Existing site input for comparison only
+site/laps,s1_ms,site,local,Existing site input for comparison only
+site/laps,s2_ms,site,local,Existing site input for comparison only
+site/laps,s3_ms,site,local,Existing site input for comparison only
+site/laps,speed,site,local,Existing site input for comparison only
+site/laps,start_ms,site,local,Existing site input for comparison only
+site/openings,car,site,local,Existing site input for comparison only
+site/openings,duration_s,site,local,Existing site input for comparison only
+site/openings,lap,site,local,Existing site input for comparison only
+site/openings,pit_out,site,local,Existing site input for comparison only
+site/openings,s1_s,site,local,Existing site input for comparison only
+site/openings,s2_s,site,local,Existing site input for comparison only
+site/openings,s3_s,site,local,Existing site input for comparison only
+site/openings,start_ms,site,local,Existing site input for comparison only
+site/stints,car,site,local,Existing site input for comparison only
+site/stints,compound,site,local,Existing site input for comparison only
+site/stints,first_lap,site,local,Existing site input for comparison only
+site/stints,last_lap,site,local,Existing site input for comparison only
+site/stints,starting_age,site,local,Existing site input for comparison only
+site/stints,stint,site,local,Existing site input for comparison only

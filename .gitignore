@@ -49,3 +49,9 @@ f1auth_token.json
 
 # Local configuration and generated development files
 node_modules/
+
+# Keep the external Phase A research archive out of Git.
+F1-Free-Data-Pack/
+F1-Free-Data-Pack.zip
+F1-Phase-A-Evidence*/
+F1-Phase-A-Evidence*.zip
