@@ -13,19 +13,13 @@
 @font-face {
   font-family: Plex;
   src: url(ibm-plex-mono.woff2) format("woff2");
-  font-weight: 500;
+  font-weight: 400 500;
   font-display: swap;
 }
 @font-face {
   font-family: Barlow;
   src: url(barlow-condensed700.woff2) format("woff2");
   font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: Plex;
-  src: url(ibm-plex-mono400.woff2) format("woff2");
-  font-weight: 400;
   font-display: swap;
 }
 :root {
@@ -128,3 +122,27 @@ body > header:has(.courseLink) nav {
     gap: 8px;
   }
 }
+
+/* The three observations share a weekend. The playback clock stays on one lap. */
+.race-bests:not(#sectorTimes) {
+  display:block;width:100%;margin:14px auto;max-width:66rem;padding:14px;box-sizing:border-box;min-width:0;
+  color:#f4f7fc;background:linear-gradient(120deg,#202c3d,#111823);border:1px solid #364459;border-radius:16px;
+  text-align:left;font:500 14px/1.4 system-ui
+}
+.race-bests:not(#sectorTimes) > small {display:block;font-size:.82rem;line-height:1.45;color:#c1cddc}
+.race-bests:not(#sectorTimes) > strong {font:700 .95rem/1.45 system-ui;color:inherit}
+.race-bests.race-bests > small a {color:#aae6ff;display:inline;text-decoration:underline}
+#sectorTimes.race-bests {display:block}
+.race-bests-row {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1vw,10px);margin:9px 0}
+#sectorTimes .race-bests-row span,.race-bests .race-bests-row > :is(span,button) {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:#ffffff08;color:#f4f7fc;border:0;border-top:3px solid #ff675b;border-radius:3px 3px 9px 9px;
+  min-width:0;min-height:46px;margin:0;white-space:normal;padding:7px 2px;line-height:1.5;overflow-wrap:anywhere
+}
+.splitLegend .race-bests-row span:before {display:none}
+.race-bests .race-bests-row>:nth-child(2),#sectorTimes .race-bests-row span:nth-child(2){border-top-color:#f0f5ff}
+.race-bests .race-bests-row>:nth-child(3),#sectorTimes .race-bests-row span:nth-child(3){border-top-color:#ffc55f}
+.race-bests .race-bests-row b,.race-bests .race-bests-row small {display:block;font:650 clamp(.72rem,.94vw,.96rem)/1.55 Plex,monospace;color:inherit}
+.race-bests .race-bests-row small {font-weight:500;color:#cedaea}
+.race-bests .race-bests-row button:is(:hover,:focus-visible,[aria-current]) {background:#ffffff21;box-shadow:inset 0 0 0 1px #dceaff9c}
+@media(max-width:460px){.race-bests:not(#sectorTimes){padding:9px}.race-bests .race-bests-row b{font-size:.69rem}}

@@ -12,7 +12,7 @@ const { chromium } = require("playwright"),
       const p = await browser.newPage({
         viewport: { width, height: 900 },
         serviceWorkers: "block",
-        reducedMotion: "reduce",
+        reducedMotion: width === 390 ? "reduce" : "no-preference",
       });
       const errors = [];
       p.on("pageerror", (e) => {
@@ -38,6 +38,7 @@ const { chromium } = require("playwright"),
       await fit();
       assert.match(await p.innerText("#readout"), /Lap 14/);
       await p.selectOption("select[aria-label='Seek to event']", { index: 1 });
+      if (width <= 760) await p.click("#tool-switch");
       await p.click("#tab-strategy");
       await p.waitForSelector(".gap-window");
       await fit();
@@ -63,6 +64,7 @@ const { chromium } = require("playwright"),
       });
       assert.equal(await p.locator("#answer a").count(), 0);
       assert.match(await p.innerText("#answer"), /valid whole/);
+      if (width <= 760) await p.click("#tool-switch");
       await p.click("#tab-heat");
       await p.fill("#rowFilter", "RUS");
       assert.equal(await p.locator("#grid tbody tr:visible").count(), 1);
@@ -77,6 +79,39 @@ const { chromium } = require("playwright"),
         await p.click("#pace");
       }
       await fit();
+      assert.match(await p.innerText("#traceValue"), /VER .*km\/h at .*PIA /);
+      if (await p.locator("#toLab:not([data-soon])").count()) {
+          const transfer = new URL(await p.getAttribute("#toLab", "href"), origin);
+          assert.equal(transfer.searchParams.get("venue"),"yas");
+          assert.equal(transfer.searchParams.get("reference"),"VER");
+          assert.equal(transfer.searchParams.get("comparison"),"PIA");
+      }
+      const before=Number(await p.inputValue("#cursor"));
+      await p.locator("#cursor").press("ArrowRight");
+      assert(Number(await p.inputValue("#cursor")) > before);
+      await p.locator("#cursor").press("ArrowLeft");
+      assert(Number(await p.inputValue("#cursor")) <= before + .01);
+      await p.click("#paceTrends summary");
+      await p.waitForSelector("#stintGraphs svg");
+      assert.equal(await p.locator("#stintGraphs svg").count(),2);
+      assert.equal(await p.inputValue("#trendLap"),"24");
+      await p.locator("#trendLap").press("ArrowLeft");
+      assert.match(await p.innerText("#trendNumber"),/^23 /);
+      assert.match(await p.innerText("#stintGraphs"),/\d+\.\d{3} s/);
+      await fit();
+      if (await p.locator("#toLab:not([data-soon])").count()) {
+          await p.click("#toLab");
+          await p.waitForFunction(() => document.querySelector("#figureTitle")?.textContent.includes("Yas Marina"));
+          assert.equal(await p.inputValue("[name=reference]"), "VER");
+          assert.equal(await p.inputValue("[name=comparison]"), "PIA");
+          await p.locator('#next a[href*="replay.html"]').click();
+          await p.waitForSelector("#traceValue");
+          await p.fill("#lap", "23");
+          assert.match(await p.innerText("#toLab"), /different lap in Labs · Suzuka/);
+      }
+      await p.fill("#lap", "24");
+      await p.click("#load");
+      await p.waitForSelector("#traceValue");
       await p.click("#toStrategy");
       await p.waitForSelector(".gap-window");
       assert.equal(await p.inputValue("#car"), "VER");

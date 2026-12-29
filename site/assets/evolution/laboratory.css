@@ -190,3 +190,89 @@ html:has(#displayCase[open]) {overflow:hidden}
 #windNote .flow-row label:has(input[type=range]) {width:100%;justify-content:space-between}
 .probe-notes details[open] summary {color:var(--action)}
 #instruments .probe-notes {overflow-anchor:none}
+
+/* Garage experiment controls share the existing stage and fullscreen dialog. */
+#assembly :is(#windNote,#crankControls) {width:100%;text-align:left;min-width:0;max-width:62rem;margin-inline:auto;overflow-wrap:anywhere}
+#assembly :is(#windNote,#crankControls) [hidden],#assembly #crankControls[hidden] {display:none!important}
+#assembly :is(#windNote,#crankControls) label {max-width:100%;font-size:14px;flex-wrap:wrap;gap:6px}
+#assembly :is(#trim,#traverse,#crankControls) label {display:flex;align-items:center;justify-content:space-between;margin-block:10px}
+#assembly :is(#trim,#traverse,#crankControls) input[type=range]{width:100%;min-height:24px;margin:0;flex:1 0 100%}
+#assembly #scales {background:linear-gradient(125deg,#101721,#192636);border:1px solid #44526a;padding:14px;border-radius:14px;color:#f1f6ff;font-size:14px}
+#assembly #scales :is(a,small){color:#97e5fd}
+#scales small {font:600 12px/1.65 Plex,monospace;display:block}
+#assembly #scales label {background:none;border:0;color:inherit;padding:0}
+#assembly #modeSwitch {padding-block:6px}
+#balanceRig {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+#balanceRig b {display:block;font-size:clamp(17px,1.5vw,26px);font-variant-numeric:tabular-nums}
+#beamBar {height:6px;background:#ffbd5c;border-radius:4px;overflow:hidden;margin-bottom:5px}
+#beamBar i {display:block;height:100%;background:#57dcf7}
+#frontRead {font-size:13px;line-height:1.6}
+#windTabs,#tourKeys {display:flex;flex-wrap:wrap;gap:5px;margin-block:12px}
+#assembly :is(#windTabs,#tourKeys) button {padding:5px 8px;flex:1;font-size:14px}
+#assembly :is(#windTabs,#tourKeys) [aria-pressed=true]{font-weight:700;box-shadow:inset 0 0 0 2px var(--red,currentColor);text-decoration:underline;text-underline-offset:4px}
+#assembly #windNote .flow-row>* {flex:auto}
+#assembly #windNote .flow-row output {font-size:14px}
+#assembly #windNote #windLoad {width:100%}
+#assembly #mathRig {margin-block:12px}
+#assembly #mathRig button {width:100%}
+.probePlot {position:relative;cursor:crosshair;border:1px solid #667284;border-radius:8px;overflow:hidden}
+#assembly #wakeMap {width:100%;height:auto;display:block;cursor:crosshair}
+.probePlot i {pointer-events:none;position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid white;box-shadow:0 0 0 2px #131924}
+.legendWake {display:flex;justify-content:space-between;font-size:13px;position:relative;padding-top:11px;margin:10px 0}
+.legendWake:before {content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#111c37,#2474a8,#48d7d1,#ffcb5e,#ff7541)}
+#assembly #crankControls {background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+#assembly #crankControls p {font-size:15px;line-height:1.6;margin-block:8px}
+#assembly #crankControls .stepTools {flex-wrap:wrap}
+#assembly #benchCar:has(#crankControls:not([hidden])) :is(.system-pick,.poses:has(#spread)) {display:none}
+#assembly #probeControls:not([hidden]) {background:var(--panel);padding:18px;border:1px solid var(--edge);border-radius:12px;text-align:left;display:grid;gap:12px;min-width:0}
+#assembly #probeControls label {display:grid;gap:6px;width:100%;min-width:0}
+#assembly #probeControls select {width:100%;font-size:15px;min-width:0}
+#assembly #probeControls p{margin:0;font-size:16px}
+#assembly #probeControls .stepTools{display:flex;align-items:center;justify-content:space-between}
+#assembly #benchCar:has(#probeControls:not([hidden])) :is(.system-pick,.poses:has(#spread)){display:none}
+#assembly #pointerTag{position:absolute;pointer-events:none;z-index:3;color:#fff;background:#0e1d2bf7;font-size:clamp(12px,1.05vw,16px);padding:7px 10px;border:1px solid #6bdff0;border-radius:6px;max-width:44%;transform:translate(0,-170%);text-align:left}
+#assembly #pointerTag.reverseTag{transform:translate(-100%,-170%)}
+#pointerTag::before {content:"";position:absolute;left:0;height:72%;top:100%;border-left:2px solid #7eedff}
+#pointerTag::after {content:"";position:absolute;left:-5px;top:calc(170% - 6px);width:12px;height:12px;background:#63ebf5;box-shadow:0 0 0 4px #00101caa,0 0 0 6px #5addfcaa;border-radius:50%}
+#pointerTag.reverseTag::before {left:auto;right:0}
+#pointerTag.reverseTag::after {left:auto;right:-5px}
+@media(max-width:600px){#assembly #pointerTag{transform:translate(0,-142%);padding:4px 6px;font-size:11px}#assembly #pointerTag.reverseTag{transform:translate(-100%,-142%)}#pointerTag::before{height:42%}#pointerTag::after{top:calc(142% - 6px)}}
+/* Keep the item under examination beside its controls in reading order. */
+@media(max-width:1209px) {
+ #assembly #benchCar:not([hidden]) {display:flex;flex-direction:column;gap:14px;align-items:stretch;min-width:0}
+ #assembly #benchCar>.car-frame {order:-1;width:100%;margin-block:0}
+ #assembly #benchCar>label:first-child,#assembly #benchCar>.poses:first-of-type{order:-2}
+ #assembly #benchCar>.poses {gap:8px;flex-wrap:wrap}
+ #assembly #benchCar>.poses button {min-height:44px;flex:auto}
+ #assembly #benchCar>#tourPanel[hidden],#assembly #benchCar>#probeControls[hidden]{display:none}
+ #assembly #probeControls {gap:10px;padding:14px}
+}
+
+/* Keep the same instruments usable when a GPU context is unavailable. */
+#assembly #windNote.flatTunnel {
+  box-sizing:border-box;
+  padding:clamp(12px,2vw,24px);
+  background:var(--panel);
+  border:1px solid var(--edge);
+  border-radius:16px;
+  scroll-margin-top:16px;
+}
+#assembly #windPlan {
+  margin-top:12px;
+  padding:10px;
+  border-radius:12px;
+  color:#e6f3ff;
+  background:#101c2b;
+}
+#assembly #windPlan svg {display:block;width:100%;max-height:240px}
+#assembly #windPlan p {margin:4px 4px 8px;color:inherit;font-size:14px}
+#assembly #windNote :is(input[type=range],button) {min-height:44px}
+#assembly #windNote input[type=range] {touch-action:pan-y}
+#assembly #windNote.flatTunnel #scales {padding:12px}
+#assembly #windNote.flatTunnel .flow-row {gap:10px}
+#assembly #windTabs [aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--action)}
+#assembly #windTabs button {min-width:0;min-height:44px;white-space:normal}
+@media(max-width:420px) {
+  #assembly #windNote #windTabs button {padding:6px 2px;font-size:13px}
+  #assembly #windNote #balanceRig b {font-size:15px}
+}

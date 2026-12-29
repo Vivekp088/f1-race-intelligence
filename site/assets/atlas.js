@@ -42,10 +42,11 @@
       }
     }
     const ocean = ctx.createRadialGradient(200, 174, 20, 270, 270, 253);
-    ocean.addColorStop(0, "#26272b");
+    ocean.addColorStop(0, "#203b5c");
     ocean.addColorStop(1, "#09090b");
     layer({ type: "Sphere" }, ocean, "#68686c", 1);
-    layer(land, "#515157", "#858589", 0.6);
+    layer(land, "#607889", "#aac3d0", 0.7);
+    instrument.rim();
     layer(grid, null, "#ffffff20", 0.6);
     if(instrument.routes.checked) layer(route, null, "#ff5855", 1.6);
     if (instrument.routes.checked && index > 0)
@@ -157,11 +158,18 @@
           ", " +
           (first - 1950) +
           " years after the inaugural season.";
+    if (!$("atlasBests")) {
+      const sheet=document.createElement("div");
+      sheet.id="atlasBests";
+      $("atlasMap").after(sheet);
+    }
+    window.raceBoard($("atlasBests"),index);
     $("atlasMap").dataset.round = r.round;
     $("atlasMap").dataset.trackName = r.venue;
     $("atlasMap").querySelector("img").src =
       "assets/tracks/" + encodeURIComponent(r.track_id) + ".svg";
     if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&venue=" + index;
+    if ($("profileLink")) $("profileLink").href = "labs/?lab=SIM-04&round=" + Number(r.round);
     $("passportLink").href = "circuits/?round=" + Number(r.round);
     cancelAnimationFrame(frame);
     const travel = geoInterpolate(center, places[index]),

@@ -94,6 +94,15 @@ td {padding:12px 9px;border-bottom:1px solid #35414e;color:#e1e7ee;}
 .circuit-details {display:flex;flex-wrap:wrap;gap:7px;font-size:13px;line-height:1.8;color:#d7e1e9;}
 .circuit-details span {padding:3px 8px;background:#1b2938;border-radius:4px;}
 .v03-grid a {color:#90d4f4;text-decoration:underline;}
+#circuit-body > a {
+  display:flex;
+  min-height:44px;
+  align-items:center;
+  justify-content:center;
+  padding-inline:12px;
+  border-radius:10px;
+  text-underline-offset:.2em;
+}
 .demo-main select:focus-visible,.demo-main input:focus-visible,
 .demo-main button:focus-visible,.demo-main a:focus-visible {
   outline:3px solid #9bdaf6;outline-offset:3px;

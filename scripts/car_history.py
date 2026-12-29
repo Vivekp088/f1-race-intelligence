@@ -31,6 +31,11 @@ def photo_inventory():
 
 
 def gallery():
+    # Import after the reference tables and photograph helpers are defined.
+    if __package__:
+        from .research import ERA_RULES
+    else:
+        from research import ERA_RULES
     years = json.loads((DATA / "season-cars.json").read_text(encoding="utf-8"))
     photos = photo_inventory()
     templates = []
@@ -61,9 +66,10 @@ def gallery():
             f'<a class="indexLink" href="?year={y}"><span>{y}</span> {name}</a></template>'
         )
     jumps = "".join(f'<a href="#season-{y}" data-pick="{y}">{y}</a>' for y in [1950,1960,1970,1980,1988,1992,2004,2016,2020,2023,2025,2026])
-    data = json.dumps([years,ERA], ensure_ascii=False, separators=(",",":")).replace("<", r"\u003c")
+    data = json.dumps([years,ERA,[row[:5] for row in ERA_RULES]], ensure_ascii=False, separators=(",",":")).replace("<", r"\u003c")
     return f"""<div class="years">
 <h1>Cars through the years</h1>
+<p><a href="../../labs/?lab=PWR-04">Compare their engines →</a></p>
 <p class="intro">Compare the cars that led each season in race wins, from the Alfa Romeo 158 to the Mercedes W17.</p>
 <div id="yearLens" hidden>
 <nav class="yearJumps" aria-label="Jump to season">{jumps}</nav>
@@ -103,4 +109,4 @@ def credits():
         for year, image in images.items()
     )
     return f"""<h2>Car history</h2><p>Race results, driver names and entry lists from <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0</a> under CC BY 4.0. The season ranking and representative car selections are our own. <a href="https://commons.wikimedia.org/wiki/File:Aston_Martin_F1_AMR23_2023.stl">AMR23 by Redgrund</a>, CC BY 4.0. Adapted geometry, grouping, paint and teaching internals.</p>
-<details id="photos"><summary>Archive photography · Wikimedia Commons</summary><p>Unmodified Wikimedia previews. Each photo retains its own license. The 1953 and 1955 entries reuse the preceding year's model photo.</p><ul>{entries}</ul></details>"""
+<details id="photos"><summary>Archive photography · Wikimedia Commons</summary><p>Wikimedia previews and resized thumbnails. Each photo retains its own license. The 1953 and 1955 entries reuse the preceding year's model photo.</p><ul>{entries}</ul></details>"""

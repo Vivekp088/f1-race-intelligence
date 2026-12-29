@@ -346,7 +346,8 @@ footer a {
 }
 .trendRow {
   gap: 12px;
-  margin-top: 12px;
+  min-height: 40px;
+  margin-top: 4px;
   font-size: 13px;
   color: var(--ui-body);
 }

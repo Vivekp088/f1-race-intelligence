@@ -29,6 +29,23 @@
       canvas.getAttribute("aria-label") +
         " Orbit with arrow keys. Plus and minus zoom. Home recenters.",
     );
+    // Both globes share the same edge falloff. Render it beneath the routes
+    // and labels, independently of Studio’s time-of-day shading.
+    function rim() {
+      const [x,y]=projection.translate(), r=projection.scale();
+      const light=ctx.createRadialGradient(x-.31*r,y-.44*r,0,x,y,r);
+      light.addColorStop(0,"rgba(178,218,255,.19)");
+      light.addColorStop(.56,"rgba(17,44,86,.04)");
+      light.addColorStop(.95,"rgba(5,11,24,.48)");
+      light.addColorStop(.994,"rgba(100,172,246,.19)");
+      light.addColorStop(1,"rgba(195,223,255,.64)");
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fillStyle=light;
+      ctx.fill();
+      ctx.restore();
+    }
     function render(center) {
       readout.textContent = "View center · " + format(center);
       ctx.save();
@@ -126,7 +143,7 @@
       }
       ctx.restore();
     }
-    return { journey, render, wire, routes, shift, controls, format };
+    return { journey, render, rim, wire, routes, shift, controls, format };
   }
   window.RaceInstrument = instrument;
 })();

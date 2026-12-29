@@ -1,5 +1,13 @@
 # Changelog
 
+## Website refresh
+
+- Explore the McLaren in one workspace with Anatomy, Blueprint and Wind tunnel views. The cockpit guide uses a published wheel from a different season and identifies it explicitly.
+- Compare the fastest recorded race sectors per venue and open the contributing lap where available. The three sectors can belong to different drivers.
+- Follow FIA inspections and cost-cap penalties separately from design history and engineering responses.
+- Engineering Labs opens with a preview. Only individually approved experiments enter the [three-day series](labs/rollout.md).
+
+
 Project updates are recorded here. Release tags will use [semantic versioning](https://semver.org/) where appropriate.
 
 ## Unreleased

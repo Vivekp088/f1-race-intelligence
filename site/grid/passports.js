@@ -24,13 +24,30 @@
   const href = (key, id, y = year) =>
     "?" + new URLSearchParams({ year: y, view: key, id });
   const lookup = (key, id) => season[key].find((p) => p.id === id);
+  const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      target.src=target.dataset.portrait;
+    }
+  }, {rootMargin:"90px"}) : null;
   function avatar(p, large = false) {
     const img = el("img", "portrait");
     img.alt = p.code ? p.name : teamName(p) + " logo";
+    img.decoding = "async";
+    let thumbnail;
     if (p.code) {
       const src = photos[p.code];
       if (!src) return el("span", "initials", p.code);
-      img.src = large && src[3] ? src[3] : src[2];
+      thumbnail=src[2];
+      // A 980px team photograph is unnecessary for the small mobile profile.
+      const compact=matchMedia("(max-width: 600px)").matches || navigator.connection?.saveData;
+      const asset=large && !compact && src[3] ? src[3] : thumbnail;
+      if (!observer || large) img.src=asset;
+      else {
+        img.dataset.portrait=asset;
+        observer.observe(img);
+      }
 
       img.classList.add(src[0]);
     } else {
@@ -40,8 +57,8 @@
       img.src = mark.display_url;
     }
     img.onerror = () => {
-      if (large && p.code && img.src !== photos[p.code][2])
-        img.src = photos[p.code][2];
+      if (large && thumbnail && img.getAttribute("src") !== thumbnail)
+        img.src = thumbnail;
       else img.replaceWith(el("span", "initials", p.code || p.name));
     };
     return img;
@@ -55,6 +72,7 @@
   function list() {
     const term = $("filter").value.trim().toLowerCase();
     const parent = $("roster");
+    for (const img of parent.querySelectorAll("[data-portrait]")) observer?.unobserve(img);
     parent.replaceChildren();
     const rows = season[mode].filter((p) =>
       [
@@ -132,6 +150,7 @@
       driver = mode === "drivers",
       name = driver ? p.name : teamName(p);
     const root = $("passport");
+    for (const img of root.querySelectorAll("[data-portrait]")) observer?.unobserve(img);
     const hero = el("section", "identity" + (driver ? "" : " team"));
     const info = el("div", "identityText"),
       pic = el("div", "portraitBox");
@@ -214,6 +233,11 @@
     if (driver && photos[p.code]) {
       const link = el("a", "source", "Portrait source ↗");
       link.href = photos[p.code][1];
+      if (photos[p.code][3]) {
+        const full=el("a", "source", "Full portrait ↗");
+        full.href=photos[p.code][3];
+        career.append(full);
+      }
       career.append(link);
     }
     analysis.append(trend, career);
@@ -221,6 +245,7 @@
     document.title = name + " · " + year + " | Grid passports";
   }
   async function load() {
+    observer?.disconnect();
     const stamp = ++seq,
       q = new URLSearchParams(location.search);
     const next = q.get("year");
@@ -241,10 +266,12 @@
     if (active) $("roster").scrollTop = active.offsetTop;
     if (cache.has(year)) return;
     try {
-      const response = await fetch(year + ".json");
+      const requested=year;
+      let response = await fetch("index-" + requested + ".json");
+      if (!response.ok) response=await fetch(requested+".json");
       if (!response.ok) throw Error();
       const images = await response.json();
-      cache.set(year, images);
+      cache.set(requested, images);
       if (stamp === seq) {
         photos = images;
         list();

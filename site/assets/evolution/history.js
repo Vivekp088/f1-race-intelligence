@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const el = id => document.getElementById(id);
-  const [record, eras] = JSON.parse(el("yearData").textContent);
+  const [record, eras, designs] = JSON.parse(el("yearData").textContent);
   const models = new Map(record.map(r => [r.year, r]));
   const select = el("pickModel"), other = el("otherModel");
   const share = r => 100 * r.wins / r.races;
@@ -48,6 +48,10 @@
     if (el("secondPhoto").open) photo("otherPhoto","otherPanel",b);
     const [,title,story] = eras.filter(([y]) => y <= r.year).at(-1);
     el("seasonStory").replaceChildren(text("h2",title),text("p",story));
+    const [year,category,label,rule,response] = designs.filter(([y])=>y<=r.year).at(-1);
+    const detail=text("a","See the "+year+" design and sources →");
+    detail.href="../eras/#design-"+year;
+    el("seasonStory").append(text("h3",year+" · "+category+" · "+label),text("p",rule),text("p",response),detail);
     renderBar("primaryBar",r);
     renderBar("otherBar",b);
     const d = share(r) - share(b);

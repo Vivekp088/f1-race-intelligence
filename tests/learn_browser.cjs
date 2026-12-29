@@ -155,9 +155,11 @@ const course = require("../site/learn/course.json");
       await page.goto(base + "learn/");
       await page.waitForSelector(".catalogue a");
       await fit("learn");
-      assert.equal(await page.locator(".catalogue a").count(), 15);
+      assert.equal(await page.locator(".catalogue a[data-find]").count(), 15);
+      assert.equal(await page.locator(".catalogue a[data-activity]").count(), 6);
       await page.fill("#find", "undercut");
-      assert.ok((await page.locator(".catalogue a:visible").count()) >= 1);
+      assert.ok((await page.locator(".catalogue a[data-find]:visible").count()) >= 1);
+      assert.equal(await page.locator(".catalogue section:visible:not(:has(a[data-find]:visible))").count(), 0);
       await page.goto(base + "?city=chicago&round=3#world-times");
       await page.waitForSelector(".race-card");
       assert.equal(await page.inputValue("#race-zone"), "chicago");
@@ -252,6 +254,23 @@ const course = require("../site/learn/course.json");
       }
       assert.deepEqual(errors, []);
       console.log(engine, width, "passed");
+      if (width === 390) {
+        const releases = require("../data/lab-releases.json");
+        const index = page;
+        await index.goto(base);
+        assert(await index.locator('a[href*="labs/"]').count()>0);
+        if (!releases.length) {
+          await index.goto(base+"labs/?lab=TEL-01");
+          await index.waitForFunction(()=>document.querySelector("#launchTitle")?.textContent==="Lap delta");
+          assert.match(await index.innerText("#launchTitle"), /lap delta/i);
+          assert.equal(await index.locator("#bench").count(),0);
+        } else {
+          await index.goto(base+"labs/");
+          await index.waitForSelector("#quick");
+          for (const href of await index.locator('a[href*="lab="]:not([data-soon])').evaluateAll(els=>els.map(el=>el.href)))
+            assert(releases.some(row=>row.id===new URL(href).searchParams.get("lab")),href);
+        }
+      }
       await page.close();
     }
   } finally {

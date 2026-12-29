@@ -3,3 +3,6 @@
 *.svg text eol=lf
 *.md text eol=lf
 *.ics -text
+# Byte-for-byte archive checks in the offline sensor replay.
+site/assets/suzuka-10006-24.json text eol=lf
+site/labs/scores.json text eol=lf

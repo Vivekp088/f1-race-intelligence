@@ -77,7 +77,7 @@
     );
   };
   const color = {
-    SOFT: "#ff5047",
+    SOFT: "#ff7772",
     MEDIUM: "#ffcc42",
     HARD: "#eee",
     INTERMEDIATE: "#43d091",
@@ -291,7 +291,7 @@
     const gen = ++generation;
     stop();
     const loading = document.createElement("div");
-    loading.className = "box";
+    loading.className = "box ri-loading";
     loading.textContent = "Loading " + views[view] + "…";
     out.setAttribute("aria-busy", "true");
     out.replaceChildren(loading);
@@ -1157,9 +1157,10 @@
       button("animate", "▶ Season") +
       "<input class=wide id=slide type=range min=1 aria-label=Round><label><span><input id=sprint type=checkbox> Remove Sprint points</span></label></div><div class=controls>" +
       select("swap", "Scenario for this round", []) +
-      "</div><p id=verdict></p><div id=bars></div><p class=muted>Winner swaps exchange awarded Grand Prix points with the selected finisher at this round. Ties keep the published order. This scenario leaves all other results unchanged.</p></div>";
+      "</div><p id=verdict></p><div id=bars></div><p class=muted>Winner swaps exchange awarded Grand Prix points with the selected finisher at this round. Ties keep the published order. This scenario leaves all other results unchanged.</p><p><a id=labPoints href='labs/?lab=DS-01'>Change the full points system in Labs →</a></p></div>";
     let timer;
     function score() {
+      $("labPoints").href = "labs/?lab=DS-01&season=" + $("year").value + "&round=" + $("slide").value;
       const n = +$("slide").value,
         rounds = data[$("year").value],
         r = rounds[n - 1],
@@ -1254,7 +1255,7 @@
       select("pilot", "Driver", choices(), first) +
       select("compare", "Rival", choices(), lineup.find(v => v !== first)) +
       select("scope", "Period", [["race", "Race · " + race.city], ["season", race.year + " season · through R" + race.round]]) +
-      '</div><div id="profiles"></div></section>';
+      '</div><p><a href="labs/?lab=DS-03&session=' + race.id + '">Compare matched teammate laps in Labs · Melbourne and Sakhir 2025 →</a></p><div id="profiles"></div></section>';
     const profiles = $("profiles");
     function profile(code, season) {
       const car = model.cars.find(c => c.code === code);
@@ -1794,6 +1795,9 @@
       }
       geography.before(venue);
       circuitGeography(geography, pt);
+      const board = document.createElement("div");
+      $("descend").after(board);
+      window.raceBoard(board,i);
       setReplayTargets(r.id ? "session="+r.id : "");
       $("descend").onclick = (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || reduced) return;
@@ -1892,8 +1896,12 @@
           ctx.lineWidth = width;
           ctx.stroke();
         }
-        layer({ type: "Sphere" }, "#142237", "#738594", 2);
-        layer(land, "#757c86", "#909dae", 1);
+        const sea=ctx.createRadialGradient(282,195,45,425,425,proj.scale());
+        sea.addColorStop(0,"#244868");
+        sea.addColorStop(1,"#060f20");
+        layer({ type: "Sphere" }, sea, "#92b8cb", 2);
+        layer(land, "#62798b", "#a3bacc", 1);
+        dial.rim();
         layer(grid, null, "#ffffff24", 1);
         // Project the solar vector onto the visible hemisphere. Its z component distinguishes noon from midnight.
         const now = Date.now(),
@@ -2297,7 +2305,7 @@
       "<label>Lap<input id=lap3 type=number min=1 value=24></label>" +
       button("loadTrace", "Load lap") +
       button("reference", "Restore reference") +
-      '</div><small id=readout role=status></small></details><div id=stage class=screen></div><input aria-label="Lap position" type=range id=travel min=0 max=1000 value=0 class=wide><div id=caption></div></div>';
+      '</div><small id=readout role=status></small></details><div id=stage class=screen></div><input aria-label="Lap position" type=range id=travel min=0 max=1000 value=0 class=wide><div id=mapBests></div><div id=caption></div></div>';
     if (initial)
       for (const id of filters.map) {
         const el = $(id),
@@ -2416,20 +2424,18 @@
       const token = ++serial;
       history.replaceState(null, "", url());
       cleanup();
+      cleanup = () => {};
       const i = +$("venue").value,
         l = layouts[i],
         stage = $("stage"),
         caption = $("caption");
       stage.replaceChildren();
       drawRacingLine(stage, l);
+      window.raceBoard($("mapBests"),i);
       caption.textContent =
         "Numbered guide · " +
         l.year +
-        " · " +
-        l.driver +
-        " · lap " +
-        l.lap +
-        " · Red, white and gold sectors · Dashed pit trace.";
+        " layout · Red, white and gold sectors · Dashed pit trace.";
       $("status").textContent =
         "Circuit reference · " +
         $("venue").selectedOptions[0].text +
@@ -2439,6 +2445,12 @@
       $("rate").disabled = $("camera").value === "2d";
       if ($("camera").value === "2d") return;
       try {
+        // Use the renderer's own canvas for detection. A failed context should
+        // cost no Three.js, archived lap or scenery requests.
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
+        if (!context) throw new Error("WebGL 2 unavailable");
+        cleanup = () => context.getExtension("WEBGL_lose_context")?.loseContext();
         // The venue reference can be from a different year than the archive selector.
         const source = !custom && Archive.races.find(r => pos(r) === i && r.year === l.year);
         const [T, series, area, archive] = await Promise.all([
@@ -2448,10 +2460,13 @@
           source ? Archive.snapshot(source).catch(() => null) : null,
         ]);
         if (gen !== generation || token !== serial) return;
-        const renderer = new T.WebGLRenderer({ antialias: true }),
+        const renderer = new T.WebGLRenderer({ canvas, context, antialias: true }),
           scene = new T.Scene(),
-          camera = new T.PerspectiveCamera(48, 1, 0.15, 4500),
-          canvas = renderer.domElement;
+          camera = new T.PerspectiveCamera(48, 1, 0.15, 4500);
+        cleanup = () => {
+          renderer.dispose();
+          renderer.forceContextLoss?.();
+        };
         canvas.id = "three";
         const quality=$("quality3").value;
         renderer.setPixelRatio(Math.min(devicePixelRatio,quality==="low"?.75:quality==="high"?2:quality==="medium"?1:1.25));
@@ -2749,6 +2764,11 @@
         };
         controls();
         stage.replaceChildren(canvas);
+        // While paused, schedule one frame only when a control or size changes.
+        function requestDraw() {
+          if (raf == null && gen === generation && token === serial)
+            raf = requestAnimationFrame(animate);
+        }
         const sizeScene = () => {
           const width = canvas.clientWidth,
             h = canvas.clientHeight;
@@ -2756,6 +2776,7 @@
           camera.aspect = width / h;
           camera.updateProjectionMatrix();
           renderer.setSize(width, h, false);
+          requestDraw();
         };
         sizeScene();
         const resize = new ResizeObserver(sizeScene);
@@ -2777,25 +2798,31 @@
               Math.min(1.56, tilt + (e.clientY - drag[1]) * 0.005),
             );
             drag = [e.clientX, e.clientY];
+            requestDraw();
           }
         };
         canvas.onlostpointercapture = () => (drag = null);
         canvas.onwheel = (e) => {
           e.preventDefault();
           radius = Math.max(35, Math.min(1800, radius + e.deltaY));
+          requestDraw();
         };
         $("travel").oninput = (e) => {
           pause();
           p = +e.target.value / 1000;
+          requestDraw();
         };
         action("rotate", () => {
           playing = !playing;
           $("rotate").textContent = playing ? "Pause" : "Play";
+          prev = performance.now();
+          requestDraw();
         });
         action("light", () => {
           night = !night;
           $("light").textContent = night ? "Day" : "Night";
           controls();
+          requestDraw();
         });
         caption.innerHTML =
           "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. Stint lap counts laps on this run. On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
@@ -2817,6 +2844,14 @@
           '<path id="heightCursor" d="M0 0V74" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+
           '<small>Reference lap height samples'+(publishedRange>0?' scaled to the published circuit range':' · range estimated from the lap itself')+'. Nearby terrain is interpolated. Buildings and pit lane heights are modeled.</small>';
         caption.prepend(profile);
+        window.raceBoard($("mapBests"),i,k=>{
+          pause();
+          p=splits.slice(0,k).reduce((sum,time)=>sum+time,0)/duration;
+          $("travel").value=Math.round(1000*p);
+          smoothPosition=null;
+          smoothTarget=null;
+          requestDraw();
+        });
         const cursor=profile.querySelector("path"), readingHeight=profile.querySelector("#heightNow");
         const samples = trace.map(row => ({ t: row[0] / 1000, speed: row[1] }));
         const number = source && source.drivers.find(([code]) => code === meta.driver)?.[1];
@@ -2836,7 +2871,13 @@
         let lastUpdate = -Infinity,
           previousFrame;
         function animate(now) {
-          if(document.hidden){prev=now;raf=requestAnimationFrame(animate);return;}
+          raf = null;
+          if (gen !== generation || token !== serial) return;
+          if (document.hidden) {
+            prev = now;
+            if (playing) requestDraw();
+            return;
+          }
           const dt = Math.min(.15, (now - prev) / 1000);
           prev = now;
           if (playing && !document.hidden) {
@@ -2853,10 +2894,7 @@
             canvas.width,
             canvas.height,
           ].join("/");
-          if (!playing && frame === previousFrame) {
-            raf = requestAnimationFrame(animate);
-            return;
-          }
+          if (!playing && frame === previousFrame) return;
           previousFrame = frame;
           const t = p * duration,
             ms = t * 1000;
@@ -2923,6 +2961,10 @@
             lastUpdate = now;
             const sector =
               t < splits[0] ? 0 : t < splits[0] + splits[1] ? 1 : 2;
+            const jumps=$("mapBests").querySelectorAll("button");
+            if(jumps.length && !jumps[sector].hasAttribute("aria-current")){
+              jumps.forEach((btn,k)=>k===sector ? btn.setAttribute("aria-current","true") : btn.removeAttribute("aria-current"));
+            }
             // The seventh reference field is elevation. Only custom laps carry the raw sample.
             const reading = custom ? row[6] : {
               speed:row[1], brake:row[2], throttle:row[3], n_gear:row[4],
@@ -2951,7 +2993,7 @@
               perfStart=now;perfFrames=0;
             }
           }else{perfStart=now;perfFrames=0;}
-          raf = requestAnimationFrame(animate);
+          if (playing) requestDraw();
         }
         cleanup = () => {
           cancelAnimationFrame(raf);
@@ -2963,9 +3005,10 @@
           });
           renderer.dispose();
           renderer.forceContextLoss?.();
-          $("travel") && ($("travel").oninput = null);
+          if ($("travel")) $("travel").oninput = null;
+          for (const id of ["rotate", "light"]) if ($(id)) $(id).onclick = null;
         };
-        animate(prev);
+        requestDraw();
       } catch (e) {
         if (gen !== generation || token !== serial) return;
         cleanup();
@@ -2976,6 +3019,7 @@
         for (const id of ["layer", "light", "rotate", "travel"])
           $(id).disabled = true;
         drawRacingLine(stage, l);
+      window.raceBoard($("mapBests"),i);
         caption.textContent =
           "WebGL unavailable. Use the numbered 2D guide, including pit entry and exit.";
         console.warn(e);

@@ -16,6 +16,8 @@
   const field = document.getElementById("units");
   const storage = "ri-display-units";
   try { if (localStorage.getItem(storage) === "us") field.value = "us"; } catch {}
+  const explicit = new URLSearchParams(location.search).get("units");
+  if (explicit==="metric" || explicit==="us") field.value=explicit;
   const us = () => field.value === "us";
   const units = window.RaceUnits = {
     speed: v => us() ? v / 1.609344 : v,

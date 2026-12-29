@@ -69,11 +69,13 @@
     const race = selectRace(races,round);
     if (!race) return false;
     selected = race;
+    window.raceBoard?.($("passportBests"),race.round-1);
     $("passport-detail").hidden = false;
     $("passport-race").value = String(race.round);
     $("passport-round").textContent = "ROUND " + String(race.round).padStart(2,"0");
     $("passport-sprint").textContent = race.sprint ? "SPRINT WEEKEND" : "GRAND PRIX";
     $("passport-track").setAttribute("data-round",String(race.round));
+    if ($("profileLink")) $("profileLink").href = "../labs/?lab=SIM-04&round=" + race.round;
     if ($("orbitLink")) $("orbitLink").href = "../studio.html?view=map&venue=" + (race.round-1);
     $("passport-track-zoom").setAttribute("data-round",String(race.round));
     $("passport-track").setAttribute("aria-label","Reviewed 2027 circuit outline for " + race.name);
@@ -91,7 +93,7 @@
       item.append(element("span","",display(season.sessionDateTimeParts(race,kind.key,city()))));
       const button = element("button","passport-reminder","Add to calendar ↓");
       button.type = "button";
-      button.setAttribute("aria-label","Download " + race.name + " " + kind.label + " reminder");
+      button.setAttribute("aria-label","Add to calendar ↓ " + race.name + " " + kind.label);
       button.addEventListener("click",() => downloadReminder(race,kind.key));
       item.append(button);
       list.append(item);

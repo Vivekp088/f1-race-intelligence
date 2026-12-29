@@ -1,0 +1,284 @@
+.siteGuide {
+  width: var(--rail);
+  margin: clamp(28px, 4vw, 72px) auto 0;
+}
+.siteGuide [hidden] {
+  display: none !important;
+}
+.guideHead,
+.indexHead,
+.guideKey > div {
+  display: grid;
+  gap: clamp(16px, 3vw, 60px);
+  align-items: center;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+}
+.siteGuide small {
+  font:
+    500 13px/1.55 Plex,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--action);
+}
+.siteGuide h1 {
+  font:
+    700 clamp(55px, 6.3vw, 122px)/1 Barlow,
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin: 12px 0 18px;
+}
+.siteGuide h1 span,
+.siteGuide a:hover,
+.siteGuide .guideHead > div:first-child a,
+.siteGuide li span {
+  color: var(--action);
+}
+.siteGuide p {
+  color: var(--dim);
+  max-width: 65ch;
+}
+.guideHead > div:first-child p {
+  font-size: clamp(17px, 1.45vw, 24px);
+  max-width: 39ch;
+}
+.siteGuide h2 {
+  font:
+    700 clamp(24px, 2vw, 39px)/1.22 Grotesk,
+    sans-serif;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+}
+.siteGuide .itinerary {
+  background: var(--panel);
+  padding: clamp(14px, 2.15vw, 42px);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+}
+.itinerary [role="group"],
+.siteGuide form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.siteGuide button,
+.siteGuide input {
+  font:
+    600 16px/1.4 Manrope,
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 10px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  min-height: 46px;
+  cursor: pointer;
+}
+.siteGuide input {
+  display: block;
+  width: 100%;
+  cursor: text;
+  background: var(--panel);
+  margin-top: 6px;
+}
+.siteGuide button:hover,
+.siteGuide input:focus {
+  border-color: var(--action);
+}
+.siteGuide [aria-pressed="true"] {
+  background: var(--action);
+  color: var(--on-action);
+  border-color: var(--action);
+}
+.itinerary h2 {
+  margin: 24px 0 14px;
+}
+.itinerary ol {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 0;
+}
+.itinerary li {
+  counter-increment: step;
+  border-top: 1px solid var(--edge);
+}
+.itinerary li a {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  padding: 14px 0;
+  color: var(--dim);
+  font-size: clamp(15px, 1.05vw, 18px);
+  line-height: 1.55;
+  text-decoration: none;
+}
+.itinerary li:last-child a {
+  padding-bottom: 0;
+}
+.itinerary li a:before {
+  content: counter(step, decimal-leading-zero);
+  grid-row: span 2;
+  color: var(--action);
+  font:
+    500 15px/1.75 Plex,
+    monospace;
+}
+.siteGuide b {
+  color: var(--ink);
+  font-size: clamp(17px, 1.2vw, 21px);
+}
+.itinerary li a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.siteGuide > section {
+  margin-block: clamp(36px, 4vw, 80px);
+  scroll-margin-top: 90px;
+}
+.indexHead {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  align-items: end;
+  margin-bottom: 20px;
+}
+.indexHead h2 {
+  margin-bottom: 5px;
+}
+.indexHead label {
+  flex: 1;
+  min-width: min(170px, 100%);
+  font-size: 14px;
+}
+.guideList details {
+  border-top: 1px solid var(--edge);
+}
+.guideList details:last-child {
+  border-bottom: 1px solid var(--edge);
+}
+.guideList summary {
+  display: grid;
+  grid-template-columns: 24% 1fr 1.5em;
+  gap: 18px;
+  align-items: baseline;
+  cursor: pointer;
+  list-style: none;
+  padding: 21px 2px;
+}
+.guideList summary::-webkit-details-marker {
+  display: none;
+}
+.guideList summary:after {
+  content: "+";
+  font: 500 24px/1 Plex;
+  color: var(--action);
+  justify-self: end;
+}
+.guideList details[open] summary:after {
+  content: "−";
+}
+.guideList summary:hover b {
+  color: var(--action);
+}
+.guideList summary span {
+  color: var(--dim);
+  max-width: 90ch;
+}
+.guideList details > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 8px;
+  padding-bottom: 24px;
+}
+.guideList h3 {
+  grid-column: 1/-1;
+  font-size: 17px;
+  margin: 14px 0 0;
+}
+.guideList a {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  font-weight: 650;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  text-decoration: none;
+}
+.guideList a:after,
+.itinerary li b span {
+  content: "";
+  display: inline-block;
+  width: 0.47em;
+  height: 0.47em;
+  flex: none;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  transform: rotate(45deg);
+  margin: 0 5px 1px;
+  color: var(--action);
+}
+.guideKey > div {
+  grid-template-columns: repeat(4, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.guideKey b {
+  display: block;
+  margin-bottom: 6px;
+}
+.guideKey p {
+  margin: 0;
+  max-width: none;
+}
+.guideKey > p {
+  font-size: 15px;
+  margin-top: 30px;
+}
+@media (max-width: 900px) {
+  .guideHead,
+  .indexHead {
+    grid-template-columns: 1fr;
+  }
+  .guideKey > div {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .guideList summary {
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    padding: 16px 0;
+  }
+  .guideList summary span {
+    grid-column: 1/-1;
+    grid-row: 2;
+    font-size: 15px;
+  }
+  .guideList summary:after {
+    grid-area: 1/2;
+  }
+  .guideKey > div {
+    grid-template-columns: 1fr;
+  }
+  .itinerary [role="group"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .siteGuide button {
+    font-size: 14px;
+    padding-inline: 5px;
+  }
+  .indexHead button {
+    padding-inline: 12px;
+  }
+}
+
+.siteGuide .guideNote {
+  max-width: 100%;
+  margin: 0.4rem 0 1rem;
+  font-size: 15px;
+}
