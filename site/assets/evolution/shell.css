@@ -381,7 +381,7 @@ body:has(#broadcast) {
 :root[data-theme="light"] body:has(#broadcast) #more {
   color: var(--action);
 }
-body:has(#tab-director) :is(#out, #tabs, #jump),
+body:has(#tab-director) :is(#out, #jump),
 body:has(#broadcast) :is(#broadcast, #intro) {
   --panel: #171b21;
   --edge: #424854;

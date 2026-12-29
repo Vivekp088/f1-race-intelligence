@@ -326,7 +326,9 @@ class ProjectSiteTests(unittest.TestCase):
             self.assertIn(f'id="{identifier}"', page)
         self.assertIn('data-round="0"', page)
         self.assertNotIn("<!-- @CALENDAR_DATA_JSON@ -->", page)
-        self.assertIn("not animated telemetry", page.lower())
+        self.assertIn("The map shows a recorded layout.", page)
+        self.assertIn('id="backToTour"', page)
+        self.assertIn('id="rideTrack"', page)
 
     def test_standings_archive_is_versioned_and_linked(self) -> None:
         self.assertIn('href="standings/"', self.html)

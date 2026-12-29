@@ -268,8 +268,19 @@ def build(out, data):
             intro = '<a href="app/">Browse historical seasons</a>'
         if route == "explore.html":
             locations = json.loads((out / "assets/places.json").read_text(encoding="utf-8"))
-            intro += blob("locations", locations[: len(compact)])
+            stops = "".join(
+                f'<a href="{url}"' + (' aria-current="page"' if url == "#atlas" else "") + f'>{name}</a>'
+                for name, url in items
+            )
+            intro = (
+                '<div class="circuit-head"><h1>World <span>Tour</span></h1>'
+                '<p>Follow the 2027 calendar around the globe. Pick a circuit, then choose a sector to ride along in 3D.</p></div>'
+                f'<nav class="circuit-rail" aria-label="Circuit tools">{stops}</nav>'
+                + blob("locations", locations[: len(compact)])
+            )
         panel = sections[route].replace("<pre>", '<pre tabindex="0">')
+        if route == "explore.html":
+            panel = panel.replace('<div class="planet">', intro + '<div class="planet">', 1)
         if route == "calendar.html":
             intro = (
                 '<nav class="topicLinks"><a href="standings/">Standings</a><a href="grid/">Drivers</a><a href="grid/?view=teams">Teams</a>'
@@ -307,7 +318,7 @@ def build(out, data):
         publish(
             route,
             title,
-            panel if route == "calendar.html" else f'<div class="chapterBand"><h1>{title}</h1>{intro}</div>' + panel,
+            panel if route in ("calendar.html", "explore.html") else f'<div class="chapterBand"><h1>{title}</h1>{intro}</div>' + panel,
             legacy=True,
             scripts=widgets,
             payload=timings if route != "resources.html" else "",
