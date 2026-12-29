@@ -50,7 +50,7 @@
     el("seasonStory").replaceChildren(text("h2",title),text("p",story));
     const [year,category,label,rule,response] = designs.filter(([y])=>y<=r.year).at(-1);
     const detail=text("a","See the "+year+" design and sources →");
-    detail.href="../eras/#design-"+year;
+    detail.href="../eras/#design-"+Number(year);
     el("seasonStory").append(text("h3",year+" · "+category+" · "+label),text("p",rule),text("p",response),detail);
     renderBar("primaryBar",r);
     renderBar("otherBar",b);

@@ -330,6 +330,7 @@ const base = "http://127.0.0.1:8927/";
             await p.selectOption("#carView","sensors");
             assert.equal(await p.locator("#probePick option").count(),21);
             await p.selectOption("#probePick","02");
+            assert.equal(await p.getAttribute("#instrumentMore", "href"), "cockpit/#station-02");
             await p.waitForFunction(()=>document.querySelector("#pointerTag").textContent.startsWith("02"));
             await fit();
           }
