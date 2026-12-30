@@ -150,26 +150,26 @@ def contact_card(out):
         f'<a href="{draft(title, body)}">{title}<span aria-hidden="true">↗</span></a>'
         for title, body in topics
     )
-    hello = draft("A note from an F1 fan", "I came across The Race Decoded and wanted to share a thought about …")
+    hello = draft("A note for Vivek", "I came across The Race Decoded and wanted to share a thought about …")
     return f"""<section id="contact" class="contact-grid" aria-labelledby="contact-heading">
 <div class="contact-pass">
 <div class="pass-header">
-<svg class="pass-monogram" viewBox="0 0 112 48" width="84" height="36" aria-hidden="true">
-<path fill="#ff5547" d="M0 4h13l3 8H3zM7 20h12l3 8H10z"/>
-<path fill="#fff" d="M18 4h15l7 24L60 4h17L43 44H31z"/>
-<path fill="#ff5547" d="M81 4h17c12 0 16 8 12 17-3 7-10 11-20 11H76l-5 12H57l12-23h22q5 0 6-3t-4-3H72z"/>
+<svg class="pass-monogram" viewBox="119 54 72 48" width="60" height="40" aria-hidden="true"
+     fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round">
+<path d="M127 61L142 92L157 61"/><path stroke="#ff6254" d="M161 94V63H174A9 9 0 0 1 174 81H161"/>
 </svg>
 <small>Paddock pass</small>
 </div>
 <h2 id="contact-heading">Vivek Patel</h2>
-<p>Just an F1 fan sharing what I learn.</p>
-<a class="contact-mail" href="{hello}">{email}</a>
+<a class="contact-mail" href="{hello}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/>
+<path d="M3 7l9 6 9-6"/></svg>{email}</a>
 <div class="pass-links"><a href="{linkedin}">LinkedIn <span aria-hidden="true">↗</span></a>
 <a href="{portfolio}">Portfolio <span aria-hidden="true">↗</span></a>
 <a href="assets/Vivek-Patel.vcf" download>Save contact ↓</a></div>
 </div>
 <div class="contact-topics"><h2>Get in touch</h2>
-<p>Pick a topic to open an email draft. Edit it before you send.</p>
+<p>Choose a topic to start an email.</p>
 {links}</div></section>"""
 
 

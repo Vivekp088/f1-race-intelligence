@@ -128,6 +128,7 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertEqual(page.count('id="contact"'), 1)
         self.assertIn('class="pass-monogram"', page)
         self.assertNotIn("Creator of The Race Decoded", page)
+        self.assertNotIn("Just an F1 fan", page)
         for route in ("index.html", "learn/glossary/index.html"):
             html = (OUTPUT / route).read_text(encoding="utf-8")
             self.assertIn(f'href="{"../" * route.count("/")}resources.html#contact"', html)
