@@ -316,6 +316,10 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
     else:
         import reference
     reference.build(OUTPUT, data, private=private)
+    # These are build-time fragments, not standalone pages. Their relative
+    # links are correct only after insertion into the generated routes.
+    for fragment in ("assembly.html", "compounds.html"):
+        (OUTPUT / "assets/evolution" / fragment).unlink()
     if __package__:
         from .wayfinding import install
     else:

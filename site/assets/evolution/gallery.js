@@ -8,18 +8,29 @@
   const toggle = controls.querySelector("#feature-run");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const circuit = root.querySelector("figcaption");
+  const status = root.querySelector("#feature-status");
+  const unavailable = new Set();
   const still = () => motion.matches || navigator.connection?.saveData;
   let active = 0, timer, revision = 0;
   let playing = !still(), visible = false, hover = false;
   root.setAttribute("aria-roledescription", "carousel");
   controls.hidden = false;
+  function nextAuto() {
+    for (let step = 1; step < views.length; step++) {
+      const candidate = (active + step) % views.length;
+      if (!unavailable.has(candidate)) return candidate;
+    }
+    return active;
+  }
   function schedule() {
     clearTimeout(timer);
+    const next = nextAuto();
+    if (playing && next === active) playing = false;
     toggle.setAttribute("aria-label", playing ? "Pause slideshow" : "Play slideshow");
     toggle.querySelector("path").setAttribute("d", playing ? "M8 5v14M16 5v14" : "M6 4l13 8-13 8Z");
     const running = playing && visible && !hover && !document.hidden;
     root.classList.toggle("reel-running", running);
-    if (running) timer = setTimeout(() => show(active + 1, false), 8500);
+    if (running) timer = setTimeout(() => show(next, false), 8500);
   }
   async function show(index, manual = true) {
     if (manual) playing = false;
@@ -38,12 +49,16 @@
       } catch {
         if (request === revision) {
           img.remove();
+          unavailable.add(next);
+          if (manual || nextAuto() === active) status.textContent = "Image unavailable. Select another slide or retry.";
           schedule();
         }
         return;
       }
     }
     if (request !== revision) return;
+    unavailable.delete(next);
+    status.textContent = "";
     active = next;
     root.classList.toggle("feature-open", active > 0);
     circuit.toggleAttribute("inert", active > 0);
@@ -64,7 +79,11 @@
   toggle.addEventListener("click", () => {
     ++revision;
     playing = !playing;
-    if (playing) hover = false;
+    if (playing) {
+      unavailable.clear();
+      status.textContent = "";
+      hover = false;
+    }
     schedule();
   });
   root.addEventListener("focusin", e => {

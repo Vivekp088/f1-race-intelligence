@@ -14,6 +14,15 @@ on:
       - 'data/f1-2027-weekends.ics'
       - 'docs/assets/**'
       - 'scripts/build_site.py'
+      - 'scripts/paddock.py'
+      - 'scripts/financial.py'
+      - 'scripts/constructor_records.py'
+      - 'scripts/site_guide.py'
+      - 'scripts/research.py'
+      - 'scripts/wheel.py'
+      - 'scripts/garage.py'
+      - 'scripts/sector_bests.py'
+      - 'scripts/instrumentation.py'
       - 'scripts/history_export.py'
       - 'scripts/race_context.py'
       - 'scripts/history_inputs.py'
@@ -61,6 +70,15 @@ on:
       - 'data/f1-2027-weekends.ics'
       - 'docs/assets/**'
       - 'scripts/build_site.py'
+      - 'scripts/paddock.py'
+      - 'scripts/financial.py'
+      - 'scripts/constructor_records.py'
+      - 'scripts/site_guide.py'
+      - 'scripts/research.py'
+      - 'scripts/wheel.py'
+      - 'scripts/garage.py'
+      - 'scripts/sector_bests.py'
+      - 'scripts/instrumentation.py'
       - 'scripts/history_export.py'
       - 'scripts/race_context.py'
       - 'scripts/history_inputs.py'
@@ -225,6 +243,7 @@ jobs:
           STAGED_FILES="$PWD/dist/pages" node tests/layout_regression.cjs
           node --test tests/learn.test.cjs tests/history_model.test.cjs tests/replay_clock.test.cjs tests/mcl39_geometry.test.cjs tests/mcl39_scale.test.cjs tests/garage_geometry.test.cjs
           node tests/learn_browser.cjs
+          node --test tests/gallery.test.cjs
       - name: Check car assembly and globe interaction
         if: github.event_name == 'pull_request'
         timeout-minutes: 12
@@ -247,6 +266,7 @@ jobs:
           node tests/mcl39_parts.cjs chromium
           node tests/garage_review.cjs
           node tests/garage_acoustics.cjs
+          node tests/paddock.cjs
       # Package mirror delays should not consume the browser test time budget.
       - name: Install Firefox and WebKit dependencies
         if: github.event_name == 'pull_request'

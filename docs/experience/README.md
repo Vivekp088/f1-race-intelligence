@@ -13,7 +13,7 @@ Baseline f68fa1e. Each row names the public entry or route family. All 98 sample
 | learn/car/#assembly | Assembly came after the article | Direct engineering link, legacy fragment retained |
 | resources.html, credits.html | Tutorial interrupted downloads and installation | Directory, expandable setup and contribution sections, original source notices |
 | walkthrough.html | Previously embedded first replay and lap exercise | Standalone walkthrough, old architecture fragments forwarded |
-| 404.html, assets/evolution/assembly.html | Error recovery and a build fragment | Outside the primary navigation |
+| 404.html | Error recovery | Outside the primary navigation |
 
 ## Checks and limitations
 

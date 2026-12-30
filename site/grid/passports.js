@@ -242,7 +242,7 @@
     }
     analysis.append(trend, career);
     root.append(analysis);
-    document.title = name + " · " + year + " | Grid passports";
+    document.title = name + " · " + year + " · Grid passports · F1 Race Intelligence";
   }
   async function load() {
     observer?.disconnect();

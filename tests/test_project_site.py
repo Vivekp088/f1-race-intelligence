@@ -8,6 +8,9 @@ import json
 import os
 import re
 import unittest
+from collections import Counter
+from urllib.parse import urljoin, urlparse, unquote
+from xml.etree import ElementTree
 
 from scripts.build_site import OUTPUT, ROOT, build
 
@@ -82,6 +85,63 @@ class ProjectSiteTests(unittest.TestCase):
         cls.home = cls.pages["index"]
         cls.markup = Markup()
         cls.markup.feed(cls.html)
+
+    def test_public_sitemap_and_local_routes(self) -> None:
+        base = "https://vivekp088.github.io/f1-race-intelligence/"
+        namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        sitemap = ElementTree.parse(OUTPUT / "sitemap.xml")
+        urls = [node.text for node in sitemap.findall("s:url/s:loc", namespace)]
+        self.assertEqual(len(urls), len(set(urls)))
+        for route in ("replay.html", "standings/", "demo/", "grid/", "learn/",
+                      "app/", "circuits/", "learn/practice/"):
+            self.assertIn(base + route, urls)
+        for url in urls:
+            self.assertTrue(url.startswith(base), url)
+            target = OUTPUT / url[len(base):]
+            self.assertTrue((target / "index.html" if target.is_dir() else target).is_file(), url)
+        self.assertNotIn(base + "history.html", urls)
+        for name in ("assembly.html", "compounds.html"):
+            self.assertFalse((OUTPUT / "assets/evolution" / name).exists())
+
+        class RouteMarkup(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.ids = []
+                self.urls = []
+                self.base = ""
+
+            def handle_starttag(self, tag, attrs):
+                props = dict(attrs)
+                if "id" in props:
+                    self.ids.append(props["id"])
+                if tag == "base":
+                    self.base = props.get("href", "")
+                elif tag != "meta":
+                    self.urls.extend(props[key] for key in ("href", "src", "poster")
+                                     if props.get(key))
+
+        documents = {}
+        for path in OUTPUT.rglob("*.html"):
+            parser = RouteMarkup()
+            parser.feed(path.read_text(encoding="utf-8"))
+            documents[path] = parser
+            self.assertFalse([name for name, count in Counter(parser.ids).items()
+                              if count > 1], path)
+        for path, parser in documents.items():
+            page_url = base + path.relative_to(OUTPUT).as_posix()
+            if path.name == "index.html":
+                page_url = page_url.removesuffix("index.html")
+            page_url = urljoin(page_url, parser.base)
+            for link in parser.urls:
+                parsed = urlparse(urljoin(page_url, link))
+                if parsed.netloc != urlparse(base).netloc or not parsed.path.startswith(urlparse(base).path):
+                    continue
+                target = OUTPUT / unquote(parsed.path[len(urlparse(base).path):])
+                if target.is_dir():
+                    target = target / "index.html"
+                self.assertTrue(target.is_file(), (path, link))
+                if parsed.fragment and target in documents:
+                    self.assertIn(unquote(parsed.fragment), documents[target].ids, (path, link))
 
     def test_race_tire_data_matches_the_replay(self) -> None:
         from scripts.bahrain_tires import compare

@@ -17,5 +17,5 @@
   };
   document.getElementById("launchTitle").textContent=names[key];
   document.getElementById("radioLine").textContent=lines[key.split("-")[0]];
-  document.title=names[key]+" · Coming soon · Race Intelligence";
+  document.title=names[key]+" · Coming soon · F1 Race Intelligence";
 })();

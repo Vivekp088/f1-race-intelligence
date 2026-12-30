@@ -2,4 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://vivekp088.github.io/f1-race-intelligence/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://vivekp088.github.io/f1-race-intelligence/studio.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://vivekp088.github.io/f1-race-intelligence/replay.html</loc></url>
+  <url><loc>https://vivekp088.github.io/f1-race-intelligence/standings/</loc></url>
+  <url><loc>https://vivekp088.github.io/f1-race-intelligence/demo/</loc></url>
+  <url><loc>https://vivekp088.github.io/f1-race-intelligence/grid/</loc></url>
+  <url><loc>https://vivekp088.github.io/f1-race-intelligence/learn/</loc></url>
+  <url><loc>https://vivekp088.github.io/f1-race-intelligence/app/</loc></url>
+  <url><loc>https://vivekp088.github.io/f1-race-intelligence/circuits/</loc></url>
+  <url><loc>https://vivekp088.github.io/f1-race-intelligence/learn/practice/</loc></url>
 </urlset>

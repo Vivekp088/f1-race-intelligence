@@ -103,3 +103,6 @@
 @media (min-width:960px) {
   .race-games .game-pair section {grid-template-rows:subgrid;grid-row:span 6}
 }
+
+#feature-status {position:absolute;z-index:3;bottom:60px;left:12px;right:12px;margin:0;padding:6px 10px;text-align:center;color:#fff;background:#111b2b;border-radius:6px;font-size:12px;pointer-events:none}
+#feature-status:empty {display:none}

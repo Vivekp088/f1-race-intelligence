@@ -167,7 +167,7 @@
     $("event").value = round;
     text("meta", year + " / Round " + String(round).padStart(2, "0"));
     text("event-name", race.name);
-    document.title = race.name + " " + year + " · Race history";
+    document.title = race.name + " " + year + " · Race history · F1 Race Intelligence";
     const day = new Intl.DateTimeFormat("en-GB", {
       day: "numeric",
       month: "short",
@@ -343,7 +343,7 @@
     $("review").open = false;
     $("analysis").querySelector("details").open = false;
     $("first").value = $("last").value = "";
-    document.title = "Race history · Race Intelligence";
+    document.title = "Race history · F1 Race Intelligence";
     $("share").disabled = true;
     $("event").disabled = true;
     text("progress", "Opening the race…");
