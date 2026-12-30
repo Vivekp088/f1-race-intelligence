@@ -56,6 +56,10 @@
   const pos = x => Number(x)>0?'P'+x:x;
   const delta = d => Number(d.grid)>0&&Number(d.pos)>0?d.grid-d.pos:null;
   const tire = (d,l) => d.runs.find(([a,b])=>a<=l&&l<=b)?.[2]||'—';
+  function tireAge(d,lap){
+    const run=d.runs.find(([a,b])=>a<=lap&&lap<=b);
+    return run&&run[3]!=null?run[3]+lap-run[0]:null;
+  }
   const damp = /SAFETY CAR|RED FLAG|SESSION SUSPENDED/;
   let race,drivers,winner,second,fast,stops,quick,orders,active,selected,request=0,pics={};
   function prepare(data) {
@@ -170,6 +174,8 @@
       note(pair?pair.count+' lap finishes within one second as neighbors, from lap '+pair.first+' to '+pair.last+'. '+(pair.swaps?'They reversed order on the next lap '+pair.swaps+(pair.swaps===1?' time.':' times.'):'Neither moved ahead of the other on the following lap.'):'No close pairs recorded.'),
       mover?note(mover[0]+' had the most recorded gains outside pit windows ('+mover[1]+'). These can include retirements or corrections. They are not all on-track passes.'):'');
   }
+  const hasLaps=()=>drivers.some(d=>d.times.length);
+  const hasTires=()=>drivers.some(d=>d.runs.length);
   function overview() {
     const gains=drivers.filter(d=>delta(d)!=null).sort((a,b)=>delta(b)-delta(a));
     if(race.year){
@@ -179,7 +185,9 @@
         tile('Pit lane visits',stops.length||'—','Recorded across the field'),
         tile('Most places gained',mover?signed(delta(mover)):'—',mover?mover.code+' · P'+mover.grid+' to P'+mover.pos:'Unavailable')),
         box(title('After the flag'),note(winner.name+' won from '+pos(winner.grid)+'. '+race.dc[0][0]+' led the drivers’ championship and '+race.cc[0][0]+' led the teams’ championship.'),
-          note('These reports use published race results. Lap-by-lap timing, tire data and race control messages are available in the 2026 archive.')));
+          note(hasLaps()?'Open Timing to compare laps and sector speeds.':'Lap timing is pending.'),
+          note(hasTires()?'Open Strategy to see when each driver changed tires.':'Tire data is pending.')),
+        hasLaps()&&race.laps>1?gapChart():null);
     }
     const close=minBy(drivers.flatMap((d,i)=>i&&d.ms!=null&&drivers[i-1].ms!=null?[[drivers[i-1],d,d.ms-drivers[i-1].ms]]:[]),a=>a[2]);
     const steady=minBy(drivers.filter(d=>d.clean.length>=race.laps/2),d=>d.spread);
@@ -216,7 +224,7 @@
     const panel=div(),s=selector('Driver report card',drivers.map(d=>d.name),show);
     function show(i) {
       const d=drivers[i],mates=drivers.filter(x=>x.team===d.team&&x!==d);
-      if(race.year){
+      if(race.year&&!hasLaps()){
         panel.replaceChildren(metrics(tile('Qualifying',pos(d.qual),'Started '+pos(d.grid)),
           tile('Finish',pos(d.pos),d.reason||d.points+' points'),tile('Fastest lap',clock(d.fastest),d.raceLap?'Race lap '+d.raceLap:'Unavailable'),
           tile('Laps',d.laps,d.team)));
@@ -269,8 +277,9 @@
   }
 
   function strategy(){
-    if(race.year)return box(title('Pit lane visits'),note('Lane time includes driving through the pits. It is longer than the tire change itself.'),
+    const laneVisits=()=>box(title('Pit lane visits'),note('Lane time includes driving through the pits. It is longer than the tire change itself.'),
       stops.length?table(['Driver','Lap','Lane time'],stops.sort((a,b)=>a.lap-b.lap).map(s=>[s.d.name,s.lap,s.lane?s.lane.toFixed(3)+'s':'—'])):note('No pit data published.'));
+    if(race.year&&!hasTires())return div(note('Tire stints are pending.'),laneVisits());
     const timeline=drivers.map(d=>{
       const strip=el('div','rr-strip'),describe=[];
       for(const [a,b,c,age] of d.runs){
@@ -298,32 +307,32 @@
     }
     show(winner);
     return div(box(title('Tire strategy'),note('S soft · M medium · H hard · I intermediate · W wet. Open a row for the lap ranges. Blank space means no recorded stint.'),...timeline),
-      box(title('Did the tires slow down?'),pick,wear,note('Median of the first and last three non-pit laps, excluding the opening lap. At least six are needed. Fuel, cautions and traffic also change pace.')),
-      box(title('Pit stops'),note('Stationary times available for '+stops.filter(s=>s.stationary>0).length+' of '+stops.length+' lane visits. Lane time includes driving through the pits and can include stoppages. Positions compare the running order before and after each visit, including other cars’ moves.'),
-        pitRows.length?table(['Driver','Lap','Stopped','Lane','Places ±'],pitRows):note('No stop measurements recorded.')),simulation());
+      hasLaps()?box(title('Did the tires slow down?'),pick,wear,note('Median of the first and last three non-pit laps, excluding the opening lap. At least six are needed. Fuel, cautions and traffic also change pace.')):null,
+      race.year?laneVisits():box(title('Pit stops'),note('Stationary times available for '+stops.filter(s=>s.stationary>0).length+' of '+stops.length+' lane visits. Lane time includes driving through the pits and can include stoppages. Positions compare the running order before and after each visit, including other cars’ moves.'),
+        pitRows.length?table(['Driver','Lap','Stopped','Lane','Places ±'],pitRows):note('No stop measurements recorded.')),race.year?null:simulation());
   }
   function timing(){
-    if(race.year)return box(title('Fastest laps'),fast?table(['Driver','Time','Race lap','Off best'],
+    if(!hasLaps())return box(title('Fastest laps'),note('Lap-by-lap timing is pending.'),fast?table(['Driver','Time','Race lap','Off best'],
       drivers.filter(d=>d.fastest).sort((a,b)=>a.fastest-b.fastest).map(d=>[d.name,clock(d.fastest),d.raceLap,'+'+sec(d.fastest-fast.fastest)+'s'])):note('No lap times published.'));
     const records=drivers.flatMap(d=>d.times.filter(t=>!t[5]&&t[1]>0&&t.slice(2,5).every(v=>v>0)&&Math.abs(t[2]+t[3]+t[4]-t[1])<10).map(t=>({d,t})));
     const best=[2,3,4].map(i=>minBy(records,r=>r.t[i]));
-    const perfect=best.reduce((sum,r,i)=>sum+r.t[i+2],0);
+    const perfect=best.reduce((sum,r,i)=>sum+(r?.t[i+2]||0),0);
     const panel=div(),sel=selector('Lap times for driver',drivers.map(d=>d.name),show);
     function show(i){
       const d=drivers[i];
       if(!d.times.length){panel.replaceChildren(note('No timed laps were recorded for '+d.name+'.'));return;}
-      panel.replaceChildren(table(['Lap','Time','Sector 1','Sector 2','Sector 3','Tire','Pit'],d.times.map(t=>[
+      panel.replaceChildren(table(['Lap','Time','Sector 1','Sector 2','Sector 3','Tire','Pit',...(race.year?['Tire age','Speed 1','Speed 2','Speed trap']:[])],d.times.map(t=>[
         t[0],t[1]&&t[1]===d.fastest?el('b','rr-purple',clock(t[1])):clock(t[1]),
-        ...[2,3,4].map(j=>best[j-2].t===t?el('b','rr-purple',sec(t[j])):sec(t[j])),
-        tire(d,t[0]),t[5]?'Out':d.stops.some(s=>s[0]===t[0])?'In':'—'])));
+        ...[2,3,4].map(j=>best[j-2]?.t===t?el('b','rr-purple',sec(t[j])):sec(t[j])),
+        tire(d,t[0]),t[5]?'Out':d.stops.some(s=>s[0]===t[0])?'In':'—',...(race.year?[tireAge(d,t[0]),...t.slice(7,10)]:[])])));
     }
     sel.selectedIndex=selected;show(selected);
-    return div(box(title('The perfect lap'),note('The track is split into three sections. What if one driver put together the quickest observed time in each?'),
+    return div(records.length&&fast?box(title('The perfect lap'),note('The track is split into three sections. What if one driver put together the quickest observed time in each?'),
       metrics(...best.map(({d,t},i)=>tile('Sector '+(i+1),sec(t[i+2])+'s',d.code+' · Lap '+t[0])),tile('Theoretical',clock(perfect),'Combined sectors')),
       note('Fastest recorded race lap · '+fast.name+' in '+clock(fast.fastest)+' on race lap '+fast.raceLap+'. The combined time is '+sec(Math.abs(fast.fastest-perfect))+'s '+(perfect<=fast.fastest?'quicker.':'slower because some samples are missing.')),
-      note('Sector bests use complete timed laps excluding pit exits, with sector sums within 0.010s of the lap. These are timing observations, not official sector records.')),
-      box(title('Fastest laps'),note('Race lap follows the leader’s count. Driver lap is the lap on that car’s own clock. They can differ if a driver has been lapped.'),table(['Driver','Time','Race lap','Driver lap','Tire','Off best'],drivers.filter(d=>d.fastest).sort((a,b)=>a.fastest-b.fastest).map(d=>[d.code,clock(d.fastest),d.raceLap,d.fl,tire(d,+d.fl),'+'+sec(d.fastest-fast.fastest)]))),
-      box(title('Every timed lap'),sel,note('Purple highlights a sector best or this driver’s quickest race lap. A dash means no reading.'),panel));
+      note('Sector bests use complete timed laps excluding pit exits, with sector sums within 0.010s of the lap. These are timing observations, not official sector records.')):note('Not enough complete sector times for a theoretical lap.'),
+      fast?box(title('Fastest laps'),note('Race lap follows the leader’s count. Driver lap is the lap on that car’s own clock. They can differ if a driver has been lapped.'),table(['Driver','Time','Race lap','Driver lap','Tire','Off best'],drivers.filter(d=>d.fastest).sort((a,b)=>a.fastest-b.fastest).map(d=>[d.code,clock(d.fastest),d.raceLap,d.fl,tire(d,+d.fl),'+'+sec(d.fastest-fast.fastest)]))):null,
+      box(title('Every timed lap'),sel,race.year?note('Tire age counts laps already run on that set at the start of the lap. Speeds are in km/h at the two intermediate timing points and the speed trap. Swipe across for all readings.'):null,note('Purple highlights a sector best or this driver’s quickest race lap. A dash means no reading.'),panel));
   }
   function incidents(){
     const panel=div();
@@ -348,6 +357,10 @@
         group('Race results and standings',el('p','',link('F1DB '+race.release+' ↗','https://github.com/f1db/f1db/releases/tag/'+encodeURIComponent(race.release)),
           ' supplies the classification, qualifying positions, fastest laps, pit lane times and standings. Adapted under ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),'.'),
           note('We check every six hours. A new report appears after F1DB publishes the Grand Prix result and both championships. Sprint points count toward the championships.'),
+          race.session?group('Timing and tires',
+            note('OpenF1 provides recorded laps and tire stints. Gaps use estimated lap finish times. Missing readings are left blank.'),
+            el('div','rr-links',hasLaps()?link('OpenF1 laps ↗','https://api.openf1.org/v1/laps?session_key='+race.session):null,
+              hasTires()?link('OpenF1 stints ↗','https://api.openf1.org/v1/stints?session_key='+race.session):null)):null,
           race.track?div(link('Circuit artwork by Roy Jules · Credits','../../credits.html')):null,
           link('FIA decisions and appeals ↗','https://www.fia.com/documents/championships/fia-formula-one-world-championship-14')));
       source.id='sources';return source;

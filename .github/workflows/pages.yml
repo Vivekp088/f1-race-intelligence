@@ -52,6 +52,9 @@ on:
       - 'scripts/illustrations.py'
       - 'scripts/site_privacy.js'
       - 'scripts/fetch_f1db_standings.py'
+      - 'scripts/report_refresh.py'
+      - 'scripts/report_timing.py'
+      - 'tests/test_report_timing.py'
       - 'scripts/normalize_f1_logos.py'
       - 'tests/*.cjs'
       - 'scripts/checks/verify_f1_logos_remote.cjs'
@@ -109,6 +112,9 @@ on:
       - 'scripts/illustrations.py'
       - 'scripts/site_privacy.js'
       - 'scripts/fetch_f1db_standings.py'
+      - 'scripts/report_refresh.py'
+      - 'scripts/report_timing.py'
+      - 'tests/test_report_timing.py'
       - 'scripts/normalize_f1_logos.py'
       - 'tests/*.cjs'
       - 'scripts/checks/verify_f1_logos_remote.cjs'
@@ -203,6 +209,23 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/fetch_f1db_standings.py --output dist/pages/data/standings.json
+      - name: Verify report timing and tire import offline
+        run: python -m unittest discover -s tests -p 'test_report_timing.py' -v
+      - name: Restore historical OpenF1 feeds
+        uses: actions/cache/restore@v4
+        with:
+          path: .timing-cache
+          key: report-feeds-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: report-feeds-v1-
+      - name: Add recorded laps and tire stints to completed Grands Prix
+        id: report-timing
+        run: python scripts/report_timing.py dist/pages/season/reports .timing-cache
+      - name: Cache validated historical feeds outside the website
+        if: github.event_name != 'pull_request' && steps.report-timing.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .timing-cache
+          key: report-feeds-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Restore verified historical logo display assets
         id: logo-cache
         uses: actions/cache@v4
