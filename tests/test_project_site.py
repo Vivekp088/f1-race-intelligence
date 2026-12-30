@@ -87,6 +87,23 @@ class ProjectSiteTests(unittest.TestCase):
         cls.markup = Markup()
         cls.markup.feed(cls.html)
 
+    def test_beginner_readings_cover_every_technical_topic(self):
+        from scripts import knowledge
+        from html import escape
+        index, _ = knowledge.registry()
+        beginner = knowledge.keyed("beginner")
+        self.assertEqual(set(index), set(beginner))
+        for slug, lesson in beginner.items():
+            page = (OUTPUT / "learn/engineering" / slug / "index.html").read_text(encoding="utf-8")
+            self.assertIn('class="k-question">', page, slug)
+            self.assertIn('class="k-answer">', page, slug)
+            self.assertIn(escape(lesson["answer"], quote=True), page, slug)
+            self.assertLess(page.index('class="k-answer">'), page.index('class="k-intro"'), slug)
+            self.assertIn("Sources and method", page, slug)
+        glossary = (OUTPUT / "learn/glossary/index.html").read_text(encoding="utf-8")
+        for term, route in (("Camber", "alignment"), ("Dirty air", "wake"), ("Halo", "safety")):
+            self.assertIn(f'href="../engineering/{route}/"', glossary, term)
+
     def test_public_sitemap_and_local_routes(self) -> None:
         base = "https://vivekp088.github.io/f1-race-intelligence/"
         namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}

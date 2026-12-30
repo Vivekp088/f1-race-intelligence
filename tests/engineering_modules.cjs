@@ -37,6 +37,12 @@ const guide = host + "learn/engineering/";
       await l('#module-ideas [href="./das/"]').click();
       await page.waitForURL(guide + "das/");
       assert.match(await l("#rules").textContent(), /10\.4\.2/);
+      assert.match(await l(".k-question").innerText(), /Why did Mercedes/);
+      assert.match(await l(".k-answer").innerText(), /tire temperature/);
+      assert(await l(".k-answer").isVisible(), "Beginner answer must be visible without interaction");
+      const quick = await l(".k-answer").boundingBox();
+      assert(quick && quick.x >= 0 && quick.x + quick.width <= 391, "Beginner answer must fit mobile");
+
       if (!js) {
         assert(await l("[data-plate=toe] svg").isVisible());
         assert(await l("[data-compare]").isHidden());

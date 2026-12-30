@@ -559,7 +559,7 @@ def library(out, articles, topics, terms, sources, publish):
     head = f"""<section class="reading primer">
 <div class="pit-intro"><div><h1>F1 <span class="ri-brand">Explained</span></h1>
 <p class="lead">Follow a race in six steps, from the first practice lap to the final inspection. Each step ends with something to try.</p>
-<a class="go" href="first-race/">Start with race weekend</a></div>
+<a class="go" href="first-race/">Start here: how F1 works</a></div>
 <a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1774" height="887" alt="Number 4 McLaren in papaya and carbon">
 <span>Explore the 3D Garage</span></a></div>
 
@@ -601,12 +601,24 @@ def library(out, articles, topics, terms, sources, publish):
             desc="Test your race start reaction and brake on the pit marks in two short driving games.")
     publish("learn/index.html", "F1 Explained", head + '<div class="catalogue academy">' + entries
             + '</div><h2 class="field-heading">Put it to work on race weekend</h2>' + weekend + "</section>")
+    # Direct readers to the lesson that actually explains each engineering term.
+    term_lessons = {
+        "Camber": "engineering/alignment", "Toe": "engineering/alignment",
+        "Dirty air": "engineering/wake", "Slipstream": "engineering/wake",
+        "Differential": "engineering/differential", "Lockup": "engineering/balance",
+        "Understeer": "engineering/balance", "Oversteer": "engineering/balance",
+        "Halo": "engineering/safety", "Clutch": "engineering/controls",
+        "Active aero": "engineering/active-aero", "FIA": "flags",
+        "Constructor": "teams", "Compound": "tyres", "Downforce": "car",
+        "Drag": "car", "Diffuser": "car", "Torque": "power",
+        "Telemetry": "telemetry", "Throttle": "telemetry",
+    }
     definitions = "".join(
         entry(
             k,
             v,
             "../"
-            + next((slug for slug, a in articles.items() if k.lower() in str(a["sections"]).lower()), "first-race")
+            + (term_lessons.get(k) or next((slug for slug, a in articles.items() if k.lower() in str(a["sections"]).lower()), "first-race"))
             + "/",
             "",
         )
