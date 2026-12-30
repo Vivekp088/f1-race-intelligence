@@ -4,7 +4,7 @@ The public website launches with an empty release list. The Labs link opens a st
 
 ## Cadence
 
-Schedule the first module for Friday, January 1, 2027 at 8 a.m. New York time. Run once every three local calendar days including weekends. The last scheduled slot is April 10. If a release is delayed, count three days from its actual release. Never batch missed releases.
+The first module, Active wings (`AERO-01`), is scheduled for Tuesday, January 5, 2027 at 8 a.m. New York time. Run once every three local calendar days at 8 a.m. in `America/New_York`, including weekends. The 34th scheduled slot is Wednesday, April 14, 2027. If a release is delayed, count three days from its actual release. Never batch missed releases.
 
 1. Check production `lab-releases.json` against the main branch and confirm the last Pages deployment was successful.
 2. Branch from current main. Run `python scripts/series.py --advance` in a Git checkout with the original remote. It proposes just one entry in `data/lab-releases.json`. The GitHub build checks the approved order, today's date, the previous list and the minimum interval.
