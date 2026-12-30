@@ -155,3 +155,7 @@ Before merging, we review the diff and relevant automated checks. Website change
 - This is an independent community project, not affiliated with or endorsed by Formula 1, F1 TV or the FIA. No protected broadcast video is redistributed.
 
 [Source notices](docs/legal/THIRD_PARTY_NOTICES.md) · [Privacy and security](.github/SECURITY.md) · [Documentation hub](docs/README.md)
+
+## Contact
+
+For questions about the data, feedback or collaboration, reach The Race Decoded at [theracedecoded@gmail.com](mailto:theracedecoded@gmail.com).

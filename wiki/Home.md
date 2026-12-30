@@ -29,3 +29,7 @@ At Bahrain in 2025, George Russell took 16 seconds longer than Oscar Piastri to 
 [Source code](https://github.com/Vivekp088/f1-race-intelligence) · [Report a problem](https://github.com/Vivekp088/f1-race-intelligence/issues/new/choose)
 
 Independent fan project. No affiliation with Formula 1, Formula One Management, F1 TV or the FIA.
+
+## Contact
+
+For questions about the data, feedback or collaboration, reach The Race Decoded at [theracedecoded@gmail.com](mailto:theracedecoded@gmail.com).
