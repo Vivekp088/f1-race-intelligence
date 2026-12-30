@@ -1,0 +1,88 @@
+<article class="weekend-book">
+<header class="wb-head">
+<div><small>2027 · First race guide</small>
+<h1>How to follow F1</h1>
+<p>Pick one driver. Watch where they start, how close they are to the next car and when they stop for tires.</p></div>
+<button hidden id="wb-print" type="button">Print or save PDF</button></header>
+<div class="wb-main">
+<section class="wb-track">
+<label for="wb-round">Choose a race</label>
+<select id="wb-round" disabled>{{rounds}}</select>
+<div class="wb-venue"><div><small id="wb-format">{{format}}</small>
+<h2 id="wb-title">{{title}}</h2><span id="wb-date">{{date}}</span></div>
+<img id="wb-map" src="../../assets/tracks/{{track}}.svg" width="148" height="148" alt=""></div>
+<p id="wb-plan" aria-live="polite">{{plan}}</p>
+<a id="wb-times" href="../../calendar.html?round=1">See times in your city →</a> <a id="wb-watch" href="../tracks/#round-1">What to watch →</a>
+</section>
+<section class="wb-board">
+<small>Practice example · Invented times</small>
+<h2>Who’s catching whom?</h2>
+<table><caption>Seconds behind the leader</caption>
+<thead><tr><th>Place</th><th>Driver</th><th>Lap 8</th><th>Lap 9</th></tr></thead>
+<tbody><tr><td>1</td><th>Alex</th><td>Leader</td><td>Leader</td></tr>
+<tr><td>2</td><th>Sam</th><td>+3.0</td><td>+2.2</td></tr>
+<tr><td>3</td><th>Jo</th><td>+4.1</td><td>+3.8</td></tr></tbody></table>
+<p>Sam gained <b>0.8 seconds</b> on Alex. Jo gained too, but fell farther behind Sam.</p>
+<details><summary>How far behind Sam is Jo?</summary>
+<p>Subtract 2.2 from 3.8. Jo is 1.6 seconds behind Sam, up from 1.1. A column marked <b>Interval</b> gives that gap to the car just ahead.</p></details>
+</section></div>
+<div class="wb-cards">
+<section><h2>Before the start</h2>
+<p><b>Practice</b> is for testing. A slow lap might mean a driver is carrying extra fuel.</p>
+<p><b>Qualifying</b> sets the starting order before penalties. In Q1 and Q2 the slowest cars drop out. Q3 decides the top ten.</p>
+<p><b>Pole</b> means the first spot. At a standing start, watch the five red lights. When they go out, the race starts.</p>
+<a href="../../learn/weekend/">Follow a full weekend →</a></section>
+<section><h2>Read the tires</h2>
+<p>The colored ring tells you which tire a driver is using. A number next to it often shows laps on that set.</p>
+<ul class="wb-rubber">
+<li><i>S</i><b>Soft</b> Quick grip, often wears faster.</li>
+<li><i>M</i><b>Medium</b> Balances grip and life.</li>
+<li><i>H</i><b>Hard</b> Often lasts longer.</li>
+<li><i>I</i><b>Intermediate</b> Damp track.</li>
+<li><i>W</i><b>Wet</b> More standing water.</li></ul>
+<a href="../../learn/tyres/">Why tire life varies →</a></section>
+<section><h2>Watch the flags</h2>
+<p><b>Yellow</b> Danger ahead. Slow down and don’t pass. Two waved yellows mean be ready to stop.</p>
+<p><b>Green</b> The danger zone has ended. <b>Red</b> The session is suspended.</p>
+<p><b>Blue during a race</b> A faster car is about to put you a lap down. Let it through.</p>
+<p><b>Chequered</b> The session has ended.</p>
+<a href="../../learn/flags/">See the full flag guide →</a></section>
+<section><h2>Why stop early?</h2>
+<p>A pit stop costs time. Fresh tires can earn it back. The <b>undercut</b> is stopping first to try to get ahead when a rival stops later.</p>
+<p>The <b>overcut</b> is staying out longer. It can work if the other driver gets stuck in traffic or needs time to warm up new tires.</p>
+<a href="../../resources.html#pit-wall-story">Compare three real Bahrain laps →</a></section>
+<section><h2>When the field slows</h2>
+<p><b>Safety car</b> Drivers line up behind a real car. A comfortable lead can disappear as the field bunches up.</p>
+<p><b>Virtual safety car</b> Drivers follow a slower time target around the track. The gaps usually stay closer to what they were.</p>
+<p>Watch who pits. A stop can cost fewer seconds while everyone else is slower.</p></section>
+<section><h2>Who scores?</h2>
+<p>Drivers earn points for themselves and their teams. Add both teammates’ scores to follow the team championship.</p>
+<p><b>Grand Prix · first to tenth</b><br>25 · 18 · 15 · 12 · 10 · 8 · 6 · 4 · 2 · 1</p>
+<p><b>Sprint · first to eighth</b><br>8 · 7 · 6 · 5 · 4 · 3 · 2 · 1</p>
+<p>These are full points. Shortened races can score differently.</p>
+<a href="../../standings/">Explore the standings →</a></section>
+</div>
+<details class="wb-jump">
+<summary>Following the 2027 season</summary>
+<p>The teams test in Bahrain from February 24 to 27. Nobody scores points in testing. A team might spend all afternoon checking how long its tires last, so the fastest car on the day can be hard to spot.</p>
+<p>There are 24 Grands Prix and 10 extra short races called Sprints. Bahrain opens the season with both. Look for “Sprint” in the <a href="../tracks/">track guide</a> to find every double race weekend.</p>
+<p><a href="https://corp.formula1.com/2027-calendar-announced-with-10-sprint-events/">Official 2027 announcement ↗</a></p>
+</details>
+<details class="wb-jump">
+<summary>Why does a car suddenly get faster on a straight?</summary>
+<p>Look at the wings. On certain straights the flaps move to let the car cut through the air more easily. For corners they move back to push the tires harder against the road. This is called <a href="../../learn/engineering/active-aero/">active aerodynamics</a>.</p>
+<p>There’s also an electric motor. The car can recover energy when it slows down and use it later to accelerate. A driver might save that energy for the straight where a pass looks most likely. <a href="../../learn/engineering/hybrid/">Follow the energy around a lap →</a></p>
+</details>
+<details class="wb-jump">
+<summary>What do those messages on the TV mean?</summary>
+<p><b>Box, box</b> means the team wants the driver to head into the pits. <b>Out lap</b> is the lap as they come back onto the track. <b>Stint</b> is the stretch of laps they drive on one set of tires.</p>
+<p><b>Under investigation</b> means officials called stewards are reviewing an incident. They can decide to take no action. If a driver gets five seconds added after the finish, a rival who crossed the line four seconds later moves ahead. <a href="../../learn/engineering/decisions/">See how decisions work →</a></p>
+</details>
+<nav class="wb-more" aria-label="Explore the season">
+<a href="../../grid/">Drivers</a><a href="../../grid/?view=teams">Teams</a>
+<a href="../../circuits/">Circuits</a><a href="../../learn/glossary/">Glossary</a>
+<a href="../../learn/watch-along/">Watch along</a>
+<a download href="../../data/f1-2027-weekends.ics">Save weekend dates ↓</a></nav>
+<p class="wb-credit">Check the <a href="https://www.formula1.com/en/racing/2027">official calendar</a> for changes.
+<a href="https://www.formula1.com/en/latest/article/the-beginners-guide-to-the-f1-weekend.5RFZzGXNhEi9AEuMXwo987">Weekend rules</a> · <a href="../../credits.html">Track artwork and data credits</a> · Inspired by <a href="https://www.thef1formula.com/resources/cheatsheet/download">The F1 Formula’s Grid Ready</a>.</p>
+</article>

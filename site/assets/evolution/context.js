@@ -59,10 +59,63 @@
     link.search =
       "?session=" + Number(new URLSearchParams(location.search).get("session"));
   const hide = document.createElement("button");
+  hide.type = "button";
   hide.textContent = "Hide tips";
-  hide.onclick = () => {
-    box.hidden = true;
-  };
+  box.id = "race-tips";
+  box.setAttribute("aria-label", "Race tips");
   box.append(note, link, hide);
-  document.querySelector("main")?.prepend(box);
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "tips-corner";
+  toggle.title = "Show race tips";
+  toggle.setAttribute("aria-label", toggle.title);
+  toggle.setAttribute("aria-controls", box.id);
+  document.body.append(toggle, box);
+
+  // Show the introduction once per page in this tab. Replay chapters are
+  // opt-in, so leave their changing captions open until explicitly closed.
+  const seen = "ri-tips:" + location.pathname;
+  let expand = true;
+  if (!guided) {
+    try {
+      expand = !sessionStorage.getItem(seen);
+      sessionStorage.setItem(seen, "1");
+    } catch { /* Storage is optional. */ }
+  }
+  let timer;
+  let reopened = false;
+  function display(open) {
+    clearTimeout(timer);
+    box.hidden = !open;
+    toggle.hidden = open;
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+  function close() {
+    display(false);
+    toggle.focus({preventScroll: true});
+  }
+  hide.addEventListener("click", close);
+  toggle.addEventListener("click", () => {
+    reopened = true;
+    display(true);
+    link.focus({preventScroll: true});
+  });
+  box.addEventListener("keydown", event => {
+    if (event.key === "Escape") close();
+  });
+  display(expand);
+  if (expand && !guided) {
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!reopened && !box.hidden && !box.matches(":focus-within, :hover")) {
+        timer = setTimeout(() => display(false), 8000);
+      }
+    };
+    box.addEventListener("pointerenter", () => clearTimeout(timer));
+    box.addEventListener("pointerleave", schedule);
+    box.addEventListener("focusin", () => clearTimeout(timer));
+    box.addEventListener("focusout", () => queueMicrotask(schedule));
+    schedule();
+  }
 })();
