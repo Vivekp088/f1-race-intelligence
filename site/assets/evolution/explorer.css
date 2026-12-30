@@ -3,12 +3,13 @@
   margin:16px auto 22px;display:flex;gap:4px;width:fit-content;max-width:100%;flex-wrap:nowrap;
   padding:5px;background:var(--panel);border:1px solid var(--edge);border-radius:16px
 }
-#assembly #garage button {background:transparent;color:var(--ink);border:0;min-height:44px;
+#assembly #garage :is(button,.sheet-link) {background:transparent;color:var(--ink);border:0;min-height:44px;
   font:inherit;font-size:clamp(.85rem,1vw,1rem);font-weight:720;padding:8px clamp(7px,1.4vw,24px);border-radius:11px;cursor:pointer}
 #assembly #garage button[aria-pressed=true] {background:var(--action);color:var(--bg)}
 #assembly #garage button[aria-pressed=false]:hover {background:color-mix(in srgb,var(--ink) 9%,transparent)}
 #assembly .assembly-heading {display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:24px auto 18px}
-#assembly .assembly-heading :is(h2,p) {margin:0;max-width:68ch}
+#assembly .assembly-heading :is(h2,p) {margin:0;max-width:100%;text-wrap:balance}
+#assembly .assembly-heading #components+p {max-width:100%;font-size:clamp(1rem,1.15vw,1.22rem);line-height:1.55}
 #assembly #mclInfo.modelReference {
   display:grid;grid-template-columns:minmax(0, .93fr) minmax(0,1.07fr);align-items:center;
   gap:clamp(18px,3.4vw,64px);margin:clamp(28px,4vw,58px) auto 8px;max-width:1320px;
@@ -63,7 +64,7 @@
   #assembly #mclInfo.modelReference {grid-template-columns:1fr;gap:18px}
   #assembly #benchCar:not([hidden])>.car-frame {position:relative;top:auto}
   #assembly #windNote .flow-row label {min-height:44px}
-  #assembly #garage button {flex:1 1 0;padding-inline:6px;line-height:1.25}
+  #assembly #garage :is(button,.sheet-link) {flex:1 1 0;padding-inline:6px;line-height:1.25}
   #assembly #garage {width:100%}
 }
 
@@ -78,9 +79,9 @@
 :is(#cost-cap,#inspection,#decisions,[id^=design-]) {scroll-margin-top:6rem}
 #cost-cap {border-top:1px solid var(--edge);padding-block:clamp(24px,4vw,64px);margin-top:32px}
 #cost-cap h3,.era-plates h2 {margin-block:1rem .55rem}
-.budget-columns {display:grid;grid-template-columns:1.12fr 1fr;align-items:start;gap:clamp(16px,4vw,70px)}
+.budget-columns > * {min-width:0;box-sizing:border-box;overflow-wrap:anywhere}\n.budget-columns {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:clamp(16px,4vw,70px)}
 .budget-sim {padding:clamp(16px,2.5vw,38px);border-radius:22px;border:1px solid var(--edge);background:linear-gradient(135deg,color-mix(in srgb,#1b9dca 9%,var(--panel)),var(--panel))}
-.budget-sim label {display:flex;gap:.4rem;justify-content:space-between;margin-top:1rem;font-weight:700}
+.budget-sim label {display:flex;flex-wrap:wrap;gap:.4rem;justify-content:space-between;margin-top:1rem;font-weight:700}
 .budget-sim input {width:100%;height:32px;accent-color:var(--action)}
 .budget-sim output,#capResult {font-variant-numeric:tabular-nums;font-weight:750}
 .budget-sim small {display:block;margin-block:8px 1rem}
@@ -89,9 +90,9 @@
 .budget-sim[data-risk=over] i {background:#e4672c}
 .cap-track b {position:absolute;background:var(--ink);width:3px;top:-6px;bottom:-6px}
 .era-plates [hidden] {display:none!important}
-@media(max-width:760px){.budget-columns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:960px){.budget-columns{grid-template-columns:minmax(0,1fr)}}
 
-/* Keep all six camera actions together and preserve a whole word on each tour key. */
+/* Keep all camera actions together and preserve a whole word on each tour key. */
 #assembly #benchCar .poses[aria-label="Camera"] {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%
 }
@@ -148,7 +149,7 @@
 #assembly #windNote .flow-row label:has(input[type=range]) {flex:1 0 100%}
 #assembly #windNote .flow-row label input[type=range] {flex:1 0 100%;width:100%;margin:0}
 @media(min-width:660px) and (max-width:1209px) {
-  #assembly #benchCar .poses[aria-label="Camera"] {grid-template-columns:repeat(6,minmax(0,1fr))}
+  #assembly #benchCar .poses[aria-label="Camera"] {grid-template-columns:repeat(7,minmax(0,1fr))}
   #assembly #tourPanel #tourKeys button {flex-basis:14%}
 }
 @media(max-width:375px) {
@@ -167,11 +168,11 @@
 }
 #assembly .guide-grid details:is(:hover,[open]) {border-color:color-mix(in srgb,var(--action) 55%,var(--edge))}
 #assembly .guide-grid details summary {
-  display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr) auto;
+  display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr) auto;
   padding:clamp(12px,1vw,20px);gap:clamp(12px,1.1vw,22px);
   font:780 clamp(1.04rem,1.05vw,1.32rem)/1.32 Manrope,system-ui;text-align:left
 }
-#assembly .guide-grid details summary img {width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:12px}
+#assembly .guide-grid details summary img {width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:12px;background:#131a22}
 #assembly .guide-grid details summary span {overflow-wrap:normal;hyphens:auto}
 #assembly .guide-grid details[open] summary {grid-template-columns:minmax(0,1fr) auto}
 #assembly .guide-grid details[open] summary img {grid-column:1/-1}
@@ -283,3 +284,82 @@
 #assembly #driveControls .dr-modes.dr-layout {grid-template-columns:1fr 1fr}
 #assembly #driveControls.dr-fallback .dr-layout {display:none}
 #assembly #driveControls .dr-layout button[aria-pressed=true] {border:1px solid var(--action);color:var(--ink);background:color-mix(in srgb,var(--action) 9%,var(--panel))}
+
+#assembly #garage a.sheet-link {display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}
+#assembly #garage a.sheet-link:hover {background:color-mix(in srgb,var(--ink) 9%,transparent)}
+#assembly #benchCar :is(#assemblyPiece,#readPlate) {font-size:1rem;min-width:0;max-width:100%}
+#assembly #benchCar #readPlate {display:inline-flex;align-items:center;min-height:44px}
+#assembly #benchCar .part-detail[hidden] {display:none!important}
+#assembly #benchCar .system-pick #study:not([hidden]) {flex-basis:auto;padding-inline:6px}
+#assembly #benchCar .system-pick .part-detail {flex-basis:100%}
+#assembly #benchCar .system-pick .part-detail select {width:100%;min-width:0}
+#assembly #partLens #lensTitle {text-wrap:balance;line-height:1.2}
+#assembly #machine {background:radial-gradient(ellipse at 58% 39%,#415268 0%,#263040 42%,#111b29 78%,#0e1420 100%)}
+
+#assembly #benchCar .poses[aria-label="Camera"] {display:flex;flex-wrap:wrap;align-items:stretch}
+#assembly #benchCar .poses[aria-label="Camera"] button {flex:1 1 4.85rem;min-width:max-content;padding-inline:9px}
+#assembly #paintTools:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;width:100%}
+#assembly #benchCar #paintTools select {flex:1 1 16rem}
+#assembly #benchCar #paintTools small {flex:1 0 100%}
+#assembly #paintTools label {display:flex;gap:.45em;align-items:center;flex-wrap:wrap;margin:0;font-weight:680;min-width:0}
+#assembly #paintTools select {width:100%;min-width:0;margin:0;min-height:44px;font-size:1rem}
+#assembly #paintHint {grid-column:1/-1;font-size:.84rem;color:var(--dim);line-height:1.55;text-align:start}
+#assembly #paintHint a {color:var(--ink);text-underline-offset:3px}
+#assembly #paintChip {--top:#ff8000;--mid:#20232e;--end:#50c9ef;display:inline-block;inline-size:2.4rem;block-size:.9rem;border-radius:6px;
+  background:linear-gradient(112deg,var(--top) 52%,var(--mid) 53% 76%,var(--end) 77%);box-shadow:inset 0 0 0 1px #8585857a}
+#assembly #paintChip[data-scheme=gulf] {--top:#85c8eb;--mid:#ff6500;--end:#0c2443}
+#assembly #paintChip[data-scheme=chrome] {--top:#c1cfde;--mid:#52637b;--end:#f70}
+#assembly #paintChip[data-scheme=senna] {--top:#ffdb03;--mid:#008750;--end:#1147a5}
+#assembly #benchCar #pieceSize {text-align:start;font-size:.94rem;line-height:1.55;font-variant-numeric:tabular-nums;margin:0}
+
+#assembly #benchCar .rev-control {display:flex;gap:12px;align-items:center;flex-wrap:wrap;line-height:1.4}
+#assembly #benchCar .rev-control small {flex:1 1 10em;color:var(--dim);font-size:.88rem;min-width:0}
+#assembly #benchCar .rev-control button {min-width:7rem;min-height:44px}
+#assembly #benchCar .rev-control button[aria-pressed=true] {background:var(--action);color:var(--bg)}
+#assembly #benchCar #crankSpeed {min-width:0;width:100%;margin:0}
+
+/* Orthographic plates use the drafting tool's projected 760 × 420 view. */
+#assembly .guide-grid .bp-plate {max-width:none;min-width:0}
+#assembly .guide-grid .bp-view {
+  background-color:#0a1524;
+  background-image:linear-gradient(90deg,#4272a225 1px,transparent 1px),
+    linear-gradient(#4272a225 1px,transparent 1px),radial-gradient(ellipse at center,#153552,#07111d);
+  background-size:21px 21px,21px 21px,auto;
+  box-shadow:inset 0 0 0 1px #6498bf44;border-radius:13px;
+}
+#assembly .bp-view {position:relative;aspect-ratio:980/510;width:100%}
+#assembly .bp-view img {position:absolute;left:11.22449%;top:8.82353%;width:77.55102%;height:82.35294%;max-height:none;object-fit:contain}
+#assembly .bp-view svg {position:absolute;inset:0;width:100%;height:100%;background:none;fill:#ff947d}
+.bp-view path {fill:none;stroke:#ff947d;stroke-width:3}
+.bp-view .bp-patch {fill:#48ded46e;stroke:#72f2ff;stroke-width:3}
+.bp-view .bp-tag {fill:#c4eaff}
+.bp-view text {font:750 48px/1 system-ui;fill:#081424}
+#assembly .bp-plate ol {display:flex;flex-wrap:wrap;gap:.4rem 1.55rem;margin:0;padding-inline-start:1.4rem;text-align:start;color:var(--ink);line-height:1.5}
+#assembly .bp-plate li::marker {font-weight:800;color:var(--action)}
+#assembly .guide-grid .component-study {grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:clamp(.6rem,2vw,2rem)}
+#assembly #benchCar .rev-control .volume-control:not([hidden]) {
+  display:flex;align-items:center;gap:1rem;flex:1 0 100%;font-size:.92rem
+}
+#assembly #benchCar .volume-control input {flex:1;min-width:0;min-height:44px;margin:0}
+
+#assembly #paintChip[data-scheme=heritage] {--top:#fff;--mid:#004838;--end:#eee}
+#assembly #paintChip[data-scheme=stealth] {--top:#14171b;--mid:#ff8300;--end:#14171b}
+#assembly #paintChip[data-scheme=vodafone] {--top:#bcc7d5;--mid:#ef1018;--end:#f6f7fa}
+#assembly #paintChip[data-scheme=mp48] {--top:#fff;--mid:#f20e22;--end:#fff}
+#assembly #studioLight {min-height:44px;padding:8px 14px}
+#assembly #studioLight[aria-pressed=true] {background:var(--action);color:var(--bg)}
+#assembly #studioLight[aria-pressed=true]::before {content:"✓ ";font-weight:700}
+#assembly #posterCar {
+  width:min(100%,108vh,1320px);margin-inline:auto;
+  mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 84%,transparent 100%),
+    linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
+  mask-composite:intersect;
+}
+#assembly .turntable #bootCar {
+  margin:clamp(4px,.65vw,12px) auto clamp(18px,1.6vw,26px);
+  display:inline-flex;align-items:center;gap:.6rem;border-radius:99px;
+  padding:12px 22px;min-height:46px;box-shadow:0 3px 14px #020a152e;
+}
+#assembly .turntable #bootCar[hidden] {display:none}
+#assembly .turntable #bootCar svg {width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.7}
+#assembly .turntable {background:radial-gradient(ellipse,#29323f,#10161e 78%)}

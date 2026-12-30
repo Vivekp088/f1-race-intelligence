@@ -1,0 +1,443 @@
+/* Search and modules are the main entry point. Place the featured
+   interactive example after the directory, outside the search results. */
+.k-directory .k-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(18px, 3vw, 46px);
+  flex-wrap: wrap;
+  padding: clamp(22px, 3.2vw, 58px) 0 clamp(22px, 2.5vw, 44px);
+  border-bottom: 1px solid var(--edge);
+}
+.k-directory .k-heading h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.1vw, 4.25rem);
+  letter-spacing: -0.055em;
+}
+.k-directory .k-heading h1 span {
+  color: var(--action);
+}
+.k-directory .k-heading label {
+  width: min(100%, 24rem);
+  margin: 0;
+  position: relative;
+}
+.k-directory .k-heading label:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 16px;
+  width: 19px;
+  pointer-events: none;
+  mask: url(icons/search.svg) center/contain no-repeat;
+  background: var(--dim);
+}
+.k-directory .k-heading input {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 16px 0 46px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.k-directory .k-heading input::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+.k-directory .k-find {
+  border: 0;
+  scroll-margin-top: 1rem;
+  padding: clamp(22px, 2.6vw, 44px) 0 18px;
+}
+.k-directory .k-find h2 {
+  font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+  letter-spacing: -0.03em;
+}
+.k-directory .k-modules,
+.k-directory .k-index.k-single section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(24px, 4vw, 84px);
+}
+.k-directory .k-modules .k-module,
+.k-directory .k-index.k-single a {
+  align-items: center;
+  position: relative;
+  flex-direction: row;
+  gap: clamp(16px, 1.8vw, 30px);
+  min-width: 0;
+  border: 0;
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  background: none;
+  padding: clamp(16px, 1.5vw, 30px) 36px clamp(16px, 1.5vw, 30px) 0;
+  overflow: visible;
+}
+.k-directory .k-index.k-single a {
+  flex-direction: column;
+  gap: 4px;
+  align-items: start;
+  justify-content: center;
+}
+.k-directory .k-index.k-single a:hover b {
+  color: var(--action);
+}
+.k-directory .k-module .k-glyph {
+  width: clamp(100px, 10vw, 176px);
+  height: auto;
+  aspect-ratio: 2/1;
+  flex: none;
+  border-radius: 10px;
+}
+.k-directory .k-module > div {
+  display: flex;
+  flex-flow: column;
+  padding: 0;
+  min-width: 0;
+  gap: 6px;
+}
+.k-directory .k-module h3 {
+  margin: 0;
+  order: -1;
+  font-size: clamp(1.05rem, 1.38vw, 1.44rem);
+  letter-spacing: -0.028em;
+  line-height: 1.22;
+}
+.k-directory .k-module span {
+  font:
+    500 0.87rem/1.4 Manrope,
+    sans-serif;
+  color: var(--dim);
+}
+.k-directory .k-module span:after {
+  content: none;
+}
+.k-directory .k-module:after,
+.k-directory .k-index.k-single a:after {
+  position: absolute;
+  content: "→";
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--dim);
+  font:
+    500 1.4rem/1 Manrope,
+    sans-serif;
+}
+.k-directory .k-module:hover:after,
+.k-directory .k-index.k-single a:hover:after {
+  color: var(--action);
+}
+.k-directory .k-module p {
+  display: none;
+}
+.k-directory .k-lead {
+  margin-top: clamp(18px, 3vw, 52px);
+  padding-block: clamp(28px, 4vw, 68px);
+  border-top: 1px solid var(--edge);
+}
+.k-directory:has(.k-modules[hidden]) .k-lead {
+  display: none;
+}
+.k-directory .k-lead h2 {
+  margin: 0 0 16px;
+  max-width: 23ch;
+  font-size: clamp(1.7rem, 2.7vw, 2.9rem);
+  text-wrap: balance;
+}
+.k-directory .k-index:not(.k-single) section {
+  padding-top: 8px;
+  min-width: 0;
+}
+.k-study .k-tools {
+  position: relative;
+}
+.k-study .k-kicker {
+  padding-right: 112px;
+  gap: 4px 12px;
+}
+.k-study .k-jump {
+  border: 0;
+  background: none;
+  margin: 0;
+  padding: 0;
+}
+.k-study .k-jump summary {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font:
+    650 0.9rem/1.35 Manrope,
+    sans-serif;
+  min-height: 44px;
+  min-width: 90px;
+  cursor: pointer;
+  color: var(--ink);
+  list-style: none;
+}
+.k-study .k-jump summary::-webkit-details-marker {
+  display: none;
+}
+.k-study .k-jump summary:after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg) translateY(-2px);
+}
+.k-study .k-jump[open] summary:after {
+  transform: rotate(225deg) translateY(-2px);
+}
+.k-study .k-jump[open] summary,
+.k-study .k-jump summary:hover {
+  color: var(--action);
+}
+.k-study .k-jump nav {
+  display: flex;
+  gap: 0 26px;
+  align-items: center;
+  border-block: 1px solid var(--edge);
+  margin: 8px 0 24px;
+  padding: 6px 0;
+}
+.k-study .k-jump nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  gap: 9px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding-block: 7px;
+}
+.k-study .k-jump nav a[data-soon]:after {
+  margin: 0;
+}
+.k-study.k-read > header {
+  padding: clamp(8px, 1vw, 24px) 0 clamp(24px, 2.6vw, 48px);
+}
+.k-study header h1 {
+  max-width: 36ch;
+  text-wrap: balance;
+  font-size: clamp(2.05rem, 3.9vw, 4.1rem);
+  margin: 8px 0 12px;
+}
+.k-study .k-spread {
+  align-items: start;
+  gap: clamp(28px, 4vw, 88px);
+}
+.k-study .k-copy,
+.k-study .k-intro,
+.k-study .k-spread > * {
+  min-width: 0;
+}
+.k-study .k-intro > h2:first-child {
+  margin-top: 0;
+}
+.k-study .k-intro > p {
+  font-size: clamp(1.03rem, 1.14vw, 1.2rem);
+  line-height: 1.7;
+}
+.k-study .k-deep {
+  margin-top: 24px;
+  padding: 22px 0 0;
+  border: 0;
+  border-top: 1px solid var(--edge);
+  background: none;
+  border-radius: 0;
+}
+.k-study .k-deep h2 {
+  font-size: clamp(1.12rem, 1.46vw, 1.44rem);
+}
+.k-study .k-deep summary,
+.k-study .k-more summary {
+  min-height: 44px;
+  align-content: center;
+}
+.k-study .k-copy .k-process {
+  margin-block: clamp(26px, 3vw, 58px);
+  gap: clamp(16px, 3vw, 64px);
+}
+.k-study .k-bottom {
+  margin-top: clamp(30px, 4vw, 76px);
+  padding-top: clamp(26px, 3vw, 50px);
+  border-top: 1px solid var(--edge);
+}
+.k-study .k-bottom h2,
+.k-study #evidence h2 {
+  margin-top: 0;
+}
+.k-study .k-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+  margin: 0;
+}
+.k-study .k-photo figcaption {
+  padding: 0;
+}
+.k-study .k-photo img {
+  max-height: none;
+  height: auto;
+  background: none;
+}
+.k-study #evidence {
+  margin-top: clamp(30px, 3.4vw, 64px);
+  border-top: 1px solid var(--edge);
+  padding-top: clamp(26px, 2.9vw, 48px);
+}
+.k-study #evidence ol {
+  column-gap: 3.5rem;
+}
+.k-study #evidence li {
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+  line-height: 1.58;
+}
+@media (min-width: 1024px) {
+  .k-study .k-spread {
+    grid-template-columns: minmax(0, 1.58fr) minmax(340px, 1fr);
+  }
+  .k-study .k-bottom:has(.k-photo) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(30px, 4vw, 88px);
+  }
+  .k-study #evidence ol {
+    columns: 2;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1420px) {
+  .k-study .k-photo {
+    display: block;
+  }
+  .k-study .k-photo figcaption {
+    padding-top: 14px;
+  }
+}
+@media (max-width: 1023px) {
+  .k-study .k-spread {
+    grid-template-columns: 1fr;
+  }
+  .k-study .k-photo {
+    margin-top: 24px;
+  }
+}
+@media (max-width: 860px) {
+  .k-directory .k-modules,
+  .k-directory .k-index.k-single section {
+    grid-template-columns: 1fr;
+  }
+  .k-directory .k-heading label {
+    max-width: none;
+    width: 100%;
+  }
+  .k-directory .k-heading {
+    gap: 20px;
+  }
+  .k-directory .k-module .k-glyph {
+    width: clamp(75px, 22vw, 128px);
+    border-radius: 8px;
+  }
+  .k-directory .k-modules .k-module {
+    padding: 16px 30px 16px 0;
+    gap: 16px;
+  }
+  .k-directory .k-module h3 {
+    font-size: 1.05rem;
+  }
+  .k-directory .k-lead {
+    grid-template-columns: 1fr;
+  }
+  .k-directory .k-module > div {
+    gap: 3px;
+  }
+}
+@media (max-width: 620px) {
+  .k-study .k-kicker span {
+    flex: 0 0 calc(100% + 100px);
+    border: 0;
+    padding: 0 0 6px;
+  }
+  .k-study .k-jump nav {
+    display: grid;
+    gap: 0;
+    padding: 5px 0;
+  }
+  .k-study .k-photo {
+    display: block;
+  }
+  .k-study .k-photo figcaption {
+    padding-top: 13px;
+  }
+  .k-study .k-copy .k-process {
+    gap: 18px;
+  }
+  .k-directory .k-module span {
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 370px) {
+  .k-directory .k-modules .k-module {
+    gap: 12px;
+  }
+  .k-directory .k-module .k-glyph {
+    width: 64px;
+  }
+}
+/* Keep the module view stable while the deferred search script starts.
+   Static fragment links still expose every lesson if the script fails. */
+@media (scripting: enabled) {
+  .k-directory .k-modules:not([hidden]) + .k-index:not(:has(:target)) {
+    display: none;
+  }
+  .k-directory .k-heading [data-search-field][hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
+}
+
+/* Each heading owns one divider. The outer row reserves space for a
+   photograph only when there is one. Multiple case notes share the rail. */
+.k-study .k-copy .k-bottom #rules {min-width:0;max-width:none;border:0;margin:0;padding:0}
+.k-study .k-copy .k-bottom #rules h2 {margin-block:0 .68em}
+.k-study .k-bottom .tf-rule-grid {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));
+  gap:clamp(1.2rem,2.6vw,3.5rem);margin-bottom:.75rem;
+}
+.k-study .tf-rule-grid p {margin:0}
+.k-study .k-copy :is(.k-intro,#evidence,#rules) p,
+.k-study .k-copy .k-compare p,.k-study > header :is(h1,p),
+.k-directory .k-lead header :is(h2,p) {max-width:none;min-width:0}
+.k-study .k-copy :is(p,li),.k-study > header p {
+  font-size:clamp(1rem,.8rem + .45vw,1.45rem);line-height:1.65;text-wrap:pretty;
+}
+.k-study .k-copy :is(#rules strong,.k-compare h3) {line-height:1.42;font-size:1.08em}
+.k-study .k-copy :is(.k-intro,#rules,#evidence) :is(p,li),.k-directory .k-modules :is(span,b),
+.k-study .k-pick :is(a,span),.k-directory .k-index a :is(b,span) {
+  overflow-wrap:break-word;word-break:normal;white-space:normal;max-height:none;height:auto;
+}
+.k-study .k-copy #rules .tf-rules-link {margin:0 0 -.4rem}
+.k-study .k-pick {display:flex;flex-wrap:wrap;align-items:stretch;gap:.5rem}
+.k-study .k-pick :is(a,span) {min-width:0;flex:1 1 9rem;text-wrap:balance;text-align:center;padding:.75em;line-height:1.38}
+.k-study .k-jump nav {flex-wrap:wrap}
+.k-study .k-kicker :is(a,span) {min-width:0;line-height:1.48;max-height:none;white-space:normal;text-wrap:pretty}
+.k-directory .k-index a :is(b,span),.k-directory .k-modules a :is(b,span) {overflow:visible;line-height:1.42;-webkit-line-clamp:unset}
+.k-directory .k-find {padding-block:clamp(1.1rem,2vw,2rem) .7rem}
+.k-directory .k-find h2 {min-width:0;line-height:1.24}
+.k-directory .k-heading {border-bottom:0;padding-bottom:0}
+.k-directory .k-heading label {width:min(100%,clamp(20rem,30vw,39rem))}
+.k-directory .k-lead {min-width:0}
+@media(max-width:40rem){
+  .k-directory .k-heading label {width:100%}
+  .k-directory .k-find {align-items:baseline}
+  .k-directory .k-find h2 {font-size:clamp(1.15rem,4.8vw,1.52rem)}
+  .k-directory .k-find a {font-size:.92rem}
+  .k-study .k-copy :is(.k-process,.k-compare>div) {grid-template-columns:minmax(0,1fr)}
+  .k-study .k-visual .tf-views {max-height:none;height:auto;flex-wrap:wrap}
+}

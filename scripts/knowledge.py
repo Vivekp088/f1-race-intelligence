@@ -9,9 +9,9 @@ from datetime import date
 from functools import lru_cache
 
 if __package__:
-    from . import engineering_art, industry, plates, wayfinding
+    from . import engineering_art, industry, plates, regulations, tech_files, wayfinding
 else:
-    import engineering_art, industry, plates, wayfinding
+    import engineering_art, industry, plates, regulations, tech_files, wayfinding
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "scripts/knowledge_data"
@@ -299,10 +299,11 @@ def linkcards(index, stem="./"):
     return result
 
 
-def module_cards():
+def module_cards(*, guide_preview=False):
+    cover = tech_files.cover if guide_preview else engineering_art.module_art
     return "".join(
         f'<a class="k-module" href="#module-{key}" data-module="{key}">'
-        f"{engineering_art.module_art(key)}<div><span>{len(syllabus(ids))} lessons</span>"
+        f"{cover(key)}<div><span>{len(syllabus(ids))} lessons</span>"
         f"<h3>{e(title)}</h3><p>{e(description)}</p></div></a>"
         for key, (title, description, ids) in MODULES.items()
     )
@@ -317,7 +318,7 @@ def figure(r, poster=False):
 
     caption = "Original diagram · schematic, not to scale"
     if k == "duct":
-        caption = "Cyan traces the control air. Follow the airbox supply to the bypass or the rear wing. The wing stays fixed."
+        caption = "Cyan traces the nose signal. White follows the bypass. Cover the vent to see the jet in amber. The duct routing is schematic."
         controls = """<div class="k-vent" hidden>
         <div role="group" aria-label="Cockpit vent">
         <button type="button" data-vent-set="0" aria-pressed="true">Vent open</button>
@@ -518,7 +519,7 @@ def compare_cases(key, selected):
     return switch, reading, "".join(rules)
 
 
-def reading(r, refs, opened):
+def reading(r, refs, opened, *, guide_preview=False):
     k = r["slug"]
     is_case = "status" in r
     topic = LESSON[k]
@@ -667,18 +668,46 @@ def reading(r, refs, opened):
     detail = (
         "" if comparison else f'<details class="k-more"><summary>{rivals}</summary><p>{e(r["rivals"])}</p></details>'
     )
-    graphic = "" if business else f'<div class="k-visual" id="example">{switch}{figure(r)}</div>'
+    graphic = ""
+    if not business:
+        art = figure(r)
+        if guide_preview:
+            art = tech_files.illustrate(k, art)
+        graphic = f'<div class="k-visual" id="example">{switch}{art}</div>'
     intro = f'<div class="k-intro"><h2>{e(heading)}</h2><p>{primary}</p>{detail}{worked(topic)}</div>'
     if business:
         intro = f'<div class="k-business">{intro}</div>'
+    method = f"""<section id="evidence"><h2>Sources and method</h2><p class="k-note">{note} · Reviewed {REVIEWED}</p>
+    <p class="k-note">{"Original data view · Scoped to the records shown." if business else "Original illustration · Simplified simulation. Controls use teaching assumptions." if r["plate"] in DEMO or k == "f-duct" else "Schematic geometry. No team drawings used."}</p><ol>{sources}</ol></section>"""
+    if guide_preview:
+        # The shortcuts are part of the lesson, independent of the site's
+        # primary navigation. Keep the destination-specific lap and view.
+        items = [(url, learn if name == "Learn" else name, hint) for _, name, url, hint in path]
+        if studio != "studio.html":
+            items.append(("../../../" + studio, action, action))
+        short_links = "".join(f'<a href="{url}" title="{e(hint)}">{e(label)}</a>' for url, label, hint in items)
+        jump = f"""<details class="k-jump"><summary>Related</summary>
+        <nav aria-label="Related to this lesson">{short_links}</nav></details>"""
+        photo = photograph(topic)
+        if comparison:
+            rules = f'<div class="tf-rule-grid">{rules}</div>'
+        if not business:
+            rules += '<a class="tf-rules-link" href="../#season-rules">Compare 2025 and 2026 regulations →</a>'
+        return f"""<article class="k-read k-study" data-topic="{k}" data-lesson="{topic}">
+        <header><div class="k-tools"><div class="k-kicker"><a href="../#module-{family}">{group_name}</a><span>{e(vehicle)}</span></div>{jump}</div>
+        <h1>{title}</h1><p>{e(r["question"])}</p></header>
+        <div class="k-copy">
+        {f'<div class="k-spread">{graphic}{intro}</div>' if not business else add + intro}
+        {sequence}{comparison}{"" if business else add}
+        <div class="k-bottom"><section id="rules"><h2>{rule_label}</h2>{f'<p class="k-decision">{e(status)}</p>' if status and k != "das" else ""}{rules}</section>{photo}</div>
+        {method}</div></article>"""
     return f"""<article class="k-read" data-topic="{k}" data-lesson="{topic}">
     <header><div class="k-kicker"><a href="../#module-{family}">{group_name}</a><span>{e(vehicle)}</span></div><h1>{title}</h1><p>{e(r["question"])}</p></header>
     <div class="k-layout"><div class="k-copy">
     {f'<div class="k-spread">{graphic}{intro}</div>' if not business else add + intro}
     {sequence}{comparison}{"" if business else add}
     <section id="rules"><h2>{rule_label}</h2>{f'<p class="k-decision">{e(status)}</p>' if status and k != "das" else ""}{rules}</section>
-    <section id="evidence"><h2>Sources and method</h2><p class="k-note">{note} · Reviewed {REVIEWED}</p>
-    <p class="k-note">{"Original data view · Scoped to the records shown." if business else "Original illustration · Simplified simulation. Controls use teaching assumptions." if r["plate"] in DEMO or k == "f-duct" else "Schematic geometry. No team drawings used."}</p><ol>{sources}</ol></section></div>
+    {method}</div>
     <aside>{photograph(topic)}<h2>Explore further</h2>{rail}<a class="k-next" href="../../../{studio}">{action} →</a><a href="../">All modules →</a></aside></div></article>"""
 
 
@@ -707,7 +736,7 @@ def connect(out, index):
             raise ValueError(page)
         prefix = "../" * len(page.split("/")) + ROUTE
         nav = (
-            f'<nav class="k-related" aria-label="Further engineering reading"><a href="{prefix}">Engineering guide →</a>'
+            f'<nav class="k-related" aria-label="Further engineering reading"><a href="{prefix}">Tech Files</a>'
             + "".join(f'<a href="{prefix}{i}/">{e(index[i]["title"])}</a>' for i in links.split())
             + "</nav>"
         )
@@ -716,7 +745,7 @@ def connect(out, index):
         file.write_text(html, encoding="utf-8")
     file = out / "learn/index.html"
     html = file.read_text(encoding="utf-8").replace(
-        'aria-label="Reference tools">', 'aria-label="Reference tools"><a href="engineering/">Engineering guide</a>', 1
+        'aria-label="Reference tools">', 'aria-label="Reference tools"><a href="engineering/">Tech Files</a>', 1
     )
     file.write_text(
         html.replace(
@@ -728,11 +757,13 @@ def connect(out, index):
     )
     file = out / "assets/evolution/shell.js"
     lessons = list(dict.fromkeys(LESSON.values()))
-    labels = [[ROUTE, "Engineering guide"]] + [
+    labels = [[ROUTE, "Tech Files"]] + [
         [ROUTE + k + "/", lesson_title(index, k) + " · " + (COMPARISONS[k][1] if k in COMPARISONS else index[k]["car"])]
         for k in lessons
     ]
-    terms = [[ROUTE + k + "/", lesson_search(index, k)] for k in lessons]
+    terms = [[ROUTE, "engineering guide blueprints car design"]] + [
+        [ROUTE + k + "/", lesson_search(index, k)] for k in lessons
+    ]
     html = file.read_text(encoding="utf-8")
     for marker, pairs in (("for (const [path,name] of [", labels), ("for (const [link, aliases] of [", terms)):
         assert marker in html
@@ -740,7 +771,33 @@ def connect(out, index):
     file.write_text(html, encoding="utf-8")
 
 
-def install(out, publish, released):
+def compact_styles(css):
+    tokens = r"""("[^"]*"|'[^']*')|(/\*.*?\*/)|\s*([,;{}])\s*|(:)\s+|\s+"""
+
+    def replace(m):
+        if m[1] is not None:
+            return m[1]
+        if m[2] is not None:
+            return ""
+        return m[3] or m[4] or " "
+
+    return re.sub(tokens, replace, css, flags=re.S)
+
+
+def install(out, publish, released, *, guide_preview=False):
+    if guide_preview:
+        sheet = out / "assets/evolution/knowledge.css"
+        css = sheet.read_text() + Path(__file__).with_name("guide-reading.css").read_text()
+        css += Path(__file__).with_name("tech-drawings.css").read_text()
+        css += Path(__file__).with_name("season-rules.css").read_text()
+        # Browsers can wait until deferred scripts finish to resolve :target.
+        # Establish only the two supported first-paint states. Never echo a URL.
+        sheet.with_name("drawing-start.js").write_text(
+            'if (location.hash === "#blueprint") document.documentElement.setAttribute("data-start-blueprint", "");\n'
+        )
+        # Preserve strings and selector combinators, including descendant
+        # spaces before pseudo-classes. Compact only our local CSS bundle.
+        sheet.with_name("engineering.css").write_text(compact_styles(css))
     index, sources = registry()
     args = dict(scripts=("evolution/knowledge",))
     for k, r in index.items():
@@ -749,10 +806,16 @@ def install(out, publish, released):
             options = dict(
                 scripts=("evolution/budget", "evolution/industry") if k == "economics" else ("evolution/industry",)
             )
-        publish(ROUTE + k + "/index.html", r["title"], reading(r, sources, released), desc=r["question"], **options)
+        publish(
+            ROUTE + k + "/index.html",
+            r["title"],
+            reading(r, sources, released, guide_preview=guide_preview),
+            desc=r["question"],
+            **options,
+        )
     count = len(set(LESSON.values()))
     home = f"""<article class="k-read k-home">
-    <div class="k-lead"><header><h1>Engineering <span>guide</span></h1>
+    <div class="k-lead"><header><h1>Tech <span>Files</span></h1>
     <p>Pull the steering wheel, follow a car through dirty air or step through a two-second pit stop.</p>
     <div class="k-features"><a class="k-next" href="das/">Explore Mercedes DAS <span aria-hidden="true">→</span></a>
     <a href="f-duct/">Try the F-duct <span aria-hidden="true">→</span></a></div></header>
@@ -762,9 +825,24 @@ def install(out, publish, released):
     <div class="k-back" hidden><a href="#browse" data-back>← All modules</a><span id="k-count" role="status"></span></div>
     <div class="k-modules">{module_cards()}</div>
     <div class="k-index">{linkcards(index)}</div></article>"""
+    if guide_preview:
+        home = f"""<article class="k-read k-home k-directory">
+        <header class="k-heading"><h1>Tech <span>Files</span></h1>
+        <label hidden data-search-field><span class="k-sr">Search all {count} lessons</span><input type="search" placeholder="Search {count} lessons" id="k-search" autocomplete="off"></label></header>
+        <div class="k-find" id="browse"><h2 tabindex="-1" id="k-title">Browse modules</h2><a href="#season-rules">2025 vs 2026 rules →</a></div>
+        <div class="k-back" hidden><a href="#browse" data-back>← All modules</a><span id="k-count" role="status"></span></div>
+        <div class="k-modules">{module_cards(guide_preview=True)}</div>
+        <div class="k-index">{linkcards(index)}</div>
+        {regulations.comparison(tech_files.PLATES)}
+        <div class="k-lead"><header><h2>What changes when the driver pulls the wheel?</h2>
+        <p>Switch between the two steering positions on the Mercedes W11. Watch the front tires change angle together.</p>
+        <div class="k-features"><a class="k-next" href="das/">Explore Mercedes DAS <span aria-hidden="true">→</span></a>
+        <a href="f-duct/">Try the F-duct <span aria-hidden="true">→</span></a></div></header>
+        <div class="k-cover">{figure(index["das"], True)}</div></div>
+        <p class="tf-credit">{tech_files.credits("../../")}</p></article>"""
     publish(
         ROUTE + "index.html",
-        "Engineering guide",
+        "Tech Files",
         home,
         desc="Illustrated race engineering, from the steering rack to race control.",
         **args,

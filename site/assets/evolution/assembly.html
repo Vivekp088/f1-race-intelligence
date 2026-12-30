@@ -1,20 +1,35 @@
 <section id="assembly">
 <div class="vehicle-title"><h1>2025 McLaren MCL39</h1></div>
-<p id="eraFacts">Explore the 2025 car. Lift the bodywork, study its lines or follow the air.</p>
+<p id="eraFacts">Separate the parts or follow the airflow.</p>
 <div id="garage" role="group" aria-label="Car explorer">
 <button type="button" data-explore="anatomy" aria-pressed="true">Anatomy</button>
 <button type="button" data-explore="drive" aria-pressed="false">Power flow</button>
-<button type="button" data-explore="blueprint" aria-pressed="false">Blueprint</button>
+<a class="sheet-link" href="blueprint/">Blueprint</a>
 <button type="button" data-explore="tunnel" aria-pressed="false">Wind tunnel</button>
 </div>
-<div class="turntable"><img id="posterCar" width="1440" height="720" alt="Front three-quarter view of a papaya and black model of McLaren’s 2025 MCL39 with exposed slick tires, front and rear wings and a halo." src="../../assets/evolution/assembly.webp">
-<button id="bootCar" hidden type="button">Explore in 3D</button></div>
+<div class="turntable"><img id="posterCar" width="1774" height="887" alt="Illustration of Lando Norris’s number 4 McLaren in papaya and carbon with a lime camera pod." src="../../assets/evolution/assembly.webp">
+<button id="bootCar" hidden type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 7v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></svg>Explore in 3D</button></div>
 <p id="carMessage" role="status"></p>
 <dialog id="displayCase" aria-label="Expanded car viewer"></dialog>
 <div id="benchCar" hidden>
-<label>View <select id="carView"><option value="showroom">Showroom</option><option value="anatomy">Anatomy tour</option><option value="crank">Inside the V6</option><option value="drive">Power to the wheels</option><option value="sensors">Sensors and cameras</option><option value="exploded">Exploded assembly</option><option value="cutaway">Cutaway</option><option value="blueprint">Blueprint</option><option value="systems">System focus</option><option value="driver">Driver view</option><option value="onboard">Roll hoop camera</option><option value="tunnel">Wind tunnel</option></select></label>
+<label>View <select id="carView"><option value="showroom">Showroom</option><option value="anatomy">Anatomy tour</option><option value="crank">Inside the V6</option><option value="drive">Power to the wheels</option><option value="sensors">Sensors and cameras</option><option value="exploded">Exploded assembly</option><option value="cutaway">Cutaway</option><option value="systems">System focus</option><option value="driver">Driver view</option><option value="onboard">Roll hoop camera</option><option value="tunnel">Wind tunnel</option></select></label>
 <div class="poses" role="group" aria-label="Camera">
-<button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Rear</button><button data-angle="top">Overhead</button><button id="homeCar">Reset</button><button id="fullCar" type="button">Expand</button>
+<button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Rear</button><button data-angle="top">Overhead</button><button data-angle="bottom">Below</button><button id="homeCar">Reset</button><button id="fullCar" type="button">Expand</button>
+</div>
+<div id="paintTools">
+<label for="carColors">Livery <i id="paintChip" data-scheme="papaya" aria-hidden="true"></i></label>
+<select id="carColors" aria-describedby="paintHint">
+<option value="papaya" data-source="https://www.mclaren.com/racing/formula-1/2025/mclaren-racing-unveils-mcl39-livery-for-2025/">Papaya · 2025</option>
+<option value="heritage" data-source="https://www.mclaren.com/racing/formula-1/2026/british-grand-prix/heritage-inspired-google-gemini-livery/">M2B tribute · Britain 2026</option>
+<option value="senna" data-source="https://www.mclaren.com/racing/formula-1/2024/monaco-grand-prix/mclaren-formula-1-team-launch-bespoke-senna-livery-for-the-2024-monaco-grand-prix/">Senna · Monaco 2024</option>
+<option value="chrome" data-source="https://www.mclaren.com/racing/formula-1/2023/british-grand-prix/mclaren-racing-and-google-unveil-chrome-throwback-livery-for-british-grand-prix/">Chrome · Britain 2023</option>
+<option value="stealth" data-source="https://www.mclaren.com/racing/partners/okx/okx-switch-mclaren-mcl60-to-stealth-mode-for-the-singapore-grand-prix/">Stealth · Singapore 2023</option>
+<option value="gulf" data-source="https://www.mclaren.com/racing/formula-1/2021/monaco-grand-prix/mclaren-racing-and-gulf-oil-international-unveil-limited-edition-monaco-grand-prix-livery/">Gulf · Monaco 2021</option>
+<option value="vodafone" data-source="https://www.mclaren.com/racing/heritage/formula-1/cars/2008-formula-1-mclaren-mp4-23/">Vodafone chrome · 2008</option>
+<option value="mp48" data-source="https://www.mclaren.com/racing/heritage/formula-1/cars/1993-formula-1-mclaren-mp4-8/">Red &amp; white · 1993</option>
+</select>
+<button type="button" id="studioLight" aria-pressed="false">Studio finish</button>
+<small id="paintHint">Norris #4 · Liveries adapted to the 2025 chassis · <a id="paintLink" href="https://www.mclaren.com/racing/formula-1/2025/mclaren-racing-unveils-mcl39-livery-for-2025/">McLaren reference ↗</a></small>
 </div>
 <div id="tourPanel" hidden>
 <div class="stepTools"><button id="backPart" aria-label="Previous system">←</button><strong id="tourTitle"></strong><button id="nextPart" aria-label="Next system">→</button></div>
@@ -24,6 +39,9 @@
 <b>V6 · Slow motion</b><p>Turn the crank. Follow the gold wrist pin as the connecting rod swings around the crankpin.</p>
 <label>Crank angle <output id="crankAngle"></output><input type="range" id="crankPhase" min="0" max="719" step="1" value="30"></label>
 <div class="stepTools"><button id="crankRun">Play cycle</button><button id="crankNext">Next stroke</button></div>
+<label for="crankSpeed">Engine speed <output id="crankRpm">10,200 rpm</output></label>
+<input id="crankSpeed" type="range" min="4000" max="14000" value="10200" step="100">
+<div class="rev-control"><button type="button" id="crankSound" aria-describedby="crankNote" aria-pressed="false">Sound off</button><small id="crankNote">Synthesized audio. Hear the V6 at full speed while the cycle runs 720× slower.</small><label hidden class="volume-control">Volume <input id="crankVolume" type="range" min="0" max="100" value="64"></label></div>
 <label><input type="checkbox" id="oneBank"> Near bank only</label>
 <label><input type="checkbox" id="cylinderCut" checked> Cut barrels</label>
 <p id="strokeText"></p><button type="button" data-power>Follow power to the wheels</button><a href="../labs/">More experiments</a></div>
@@ -42,6 +60,7 @@
 <div class="dr-charge"><span>Battery</span><b id="driveCharge"></b><span id="driveRate"></span></div>
 <meter id="driveMeter" aria-label="Energy in example battery in kilojoules" min="0" max="1000" value="500"></meter>
 <div class="dr-tools"><button id="drivePlay" data-tip="Animate the drivetrain in slow motion. Charge changes in model seconds.">Play</button><button id="driveStep" data-tip="Pause and advance the test by exactly one model second.">Step 1 s</button><button id="driveReset" data-tip="Restore fourth gear, V6 only and half a battery.">Restart</button></div>
+<div class="rev-control"><button type="button" id="driveSound" aria-describedby="driveNote" aria-pressed="false">Sound off</button><small id="driveNote">Synthesized audio. Shift down for a blip or brake to hear the turbo wind down.</small><label hidden class="volume-control">Volume <input id="driveVolume" type="range" min="0" max="100" value="64"></label></div>
 <div class="dr-values">
 <div>Gear ratio<b id="driveRatio"></b></div><div>Axle torque<b id="driveTorque"></b></div><div>Axle power<b id="drivePower"></b></div>
 </div>
@@ -49,7 +68,7 @@
 <b id="driveRoute"></b>
 <p id="driveLesson"></p>
 <div class="dr-modes dr-layout" role="group" aria-label="Gearbox display">
-<button id="driveSpread" aria-pressed="true" data-tip="Swing the upper shaft out to show how the pairs mesh.">Open layout</button>
+<button id="driveSpread" aria-pressed="true" data-tip="Swing the input shaft out to show how the pairs mesh.">Open layout</button>
 <button id="driveStack" aria-pressed="false" data-tip="Put the output shaft above the input shaft, as in the 2025 gearbox rules.">Stacked shafts</button>
 </div>
 <div class="dr-tour">
@@ -62,8 +81,10 @@
 <h3>Try a corner exit</h3>
 <p>Press Restart, choose Brake and step twice. Now choose Deploy and step once. You stored 129.6 kJ and spent 80 kJ. Some energy becomes heat on each conversion.</p>
 <h3>What did the paddle move?</h3>
-<p>The paddle sends a request. An actuator moves a locking sleeve called a dog ring. The gear teeth already mesh. In the car, the output shaft sits above the input shaft. Open layout swings it to the side to reveal both rows. The selected pair, shown in gold, connects the two shafts. The driver uses a separate clutch paddle for the start.</p>
+<p>The paddle sends a request. An actuator moves a locking sleeve called a dog ring. The gear teeth already mesh. In the car, the output shaft sits above the input shaft. Open layout swings the input shaft and V6 to one side to reveal both rows. The output shaft stays aligned with the differential. The selected pair, shown in gold, connects the two shafts. The driver uses a separate clutch paddle for the start.</p>
 <p>The final drive turns the power path across the car. The differential passes torque to two half-shafts and lets the outer wheel turn faster in a bend. Both wheels turn equally here. Tire grip converts that torque into a push against the road.</p>
+<h3>How big are the parts?</h3>
+<p>The 80 mm cylinder bore and 720 mm rear tire diameter set the scale. The rear wheels sit 1,475 mm apart at their centers in this model. The 135 mm shaft spacing, battery packaging and gear ratios are illustrative. Real team dimensions vary.</p>
 <h3>Where else does energy come from?</h3>
 <p>On a 2025 car, exhaust gas also spins a turbine. The MGU-H on that shaft could generate electricity or help spin up the turbo. It was removed for 2026. This model isolates the MGU-K, which works through the drivetrain.</p>
 <h3>Repeat the calculation</h3>
@@ -91,7 +112,7 @@
 <div id="scales"></div><div id="windTabs"></div><div id="chamber">
 <div class="flow-row"><button type="button" id="windRun">Run airflow</button><label>Air speed <select id="flowSpeed"><option value="20">20 m/s</option><option value="30" selected>30 m/s</option><option value="40">40 m/s</option><option value="50">50 m/s</option></select></label></div>
 <div class="flow-row">
-<label>Flow plane <select id="flowSlice"><option value="all">Full section</option><option value="body">Centerline</option><option value="floor">Underfloor</option><option value="wake">Wake survey</option></select></label>
+<label>Flow plane <select id="flowSlice"><option value="all">Full section</option><option value="body">Around the body</option><option value="floor">Underfloor</option><option value="wake">Wake survey</option></select></label>
 <label>Yaw <output id="yawValue" for="windYaw">0°</output><input type="range" id="windYaw" min="-8" max="8" value="0"></label>
 <label><input type="checkbox" checked id="beltRoll">Moving road</label>
 <label><input type="checkbox" id="openRig">Hide housing</label>
@@ -102,17 +123,18 @@
 <output id="windDelta"></output><p id="tunnelLesson"></p>
 <p>Teaching rig · Cyan shows external flow, amber the floor and blue the wake survey. Paths and wake are illustrative. No CFD or measured team data.</p>
 <div id="mathRig"></div><nav class="rigLinks" aria-label="Wind tunnel guides"><a href="../learn/engineer/#tunnel">How the rig measures load</a><a href="../learn/practice-runs/">Track testing</a><a href="../labs/?lab=AERO-03">Aero upgrades</a></nav></div>
-<p id="dimension" hidden>Wheelbase limits · <a href="https://www.fia.com/system/files/documents/fia_2025_formula_1_technical_regulations_-_issue_02_-_2025-02-26.pdf#page=15">2025 §3.4.2</a> 3,600 mm · 2026 §C2.3.3 3,400 mm. Axle to axle, not overall length.</p><div class="poses" role="group" aria-label="Model adjustments">
+<div class="poses" role="group" aria-label="Model adjustments">
 <label>Assembly <input type="range" id="spread" min="0" max="100" value="0"></label>
 <label>Zoom <input type="range" id="sizeCar" min="70" max="240" value="100"></label>
 </div>
 <div class="system-pick"><label>Component <select id="pickPart"><option value="">Whole car</option></select></label>
+<label class="part-detail">Part <select id="assemblyPiece"><option value="">All parts</option></select></label>
 <label><input type="checkbox" id="openCar"> Cutaway</label>
-<label><input type="checkbox" id="isolate"> Isolate</label><a hidden id="study">Read the guide</a></div>
-<p id="inspectPart" aria-live="polite"></p>
+<label><input type="checkbox" id="isolate"> Isolate</label><a hidden id="study">System guide</a><a id="readPlate" href="blueprint/">2D blueprint</a></div>
+<p id="pieceSize" hidden></p><p id="inspectPart" aria-live="polite"></p>
 </div>
 <header class="assembly-heading"><h2 id="components">Car anatomy</h2>
-<p>Open a system to see how it works, then isolate it on the car. The images illustrate typical parts. Rule references use 2025 articles.</p></header>
+<p>Explore a system and isolate it in 3D. Images show typical parts. Rule references are from 2025.</p></header>
 <div class="guide-grid">
 <details id="aero"><summary>Aerodynamics</summary><p>The front wing directs air around the front wheels and towards the floor. Under the car, shaped tunnels accelerate flow. The diffuser lets it expand again. The rear wing adds rear load, but more wing can cost straight-line speed. Ride height affects the floor, so an aggressive setup can lose grip over bumps. See Article 3.</p></details>
 <details id="engine"><summary>Power unit</summary><p>The turbocharged V6 behind the driver turns the crankshaft. Exhaust gas drives a turbine connected to a compressor. Packing this assembly tightly helps the body taper towards the rear, but makes heat harder to remove. Trackside speed alone cannot identify engine output. See Article 5.</p></details>
@@ -127,7 +149,7 @@
 <details id="safety"><summary>Safety structures</summary><p>The halo transfers impact loads through mounting points into the survival cell. The front crash structure absorbs energy by deforming. These parts constrain cockpit access, visibility and packaging. The illustration cannot predict crash behaviour. See Articles 12 and 13.</p></details>
 </div>
 <p><a href="https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf">FIA technical regulations · 2025 issue 3</a> · <a href="../telemetry/">Read the traces</a></p>
-<div id="mclInfo"><div class="modelText"><h2>On track in 2025</h2><p class="model-note">The <a href="https://www.mclaren.com/racing/formula-1/2025/mcl39-launch/">2025 McLaren</a> carried Lando Norris and Oscar Piastri. They won 14 of 24 Grands Prix. Compare the real car’s sidepod opening and floor edge with the reconstruction.</p>
-<p class="model-source">Independent reconstruction with simplified paint. Internal parts and assembly paths are illustrative. Model by <a href="https://sketchfab.com/3d-models/f1-2025-mclaren-mcl39-c6194270002b401bb25be7e35ab56e34">shunqi</a>, adapted by LibreCorsa and Race Intelligence with steering wheel by DeX · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="../assets/evolution/LICENSES.txt">Changes and credits</a></p>
+<div id="mclInfo"><div class="modelText"><h2>On track in 2025</h2><p class="model-note">The <a href="https://www.mclaren.com/racing/formula-1/2025/mclaren-racing-unveils-mcl39-livery-for-2025/">2025 McLaren</a> carried Lando Norris and Oscar Piastri. They won 14 of 24 Grands Prix. Compare the real car’s sidepod opening and floor edge with the reconstruction.</p>
+<p class="model-source">The poster is an illustration. The 3D viewer adapts classic liveries to Lando Norris’s number 4 MCL39. Sponsor placements are approximate. Internal parts and assembly paths are illustrative. Model by <a href="https://sketchfab.com/3d-models/f1-2025-mclaren-mcl39-c6194270002b401bb25be7e35ab56e34">shunqi</a>, adapted by LibreCorsa and Race Intelligence with steering wheel by DeX · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="../assets/evolution/LICENSES.txt">Changes and credits</a></p>
 <p>The 2026 rules cap wheelbase at 3,400 mm at legality setup. This model retains the earlier proportions. See <a href="https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_19_-_2026-06-25.pdf#page=12">FIA C2.3.3</a> and <a href="../power/">changes to the power unit</a>.</p>
 </div></div></section>

@@ -1,6 +1,82 @@
 // Reader specific to the offline-validated, quantized formula.glb. No external buffers.
 import * as T from "../three.module.min.js";
-import { graphics } from "./detailing.js?v=paint6";
+import { graphics } from "./detailing.js";
+import { assignPart } from "./parts.mjs";
+import { surfaces } from "./surfaces.mjs";
+
+// Keep each author's triangle winding, materials and paint UVs. A colour group
+// may contain unrelated components. Re-index it into movable surface islands.
+function panels(mesh, ranges) {
+  const src=mesh.geometry, bins=new Map(), idx=src.index;
+  let cursor=0;
+  for (const [part,count] of ranges) {
+    const list=bins.get(part) ?? [];
+    for(let j=0;j<3*count;j++,cursor++) list.push(idx?idx.getX(cursor):cursor);
+    bins.set(part,list);
+  }
+  if (cursor!==(idx?.count??src.attributes.position.count)) throw Error("Surface revision mismatch");
+  const result=[];
+  for(const [part,indices] of bins) {
+    const geo=new T.BufferGeometry(),unique=[...new Set(indices)];
+    const order=new Map(unique.map((i,j)=>[i,j]));
+    for (const [name,attr] of Object.entries(src.attributes)){
+      const d=attr.itemSize,buffer=new Float32Array(unique.length*d);
+      for(let i=0;i<unique.length;i++)
+        for (let j=0;j<d;j++)buffer[i*d+j]=attr.array[d*unique[i]+j];
+      geo.setAttribute(name,new T.BufferAttribute(buffer,d));
+    }
+    geo.setIndex(indices.map(i=>order.get(i)));
+    const material=mesh.material.clone();
+    if(part.startsWith('mirror')&&material.name.startsWith("mirror")){
+      material.metalness=.88;material.roughness=.15;
+    }
+    result.push(assignPart(new T.Mesh(geo,material),part,true));
+  }
+  mesh.material.dispose(); src.dispose();
+  return result;
+}
+
+function piece(id,node) {
+  const wheel=/^WHEEL_([LR][FR])_(RIM|TYRE)$/.exec(node);
+  if(wheel)return (wheel[2]+"-"+wheel[1]).toLowerCase();
+  const fixed={3:"drs",6:"wheel",8:"wheel",10:"display",12:"paddle-l",14:"paddle-l",16:"paddle-r",18:"paddle-r",20:"dial",22:"dial",25:"display",27:"display",29:"pillar",31:"seat",34:"duct-lf",36:"duct-rf"};
+  return fixed[id];
+}
+
+// A pair of small repeating material samples. Variation stays in the shader
+// texture cache. It adds neither a texture download nor extra draw calls.
+function microfinish(slick) {
+  const size=128, data=new Uint8Array(size*size*4);
+  let seed=245;
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
+    seed=(1664525*seed+1013904223)>>>0;
+    const grain=seed/4294967296-.5;
+    const thread=((Math.floor(x/8)+Math.floor(y/8))%4<2?x:y)%8;
+    const value=slick ? 224+grain*36+7*Math.cos(y*1.62) : 197+37*Math.sin(Math.PI*thread/8)+grain*13;
+    const off=(y*size+x)*4;
+    data[off]=data[off+1]=data[off+2]=value;
+    data[off+3]=255;
+  }
+  const texture=new T.DataTexture(data,size,size);
+  texture.wrapS=texture.wrapT=T.RepeatWrapping;
+  texture.generateMipmaps=true;
+  texture.magFilter=T.LinearFilter;
+  texture.minFilter=T.LinearMipmapLinearFilter;
+  texture.anisotropy=4;
+  texture.needsUpdate=true;
+  return texture;
+}
+function coordinates(geo,wheel) {
+  const p=geo.attributes.position,n=geo.attributes.normal,st=new Float32Array(p.count*2);
+  for (let i=0;i<p.count;i++) {
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));
+    const u=ax>ay&&ax>az?y:x, v=az>=ax&&az>=ay?y:z;
+    if(wheel){st[i*2]=(x+y)*6;st[i*2+1]=z*4;}
+    else {st[i*2]=(u+v)*11;st[i*2+1]=(u-v)*11;}
+  }
+  geo.setAttribute("uv",new T.BufferAttribute(st,2));
+}
 export async function bodywork(aston = false) {
   const response = await fetch(new URL(aston ? "amr23.glb" : "formula.glb", import.meta.url));
   if (!response.ok) throw Error("Missing assembly");
@@ -16,7 +92,7 @@ export async function bodywork(aston = false) {
   const g = JSON.parse(
     new TextDecoder().decode(new Uint8Array(bytes, 20, length)),
   );
-  const parts = [];
+  const parts = [], weave=microfinish(false), rubber=microfinish(true);
   function attribute(index) {
     const a = g.accessors[index],
       v = g.bufferViews[a.bufferView],
@@ -62,7 +138,8 @@ export async function bodywork(aston = false) {
         src.pbrMetallicRoughness.baseColorFactor || [1, 1, 1],
       );
 
-      const mat = new T.MeshStandardMaterial({
+      const Material = name === "ext_paint_primary" ? T.MeshPhysicalMaterial : T.MeshStandardMaterial;
+      const mat = new Material({
         color,
         side: T.DoubleSide,
         metalness: /rim|titanium|exhaust/.test(name) ? 0.65 : /paint/.test(name) ? 0.32 : 0.06,
@@ -84,6 +161,21 @@ export async function bodywork(aston = false) {
       }
       const m = new T.Mesh(geo, mat);
       m.name = n.name + " / " + name;
+      mat.name=name;
+      if(!aston) {
+        if(name==="ext_tyre"){mat.color.set(0x24272b);mat.roughness=.81;mat.metalness=.02}
+        if(name==="ext_carbon"){mat.color.set(0x1b2027);mat.roughness=.39;mat.metalness=.24}
+        if(name==="ext_tyre"||name==="ext_carbon"){
+          const slick=name==="ext_tyre";
+          coordinates(geo,slick);
+          mat.roughnessMap=mat.map=slick?rubber:weave;
+          mat.roughness=slick?.91:.5;
+        }
+        if(name==="ext_rim"){mat.roughness=.3;mat.metalness=.73}
+        if(n.name==="BODY") parts.push(...panels(m,surfaces[name]));
+        else parts.push(assignPart(m,piece(id,n.name),true));
+        continue;
+      }
       let key = "cell",
         axis = [0, 0, 0],
         cover = false;
@@ -112,30 +204,6 @@ export async function bodywork(aston = false) {
           }[n.name];
           key = group; axis = travel; cover = Boolean(remove);
         }
-      } else if (n.name.startsWith("SUSP_")) {
-        key = "arms";
-        axis = [0, 0, n.name.endsWith("LF") ? 0.32 : -0.32];
-      } else if (n.name === "WING_REAR_DRS") {
-        key = "aero";
-        axis = [0.58, 0.78, 0];
-      } else if (n.name === "HALO_PILLAR") {
-        key = "safety";
-        axis = [0, 0.66, 0];
-      } else if (n.name === "COCKPIT_DETAIL" || name === "int_cockpit") {
-        axis = [0, 0.12, 0];
-      } else if (n.name !== "BODY" || name === "ext_clearled_security") {
-        key = "electronics";
-        axis = [-0.12, 0.54, 0];
-      } else if (name.includes("exhaust")) {
-        key = "engine";
-        axis = [0, 0.26, 0];
-      } else if (name.includes("carbon")) {
-        cover = true;
-        axis = [0, -0.41, 0];
-      } else {
-        key = "aero";
-        cover = true;
-        axis = [0, 0.95, 0];
       }
       m.userData = {
         key,
@@ -148,12 +216,44 @@ export async function bodywork(aston = false) {
     }
   }
   walk(g.scenes[g.scene].nodes[0], new T.Matrix4().makeRotationY(-Math.PI / 2));
+  if (!aston) calibrate(parts);
   return parts;
+}
+
+// The original GLB stays immutable. Work in metres on the decoded mesh
+// islands before generating any labels, motion LODs or orthographic plates.
+// 2025 FIA 10.7–10.8. Fitted widths and camera are illustrative choices.
+function calibrate(parts) {
+  const extent = new T.Vector3(), center = new T.Vector3();
+  for (const mesh of parts) {
+    const {id} = mesh.userData, g = mesh.geometry;
+    if (id.startsWith("front-")) {
+      g.scale(1, 1, 1 / 1.0495);
+    } else if (id === "roof") {
+      if (mesh.material.name === "ext_carbon") {
+        mesh.material.color.set(0xb8fa03);
+        mesh.material.roughness=.31;
+        mesh.material.metalness=.08;
+      }
+      g.translate(0,-1.03458,0).scale(.82,.72,.94).translate(.035,1.03458,0);
+    } else if (/^(rim|tyre)-/.test(id)) {
+      const tire = id.startsWith("tyre"), rear = id.endsWith("r");
+      const section = rear ? .455 : .365;
+      const width = tire ? section : rear ? .4293 : .3353;
+      const diameter = tire ? .720 : .4906;
+      g.computeBoundingBox();
+      g.boundingBox.getCenter(center);
+      g.boundingBox.getSize(extent);
+      g.translate(-center.x, -center.y, -center.z)
+        .scale(diameter / extent.x, diameter / extent.y, width / extent.z)
+        .translate(rear ? 1.784 : -1.784, .360, Math.sign(center.z) * (.965 - section/2));
+    }
+  }
 }
 
 // Anchor each leader on a real projected mesh vertex. Sort along each margin
 // and assign disjoint rows, even when the projected geometry overlaps.
-export function annotate(svg, parts, camera, selected, anatomy = false) {
+export function annotate(svg, parts, camera, selected) {
   const w = svg.clientWidth,
     h = svg.clientHeight;
   svg.replaceChildren();
@@ -163,18 +263,13 @@ export function annotate(svg, parts, camera, selected, anatomy = false) {
     svg.append(el);
     return el;
   }
-  if (!anatomy) add("path", {
-    d: "M0 " + h / 2 + "h" + w + " M" + w / 2 + " 0v" + h,
-    stroke: "#7399b7",
-    "stroke-dasharray": "8 5",
-  });
   const points = new Map(),
     p = new T.Vector3();
   // In the guided view, prefer an internal assembly over a duct or outlet.
-  const candidates = anatomy ? [...parts].sort((a,b)=>Number(!!a.userData.external)-Number(!!b.userData.external)) : parts;
+  const candidates = [...parts].sort((a,b)=>Number(!!a.userData.external)-Number(!!b.userData.external));
   for (const m of candidates) {
     const k = m.userData.key;
-    if (!m.visible || points.has(k) || anatomy && k!==selected) continue;
+    if (!m.visible || points.has(k) || k!==selected) continue;
     const a = m.geometry.getAttribute("position");
     p.fromBufferAttribute(a, Math.floor(a.count / 2))
       .applyMatrix4(m.matrixWorld)

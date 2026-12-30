@@ -22,6 +22,23 @@ else:
     from trackside import lap_demo, tyre_guide
 
 HOST = "https://vivekp088.github.io/f1-race-intelligence/"
+REPO = "https://github.com/Vivekp088/f1-race-intelligence"
+# Use ordinary links when the dialog API or JavaScript is unavailable.
+FOOTER_ACTIONS = f"""<span class="project-links">
+<a href="{REPO}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6m9-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
+<a href="https://vivekp088.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3"/>
+<path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 12q10 4 20 0m-10 1v3"/></svg>Portfolio</a>
+<a id="ri-feedback-open" href="{REPO}/issues/new/choose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14q2 0 2 2v10q0 2-2 2H9l-6 4V5q0-2 2-2Zm2 5h10M7 12h6"/></svg>Feedback</a>
+</span>"""
+FEEDBACK = f"""<dialog id="ri-feedback" aria-labelledby="ri-feedback-title">
+<form method="dialog"><button aria-label="Close feedback" type="submit">×</button></form>
+<h2 id="ri-feedback-title">Box, box. What needs a fix?</h2>
+<p>Spotted a bug or found a few tenths? Tell the pit wall.</p>
+<div><a href="{REPO}/issues/new?template=bug_report.yml">Report a bug</a>
+<a href="{REPO}/issues/new?template=feature_request.yml">Suggest a feature</a></div>
+<p>Both links open GitHub. Your report becomes public when you submit it. Leave out personal details.</p>
+</dialog>"""
+
 GROUPS = {
     "explore.html": [
         ("World Tour", "#atlas"),
@@ -41,14 +58,14 @@ if __package__:
 else:
     import series
 
-def build(out, data):
+def build(out, data, *, private=False):
     # Version the static ES imports too. Changing a child now refreshes its
     # parents up to the existing entry script, including on GitHub Pages.
     assets = out / "assets/evolution"
-    for name in ("drive.mjs", "car.js"):
+    for name in ("drive.mjs", "detailing.js", "bodywork.js", "car.js"):
         path = assets / name
         source = path.read_text(encoding="utf-8")
-        for child in ("driveline.mjs", "drive.mjs"):
+        for child in ("tunnel.js", "crank.mjs", "engine-audio.mjs", "driveline.mjs", "drive.mjs", "parts.mjs", "motion.mjs", "surfaces.mjs", "detailing.js", "bodywork.js"):
             if f'"./{child}"' in source:
                 tag = sha256((assets / child).read_bytes()).hexdigest()[:12]
                 source = source.replace(f'"./{child}"', f'"./{child}?v={tag}"')
@@ -66,6 +83,9 @@ def build(out, data):
 
     def publish(route, title, body, *, legacy=False, scripts=(), desc="", payload="", attrs=""):
         root = "../" * route.count("/")
+        if "evolution/assembly.webp" in body:
+            poster = sha256((assets / "assembly.webp").read_bytes()).hexdigest()[:12]
+            body = body.replace("evolution/assembly.webp", f"evolution/assembly.webp?v={poster}")
         rel = route.removesuffix("index.html")
         canonical = HOST + rel
         urls.append(canonical)
@@ -85,10 +105,10 @@ def build(out, data):
         footer = " ".join(
             anchor(*pair)
             for pair in [
-                ("About and site guide", "about/"),
-                ("Resources", "resources.html"),
+                ("Site guide", "about/"),
+                ("Pit wall resources", "resources.html"),
                 ("Privacy", "resources.html#privacy"),
-                ("Sources and credits", "credits.html"),
+                ("Data & credits", "credits.html"),
             ]
         )
         css = (
@@ -119,12 +139,20 @@ def build(out, data):
             css.append("evolution/explorer.css")
         if route == "car/cockpit/index.html":
             css.append("evolution/wheel.css")
-        if route.startswith("learn/engineering/") or route == "learn/index.html":
+        if route.startswith("car/blueprint/"):
+            css.append("evolution/plate.css")
+        if route == "car/blueprint/parts/index.html":
+            css.append("evolution/parts-index.css")
+        if route.startswith("learn/engineering/"):
+            css.append("evolution/engineering.css")
+        elif route == "learn/index.html":
             css.append("evolution/knowledge.css")
         styles = "".join(
             f'<link rel="stylesheet" href="{version("assets/" + n)}">'
             for n in [*css, "theme.css", "evolution/base.css", "evolution/editorial.css"]
         )
+        if route.startswith("learn/engineering/") and 'id="tf-plate"' in body:
+            styles += f'<script src="{version("assets/evolution/drawing-start.js")}"></script>'
         if route == "index.html":
             styles = (
                 '<link rel="preload" as="font" type="font/woff2" href="assets/evolution/barlow-condensed700.woff2" crossorigin>'
@@ -144,8 +172,9 @@ def build(out, data):
 <!--privacy-slot-->
 <header></header>
 <main id="main">{body}</main>
-<footer class="endnote">{footer}<a href="https://github.com/Vivekp088/f1-race-intelligence">GitHub</a><a href="https://vivekp088.github.io/">Portfolio</a>
+<footer class="endnote"><nav class="endnote-links" aria-label="Footer"><span class="resource-links">{footer}</span>{FOOTER_ACTIONS}</nav>
 <p>© <span id="year">2026</span> F1 Race Intelligence. Independent project. Not affiliated with Formula 1 or the FIA.</p></footer>
+{FEEDBACK}
 </body></html>"""
         if route == "credits.html":
             doc = doc.replace("<h2>Software and artwork</h2>", data_notes() + photo_credits() + '<h2 id="software">Software and artwork</h2>')
@@ -195,7 +224,7 @@ def build(out, data):
     paths = [
         ("Race results", "Compare finishes", "analyze.html", "telemetry"),
         ("Circuits", "Tour the circuits", "explore.html", "world-tour"),
-        ("Engineering guide", "Explore car design", "learn/engineering/", "learn"),
+        ("Tech Files", "Explore car design", "learn/engineering/", "learn"),
         ("Engineering Labs", "Test a car setup", "labs/", "engineering") if series.RELEASED
         else ("Engineering Labs", "Coming soon · Warming the tires", "labs/", "engineering"),
     ]
@@ -345,7 +374,7 @@ def build(out, data):
 <h2>Timing and classification</h2><p><a href="https://openf1.org/docs/">OpenF1</a> supplies session timing, laps, stints and sampled car data. The browser matches saved coverage by session ID. A gap in the feed does not mean a car stopped. Replay interpolates between recorded timings.</p>
 <p>Classifications and grids adapt <a href="https://github.com/f1db/f1db">F1DB v2026.23.0</a>. Circuit outlines adapt <a href="https://github.com/f1db/f1-circuits-svg">Roy Jules’ circuit vectors</a>. Both use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 <h2>Schedule and engineering</h2><p>The <a href="https://www.formula1.com/en/racing/2027">published calendar</a> uses local circuit times converted to UTC and checked at build time. Check the organizer before travelling. Each article links to the rules and source data it uses.</p>
-<h2>Software and artwork</h2><p>See the <a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE">project license</a>, <a href="assets/evolution/LICENSES.txt">font and model credits</a> and <a href="https://github.com/Vivekp088/f1-race-intelligence">repository</a> for source code and dependencies. Third-party rights remain with their owners. The 2025 McLaren MCL39 model by shunqi was adapted by LibreCorsa and Race Intelligence with a steering wheel by DeX (CC BY 4.0).</p>"""
+<h2>Software and artwork</h2><p>The Garage poster is an AI-assisted illustration of the number 4 car. The interactive model and its engineering drawings use licensed and original geometry.</p><p>See the <a href="https://github.com/Vivekp088/f1-race-intelligence/blob/main/LICENSE">project license</a>, <a href="assets/evolution/LICENSES.txt">font and model credits</a> and <a href="https://github.com/Vivekp088/f1-race-intelligence">repository</a> for source code and dependencies. Third-party rights remain with their owners. The 2025 McLaren MCL39 model by shunqi was adapted by LibreCorsa and Race Intelligence with a steering wheel by DeX (CC BY 4.0).</p>"""
         + credits
         + "</article>",
     )
@@ -355,6 +384,14 @@ def build(out, data):
     assembly = assembly.replace("../../assets/", "../assets/").replace('href="../power/', 'href="../learn/power/').replace('href="../telemetry/', 'href="../learn/telemetry/')
     livery = photograph(2025, "McLaren MCL39", photo_inventory()["2025"], "../")
     assembly = assembly.replace('<div id="mclInfo">', '<div id="mclInfo">' + livery)
+    if __package__:
+        from .blueprint import component_index, drawing
+    else:
+        from blueprint import component_index, drawing
+    publish("car/blueprint/index.html", "McLaren MCL39 blueprint", drawing(),
+            scripts=("evolution/plate",), desc="Explore twelve labeled systems on a flat technical drawing of the 2025 McLaren.")
+    publish("car/blueprint/parts/index.html", "MCL39 parts index", component_index(),
+            scripts=("evolution/parts-index",), desc="Find any of 137 McLaren components and locate it on a flat drawing.")
     publish("car/index.html", "Car explorer", '<div class="vehicle">' + anatomy(assembly) + "</div>",
             desc="Inspect the 2025 McLaren MCL39, isolate eleven systems and explore the wind tunnel and the instrument map.")
     publish("car/history/index.html", "Cars through the years", gallery(),
@@ -364,7 +401,7 @@ def build(out, data):
         from . import knowledge
     else:
         import knowledge
-    knowledge.install(out, publish, series.RELEASED)
+    knowledge.install(out, publish, series.RELEASED, guide_preview=True)
     if __package__:
         from . import labs
     else:
@@ -497,7 +534,7 @@ def library(out, articles, topics, terms, sources, publish):
 <div class="pit-intro"><div><h1>F1 <span class="ri-brand">Explained</span></h1>
 <p class="lead">Follow a race in six steps, from the first practice lap to the final inspection. Each step ends with something to try.</p>
 <a class="go" href="first-race/">Start with race weekend</a></div>
-<a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1440" height="720" alt="Papaya and black McLaren racing car">
+<a class="pit-model" href="../car/"><img src="../assets/evolution/assembly.webp" width="1774" height="887" alt="Number 4 McLaren in papaya and carbon">
 <span>Explore the 3D Garage</span></a></div>
 
 <div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tires, brakes or pit stops"></label>

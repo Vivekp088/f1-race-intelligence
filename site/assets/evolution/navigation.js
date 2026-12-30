@@ -256,17 +256,6 @@
   // Invalidate the previous viewer when the versioned entry changes.
   moduleUrl.search = entry.search;
   if (boot) {
-    // Upgrade a small system card only when its disclosure actually opens.
-    for (const img of document.querySelectorAll("#assembly summary img[data-full]")) {
-      const panel = img.closest("details");
-      function expand() {
-        if (!panel.open) return;
-        img.src = img.dataset.full;
-        panel.removeEventListener("toggle", expand);
-      }
-      panel.addEventListener("toggle", expand);
-      expand();
-    }
     boot.hidden = false;
     const preview = document.getElementById("posterCar");
     const year = new URLSearchParams(location.search).get("car");
@@ -274,13 +263,14 @@
     const view = by("carView");
     const buttons = [...by("garage").querySelectorAll("[data-explore]")];
     function markTab() {
-      const name = ["drive","blueprint","tunnel"].includes(view.value) ? view.value : "anatomy";
+      const name = ["drive","tunnel"].includes(view.value) ? view.value : "anatomy";
       for (const button of buttons) button.setAttribute("aria-pressed",String(button.dataset.explore === name));
     }
     function address(mode) {
       const url = new URL(location.href);
       url.searchParams.set("car",current);
       url.searchParams.set("view",mode);
+      url.searchParams.delete("piece");
       if (mode !== "tunnel") ["study","speed","from"].forEach(key=>url.searchParams.delete(key));
       if (url.hash==="#benchCar") url.hash="assembly";
       history.replaceState(null,"",url);
@@ -295,7 +285,18 @@
       markTab();
     };
     view.addEventListener("input",()=>{if (boot.hidden) address(view.value);markTab()});
-    by("benchCar").addEventListener("click",()=>queueMicrotask(markTab));
+    function reflect() {
+      if(!boot.hidden)return;
+      const url = new URL(location.href);
+      const part = by("assemblyPiece").value;
+      if (part && by("isolate").checked) url.searchParams.set("piece",part);
+      else url.searchParams.delete("piece");
+      url.searchParams.set("view",view.value);
+      url.searchParams.set("car",current);
+      if(url.href!==location.href) history.replaceState(null,"",url);
+      markTab();
+    }
+    for(const event of ["change","click"]) by("benchCar").addEventListener(event,()=>queueMicrotask(reflect));
     markTab();
     if(year && year!==current) {
       const url=new URL(location.href);
@@ -327,7 +328,7 @@
         const { mount } = await import(moduleUrl);
         await mount(2025);
         const preset = new URLSearchParams(location.search).get("view");
-        if(["driver","onboard","tunnel","crank","drive","sensors","anatomy","cutaway","exploded","blueprint","systems"].includes(preset)){
+        if(!by("assemblyPiece").value && ["driver","onboard","tunnel","crank","drive","sensors","anatomy","cutaway","exploded","systems"].includes(preset)){
           const select=document.getElementById("carView");
           select.value=preset;select.dispatchEvent(new Event("input",{bubbles:true}));
         }
@@ -371,7 +372,9 @@
         status.removeAttribute("aria-busy");
       }
     };
-    if(year || new URLSearchParams(location.search).has("view")) boot.click();
+    const initial = new URLSearchParams(location.search);
+    if (initial.get("view") === "blueprint") location.replace("blueprint/");
+    else if (year || initial.has("view") || initial.has("piece")) boot.click();
   }
 }
 

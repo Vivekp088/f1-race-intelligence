@@ -1,6 +1,9 @@
 """Reference figures for the car and the connected engineering articles."""
 
 from html import escape
+from hashlib import sha256
+import json
+from pathlib import Path
 import re
 
 if __package__:
@@ -24,51 +27,29 @@ CARS = [
      "The new car has a shorter wheelbase limit, narrower tires and adjustable wings at both ends. On a straight, reduced drag changes how much energy the car needs to maintain speed."),
 ]
 
-# Each drawing has its own spatial vocabulary, coloured parts and text key.
+# Keep each lesson and its explanation separate from the geometry.
 PARTS = {
-    "aero": ("car", "Airflow and downforce", "Wing profile", "Floor throat", "Diffuser",
-             "M24 136Q58 90 136 146Q56 132 24 136Z M155 113Q234 158 295 149L396 108V94H155Z",
-             "M7 101Q62 61 136 108 M8 159Q100 141 195 160T402 128 M7 181H412",
+    "aero": ("car", "Airflow and downforce",
              "Look at the gap below the floor. Air accelerates through the narrow section. The widening exit helps pressure recover. If the flow separates, the car can lose rear grip."),
-    "engine": ("power", "Power units", "Cylinder banks", "Crankshaft", "Turbo",
-               "M47 78L105 52L166 138L222 52L281 78L195 179H136Z M308 91a40 40 0 1 1 0 1M327 92a21 21 0 1 0 0 -1",
-               "M77 77L156 156L247 77 M166 137a18 18 0 1 0 1 0 M275 83H307M350 131V165H266",
+    "engine": ("power", "Power units",
                "Two banks of three cylinders share a crankshaft. Hot exhaust spins the turbine. A shaft drives the compressor, pushing more air into the engine. Removing heat from that compressed air takes space."),
-    "arms": ("track", "Cornering and grip", "Wishbones", "Upright", "Pushrod",
-             "M54 58H136V162H54Z M312 47H370V178H312Z M285 69H303V154H285Z",
-             "M135 80L293 74V148L132 153 M136 134L255 125L294 136 M293 147L156 55H106 M303 110H342",
+    "arms": ("track", "Cornering and grip",
              "The upright holds the wheel hub. The wishbones guide it as the tire rises over a kerb. The diagonal rod sends that movement to a rocker and spring. Steering uses a separate track rod."),
-    "brakes": ("telemetry", "Reading the brake trace", "Carbon disc", "Caliper", "Cooling duct",
-               "M95 108a69 69 0 1 1 0 1 M135 108a29 29 0 1 0 0 -1 M256 98L377 55V150L256 121Z",
-               "M192 49Q260 102 193 167L174 148Q221 104 173 70Z M370 89L259 105 M370 119L263 113",
+    "brakes": ("telemetry", "Reading the brake trace",
                "Pads in the caliper squeeze the rotating disc. The duct supplies air to remove heat. A brake switch can show application, but cannot reveal pressure, pad wear or disc temperature."),
-    "rubber": ("tyres", "Reading tire colors", "Tread", "Rim", "Contact patch",
-               "M60 97a75 75 0 1 1 150 0Q210 155 162 175H108Q60 150 60 97 M89 97a46 46 0 1 0 92 0a46 46 0 1 0 -92 0 M264 47H354V175H264Z",
-               "M35 180H385 M103 174H167 M264 174H354 M281 58V159M336 58V159",
+    "rubber": ("tyres", "Reading tire colors",
                "Only the footprint against the road can transmit braking, cornering and driving forces. A tire using much of its available grip to brake has less left to turn."),
-    "energy": ("power", "Energy recovery", "Rear axle", "MGU-K", "Battery",
-               "M35 55H68V167H35Z M101 55H134V167H101Z M166 110a41 41 0 1 1 0 1M290 66H387V154H290Z",
-               "M68 110H166 M249 110H290 M307 84V137M328 84V137M350 84V137 M194 109L205 93L220 110L206 126Z",
+    "energy": ("power", "Energy recovery",
                "Braking can turn the motor into a generator. Power electronics move energy to the battery. On acceleration the path reverses. A full battery limits how much more the car can recover."),
-    "cell": ("car", "Building the car", "Nose", "Survival cell", "Engine mount",
-             "M20 111L131 72L215 54H348V167H215L131 148Z M179 111Q199 71 275 83V138Q199 151 179 111",
-             "M37 110H125 M138 74V146 M347 69H387V152H347 M166 75L262 61 M166 145L262 159",
+    "cell": ("car", "Building the car",
              "The composite shell surrounds the driver and carries the front suspension loads. The engine bolts to its rear. Fibre orientation and the sandwich core help resist bending with little mass."),
-    "electronics": ("telemetry", "From sensor to screen", "Sensor", "Controller", "Radio link",
-                    "M40 109a26 26 0 1 1 0 1 M145 61H250V157H145Z M164 79V137H231V79Z",
-                    "M93 110H145M250 110H307V57M282 145H332 M323 70Q349 89 323 112 M340 53Q382 89 340 129",
+    "electronics": ("telemetry", "From sensor to screen",
                     "A transducer converts a physical change into a signal. The controller applies calibration and time stamps. Logged and transmitted channels can have different sample rates."),
-    "cooling": ("engineer", "Development and testing", "Inlet", "Heat exchanger", "Outlet",
-                "M32 70L153 44V170L32 138Z M162 42H243V170H162Z M252 44L390 79V142L252 170Z",
-                "M11 96H144 M11 119H144 M177 55V155H193V55H211V155H227V55 M269 96H400 M269 119H400",
+    "cooling": ("engineer", "Development and testing",
                 "Warm fluid runs through small tubes. Fins spread heat to the passing air. A larger exit can help in traffic but changes how the air reaches the rear wing."),
-    "drive": ("power", "How torque reaches the wheels", "Gear pair", "Differential", "Half-shafts",
-              "M40 113a46 46 0 1 1 0 1 M135 113a29 29 0 1 1 0 1 M246 112L292 66L338 112L292 158Z",
-              "M41 113H132M86 67V159M164 85V141M135 113H193M193 113H246M292 31V187M254 31H330M254 187H330",
+    "drive": ("power", "How torque reaches the wheels",
               "A gear ratio trades rotation speed for torque. The differential passes that torque to two half-shafts and lets the outside rear wheel rotate faster than the inside one in a turn."),
-    "safety": ("flags", "Protection and race control", "Roll structure", "Halo", "Cockpit",
-               "M42 151L86 42H128L144 143H341L389 172H39Z M143 145Q187 87 248 145",
-               "M117 121Q182 60 294 91Q327 101 293 119L251 112 M293 119L310 149 M74 115L99 63H116",
+    "safety": ("flags", "Protection and race control",
                "The structure behind the driver and the halo above the opening protect different paths into the cockpit. Loads must travel into the survival cell. The 2016 car predates the halo requirement."),
 }
 
@@ -79,7 +60,7 @@ STUDIES = {
     "engine": ("Exhaust headers and turbo", "Follow each bank of three cylinders to the turbine. The shaft drives the compressor on the intake side. Compare boost pressure with turbo speed and intake temperature. A hot charge can be less dense at the same pressure."),
     "arms": ("Upright and inboard damper", "The diagonal link transmits wheel movement through a pivot to a spring and damper. The spring supports load. The damper resists motion. After a curb strike, check how quickly suspension travel settles back to its earlier value."),
     "brakes": ("Disc, hub and fixed caliper", "The disc turns with the hub while the caliper stays on the upright. Compare line pressure and individual wheel speeds. A single front wheel slowing abruptly while the car is still moving suggests a lockup. Check the onboard picture for smoke."),
-    "rubber": ("Rear slick and center lock", "On the 2025 rear slick, 405/720–18 gives the nominal width and diameter in millimeters, then the rim diameter in inches. The yellow marking identifies the weekend’s medium compound. A single central nut clamps the wheel to the hub. Drive pegs transfer torque. A pressure sensor travels around with the rim. Check whether a pressure rise tracks temperature over several laps before diagnosing a leak."),
+    "rubber": ("Slick and center lock", "On the 2025 rear slick, 405/720–18 gives the nominal width and diameter in millimeters, then the rim diameter in inches. The yellow marking identifies the weekend’s medium compound. A single central nut clamps the wheel to the hub. Drive pegs transfer torque. A pressure sensor travels around with the rim. Check whether a pressure rise tracks temperature over several laps before diagnosing a leak."),
     "energy": ("Battery modules and busbars", "Copper links join groups of cells. A cold plate carries heat away. Compare voltage and current at the same instant for electrical power, then integrate power over time to find energy. Heat losses reduce what reaches the wheels."),
     "cell": ("Cockpit opening and bulkhead", "Look for the attachment points that spread concentrated loads into the shell. Carbon skins separated by a light core resist bending. An impact can separate layers beneath intact paint, so engineers can use ultrasound to inspect the bond."),
     "electronics": ("Controller and wiring connectors", "A transducer converts pressure into an electrical signal. Calibration turns that signal into a pressure reading. When several unrelated channels drop together, check the shared supply, connector and timestamps before blaming the parts."),
@@ -87,6 +68,55 @@ STUDIES = {
     "drive": ("Gear pairs and selector", "The gears stay in mesh. A sliding engagement mechanism locks the chosen ratio to a shaft. Compare engine speed with driven wheel speed on a straight. A shift changes the ratio in a step, while clutch slip can make it drift."),
     "safety": ("Halo and mounting feet", "Follow the top arc to the central pillar and rear feet. Those joints transfer impact load into the cockpit shell. In a structural test, engineers apply a controlled load in a defined direction and measure displacement at specific points."),
 }
+
+
+# Leader targets are visible vertices recorded by the offline drafting pass.
+PLATES = Path(__file__).resolve().parents[1] / "site/assets/evolution/plates"
+VIEWS = {
+    "aero": ("front", ("front-tip-r", "Endplate"), ("front-upper", "Upper flaps"), ("front-main", "Mainplane")),
+    "engine": ("engine", ("head-r", "Cylinder head"), ("turbine", "Turbine"), ("exhaust-l", "Exhaust")),
+    "arms": ("suspension", ("rod-lf", "Pullrod"), ("upper-lf", "Wishbone"), ("upright-lf", "Upright")),
+    "brakes": ("brake", ("hub-lf", "Hub"), ("caliper-lf", "Caliper"), ("rotor-lf", "Carbon disc")),
+    "rubber": ("slick", ("tyre-lf", "Tread"), ("rim-lf", "Rim"), ("patch", "Contact patch")),
+    "energy": ("hybrid", ("battery", "Battery"), ("mgu-k", "MGU-K"), ("bus", "Power leads")),
+    "cell": ("tub", ("cell", "Survival cell"), ("headrest", "Headrest"), ("seat", "Seat")),
+    "electronics": ("controls", ("paddle-l", "Paddle"), ("display", "Display"), ("dial", "Control dial")),
+    "cooling": ("cooling", ("lines-l", "Coolant lines"), ("cooler-l", "Heat exchanger")),
+    "drive": ("gearbox", ("gear-1", "First gear"), ("gear-8", "Eighth gear"), ("diff", "Differential")),
+    "safety": ("halo", ("pillar", "Front pillar"), ("halo", "Halo hoop")),
+}
+
+
+def study(key, points):
+    name, *items = VIEWS[key]
+    src = PLATES / (name + ".webp")
+    url = f"../assets/evolution/plates/{src.name}?v={sha256(src.read_bytes()).hexdigest()[:12]}"
+    # Reserve two outside rails. Numbering is repeated in real, reflowable text.
+    rails = [(52, 112), (928, 105), (928, 412)]
+    if name in ("gearbox", "hybrid", "tub", "brake", "suspension"):
+        rails[0] = (52, 363)
+    if name == "cooling":
+        rails[1] = (928, 378)
+    markers, labels = [], []
+    for i, (part, title) in enumerate(items, 1):
+        # Pick the rubber surface and the inner lip instead of the nearest edge.
+        if name == "slick":
+            x, y = {"tyre-lf": (267, 126), "rim-lf": (462, 103), "patch": (354, 410)}[part]
+        else:
+            x, y = points[name][part]
+        u, v = rails[i - 1]
+        a = 110 if u < 200 else 870
+        markers.append(f'<path d="M{u} {v}H{a}L{x+110} {y+45}"/><circle cx="{x+110}" cy="{y+45}" r="7"/>'
+                       f'<circle class="bp-tag" cx="{u}" cy="{v}" r="40"/>'
+                       f'<text x="{u}" y="{v+16}" text-anchor="middle">{i}</text>')
+        labels.append(f'<li>{title}</li>')
+    contact = ('<path class="bp-patch" d="M354 443l91 17 114-15-86-17Z"/>'
+               if name == "slick" else "")
+    diagram = f"""<figure class="bp-plate">
+    <div class="bp-view"><img src="{url}" loading="lazy" decoding="async" alt="Exploded view of the {escape(name)} assembly" width="760" height="420">
+    <svg aria-hidden="true" viewBox="0 0 980 510">{contact}{"".join(markers)}</svg></div>
+    <figcaption><ol>{"".join(labels)}</ol></figcaption></figure>"""
+    return diagram
 
 
 def anatomy(html):
@@ -97,14 +127,23 @@ def anatomy(html):
     html = html.replace('id="probePick"></select>', 'id="probePick">' + stations + '</select>')
     # One geometry throughout the viewer. Historical cars live in the photo archive.
     html = html.replace('<div id="mclInfo">', '<div id="mclInfo" class="modelReference">')
-    for key, (slug, title, label1, label2, label3, metal, signal, desc) in PARTS.items():
+    points = json.loads((PLATES / "anchors.json").read_text())
+    for key, (slug, title, desc) in PARTS.items():
+        diagram = study(key, points)
         subject, observation = STUDIES[key]
-        html = html.replace(f'<details id="{key}"><summary>', f'<details id="{key}"><summary><img width="480" height="270" loading="lazy" decoding="async" src="../assets/evolution/studies/cards/{key}.webp?v=2" data-full="../assets/evolution/studies/{key}.webp?v=2" alt=""><span>')
-        card = f'''<div class="inspection"><h3>{subject}</h3><p>{observation}</p></div><div class="component-study"><figure>
-<svg viewBox="0 0 420 208" role="img" aria-label="{label1}, {label2} and {label3}. Schematic.">
-<path d="{metal}" fill="#2b415a" stroke="#b6c3d4" stroke-width="2" fill-rule="evenodd"/>
-<path d="{signal}" fill="none" stroke="#63d8e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<figcaption>{label1} · {label2} · {label3}</figcaption></figure>
+        # Let the browser promote the same render when the disclosure grows.
+        # The blueprint remains in the lesson and never replaces the cover.
+        small, large = [
+            f"../assets/evolution/studies/{path}?v={sha256((PLATES.parent / 'studies' / path).read_bytes()).hexdigest()[:12]}"
+            for path in (f"cards/{key}.webp", f"{key}.webp")
+        ]
+        summary = f'<details id="{key}"><summary>'
+        html = html.replace(
+            summary,
+            summary + f'<img width="480" height="270" loading="lazy" decoding="async" src="{small}" '
+            f'srcset="{small} 480w, {large} 824w" sizes="auto, (max-width: 950px) 75vw, 480px" alt=""><span>',
+        )
+        card = f'''<div class="inspection"><h3>{subject}</h3><p>{observation}</p></div><div class="component-study">{diagram}
 <div><p>{desc}</p><button hidden type="button" data-inspect="{key}">Isolate in 3D</button>
 <a href="../learn/{slug}/">{title} →</a></div></div>'''
         html = re.sub(f'(<details id="{key}">.*?)(</details>)',lambda m:m[1]+card+m[2],html,count=1)

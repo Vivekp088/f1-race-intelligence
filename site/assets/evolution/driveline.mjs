@@ -76,7 +76,7 @@ const prompts = {
     "Electricity flows from the battery through the inverter to the MGU-K. It now acts as a motor, adding torque to the crank alongside the V6.",
 };
 
-export function controls(panel, redraw, allowAnimation) {
+export function controls(panel, redraw, allowAnimation, sound) {
   const el = (id) => document.getElementById(id);
   const say = (id, t) => {
     const n = el(id);
@@ -195,6 +195,7 @@ export function controls(panel, redraw, allowAnimation) {
   }
   function play(on) {
     playing = on;
+    if (!on) sound?.stop();
     say("drivePlay", on ? "Pause" : "Play");
     el("drivePlay").setAttribute("aria-pressed", String(on));
     redraw();
@@ -202,6 +203,7 @@ export function controls(panel, redraw, allowAnimation) {
   function choose(gear, mode, explain) {
     const old = p;
     p = point(gear, mode, p.stored);
+    sound?.follow(p.rpm,gear-old.gear,mode==="brake");
     locate(gear !== old.gear ? 4 : mode === "brake" ? 2 : mode === "deploy" ? 1 : 0);
     notice =
       explain ||
@@ -229,6 +231,14 @@ export function controls(panel, redraw, allowAnimation) {
       );
   el("driveUp").onclick = () => choose(shift(p.gear, 1), p.mode);
   el("driveDown").onclick = () => choose(shift(p.gear, -1), p.mode);
+  // The script-only fallback steps through energy with no running clock.
+  // Its calculator must keep working when WebGL and audio are both absent.
+  const audioButton=el("driveSound");
+  audioButton.closest(".rev-control").hidden=!sound;
+  if(sound) audioButton.onclick=()=>{
+    if(!playing)play(true);
+    sound.toggle(p.rpm,p.mode==="brake");
+  };
   el("drivePlay").onclick = () => {
     notice = "";
     render(true);

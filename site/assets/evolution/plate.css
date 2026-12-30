@@ -1,0 +1,700 @@
+/* Dimensions and annotation rails share an orthographic projection. */
+.publication #main:has(.mcl-sheet) {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+}
+.mcl-sheet {
+  width: min(96%, 1800px);
+  margin: 0 auto 3rem;
+  --rule: #6594be70;
+  --copper: #ffbf6d;
+  --deck: #092240;
+  --type: #ecf6ff;
+  --mono: "IBM Plex Mono", monospace;
+}
+.mcl-sheet * {
+  box-sizing: border-box;
+}
+.mcl-sheet [hidden] {
+  display: none !important;
+}
+.mcl-sheet :is(h1, h2, h3, h4, p, figure) {
+  margin: 0;
+  max-width: none;
+}
+.draft-head,
+.draft-bar,
+.draft-head nav,
+.draft-bar > div,
+.fig-actions,
+.fig-key {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.draft-head,
+.draft-bar,
+.fig-key {
+  justify-content: space-between;
+}
+.mcl-sheet .draft-head {
+  margin: 18px 0 9px;
+}
+.mcl-sheet .draft-head h1 {
+  font:
+    700 clamp(2.3rem, 3.45vw, 4.5rem)/1.07 Barlow,
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-align: left;
+}
+.mcl-sheet .draft-head p,
+.fig-key,
+.fig-art span {
+  font: 600 0.85rem/1.5 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mcl-sheet .draft-head p {
+  color: var(--action);
+  margin-bottom: 3px;
+}
+.draft-head a,
+.fig-text a,
+.fig-sources a {
+  color: var(--ink);
+  text-underline-offset: 0.25em;
+  font-weight: 700;
+}
+.draft-head nav {
+  gap: 21px;
+}
+.draft-head nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.draft-bar {
+  margin-block: 8px 14px;
+}
+.draft-bar > span {
+  font-size: 1rem;
+}
+.draft-bar > div {
+  gap: 3px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  padding: 3px;
+  border-radius: 12px;
+}
+.mcl-sheet button {
+  cursor: pointer;
+  padding: 7px 16px;
+  font: inherit;
+  font-weight: 700;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  min-height: 44px;
+}
+.mcl-sheet .draft-bar button {
+  border: none;
+}
+.mcl-sheet button:hover {
+  box-shadow: inset 0 0 0 1px var(--action);
+}
+.mcl-sheet button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.mcl-sheet :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+.mcl-sheet :is(.fig-board, .fig-art, .fig-ends figure) {
+  background-color: var(--deck);
+  color: var(--type);
+  background-image:
+    linear-gradient(90deg, #82bfff11 1px, transparent 1px),
+    linear-gradient(#82bfff11 1px, transparent 1px),
+    linear-gradient(90deg, #82bfff0a 1px, transparent 1px),
+    linear-gradient(#82bfff0a 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 42%, #123659, #071b34);
+  background-size:
+    100px 100px,
+    100px 100px,
+    20px 20px,
+    20px 20px,
+    100% 100%;
+}
+.fig-board {
+  padding: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+}
+.fig-rail {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  position: relative;
+  z-index: 1;
+}
+.fig-rail a {
+  border: 1px solid var(--rule);
+  border-right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 3px;
+  text-decoration: none;
+  color: var(--type);
+  background: #0417294d;
+}
+.fig-rail a:last-child {
+  border-right: 1px solid var(--rule);
+}
+.fig-rail:first-child a {
+  flex-direction: column-reverse;
+}
+.mcl-sheet .fig-rail a:is(:hover, :focus-visible) {
+  background: #1c4771;
+  box-shadow: inset 0 0 0 2px var(--copper);
+  outline: none;
+  color: white;
+}
+.fig-rail a img {
+  width: 100%;
+  height: clamp(72px, 6.6vw, 124px);
+  object-fit: contain;
+  transition: transform 0.18s;
+}
+.fig-rail a:hover img {
+  transform: scale(1.05);
+}
+.fig-rail span {
+  text-align: center;
+  font-size: clamp(0.875rem, 1.09vw, 1.25rem);
+  font-weight: 730;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.fig-rail b {
+  color: var(--copper);
+  font: 600 0.9em/1.45 var(--mono);
+  margin-right: 0.14em;
+}
+.fig-car {
+  border-inline: 1px solid var(--rule);
+  position: relative;
+}
+.fig-view {
+  aspect-ratio: 1200/521.5;
+  position: relative;
+}
+.fig-view img,
+.fig-view svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.fig-view svg {
+  overflow: visible;
+}
+.fig-view path {
+  stroke: #b1cff1;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  opacity: 0.77;
+  stroke-dasharray: 3 2;
+}
+.fig-view circle {
+  fill: #153a5e;
+  stroke: var(--copper);
+  stroke-width: 2;
+}
+.fig-view .picked path {
+  opacity: 1;
+  stroke: var(--copper);
+  stroke-dasharray: none;
+  stroke-width: 2.5;
+}
+.fig-view .picked circle {
+  fill: var(--copper);
+  stroke: white;
+  stroke-width: 2.2;
+}
+.fig-key {
+  padding: 8px 9px 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.045em;
+  color: #c5daf0;
+}
+.fig-ends {
+  margin-top: 18px;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1fr 1fr 1.16fr;
+  align-items: stretch;
+}
+.fig-ends figure,
+.fig-art {
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.fig-ends img,
+.fig-art img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.mcl-sheet .fig-ends figcaption {
+  color: var(--type);
+  font-weight: 700;
+  font-size: 1rem;
+  padding-top: 8px;
+}
+.mcl-sheet h2,
+.mcl-sheet h3 {
+  font-size: clamp(1.35rem, 1.7vw, 2.2rem);
+  line-height: 1.17;
+}
+.mcl-sheet h4 {
+  font-size: 1rem;
+  margin-top: 18px;
+}
+.mcl-sheet p {
+  line-height: 1.6;
+  margin: 8px 0 14px;
+}
+.fig-sources {
+  border-block: 1px solid var(--edge);
+  margin-top: 20px;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.fig-sources summary {
+  font-weight: 750;
+  cursor: pointer;
+  padding-block: 10px;
+}
+#fig-reader {
+  box-sizing: border-box;
+  width: min(1100px, 95vw);
+  max-width: 95vw;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 0;
+  max-height: 90dvh;
+}
+#fig-reader[open] {
+  display: flex;
+  flex-direction: column;
+}
+#fig-reader::backdrop {
+  background: #020911b8;
+}
+.fig-actions {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--edge);
+  gap: 7px;
+}
+#fig-label {
+  font-weight: 750;
+  margin-inline-end: auto;
+}
+#fig-slot {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+#figures {
+  margin-top: 24px;
+}
+.fig-note {
+  display: grid;
+  grid-template-columns: 1fr 1.13fr;
+  align-items: start;
+  padding: 22px;
+  gap: clamp(16px, 2vw, 30px);
+  scroll-margin-top: 8rem;
+}
+.fig-art {
+  padding: 24px 12px;
+  gap: 18px;
+  position: sticky;
+  top: 0;
+}
+.fig-art span {
+  text-align: center;
+  color: var(--copper);
+}
+.fig-text nav {
+  display: flex;
+  gap: 6px 20px;
+  flex-wrap: wrap;
+}
+.fig-text nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 1023px) {
+  .fig-ends {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fig-ends > div {
+    grid-column: 1/-1;
+  }
+  .draft-head,
+  .draft-bar {
+    gap: 4px;
+  }
+  .fig-rail span {
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 820px) {
+  .fig-note {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .fig-art {
+    position: relative;
+    max-height: 38dvh;
+    padding: 12px;
+    gap: 6px;
+  }
+  .fig-art img {
+    max-height: 28dvh;
+    object-fit: contain;
+  }
+  .fig-rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fig-rail a:nth-child(3n) {
+    border-right: 1px solid var(--rule);
+  }
+  .fig-rail a span {
+    min-height: 2.7em;
+  }
+  .fig-rail a img {
+    height: clamp(51px, 12vw, 88px);
+  }
+  .fig-rail a {
+    padding: 6px 2px;
+  }
+  .fig-board {
+    padding: 6px;
+  }
+  .fig-view path {
+    stroke-width: 0.75;
+  }
+  .fig-key {
+    gap: 3px;
+    font-size: 0.72rem;
+    text-align: center;
+    justify-content: center;
+  }
+  .fig-actions {
+    padding: 10px;
+  }
+  .fig-actions button {
+    flex: 1;
+    padding: 5px 9px;
+  }
+  #fig-label {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .mcl-sheet .draft-head {
+    margin-block: 4px;
+  }
+  .mcl-sheet .draft-head h1 {
+    font-size: 2.15rem;
+  }
+  .mcl-sheet {
+    width: 95%;
+  }
+  .draft-bar > div {
+    width: 100%;
+  }
+  .draft-bar button {
+    flex: 1;
+    padding-inline: 5px;
+  }
+  .fig-rail span {
+    font-size: clamp(0.78rem, 3.5vw, 0.94rem);
+  }
+  .fig-ends {
+    gap: 9px;
+  }
+  .fig-ends figure {
+    padding: 7px;
+  }
+  .mcl-sheet .fig-ends figcaption {
+    font-size: 0.875rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fig-rail a img {
+    transition: none;
+  }
+}
+@media print {
+  @page {
+    size: A3 landscape;
+    margin: 9mm;
+  }
+  body:has(.mcl-sheet) * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has(.mcl-sheet)
+    :is(
+      #ri-top,
+      .ri-trail,
+      .stg-bar,
+      .garage-tabs,
+      .endnote,
+      .draft-bar,
+      .draft-head nav,
+      .fig-ends,
+      .fig-sources,
+      #figures,
+      #tool-switch,
+      .jumpContent,
+      #fig-reader
+    ) {
+    display: none !important;
+  }
+  .mcl-sheet {
+    width: 354mm;
+    margin: 0 auto;
+  }
+  .mcl-sheet .draft-head {
+    margin: 0 0 3mm;
+  }
+  .mcl-sheet .draft-head h1 {
+    font-size: 20pt;
+  }
+  .draft-head p {
+    font-size: 11pt;
+    margin: 0 !important;
+  }
+  .fig-rail a img {
+    height: 24mm;
+  }
+  .fig-rail {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .fig-rail span {
+    font-size: 11pt;
+  }
+  .fig-board {
+    break-inside: avoid;
+  }
+  .fig-view:not(:first-child) {
+    display: none;
+  }
+  .fig-view[hidden]:first-child {
+    display: block !important;
+  }
+}
+.fig-attribution,
+.fig-view text {
+  display: none;
+}
+@media screen and (max-width: 820px) {
+  .fig-car {
+    padding-block: 5.2%;
+  }
+  .fig-view text {
+    display: block;
+    fill: var(--copper);
+    font: bold 43px var(--mono);
+    letter-spacing: 1px;
+  }
+  .fig-view circle {
+    r: 8px;
+    stroke-width: 4;
+  }
+}
+@media print {
+  .fig-attribution {
+    display: block;
+    font: 10pt/1.4 sans-serif;
+    margin-top: 3mm;
+    text-align: center;
+  }
+  .fig-attribution a {
+    color: inherit;
+  }
+  body:has(.mcl-sheet),
+  html:has(.mcl-sheet) {
+    background: #fff !important;
+  }
+  .mcl-sheet .draft-head :is(p, h1),
+  .fig-attribution {
+    color: #112133 !important;
+  }
+  .mcl-sheet .fig-view[hidden]:first-child {
+    display: block !important;
+  }
+  .mcl-sheet .fig-view:not(:first-child) {
+    display: none !important;
+  }
+}
+
+.fig-assembly {
+  min-width: 0;
+}
+.fig-assembly .fig-art {
+  position: static;
+}
+.fig-detail {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, 52dvh);
+}
+.fig-detail svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fig-detail path {
+  fill: none;
+  stroke: #ffd29d;
+  stroke-width: 2.6;
+}
+.fig-detail circle {
+  fill: #0a2441;
+  stroke: #ffbf6d;
+  stroke-width: 3;
+}
+.fig-detail text {
+  fill: white;
+  font: 700 39px var(--mono);
+}
+.fig-assembly:has(.fig-lookup a:nth-of-type(1):is(:hover, :focus))
+  g:first-child,
+.fig-assembly:has(.fig-lookup a:nth-of-type(2):is(:hover, :focus))
+  g:nth-child(2),
+.fig-assembly:has(.fig-lookup a:nth-of-type(3):is(:hover, :focus))
+  g:nth-child(3) {
+  filter: drop-shadow(0 0 6px #ffab32);
+}
+.fig-lookup {
+  display: flex;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 14px;
+}
+.fig-lookup strong {
+  flex-basis: 100%;
+  font-size: 1rem;
+}
+.fig-lookup a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 0.94rem;
+  font-weight: 650;
+  text-underline-offset: 0.24em;
+  color: var(--ink);
+}
+.fig-lookup a b {
+  color: var(--action);
+  font-family: var(--mono);
+}
+.fig-lookup a i {
+  font-style: normal;
+}
+@media (max-width: 820px) {
+  .fig-assembly {
+    display: contents;
+  }
+  .fig-lookup {
+    grid-row: 2;
+    margin: 0;
+    gap: 0 12px;
+  }
+  .fig-assembly .fig-art {
+    position: relative;
+    max-height: none;
+  }
+  .fig-art .fig-detail img {
+    max-height: none;
+  }
+  .fig-detail {
+    max-width: 100%;
+  }
+  .fig-assembly .fig-art span {
+    font-size: 0.8rem;
+  }
+}
+
+/* Reserve the switch's actual wrapped height before enhancement. */
+@media screen and (scripting: enabled) {
+  .mcl-sheet .draft-bar #projections[hidden] {
+    display: flex !important;
+    visibility: hidden;
+  }
+  .mcl-sheet:has(#projections[hidden]) .fig-view + .fig-view {
+    display: none;
+  }
+}
+.fig-ends p a {
+  color: var(--ink);
+  font-weight: 700;
+  text-underline-offset: 0.25em;
+}
+@media (max-width: 420px) {
+  .mcl-sheet .draft-head nav {
+    font-size: 0.91rem;
+    gap: 0 13px;
+  }
+}
+
+/* A dark screen theme must never carry onto the white title block. */
+@media print {
+  @page { background: white; }
+  html:root:has(body#top .mcl-sheet),
+  html:root body#top.publication:has(.mcl-sheet),
+  html:root body#top.publication #main:has(.mcl-sheet),
+  html:root body#top.publication .mcl-sheet,
+  html:root body#top.publication .mcl-sheet :is(.draft-head,.fig-attribution) {
+    background: #fff !important;
+    color-scheme: light !important;
+    color: #112133 !important;
+    --ink: #112133;
+    --bg: #fff;
+    --dim: #21394f;
+  }
+  .pi-index .pi-copy :is(h2, p), .pi-index .pi-note,
+  .pi-index .pi-note a {
+    color: #112133 !important;
+  }
+}

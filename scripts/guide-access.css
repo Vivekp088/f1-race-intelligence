@@ -1,0 +1,82 @@
+/* Keep the shared masthead free of shortcuts. Use a book in each directory. */
+#site-nav a.ri-in-guide, .primer .topicLinks a[href="engineering/"] {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  font-weight:750;
+  color:var(--ink);
+  text-underline-offset:.22em;
+}
+#site-nav a.ri-in-guide {
+  display:flex;
+  background:color-mix(in srgb,var(--action) 9%,transparent);
+  border-radius:8px;
+}
+#site-nav a.ri-in-guide::before, .primer .topicLinks a[href="engineering/"]::before {
+  content:"";
+  display:inline-block;
+  width:17px;
+  height:16px;
+  flex:none;
+  background:linear-gradient(var(--action),var(--action)) center / 2px 100% no-repeat;
+  border:2px solid var(--action);
+  border-radius:2px 2px 0 0;
+  clip-path:polygon(0 0,40% 0,50% 9%,60% 0,100% 0,100% 94%,62% 94%,50% 100%,38% 94%,0 94%);
+}
+.stg-bar {min-height:44px}
+@media (scripting:enabled) {
+  .stg-bar #stg-open[hidden] {display:inline-flex !important;visibility:hidden}
+}
+
+/* A shared fluid rail for the editorial pages, tool tabs and navigation.
+   Keep intentional scrolling inside telemetry tables and timelines. */
+:root {
+  --gutter:clamp(1rem,3vw,5rem);
+  --rail:calc(100% - 2 * var(--gutter));
+}
+.publication :is(.reader,.reading,.vehicle,.chapterBand,.paired,.paths,.primer,.front,.nextRace),
+body:has(#tabs) main,body:has(#broadcast) main {min-inline-size:0;box-sizing:border-box}
+.publication :is(h1,h2,h3,h4,summary), .ri-switch :is(strong,span),.ri-group a {
+  overflow-wrap:break-word;word-break:normal;text-wrap:balance;
+}
+.publication :is(.reader,.reading,.vehicle,.primer,.chapterBand,.paired,.paths) :is(p,li,dd,figcaption) {
+  min-inline-size:0;white-space:normal;word-break:normal;overflow-wrap:break-word;text-wrap:pretty;
+}
+.publication :is(.paired>.story,.paired>section>p,.paired>section>details,.paired>section>li,
+  .reading>p,.reader>p,.vehicle .tyre-guide p,#assembly #mclInfo p,#assembly details p,#compounds p,
+  .paired #eras .era-cards>p,.chapterBand>p,.primer>p),body #race-main .demo-intro {
+  max-inline-size:none;max-width:none;line-height:1.62;
+}
+.publication :is(.topicLinks,.chapterBand .actions,.reader .actions,.reading .actions) {
+  flex-wrap:wrap;align-items:stretch;gap:.65rem 1.05rem;
+}
+.publication :is(.topicLinks,.reader .actions,.reading .actions) :is(a,button),
+body :is(#garage-tools.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is(button,a){
+  box-sizing:border-box;white-space:normal;min-width:0;height:auto;max-height:none;
+  word-break:normal;overflow-wrap:break-word;line-height:1.34;text-wrap:balance;min-height:44px;
+}
+body :is(#garage-tools.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is(button,a) {
+  padding:clamp(.5rem,.76vw,.9rem) clamp(.34rem,.54vw,.88rem);
+}
+body :is(#garage-tools,#tabs.studio-tools,#race-tools.studio-tools) {
+  gap:clamp(4px,.4vw,8px);border-radius:15px;
+}
+@media(min-width:761px) and (max-width:1199px) {
+  body #garage-tools.garage-tabs {grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:761px) and (max-width:1460px) {
+  body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-tools {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:760px) {
+  body #tool-switch.ri-switch[aria-expanded=true]+:is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools){
+    grid-template-columns:repeat(auto-fit,minmax(min(9.1rem,100%),1fr));scroll-padding:8px;
+  }
+  .publication :is(.vehicle,.reading,.reader,.primer,.paths,.chapterBand) :is(h1,h2,h3,summary) {line-height:1.23}
+  .publication :is(.paired,.reader,.reading,.primer,.vehicle) :is(button,a,summary,select) {max-width:100%;box-sizing:border-box}
+}
+@media(min-width:1600px) {
+  .publication :is(.paired,.reading,.reader,.vehicle) :is(section>p,.story>p,details>p,.tyre-guide p,figcaption){
+    font-size:clamp(1.11rem,1.12vw,1.48rem);line-height:1.62;
+  }
+}

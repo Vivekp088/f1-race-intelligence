@@ -6,6 +6,17 @@
     open = document.querySelector("#ri-open"),
     find = document.querySelector("#ri-search"),
     results = document.querySelector("#ri-results");
+  const feedback = document.getElementById("ri-feedback");
+  const trigger = document.getElementById("ri-feedback-open");
+  if (trigger && feedback?.showModal) {
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-controls", feedback.id);
+    trigger.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      feedback.showModal();
+    });
+  }
   if (!bar) return;
   // Keep every compact destination one tap from the open menu. Filtering
   // stays on the device and never changes the desktop disclosure contents.
@@ -122,7 +133,7 @@
     const current = document.createElement("strong");
     hint.textContent = tools.id === "garage-tools" ? "Garage" : "View";
     switcher.append(hint, current);
-    const selected = () => tools.querySelector('[aria-current="page"],[aria-pressed="true"]');
+    const selected = () => tools.querySelector('[aria-current="page"],[aria-current="location"],[aria-pressed="true"]');
     const actions = new Map([
       ["Race director","Watch the field"], ["Workspace","Study a race"],
       ["Telemetry","Compare traces"], ["Replay","Follow a battle"],
@@ -208,7 +219,7 @@
     ["labs/","Engineering Labs · all experiments"],
     ["grid/?view=teams","Team profiles"],
     ["learn/tyres/#compounds","Tire lab and history"],
-    ["car/?view=blueprint#benchCar","Car blueprint"],
+    ["car/blueprint/","Car blueprint"],
     ["car/checks/#cost-cap","FIA team cost cap, financial rules and penalties"],
     ["car/?car=2025&view=tunnel#benchCar","Virtual wind tunnel and pressure"],
     ["labs/?lab=TEL-01","Lap delta and mini-sectors"],

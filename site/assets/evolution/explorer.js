@@ -3,6 +3,7 @@ export function teach() {
   const by = id=>document.getElementById(id);
   if (by("viewerHint")) return;
   const hints = {
+    assemblyPiece:"Pick a named part to examine it alone. Show car places it back in the assembly.",
     carView:"Choose a way to inspect the same car. Try Exploded assembly to see where each part fits.",
     homeCar:"Return to the assembled car and reset the camera. Tunnel measurements have a separate reset.",
     fullCar:"Use the full screen for the model and controls. Press Escape to return.",

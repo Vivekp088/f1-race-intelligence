@@ -36,5 +36,6 @@ scene.camera = cam = bpy.context.object
 cam.rotation_euler = (Vector((0, 0, 0.35)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 cam.data.type = "ORTHO"
 cam.data.ortho_scale = 6.5
-scene.render.filepath = str(dest / "assembly.webp")
+# Keep the studio poster intact. This only rebuilds the plain reference render.
+scene.render.filepath = str(Path.cwd() / "dist" / "assembly-reference.webp")
 bpy.ops.render.render(write_still=True)
