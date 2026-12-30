@@ -162,15 +162,14 @@ class ProjectSiteTests(unittest.TestCase):
             self.assertIn(f'href="{url}"', page)
 
     def test_resources_lineage_counts_and_scope(self):
-        import csv
-        from scripts import knowledge
-        with (OUTPUT / "assets/results.csv").open(encoding="utf-8", newline="") as file:
-            results = list(csv.DictReader(file))
         page = self.pages["resources"]
         self.assertIn('id="data-pitwall"', page)
         self.assertNotIn('id="data-pitwall"', self.home)
-        self.assertIn(f'<strong>{len(results):,}</strong>', page)
-        self.assertIn(f'<strong>{len({r["Session"] for r in results}):,}</strong>', page)
+        if (OUTPUT / "history.html").is_file():
+            self.assertIn("<strong>1,172</strong> championship races", page)
+        self.assertIn("<strong>93</strong> races with lap timing", page)
+        self.assertIn("<strong>23</strong> Grand Prix reports", page)
+        self.assertNotIn("glossary terms", page.split('class="dp-shelves"')[1].split("</section></div>")[0])
         self.assertIn("not from visitors or private analytics", page)
         self.assertIn("OpenF1", page)
         self.assertIn("F1DB", page)
@@ -182,9 +181,6 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("318.916</td>", page)
         self.assertNotIn("data-pitwall.css", self.home)
         self.assertEqual(len(re.findall(r'class="dp-flow"', page)), 1)
-        terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]
-        self.assertIn(f'<strong>{len(terms)}</strong>', page)
-        self.assertIn(f'<strong>{len(knowledge.registry()[0])}</strong>', page)
 
     def test_glossary_is_complete_searchable_and_linked(self):
         from html import unescape

@@ -351,9 +351,6 @@
 #assembly #studioLight[aria-pressed=true]::before {content:"✓ ";font-weight:700}
 #assembly #posterCar {
   width:min(100%,108vh,1320px);margin-inline:auto;
-  mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 84%,transparent 100%),
-    linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
-  mask-composite:intersect;
 }
 #assembly .turntable #bootCar {
   margin:clamp(4px,.65vw,12px) auto clamp(18px,1.6vw,26px);

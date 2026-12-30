@@ -424,6 +424,12 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
         from . import reference
     else:
         import reference
+    if history_csv is not None:
+        if __package__:
+            from . import history_export
+        else:
+            import history_export
+        history_export.install(OUTPUT, history_csv, context_layouts)
     reference.build(OUTPUT, data, private=private)
     # These are build-time fragments, not standalone pages. Their relative
     # links are correct only after insertion into the generated routes.
@@ -433,12 +439,6 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
         from .wayfinding import install
     else:
         from wayfinding import install
-    if history_csv is not None:
-        if __package__:
-            from . import history_export
-        else:
-            import history_export
-        history_export.install(OUTPUT, history_csv, context_layouts)
     install(OUTPUT, guide_preview=True)
     # Optional analytics on public pages only; retain restrictive CSP pages unchanged.
     consent = (ROOT / "scripts" / "site_privacy.js").read_text(encoding="utf-8")
