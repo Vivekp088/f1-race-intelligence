@@ -245,7 +245,6 @@ def materialize(out, ids, read):
     # Directory covers travel with the first published activity in each group.
     covers = {"TEL-01": "pace", "TEL-04": "stints", "SIM-01": "corner",
               "SIM-03": "traffic", "STR-01": "panel", "DS-01": "duel"}
-    names += [f"cover-{name}.webp" for first, name in covers.items() if first in ids]
     # Aero upgrades uses shared lap math before the Lap Simulation card opens.
     if "AERO-03" in ids:
         names += "adapter.mjs vehicle.js vehicle-art.mjs vehicle-models.mjs".split()
@@ -268,10 +267,16 @@ def materialize(out, ids, read):
     if "DS-05" in ids:
         names += [name+".ipynb" for name in ("circuit","project","instruments","podium","science","signals","vehicle")]
     target.mkdir()
+    for first, key in covers.items():
+        if first in ids:
+            artwork = ROOT / "data/lab-art" / f"{key}.webp"
+            (target / f"cover-{key}.webp").write_bytes(artwork.read_bytes())
     for name in names:
         raw = read("site/labs/"+name)
         if name == "directory.js":
-            raw = catalog(raw.decode(), ids).encode()
+            # Version both directory thumbnails and the six dedicated round covers.
+            catalog_js = catalog(raw.decode(), ids).replace(".webp?v=2", ".webp?v=4")
+            raw = catalog_js.replace('"cover-" + key + ".webp"', '"cover-" + key + ".webp?v=4"').encode()
         if name == "bench.html":
             if "TEL-01" not in ids:
                 raw = raw.split(b'<div id="lapTools"')[0]+b'<div id="lapTools" hidden></div></div>'
