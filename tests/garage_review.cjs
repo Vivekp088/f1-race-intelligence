@@ -112,7 +112,14 @@ assert(process.env.STAGED_FILES);
       assert.equal(await $("#paintChip").getAttribute("data-scheme"), k);
       assert.equal(await $("#carView").inputValue(), "showroom");
     }
-    assert.deepEqual(requests.slice(before), [], "Unexpected fetch while switching liveries");
+    // Full Chrome can revalidate the document icon after a history update.
+    // Account for that specific, already loaded asset separately from the viewer.
+    const mark = await $('link[rel="icon"]').evaluate(el => el.href);
+    assert.equal(mark, base + "assets/mark.svg");
+    assert(requests.slice(0, before).includes(mark));
+    const during = requests.slice(before);
+    console.log("Document icon requests during the run:", during.filter(url => url === mark).length);
+    assert.deepEqual(during.filter(url => url !== mark), [], "Unexpected fetch while switching liveries");
     await btn("#studioLight");
     assert(!(await capture()).equals(start), "Studio reflections should respond");
     await btn("#studioLight");
@@ -122,7 +129,7 @@ assert(process.env.STAGED_FILES);
     await btn('[data-angle="bottom"]');
     assert(!(await capture()).equals(start));
     console.log(
-      "Dimensions, underside and eight distinct paint schemes passed. Pixel-identical return, zero requests per switch.",
+      "Dimensions, underside and eight distinct paint schemes passed. Pixel-identical return, zero viewer requests per switch.",
     );
     assert.equal(await p.evaluate(() => graphs.length), 0);
     await act("#carView", "crank");
