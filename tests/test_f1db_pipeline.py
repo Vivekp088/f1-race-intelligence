@@ -113,6 +113,48 @@ class F1DBTests(unittest.TestCase):
                          "Bearer safe-unit-test-token")
         self.assertIsNone(requests[1].get_header("Authorization"))
 
+    def test_offseason_and_incomplete_opening_round_keep_last_year(self):
+        data = fixtures(2026)
+        def build():
+            return generate(current=2027, get_release=lambda: ("fixture", make_zip(data)))
+        self.assertEqual(build()["current_season"], 2026)
+        more = fixtures(2027)
+        for key in ("driver", "constructor", "results"):
+            data[key].extend(r for r in more[key] if r["year"] == 2027 and r["round"] == 1)
+        missing = data["constructor"].pop()
+        self.assertEqual(build()["current_season"], 2026)
+        data["constructor"].append(missing)
+        data["results"].append(dict(data["results"][-1], driverId="unclassified", positionNumber=""))
+        self.assertEqual(build()["current_season"], 2027)
+        data["results"].extend(r for r in more["results"] if r["year"] == 2027 and r["round"] == 2)
+        season = build()["seasons"]["2027"]
+        self.assertEqual(season["drivers"]["rows"][0]["wins"], 1)
+        self.assertEqual(season["constructors"]["round"], 1)
+
+    def test_grid_and_standings_share_points_even_when_the_leader_did_not_win(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        data = fixtures(2027)
+        for row in data["results"]:
+            row["driverNumber"] = "12"
+            if row["year"] == 2027 and row["round"] == 2:
+                row["positionNumber"] = 3 - row["positionNumber"]
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "seasons.json"
+            path.write_text("{}")
+            result = generate(current=2027, grid_path=path,
+                              get_release=lambda: ("fixture", make_zip(data)))
+            grid = json.loads(path.read_text())["2027"]
+        standings = result["seasons"]["2027"]
+        self.assertEqual(grid["winner"], {"driver": "Driver Two", "team": "Mercedes"})
+        self.assertEqual(grid["drivers"][0]["name"], "Kimi Antonelli")
+        self.assertFalse(grid["drivers"][0]["title"])
+        for key, kind in (("drivers", "drivers"), ("teams", "constructors")):
+            self.assertEqual([(x["id"], x["points"], len(x["wins"])) for x in grid[key]],
+                             [(x["id"], x["points"], x["wins"]) for x in standings[kind]["rows"]])
+
     def test_release_asset_selects_verified_csv_archive(self):
         def fetch(url):
             if "/releases/latest" in url:

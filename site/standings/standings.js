@@ -76,6 +76,7 @@
     if(content !== undefined) el.textContent=String(content);
     return el;
   }
+  let followLatest=true;
   let snapshot=null,selectedYear=null,view="drivers",lastLoaded=null;
   function selection() {
     return snapshot.seasons[String(selectedYear)][view];
@@ -190,7 +191,8 @@
   function updateURL() {
     if (!window.history || !window.history.replaceState) return;
     const params=new URLSearchParams(window.location.search);
-    params.set("year",String(selectedYear));
+    if (followLatest) params.delete("year");
+    else params.set("year",String(selectedYear));
     params.set("view",view);
     window.history.replaceState(null,"","?"+params.toString());
   }
@@ -207,7 +209,7 @@
       button.append(node("strong","",String(year)),
         node("span","",d?label(d.name):"Results pending"),
         node("small","",c?label(c.name):"Constructor classification pending"));
-      button.addEventListener("click",()=>{selectedYear=year;$("standings-year").value=String(year);render();});
+      button.addEventListener("click",()=>{followLatest=false;selectedYear=year;$("standings-year").value=String(year);render();});
       container.append(button);
     }
   }
@@ -225,8 +227,9 @@
     $("standings-constructors").classList.toggle("selected",view==="constructors");
     setText("standings-list-heading",view==="drivers"?"Drivers’ standings":"Constructors’ standings");
     setText("standings-asof",standings.round ? "AFTER ROUND "+standings.round : "AWAITING PUBLISHED CLASSIFICATION");
-    setText("standings-round-status",(standings.round?"Last published round "+standings.round:"No completed standings published")+
-      " · "+selectedYear+" season · not live race scoring");
+    const winner=snapshot.seasons[String(selectedYear)].winner;
+    setText("standings-round-status", selectedYear+" · Round "+standings.round+
+      (winner ? " winner · "+winner.driver+" ("+winner.team+")" : " · Published standings"));
     const leader=data[0],runner=data[1];
     setText("standings-leader",leader ? label(leader.name) : "Not yet available");
     setText("standings-leader-team",leader && leader.teams ?
@@ -253,20 +256,24 @@
     setStatus("Loading sourced championship snapshots…","loading");
     $("standings-refresh").disabled=true;
     try {
-      const response=await fetch(DATA_URL,{cache:force?"no-store":"default",credentials:"omit"});
+      const response=await fetch(DATA_URL,{cache:force?"no-store":"no-cache",credentials:"omit"});
       if(!response.ok)throw Error("Standings snapshot unavailable (HTTP "+response.status+").");
       const data=await response.json();
       if(!validateSnapshot(data))throw Error("The published standings snapshot did not pass validation.");
       const years=Object.keys(data.seasons).map(Number).sort((a,b)=>b-a);
       if(!snapshot) {
         const selection=findQuery(window.location.search,years);
+        followLatest=!years.includes(Number(new URLSearchParams(window.location.search).get("year")));
         selectedYear=selection.year;view=selection.view;
+      }
+      if(followLatest || !years.includes(selectedYear))selectedYear=years[0];
+      if(!snapshot || snapshot.current_season!==data.current_season) {
         const select=$("standings-year");select.replaceChildren();
         for(const year of years) {
           const option=node("option","",String(year));
           option.value=String(year);select.append(option);
         }
-      } else if(!years.includes(selectedYear))selectedYear=years[0];
+      }
       snapshot=data;
       $("standings-year").value=String(selectedYear);
       const stamp=Date.parse(snapshot.fetched_at);
@@ -282,7 +289,7 @@
   function init() {
     $("standings-year").addEventListener("change",()=>{
       const year=Number($("standings-year").value);
-      if(snapshot && snapshot.seasons[String(year)]){selectedYear=year;render();}
+      if(snapshot && snapshot.seasons[String(year)]){followLatest=false;selectedYear=year;render();}
     });
     $("standings-drivers").addEventListener("click",()=>{view="drivers";render();});
     $("standings-constructors").addEventListener("click",()=>{view="constructors";render();});

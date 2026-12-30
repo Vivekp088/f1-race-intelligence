@@ -14,6 +14,10 @@ const origin = "http://127.0.0.1:8927/";
       await p.route("**/*",route => require("./staged_files.cjs")(route, origin));
       const fits = async () => assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.url());
       await p.goto(origin+"grid/");
+      await p.waitForSelector("#passport h2");
+      assert.equal(await p.inputValue("#year"), await p.locator("#year option").first().getAttribute("value"));
+      // The portrait fixture belongs to the archived 2026 grid.
+      await p.selectOption("#year","2026");
       await p.waitForSelector("#passport h1, #passport h2");
       await p.waitForFunction(()=>document.querySelector("#passport .portrait")?.naturalWidth>0);
       const portrait=await p.getAttribute("#passport a[href*=portraits]", "href");

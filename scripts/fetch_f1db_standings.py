@@ -252,19 +252,120 @@ def normalize(
     }
 
 
-def generate(*, get_release=source_release, current=None) -> dict:
+def published_tables(tables, year):
+    """Only advance when both championships cover the same completed GP."""
+    results = defaultdict(list)
+    for row in tables["results"]:
+        if integer(row.get("year"), START_YEAR, year) == year:
+            rnd = integer(row.get("round"), 1, 35)
+            if rnd:
+                results[rnd].append(row)
+
+    last = 0
+    entrants = {"driver": set(), "constructor": set()}
+    for rnd in range(1, 36):
+        races = results[rnd]
+        if sum(str(row.get("positionNumber")) == "1" for row in races) != 1:
+            break
+        complete = True
+        for kind, seen in entrants.items():
+            key = kind + "Id"
+            # A non-classified starter can be absent from the first standings.
+            seen.update(row.get(key) for row in races if integer(row.get("positionNumber"), 1, 100))
+            rows = [row for row in tables[kind] if str(row["year"]) == str(year)
+                    and str(row["round"]) == str(rnd)]
+            if not seen.issubset({row.get(key) for row in rows}) or not any(
+                    str(row.get("positionNumber")) == "1" for row in rows):
+                complete = False
+        if not complete:
+            break
+        last = rnd
+    if not last:
+        return tables, year - 1
+    # Trim the results too, so a partial next round cannot add wins or change teams.
+    ready = dict(tables)
+    for name in ("results", "driver", "constructor"):
+        ready[name] = [row for row in tables[name] if str(row.get("year")) != str(year)
+                       or integer(row.get("round"), 1, last)]
+    return ready, year
+
+
+def update_grid(path, tables, snapshot):
+    """Use the same release for the directory and both championship tables."""
+    grid = json.loads(path.read_text(encoding="utf-8"))
+    drivers = {r["id"]: r for r in tables["drivers"]}
+    teams = {r["id"]: r for r in tables["constructors"]}
+    for year, season in snapshot["seasons"].items():
+        if int(year) < 2026:
+            continue
+        rnd = season["drivers"]["round"]
+        races = [r for r in tables["results"] if str(r["year"]) == year]
+        winner = next(r for r in races if int(r["round"]) == rnd and str(r["positionNumber"]) == "1")
+        season["winner"] = {"driver": drivers[winner["driverId"]]["name"],
+                            "team": teams[winner["constructorId"]]["name"]}
+        directory = {"round": rnd, "winner": season["winner"]}
+        ranked_drivers = {r["id"] for r in season["drivers"]["rows"]}
+        ranked_teams = {r["id"] for r in season["constructors"]["rows"]}
+        for group, kind, records in (("drivers", "driver", drivers), ("teams", "constructor", teams)):
+            rows = season["drivers" if group == "drivers" else "constructors"]["rows"]
+            profiles = []
+            for row in rows:
+                key = kind + "Id"
+                ident = row["id"]
+                person = records[ident]
+                entries = sorted((r for r in races if r[key] == ident), key=lambda r: int(r["round"]))
+                title = any(r.get("championshipWon") == "true" for r in tables[kind]
+                            if str(r["year"]) == year and r[key] == ident and int(r["round"]) == rnd)
+                profile = dict(id=ident, name=row["name"], rank=row["position_label"],
+                               points=row["points"], title=title,
+                               rounds=len({r["round"] for r in entries}),
+                               wins=[f"Round {r['round']}" for r in entries if str(r["positionNumber"]) == "1"],
+                               podiums=sum(bool(integer(r["positionNumber"], 1, 3)) for r in entries),
+                               poles=sum(r.get("polePosition") == "true" for r in entries),
+                               fastest=sum(r.get("fastestLap") == "true" for r in entries),
+                               career=[int(person.get(field) or 0) for field in (
+                                   "totalChampionshipWins", "totalRaceWins", "totalPodiums", "totalPolePositions")])
+                if group == "drivers":
+                    profile.update(country=person.get("nationalityCountryId") or "",
+                                   code=person.get("abbreviation") or row["name"][:3].upper(),
+                                   number=entries[-1]["driverNumber"] if entries else "",
+                                   teams=list(dict.fromkeys(r["constructorId"] for r in entries
+                                                            if r["constructorId"] in ranked_teams)))
+                else:
+                    profile.update(country=person.get("countryId") or "",
+                                   drivers=list(dict.fromkeys(r["driverId"] for r in entries
+                                                              if r["driverId"] in ranked_drivers)))
+                # Retain named victories and portrait codes in the curated archive.
+                old = next((p for p in grid.get(year, {}).get(group, []) if p["id"] == ident), None)
+                if old and year == "2026":
+                    if len(old["wins"]) == row["wins"]:
+                        profile["wins"] = old["wins"]
+                    if group == "drivers":
+                        profile["code"] = old["code"]
+                profiles.append(profile)
+            directory[group] = profiles
+        grid[year] = directory
+    path.write_text(json.dumps(grid, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def generate(*, get_release=source_release, current=None, grid_path=None) -> dict:
     release, archive = get_release()
     tables = read_csv_archive(archive)
     now = datetime.now(timezone.utc)
-    return normalize(tables,current=current or now.year,release=release,
+    tables, published = published_tables(tables, current or now.year)
+    result = normalize(tables,current=published,release=release,
                      fetched_at=now.isoformat(timespec="seconds").replace("+00:00","Z"))
+    if grid_path is not None:
+        update_grid(grid_path, tables, result)
+    return result
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
-    result=generate()
+    grid = args.output.parent.parent / "grid" / "seasons.json"
+    result = generate(grid_path=grid if grid.is_file() and args.output.parent.name == "data" else None)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,separators=(",",":"),ensure_ascii=True)+"\n",encoding="utf-8")
     print(f"Generated F1DB standings 2016–{result['current_season']} "
