@@ -123,6 +123,11 @@ if (window.Archive) {
   const A = window.Archive,
     $ = (id) => document.getElementById(id);
   A.bind($("finishYear"), $("finishRace"), (r) => {
+    const report = $("pairReport");
+    if (report) {
+      report.hidden = r.year !== 2026;
+      if (!report.hidden) report.href = "season/reports/?round=" + Number(r.round);
+    }
     const selectors = [$("finishA"), $("finishB")];
     for (const [i, s] of selectors.entries()) {
       s.replaceChildren();

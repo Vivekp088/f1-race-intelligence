@@ -353,6 +353,8 @@ def build(out, data, *, private=False):
             css.append("evolution/launch.css")
         if route == "walkthrough.html":
             css.append("quick.css")
+        if route == "season/reports/index.html":
+            css.append("evolution/report.css")
         if route in ("season/guide/index.html", "season/tracks/index.html"):
             css.append("evolution/season-guide.css")
         if route == "about/index.html":
@@ -442,6 +444,11 @@ def build(out, data, *, private=False):
         legacy=True,
         scripts=["catalogue", "layouts", "guide", "quick"],
     )
+    publish("season/reports/index.html", "2026 race reports", """
+<article id="report">
+<div class="rr-head"><h1>Race reports</h1><select id="rr-picker" aria-label="Choose a 2026 Grand Prix"></select></div>
+<div id="rr-body" aria-live="polite">Loading the race report…</div>
+</article>""", scripts=["evolution/report"], desc="Explore every 2026 Grand Prix, from the starting grid to the finish.")
     publish("season/tracks/index.html", "2027 track guide", track_guide(data),
             desc="Find every 2027 circuit with a track map, a viewing tip, a 3D lap and weekend times.")
     publish("season/guide/index.html", "2027 F1 beginner guide", season_guide(data),

@@ -659,7 +659,12 @@ body:has(#broadcast) #broadcast .traces a {color:#ff837f;display:inline-block;mi
   main#content:has(>.eyebrow)>* {grid-column:1;min-width:0;margin-block:4px}
   main#content:has(>.eyebrow)>.bench {grid-column:2;grid-row:1/span 9;max-width:none}
   main#content:has(>.eyebrow)>.bench svg {max-width:100%}
-  .publication main .reader:has(#timing-tools) {columns:2;column-gap:5vw}
+  .publication main .reader:has(#timing-tools) {columns:2;column-gap:4vw}
+  .publication main #timing-tools {column-span:all}
+  .publication main #timing-tools ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;padding-left:1.25rem}
+  .publication main #timing-tools li {margin:0}
+  .publication main .reader:has(> #timing-tools) > :is(h2:nth-of-type(2), #software) {break-before:column}
+  .publication main .reader:has(> #timing-tools) > h2 {margin-top:0}
   .publication main .reader:has(#timing-tools)>:is(h1,a) {column-span:all;display:block}
   .publication main .reader:has(#timing-tools) h2 {break-after:avoid}
   .publication main .reader:has(#timing-tools) :is(p,li) {break-inside:avoid}

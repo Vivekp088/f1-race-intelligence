@@ -1,5 +1,5 @@
-.weekend-book {width:min(1180px,calc(100% - 32px));margin:32px auto 60px;line-height:1.55}
-.weekend-book :is(h1,h2,p) {margin:0;max-width:62ch}
+.weekend-book {width:min(1392px,calc(100% - 32px));margin:24px auto 32px;line-height:1.55}
+.weekend-book :is(h1,h2,p) {margin:0;max-width:none}
 .weekend-book h1 {font:800 clamp(2rem,5vw,3.65rem)/1.08 Manrope,system-ui;letter-spacing:-.055em;margin:8px 0 14px}
 .weekend-book h2 {font:800 clamp(1.18rem,2vw,1.45rem)/1.25 Manrope,system-ui;letter-spacing:-.035em}
 .weekend-book small {font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.76rem;color:var(--learning)}
@@ -9,7 +9,8 @@
 .weekend-book :is(select,button) {border-radius:10px;border:1px solid var(--edge);min-height:46px;font:700 1rem Manrope,system-ui;padding:8px 14px;background:var(--paper);color:var(--ink);cursor:pointer;max-width:100%}
 .wb-head,.wb-venue,.wb-more,.wb-tracks section div {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wb-head,.wb-venue {justify-content:space-between}
-.wb-head {margin-bottom:24px}
+.wb-head {margin-bottom:18px}
+.wb-head > div {flex:1 1 420px}
 .wb-main,.wb-cards {display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .wb-cards {grid-template-columns:repeat(3,minmax(0,1fr));margin-block:16px}
 .weekend-book section {padding:clamp(16px,2vw,26px);border:1px solid var(--edge);background:var(--panel);border-radius:18px;scroll-margin-top:110px}
@@ -32,8 +33,8 @@
 .wb-rubber li:nth-child(3) i {border-color:white}
 .wb-rubber li:nth-child(4) i {border-color:#39d885}
 .wb-rubber li:nth-child(5) i {border-color:#429eff}
-.wb-more {padding-block:12px;border-block:1px solid var(--edge)}
-.weekend-book .wb-credit {font-size:.86rem;max-width:none;margin-top:18px}
+.wb-more {padding-block:5px;gap:0 12px;border-block:1px solid var(--edge)}
+.weekend-book .wb-credit {font-size:.86rem;max-width:none;margin-top:14px}
 .wb-tracks section {display:flex;flex-direction:column;align-items:flex-start;position:relative}
 .wb-tracks img {position:absolute;right:12px;top:12px;width:27%;height:auto}
 .wb-tracks section :is(h2,small,span) {max-width:70%;overflow-wrap:anywhere}
@@ -42,10 +43,21 @@
 .wb-tracks section:target {outline:2px solid var(--learning)}
 @media(max-width:1020px){.wb-cards {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:740px){.wb-cards,.wb-main {grid-template-columns:minmax(0,1fr)}.weekend-book{margin-top:18px}.wb-head button {width:100%}}
-.wb-jump {margin-bottom:20px}
-.wb-jump summary {padding:12px 0}
+.wb-jump {margin:0;border-top:1px solid var(--edge)}
+.wb-jump[open] {padding-bottom:14px}
+.weekend-book .wb-jump p+p,.weekend-book .wb-credit p {margin-top:6px}
+.wb-jump > p {line-height:1.5}
+.wb-jump summary {padding:10px 0;min-height:46px;box-sizing:border-box}
 .wb-jump div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
-.wb-jump a {padding:11px 0}
+.wb-jump div a {padding:11px 0}
+@media screen {
+  .weekend-book .wb-credit {
+    margin-top:24px;padding:clamp(18px,2.2vw,32px);border-radius:18px;
+    background:var(--panel);border:1px solid var(--edge);font-size:1rem;line-height:1.7;
+  }
+  .weekend-book .wb-credit p {margin-top:12px;text-wrap:pretty}
+  .weekend-book .wb-credit a {text-underline-offset:.2em}
+}
 @media print {
   html:has(.weekend-book),body:has(.weekend-book) main {background:white!important;color-scheme:light}
   @page {margin:10mm}
@@ -65,6 +77,6 @@
   .wb-head,.wb-cards {margin:5pt 0}
   .weekend-book .wb-credit {break-inside:avoid;margin:4pt 0;font:8pt/1.25 sans-serif}
   .weekend-book .wb-credit h2 {font-size:9pt}
-  .weekend-book .wb-credit p {max-width:none}
+  .weekend-book .wb-credit p {max-width:none;margin-top:0}
   .weekend-book .wb-credit a {color:black;font-weight:400;text-decoration:none}
 }
