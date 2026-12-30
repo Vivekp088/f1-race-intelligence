@@ -104,6 +104,41 @@ class ProjectSiteTests(unittest.TestCase):
         for term, route in (("Camber", "alignment"), ("Dirty air", "wake"), ("Halo", "safety")):
             self.assertIn(f'href="../engineering/{route}/"', glossary, term)
 
+    def test_glossary_is_complete_searchable_and_linked(self):
+        from html import unescape
+        glossary = (OUTPUT / "learn/glossary/index.html").read_text(encoding="utf-8")
+        terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]
+        titles = [unescape(raw) for raw in re.findall(r'<a href="[^"]+" data-find="[^"]+"><b>([^<]+)</b>', glossary)]
+        self.assertEqual(titles, sorted(terms, key=str.casefold))
+        self.assertGreaterEqual(len(titles), 98)
+        for term in ("Clipping", "Safety Car", "Wheel tether", "Brake balance", "Understeer"):
+            self.assertIn(term, titles)
+        markup = Markup()
+        markup.feed(glossary)
+        for link in markup.links:
+            if "data-find" not in link:
+                continue
+            target = (OUTPUT / "learn/glossary" / link["href"]).resolve()
+            self.assertTrue((target / "index.html").is_file(), link["href"])
+
+    def test_public_share_metadata_and_named_replay_controls(self):
+        self.assertIn('name="google-site-verification"', self.home)
+        self.assertIn('assets/social-preview.jpg', self.home)
+        self.assertTrue((OUTPUT / "assets/social-preview.jpg").is_file())
+        replay = (OUTPUT / "replay.html").read_text(encoding="utf-8")
+        self.assertIn('id="fight" hidden>Closest battle</button>', replay)
+        self.assertIn('id="stops" hidden>Pit window</button>', replay)
+        self.assertIn('id="pairReplay" hidden>Replay selected lap</a>', self.pages["analyze"])
+        self.assertIn('id="pairOpen" href="app/"', self.pages["analyze"])
+        for path in OUTPUT.rglob("*.html"):
+            parser = Markup()
+            parser.feed(path.read_text(encoding="utf-8"))
+            for image in parser.images:
+                self.assertIn("alt", image, str(path))
+            for link in parser.links:
+                if link.get("target") == "_blank":
+                    self.assertTrue({"noopener", "noreferrer"} & set(link.get("rel", "").split()), str(path))
+
     def test_public_sitemap_and_local_routes(self) -> None:
         base = "https://vivekp088.github.io/f1-race-intelligence/"
         namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}

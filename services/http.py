@@ -1,4 +1,5 @@
 """Bounded HTTP requests. Never expose authorization headers in UI errors."""
+from urllib.parse import urlsplit
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -26,6 +27,18 @@ def client():
 
 
 def get_json(url, params=None, headers=None):
+    # This client is used only for OpenF1. Keep credentials on the expected
+    # HTTPS origin even if a future caller constructs an unexpected URL.
+    try:
+        parsed = urlsplit(url)
+        allowed = (parsed.scheme == "https" and parsed.hostname == "api.openf1.org"
+                   and parsed.port in (None, 443) and parsed.username is None
+                   and parsed.password is None and parsed.path.startswith("/v1/")
+                   and not parsed.fragment)
+    except (TypeError, ValueError, AttributeError):
+        allowed = False
+    if not allowed:
+        raise ValueError("Only direct HTTPS OpenF1 API URLs are supported.")
     try:
         with client() as session:
             response = session.get(url, params=params, headers=headers, timeout=(5, 30), allow_redirects=False)

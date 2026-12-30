@@ -183,11 +183,14 @@ def build(out, data, *, private=False):
             f'<script defer src="{version("assets/" + n + ".js")}"></script>'
             for n in [*scripts, "evolution/navigation"]
         )
+        verification = ('<meta name="google-site-verification" content="B7BZT_WfoN6teHuuK_fd60nrrVG9y-tyaN3Z0VRiPQ4">'
+                        if route == "index.html" and not private else "")
+        social_image = "social-preview.jpg" if route == "index.html" else "evolution/icon-512.png"
         doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · F1 Race Intelligence</title><meta name="description" content="{esc(desc or title)}">
 <link rel="canonical" href="{canonical}"><meta property="og:title" content="{esc(title)}">
-<meta property="og:image" content="{HOST}assets/evolution/icon-512.png"><link rel="icon" href="{root}assets/mark.svg">
+<meta property="og:image" content="{HOST}assets/{social_image}">{verification}<link rel="icon" href="{root}assets/mark.svg">
 <script src="{version("assets/theme.js")}"></script>{styles}{payload}{tags}</head>
 <body id="top" class="publication"><a class="jumpContent" href="#main">Skip to content</a>
 <!--privacy-slot-->
@@ -370,6 +373,7 @@ def build(out, data, *, private=False):
             )
         if route == "analyze.html":
             intro = intro.replace("<nav ", '<nav id="features" ')
+            panel = panel.replace('id="pairOpen">', 'id="pairOpen" href="app/">').replace('id="pairReplay"></a>', 'id="pairReplay" hidden>Replay selected lap</a>')
             panel = (
                 '<nav class="analysis-start" aria-label="Choose an analysis"><a href="app/"><b>Race Workspace →</b>Compare pace, tires and sectors.</a><a href="replay.html?session=10006&amp;lap=24&amp;drivers=VER,NOR"><b>Lap telemetry →</b>Compare Norris and Verstappen at Suzuka.</a><a href="studio.html?view=director"><b>Race Director →</b>Watch a replay from saved timing, not a live race stream.</a></nav>'
                 + panel
@@ -612,6 +616,34 @@ def library(out, articles, topics, terms, sources, publish):
         "Constructor": "teams", "Compound": "tyres", "Downforce": "car",
         "Drag": "car", "Diffuser": "car", "Torque": "power",
         "Telemetry": "telemetry", "Throttle": "telemetry",
+        "Clipping": "engineering/hybrid", "ERS": "engineering/hybrid",
+        "State of charge": "engineering/hybrid", "Power unit": "power",
+        "Lift and coast": "power", "Gear ratio": "power",
+        "Safety Car": "flags", "Red flag": "flags", "Yellow flag": "flags",
+        "Blue flag": "flags", "Black flag": "flags", "Chequered flag": "flags",
+        "Steward": "engineering/decisions", "Penalty": "engineering/decisions",
+        "Moving under braking": "engineering/decisions", "Track limits": "flags",
+        "Formation lap": "weekend", "Standing start": "engineering/launch",
+        "Rolling start": "flags", "Qualifying": "weekend", "Sprint": "weekend",
+        "Pole position": "weekend", "Grid": "weekend", "DNF": "first-race",
+        "DNS": "first-race", "Paddock": "first-race",
+        "Pit lane": "engineering/pit-stop", "Pit stop": "engineering/pit-stop",
+        "Pit window": "strategy", "In-lap": "strategy", "Out-lap": "strategy",
+        "Warm-up lap": "weekend", "Graining": "tyres", "Blistering": "tyres",
+        "Degradation": "tyres", "Tire blanket": "tyres", "Tire temperature": "tyres",
+        "Brake balance": "engineering/controls", "Brake duct": "engineering/brake-duct",
+        "ABS": "engineering/balance", "Traction control": "engineering/traction",
+        "G-force": "engineering/loads", "Ride height": "car",
+        "Ground effect": "engineering/venturi", "Porpoising": "engineering/venturi",
+        "Suspension": "car", "Damper": "car", "Aero balance": "car",
+        "Wheel tether": "engineering/wheels", "Monocoque": "engineering/safety",
+        "Power unit supplier": "engineering/suppliers", "Customer team": "engineering/suppliers",
+        "Cost cap": "engineering/economics", "Wind tunnel": "engineering/testing",
+        "Aero rake": "practice-runs", "DAS": "engineering/das",
+        "F-duct": "engineering/f-duct", "Active aerodynamics": "engineering/active-aero",
+        "Sparks": "engineering/wheels", "DRS train": "strategy",
+        "Mini DRS": "engineering/mini-drs", "Data logger": "telemetry",
+        "Team radio": "engineering/signals",
     }
     definitions = "".join(
         entry(
@@ -622,12 +654,12 @@ def library(out, articles, topics, terms, sources, publish):
             + "/",
             "",
         )
-        for k, v in terms.items()
+        for k, v in sorted(terms.items(), key=lambda item: item[0].casefold())
     )
     publish(
         "learn/glossary/index.html",
         "Race glossary",
-        browse("Race glossary", '<a href="../">All topics</a>')
+        browse("Race glossary", f'<a href="../">All topics</a><p>{len(terms)} racing terms, explained in plain English. Search by word or tap a term to learn more.</p>')
         + '<div class="catalogue">'
         + definitions
         + "</div></section>",

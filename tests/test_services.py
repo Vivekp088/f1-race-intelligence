@@ -22,13 +22,26 @@ class ServiceTests(unittest.TestCase):
         response = Mock(status_code=429)
         factory.return_value.__enter__.return_value.get.return_value=response
         with self.assertRaisesRegex(ValueError, 'rate limit'):
-            get_json('https://example.com', headers={'Authorization':'secret'})
+            get_json('https://api.openf1.org/v1/drivers', headers={'Authorization':'secret'})
 
     @patch('services.http.client')
     def test_access_denial_is_actionable(self, factory):
         factory.return_value.__enter__.return_value.get.return_value=Mock(status_code=401)
         with self.assertRaisesRegex(ValueError, 'subscription'):
-            get_json('https://example.com')
+            get_json('https://api.openf1.org/v1/drivers')
+
+    @patch('services.http.client')
+    def test_provider_origin_is_restricted_before_network_access(self, factory):
+        for url in ('http://api.openf1.org/v1/drivers',
+                    'https://example.com/v1/drivers',
+                    'https://api.openf1.org@example.com/v1/drivers',
+                    'https://user@api.openf1.org/v1/drivers',
+                    'https://api.openf1.org:8443/v1/drivers',
+                    'https://api.openf1.org/not-api',
+                    'https://api.openf1.org:bad/v1/drivers'):
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, 'direct HTTPS'):
+                get_json(url, headers={'Authorization': 'Bearer example-token'})
+        factory.assert_not_called()
 
     @patch('services.http.client')
     def test_provider_does_not_follow_redirects_with_credentials(self, factory):
