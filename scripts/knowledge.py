@@ -219,6 +219,8 @@ def registry():
     sources = json.loads((DATA / "sources.json").read_text(encoding="utf-8"))
     if sorted(order) != sorted(x["slug"] for x in items) or len(index) != len(items):
         raise ValueError("Each reading needs exactly one place in the index")
+    if set(keyed("beginner")) != set(index):
+        raise ValueError("Every technical reading needs a beginner explanation")
     if set(keyed("worked")) != set(LESSON.values()):
         raise ValueError("Every lesson needs a worked example")
     for code, entry in keyed("photos").items():
@@ -246,6 +248,8 @@ def search(r):
                 r["car"],
                 r["slug"].replace("-", " "),
                 r["question"],
+                keyed("beginner")[r["slug"]]["question"],
+                keyed("beginner")[r["slug"]]["answer"],
                 MODULES[FAMILIES[r["slug"]]][0],
                 r.get("status", ""),
                 {
@@ -521,6 +525,8 @@ def compare_cases(key, selected):
 
 def reading(r, refs, opened, *, guide_preview=False):
     k = r["slug"]
+    simple = keyed("beginner")[k]
+    opening = f'<p class="k-question">{e(simple["question"])}</p><p class="k-answer">{e(simple["answer"])}</p>'
     is_case = "status" in r
     topic = LESSON[k]
     switch, comparison, common_rules = compare_cases(topic, k)
@@ -695,14 +701,14 @@ def reading(r, refs, opened, *, guide_preview=False):
             rules += '<a class="tf-rules-link" href="../#season-rules">Compare 2025 and 2026 regulations →</a>'
         return f"""<article class="k-read k-study" data-topic="{k}" data-lesson="{topic}">
         <header><div class="k-tools"><div class="k-kicker"><a href="../#module-{family}">{group_name}</a><span>{e(vehicle)}</span></div>{jump}</div>
-        <h1>{title}</h1><p>{e(r["question"])}</p></header>
+        <h1>{title}</h1>{opening}</header>
         <div class="k-copy">
         {f'<div class="k-spread">{graphic}{intro}</div>' if not business else add + intro}
         {sequence}{comparison}{"" if business else add}
         <div class="k-bottom"><section id="rules"><h2>{rule_label}</h2>{f'<p class="k-decision">{e(status)}</p>' if status and k != "das" else ""}{rules}</section>{photo}</div>
         {method}</div></article>"""
     return f"""<article class="k-read" data-topic="{k}" data-lesson="{topic}">
-    <header><div class="k-kicker"><a href="../#module-{family}">{group_name}</a><span>{e(vehicle)}</span></div><h1>{title}</h1><p>{e(r["question"])}</p></header>
+    <header><div class="k-kicker"><a href="../#module-{family}">{group_name}</a><span>{e(vehicle)}</span></div><h1>{title}</h1>{opening}</header>
     <div class="k-layout"><div class="k-copy">
     {f'<div class="k-spread">{graphic}{intro}</div>' if not business else add + intro}
     {sequence}{comparison}{"" if business else add}
@@ -808,13 +814,13 @@ def install(out, publish, released, *, guide_preview=False):
             ROUTE + k + "/index.html",
             r["title"],
             reading(r, sources, released, guide_preview=guide_preview),
-            desc=r["question"],
+            desc=keyed("beginner")[k]["answer"],
             **options,
         )
     count = len(set(LESSON.values()))
     home = f"""<article class="k-read k-home">
     <div class="k-lead"><header><h1>Tech <span>Files</span></h1>
-    <p>Pull the steering wheel, follow a car through dirty air or step through a two-second pit stop.</p>
+    <p>Curious how F1 cars work? Start with a simple answer, then explore the diagrams, real examples and engineering details.</p>
     <div class="k-features"><a class="k-next" href="das/">Explore Mercedes DAS <span aria-hidden="true">→</span></a>
     <a href="f-duct/">Try the F-duct <span aria-hidden="true">→</span></a></div></header>
     <div class="k-cover">{figure(index["das"], True)}</div></div>
