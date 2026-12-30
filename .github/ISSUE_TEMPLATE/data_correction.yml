@@ -1,0 +1,31 @@
+name: Data or explanation correction
+description: Report an inaccurate race fact, technical claim, or confusing learning explanation
+title: "[Correction] "
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or topic
+      description: Include the URL, article title, race, season or data field.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: What is incorrect or confusing?
+      description: Describe what is shown and why it may be misleading.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested correction and source
+      description: Link public sources, rules, or records when available. If no reliable source exists, say so. For unclear explanations, suggest a simpler example.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I have not included private records, credentials or restricted media.
+          required: true

@@ -15,7 +15,9 @@ f1-race-intelligence/
 ├── site/                       Public GitHub Pages source (HTML, CSS, JavaScript)
 ├── wiki/                       Version-controlled GitHub Wiki pages
 ├── docs/                       Guides, changelog, notices, and architecture
-│   └── assets/                 Architecture and session-timeline SVGs
+│   ├── assets/                 Architecture and session-timeline SVGs
+│   ├── review/                 Desktop/mobile development evidence and archive
+│   └── archive/                Older printable snapshots
 │
 ├── scripts/                    Build, verification, and source-review tools
 │   ├── checks/                 Online source and asset checks
@@ -46,6 +48,8 @@ f1-race-intelligence/
 | Update the 2027 calendar | `data/`, then update the Wiki reference |
 | Edit the public project website | `site/` and `docs/website.md` |
 | Edit the GitHub Wiki | `wiki/` (automatically synchronized on `main`) |
+| Update learning articles or Tech Files | `site/learn/`, `scripts/reference.py`, `scripts/knowledge_data/` |
+| Find approved release controls | `docs/labs/rollout.md`, `scripts/series.py`, `data/lab-releases.json` (maintainer-only procedure) |
 | Add regression tests | `tests/` |
 | Change build or deployment automation | `.github/workflows/` |
 

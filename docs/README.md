@@ -1,34 +1,51 @@
 # Documentation
 
-Find setup instructions, feature explanations, architecture diagrams, and developer resources for F1 Race Intelligence.
+[Project README](../README.md) · [Live website](https://vivekp088.github.io/f1-race-intelligence/) · [Community discussions](https://github.com/Vivekp088/f1-race-intelligence/discussions)
 
-## Start here
+Choose a guide based on what you want to do. The live website is the place to explore racing; this documentation explains how the project is built and maintained.
 
-| Guide | What it covers |
-| --- | --- |
-| [Historical demo](historical-demo.md) | Public browser explorer and Streamlit deployment | Everyone |
-| [Project website](website.md) | Public homepage, local preview, and publishing |
-| [Install and run](getting-started.md) | First launch and a completed-race walkthrough |
-| [Platform support](platforms.md) | Windows, macOS, Linux, Docker, and virtual machines |
-| [Feature guide](features.md) | Dashboard pages and the data behind them |
-| [Frequently asked questions](faq.md) | Accounts, timing, radio, and troubleshooting |
-
-## Learn how it works
+## Use the project
 
 | Guide | What it covers |
 | --- | --- |
-| [System architecture](architecture.md) | Services, providers, and application components |
-| [Data flow](data-flow.md) | Sources, caching, timestamps, and availability |
-| [Race weekend timeline](session-timeline.md) | From practice to post-race analysis |
-| [Repository map](project-structure.md) | Where the code, website, tests, and Wiki live |
+| [Getting started](getting-started.md) | Install, launch and explore a completed race |
+| [Platform support](platforms.md) | Windows, macOS, Linux and Docker |
+| [Features](features.md) | Race analysis capabilities and provider coverage |
+| [Project website](website.md) | Browser experience and local preview |
+| [Historical demo](historical-demo.md) | Saved-race exploration and separate Streamlit demo |
+| [FAQ](faq.md) | Accounts, timing, radio and troubleshooting |
 
-## Build and contribute
+## Understand the engineering and data
 
 | Guide | What it covers |
 | --- | --- |
-| [Developer guide](development.md) | Local checks and development conventions |
-| [Roadmap](roadmap.md) | Priorities and planned enhancements |
-| [Contribution guide](../.github/CONTRIBUTING.md) | Forks, pull requests, and review process |
-| [Security policy](../.github/SECURITY.md) | Credential handling and private reports |
+| [Garage and car atlas](atlas.md) | 3D studies, model assumptions, sources and validation |
+| [Learning and reproduction](learning.md) | Teaching material and methods |
+| [Tech Files source index](knowledge/README.md) | Evidence, topic registry and coverage |
+| [Circuit passports](circuit-passports.md) | Track data and shareable circuit references |
+| [Season browser](season-browser.md) | Race replay, instruments and season comparison |
+| [Race weekend timeline](session-timeline.md) | Session flow from practice to race |
+| [Third-party notices](legal/THIRD_PARTY_NOTICES.md) | Data, code and asset attribution |
 
-**Community Wiki:** [Browse the published Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) for the [2027 calendar](https://github.com/Vivekp088/f1-race-intelligence/wiki/2027-Calendar), [FIA rulebook](https://github.com/Vivekp088/f1-race-intelligence/wiki/FIA-Rulebook), and visual system guides. Maintained Wiki source is in [`wiki/`](../wiki/).
+## Develop and contribute
+
+| Guide | What it covers |
+| --- | --- |
+| [Repository map](project-structure.md) | Where the code, data and tests live |
+| [Architecture](architecture.md) | Local dashboard and public browser architecture |
+| [Data flow](data-flow.md) | Providers, cache, timestamps and availability |
+| [Developer guide](development.md) | Setup, tests and conventions |
+| [Contributing](../.github/CONTRIBUTING.md) | How to submit changes |
+| [Community governance](community.md) | Discussion, moderation and merge standards |
+| [Security policy](../.github/SECURITY.md) | Private reports and credential handling |
+
+## Project history and maintenance
+
+- [Roadmap](roadmap.md) — proposed priorities, not promises.
+- [Changelog](CHANGELOG.md) — recorded changes.
+- [Review evidence](review/README.md) — historical desktop/mobile captures, including archived reviews.
+- [Release documentation](website-release.md) · [v0.4 website](v0.4-website.md) · [v0.3 race insights](v0.3-race-insights.md) · [v0.3.1 preview](v0.3.1-race-moments-preview.md).
+- [Engineering Labs rollout](labs/rollout.md) — maintainer release procedure; not an invitation to change the schedule.
+- [Archived printable repository overview](archive/F1-Race-Intelligence-Repository-Overview.pdf) — historical snapshot; use the current README for current structure.
+
+The [published Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) holds reference guides, including the 2027 calendar and FIA rulebook. Maintainers edit version-controlled [Wiki source](../wiki/) rather than duplicating it in this guide.
