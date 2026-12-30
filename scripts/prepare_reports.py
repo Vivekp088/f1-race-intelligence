@@ -58,7 +58,7 @@ def build(csv_file, layouts, cache):
         title=gp['grandPrixId'].replace('-',' ').title().replace('Sao Paulo','São Paulo').replace('Barcelona Catalunya','Barcelona-Catalunya')
         index.append([n,title])
         report=dict(round=n,name=title,venue=race['city'],date=gp['date'],track=path,session=int(sid),
-                    source=result_urls[n-1][0],laps=race['laps'],km=gp['courseLength'],drivers=[],events=[],radio=[],weather=[])
+                    source=result_urls[n-1][0],laps=race['laps'],km=gp['courseLength'],drivers=[],events=[],weather=[])
         for key,kind,lookup in [('dc','driver',names),('cc','constructor',teams)]:
             data=tables[kind+'-standings']
             def ranks(i):
@@ -116,16 +116,10 @@ def build(csv_file, layouts, cache):
         assert report['drivers'][0]['code']==race['drivers'][0][0] and report['drivers'][1]['ms']==race['drivers'][1][4]
         report['events']=[[x[1],x[2],x[3]] for x in flags if x[2] not in ('CLEAR','GREEN') and
             (x[2] or re.search('PENALTY|STEWARDS|INVESTIGAT|SAFETY CAR|INCIDENT|RED FLAG|RESUM',x[3]))]
-        for r in extra('team_radio'):
-            url=r['recording_url']
-            if url and url.startswith('https://livetiming.formula1.com/static/2026/') and url.endswith('.mp3'):
-                seconds=ms(r['date'])-start
-                lap=next((x[0] for x in report['drivers'][0]['times'] if x[-1] and x[-1]>=seconds),None)
-                report['radio'].append([codes.get(r['driver_number'],str(r['driver_number'])), 'Pre-race' if seconds<0 else f'Lap ≈ {lap}' if lap else 'After finish',url])
         report['weather']=[[round((ms(r['date'])-start)/60000),r['air_temperature'],r['track_temperature'],r['rainfall'],r['wind_speed']]
             for r in extra('weather') if start<=ms(r['date'])<=end]
         (out/f'{n}.json').write_text(json.dumps(report,separators=(',',':')))
-        print(n,title,len(report['drivers']),sum(len(x['stops']) for x in report['drivers']),len(report['radio']),len(report['weather']))
+        print(n,title,len(report['drivers']),sum(len(x['stops']) for x in report['drivers']),len(report['weather']))
     assert len(index)==23
     (out/'rounds.json').write_text(json.dumps(sorted(index)))
 

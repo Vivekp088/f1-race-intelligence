@@ -46,8 +46,8 @@ class RaceReports(unittest.TestCase):
                     for driver, rank, points, final, total in race[key]:
                         self.assertEqual(previous.get((key, driver), ("—", 0)), (rank, points))
                         previous[key, driver] = final, total
-                for _, _, url in race["radio"]:
-                    self.assertTrue(url.startswith("https://livetiming.formula1.com/static/2026/"))
+                self.assertNotIn("radio", race)
+                self.assertNotIn(".mp3", json.dumps(race))
 
     def test_finale(self):
         race = read(23)

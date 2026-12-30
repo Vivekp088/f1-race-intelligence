@@ -64,8 +64,8 @@
 #report .rr-event {display:flex;gap:16px;align-items:baseline;border-top:1px solid var(--edge);padding-top:12px}
 #report .rr-event .rr-tag {min-width:60px;color:var(--action)}
 #report .rr-event p {font:500 .85rem/1.5 Plex,monospace}
-#report .rr-radio {display:flex;flex-wrap:wrap;gap:10px}
-#report .rr-radio a {padding:11px;font-size:.86rem;border:1px solid var(--edge);border-radius:10px;margin:0}
+#report .rr-links {display:flex;flex-wrap:wrap;gap:10px}
+#report .rr-links a {padding:11px;font-size:.86rem;border:1px solid var(--edge);border-radius:10px;margin:0}
 @media(max-width:900px){
 #report .rr-story {display:block}
 #report .rr-podium img {width:40px}
@@ -115,5 +115,5 @@
 #report .rr-source h2 {font:750 1.15rem/1.35 Manrope,system-ui;letter-spacing:-.025em}
 #report .rr-source p {font-size:1rem;line-height:1.65;margin-top:10px;text-wrap:pretty}
 #report .rr-source strong {color:var(--ink)}
-#report .rr-source .rr-radio {margin-top:18px}
-#report .rr-source .rr-radio a {min-height:44px;padding:11px 15px}
+#report .rr-source .rr-links {margin-top:18px}
+#report .rr-source .rr-links a {min-height:44px;padding:11px 15px}
