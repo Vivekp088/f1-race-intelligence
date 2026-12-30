@@ -80,6 +80,28 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         assert(result.overflow<=2,JSON.stringify({engine,route,width,...result}));
         assert.deepEqual(result.broken,[],route);
         assert.deepEqual(failures,[],JSON.stringify({engine,route,width,failures}));
+        if(route==="resources.html"){
+          const summary=p.locator("#data-pitwall > summary");
+          const details=p.locator("#data-pitwall");
+          assert.equal(await details.getAttribute("open"),null,"Data panel should start collapsed");
+          await summary.focus();
+          const requests=localResponses.length;
+          await summary.press("Enter");
+          assert.equal(await details.evaluate(d=>d.open),true,"Keyboard opens data panel");
+          assert.equal(await details.locator(".dp-stats > div").count(),7);
+          assert.equal(await details.locator(".dp-flow li").count(),4);
+          await p.evaluate(()=>document.fonts.ready);
+          const panel=await details.evaluate(d=>({
+            overflow:document.documentElement.scrollWidth-innerWidth,
+            flowOverflow:d.querySelector(".dp-flow").scrollWidth-d.querySelector(".dp-flow").clientWidth,
+            motion:getComputedStyle(d.querySelector(".dp-flow li")).animationName
+          }));
+          assert(panel.overflow<=2&&panel.flowOverflow<=2,JSON.stringify({engine,width,panel}));
+          assert.equal(panel.motion,"none","Reduced motion should disable data flow animation");
+          assert.equal(localResponses.length,requests,"Opening data panel must not fetch resources");
+          await summary.press("Enter");
+          assert.equal(await details.evaluate(d=>d.open),false,"Keyboard closes data panel");
+        }
       }
     }
     console.log(engine,paths.length,"mobile routes and",major.length,"desktop routes passed");

@@ -1738,3 +1738,14 @@
   max-width: 68ch;
   line-height: 1.6;
 }
+
+.k-read[data-topic] > header p.k-why {
+  max-width: 68ch;
+  color: var(--ink);
+  line-height: 1.6;
+  margin-block: .65rem;
+}
+.k-read[data-topic] > header p.k-language {
+  margin-block: .35rem .65rem;
+  font-size: .88rem;
+}

@@ -49,12 +49,17 @@ def garage_pages(publish):
         panels = "".join(f'<article><h2>{title}</h2><p>{text}</p></article>' for title, text in sections)
         sources = "".join(f'<a href="{link}">{label}</a>' for label, link in resources)
         checks = slug == "car/checks"
+        why = {
+            "car/checks": "A fast car has to follow the same rules as its rivals. Measurements can change the official result even after the driver has finished the race.",
+            "learn/practice-runs": "Practice helps teams discover which changes actually work on the track, before they commit to the settings for qualifying and the race.",
+            "learn/pit-wall": "A quick tire change is only one part of the decision. Calling the driver in at the wrong moment can cost more time than the crew saves.",
+        }[slug]
         if checks:
             extra = ('<nav class="section-switch" aria-label="FIA topics"><a href="#inspection">Race checks</a>'
                      '<a href="#decisions">Steward decisions</a><a href="#cost-cap">Cost cap &amp; penalties</a></nav>'
                      '<div id="inspection">' + extra.replace("<h2>What happens when", '<h2 id="decisions">What happens when') + '</div>')
         publish(slug + "/index.html", title, f"""<div class="reading workshop field-guide">
-<div class="research-intro"><div><span class="eyeline">{eyebrow}</span><h1>{title}</h1><p class="lead">{intro}</p></div>{drawing}</div>
+<div class="research-intro"><div><span class="eyeline">{eyebrow}</span><h1>{title}</h1><p class="lead">{intro}</p><p><strong>Why it matters:</strong> {why}</p><p><a href="../../learn/glossary/">Look up an unfamiliar term</a></p></div>{drawing}</div>
 {extra}<div class="field-panels">{panels}</div>{financial() if checks else ""}<h2>Follow the evidence</h2>
 <nav class="lab-links" aria-label="Sources and further reading">{sources}</nav></div>""", desc=intro, scripts=("evolution/budget",) if checks else ())
 
@@ -150,7 +155,7 @@ def garage_pages(publish):
            ("FP3 · Check the compromise", "Try a qualifying run, then check the curbs and braking stability. More wing can improve corner speed but cost speed on the straight. A Sprint weekend compresses the work into one practice, so teams can divide tests between cars."),
            ("How many changes?", "There is no universal number of setup edits before qualifying. Teams face limited track time, component allocations, tire rules and specification requirements. A legal wing adjustment and a replacement power unit are different decisions. Exceeding an allocation can carry a grid penalty."),
            ("When the setup is locked", "Under the 2025 rules teams can adjust the existing front wing flap within the permitted limits. Changing suspension setup under parc fermé can force a pit lane start. A requested repair outside the permitted list needs the FIA technical delegate’s agreement. The team supplies evidence and a replacement of equivalent specification where required."),
-           ("Close the loop", "Compare pressure at the same probe, speed, yaw and ride height in the tunnel, simulation and track run. If a difference persists, check probe calibration and alignment before redesigning a part. Repeat the baseline as the track improves.")],
+           ("Close the loop", "Compare air pressure at the same sensor, speed, angle to the airflow (yaw) and height above the ground in the tunnel, simulation and track run. If the readings disagree, check that the sensor measures accurately and points the right way before redesigning a part. Repeat the original test as the track improves.")],
           [("Practice preparation", "https://www.formula1.com/en/latest/article/the-insiders-guide-to-preparing-a-car-through-practice.5xWpgp8nsTh6PCowm7bDEE"),
            ("Rake photos", "https://www.formula1.com/en/latest/article/from-aero-rakes-to-flow-vis-5-key-terms-you-need-to-know-for-f1-pre-season-testing.7gcryzPYiJAm1FqJGIrC9u"),
            ("FIA procedure", PARC), ("Sporting rules · 40", SPORT), ("FIA checks", "../../car/checks/"), ("Run a tunnel test", "../../car/?view=tunnel#benchCar")])

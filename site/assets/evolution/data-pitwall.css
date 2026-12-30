@@ -1,0 +1,71 @@
+/* The Resources-only technical corner works without JavaScript. */
+.publication .data-pitwall {
+  width: 100%;
+  margin: 1.5rem 0;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.data-pitwall > summary {
+  cursor: pointer;
+  padding: 1rem;
+  min-height: 44px;
+  font-weight: 700;
+}
+.data-pitwall > summary span {
+  font-size: .85em;
+  font-weight: 500;
+  margin-inline-start: .5em;
+}
+.dp-body { padding: 0 1rem 1.25rem; }
+.dp-body h2 { font-size: 1.2rem; margin: 1.35rem 0 .65rem; }
+.dp-body p { max-width: 75ch; }
+.dp-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.dp-flow li {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: .8rem;
+}
+.dp-flow li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  inset-inline-end: -.85rem;
+  top: 45%;
+  font-weight: 700;
+}
+.dp-flow b, .dp-flow span { display: block; }
+.dp-flow span, .dp-note, .dp-stats small, .dp-sources span { font-size: .88rem; }
+.dp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+.dp-stats > div { border-top: 1px solid var(--edge); padding-top: .55rem; min-width: 0; }
+.dp-stats dt { font-size: .9rem; }
+.dp-stats dd { margin: 0; }
+.dp-stats strong { display: block; font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.dp-stats small, .dp-sources span { display: block; }
+.dp-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1.5rem; padding-inline-start: 1.1rem; }
+.dp-sources a { font-weight: 700; }
+@keyframes dp-check { 0%,100% { box-shadow: none; } 45% { box-shadow: inset 0 0 0 2px var(--ring); } }
+@media (prefers-reduced-motion: no-preference) {
+  .data-pitwall[open] .dp-flow li { animation: dp-check .65s ease-out 1; }
+  .data-pitwall[open] .dp-flow li:nth-child(2) { animation-delay: .22s; }
+  .data-pitwall[open] .dp-flow li:nth-child(3) { animation-delay: .44s; }
+  .data-pitwall[open] .dp-flow li:nth-child(4) { animation-delay: .66s; }
+}
+@media (max-width: 700px) {
+  .dp-flow, .dp-sources { grid-template-columns: 1fr; }
+  .dp-flow li:not(:last-child)::after { content: "↓"; top: auto; bottom: -.95rem; inset-inline-end: 50%; }
+  .dp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .data-pitwall > summary span { display: block; margin-inline-start: 1.2rem; }
+}

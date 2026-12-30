@@ -1,47 +1,38 @@
 # F1 Race Intelligence
 
-Explore the 2027 race calendar, official FIA references, system diagrams, installation guides, and open-source development notes.
+**The race, decoded.** Explore Formula 1 through race data, replays, car engineering and explanations written for fans. Start in your browser; install Python only if you want deeper analysis.
 
-> Independent open-source project. Not affiliated with, sponsored by, or endorsed by Formula 1, Formula One Management, F1 TV or the FIA. Data and trademarks remain with their owners.
+[Open the website](https://vivekp088.github.io/f1-race-intelligence/) · [Browse the code](https://github.com/Vivekp088/f1-race-intelligence) · [Ask the community](https://github.com/Vivekp088/f1-race-intelligence/discussions)
 
-**[Project website](https://vivekp088.github.io/f1-race-intelligence/)** · [Source code](https://github.com/Vivekp088/f1-race-intelligence) · [Report an issue](https://github.com/Vivekp088/f1-race-intelligence/issues)
+## Choose a starting point
 
-## Explore
-
-| Start here | What you'll find |
+| I want to… | Start here |
 | --- | --- |
-| [[Race Studio]] | Direct the field, fly over Austin, test a pit call and replay the title race |
-| [[2027 Calendar]] | All 24 Grand Prix weekends, 10 Sprint locations and pre-season testing |
-| [[FIA Rulebook]] | Find the current sporting, technical, operational and financial regulations |
-| [[How It Works]] | A visual map of the data sources, applications, and race-weekend timeline |
-| [[Data Sources]] | FastF1, OpenF1, optional timing feeds, accuracy and access |
-| [[Install and Run]] | Windows, macOS, Linux and virtual machines |
-| [[Contribute]] | Forks, issues, pull requests, tests and security |
-| [[Project Status]] | What is working, still experimental and not independently verified |
+| Understand my first race | [[Start Here]] |
+| Relive a race or compare drivers | [[Race Studio]] |
+| Explore the car and engineering | [[Start Here]] |
+| Plan a race weekend | [[2027 Calendar]] |
+| Check a regulation | [[FIA Rulebook]] |
+| Install the Python dashboard | [[Install and Run]] |
+| Understand where data comes from | [[Data Sources]] |
+| Build a feature or fix a bug | [[Contribute]] |
 
-## Race-weekend universe
+## How the project fits together
 
 ```mermaid
 flowchart LR
-    A["The 2027 Season"] --> B["Pick a Grand Prix"]
-    B --> C["Live or historical data"]
-    C --> D["Replay · Timing · Tyres · Radio"]
-    D --> E["Compare · Understand · Explore"]
-    E --> B
+    A[Public race data] --> B[Reviewed historical exports]
+    B --> C[Static browser website]
+    A --> D[Local Python dashboard]
+    C --> E[Explore, compare, learn]
+    D --> E
+    F[Optional authorized provider access] --> D
 ```
 
-## Source-of-truth policy
+The browser site is separate from the local Python dashboard. It does not need your provider account. Read [[How It Works]] and [[Security and Privacy]] for the boundaries.
 
-**Published race dates:** [Official Formula 1 calendar](https://www.formula1.com/en/racing/2027) and [FIA announcement](https://api.fia.com/news/2027-fia-formula-one-world-championship-calendar-announced).
+## Sources and status
 
-**Regulations:** [FIA Formula One regulations library](https://www.fia.com/regulations/category/110), which may publish newer issues after a Wiki page was last reviewed.
+See [[Project Status]] for limitations and [[Data Sources]] for attribution. The official Formula 1 calendar and FIA regulations are authoritative; dates and rules can change. See [[2027 Calendar]] and [[FIA Rulebook]] for the current reviewed references.
 
-**Calendar last manually checked:** 12 December 2026. Dates, race times, and documents can change. Verify current details with the official publisher before relying on them.
-
-## Open source
-
-The source code is published at [Vivekp088/f1-race-intelligence](https://github.com/Vivekp088/f1-race-intelligence). See the repository's [README](https://github.com/Vivekp088/f1-race-intelligence#readme) and [Contributing Guide](https://github.com/Vivekp088/f1-race-intelligence/blob/main/.github/CONTRIBUTING.md).
-
-## F1 Explained
-
-[Read F1 Explained](https://vivekp088.github.io/f1-race-intelligence/learn/) to see how a start, a tyre change or a slower sector affects the result. Each article links to its sources. [Follow the pit stops](https://vivekp088.github.io/f1-race-intelligence/learn/watch-along/) or [try an investigation](https://vivekp088.github.io/f1-race-intelligence/learn/practice/) in your browser.
+Independent open-source project. Not affiliated with, sponsored by, or endorsed by Formula 1, Formula One Management, F1 TV or the FIA.

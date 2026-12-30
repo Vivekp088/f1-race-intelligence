@@ -2,6 +2,7 @@
 
 from html import escape as esc
 from pathlib import Path
+import csv
 import json
 import re
 from hashlib import sha256
@@ -37,6 +38,62 @@ LINK_SYMBOLS = {
     "screen": "M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2zM10 8v6l5-3zM8 21h8",
     "gamepad": "M8 6h8q4 0 5 5l1 6q-1 4-4 2l-3-3H9l-3 3q-3 2-4-2l1-6q1-5 5-5zM6 11h4m-2-2v4m7-1h.2m2-2h.2",
 }
+
+
+def data_pitwall(out, articles, terms):
+    """Count only bundled public records; no analytics or external runtime requests."""
+    if __package__:
+        from . import knowledge
+    else:
+        import knowledge
+    with (out / "assets/results.csv").open(encoding="utf-8", newline="") as file:
+        results = list(csv.DictReader(file))
+    history = json.loads((knowledge.DATA / "constructors.json").read_text(encoding="utf-8"))["records"]
+    years = sorted({int(row[0]) for row in history})
+    stats = (
+        (f"{len(results):,}", "Driver result rows", "Bundled race results CSV"),
+        (f"{len({row['Session'] for row in results}):,}", "Race sessions", "Distinct session IDs in the CSV"),
+        (f"{len(years):,}", "Seasons in team history", f"{years[0]}–{years[-1]} in the constructor archive"),
+        (f"{len(history):,}", "Team-season records", "One record per constructor and season"),
+        (str(sum(len(knowledge.rows(group)) for group in ("innovations", "lessons", "industry"))), "Tech File topics", "Including engineering case studies"),
+        (str(len(articles)), "F1 Explained guides", "Core learning articles"),
+        (str(len(terms)), "Glossary terms", "Plain-language definitions"),
+    )
+    numbers = "".join(
+        f'<div><dt>{esc(label)}</dt><dd><strong>{esc(value)}</strong><small>{esc(note)}</small></dd></div>'
+        for value, label, note in stats
+    )
+    return f"""<details class="rest data-pitwall" id="data-pitwall">
+<summary>Behind the pit wall <span>Data &amp; project numbers</span></summary>
+<div class="dp-body">
+<p>Ever wondered how a race becomes a chart on this website? Here is the route the data takes.
+ No secret team files were harmed in the making of this project.</p>
+<h2>From the circuit to your screen</h2>
+<ol class="dp-flow" aria-label="Public website data flow">
+<li><b>1. Sources</b><span>Recorded timing and results, rules and credited artwork.</span></li>
+<li><b>2. Prepare</b><span>Python checks IDs, timestamps and units, then organizes approved snapshots.</span></li>
+<li><b>3. Verify</b><span>Automated tests check calculations, links and the public build.</span></li>
+<li><b>4. Publish</b><span>GitHub Pages serves static files. Replay and charts run in your browser.</span></li>
+</ol>
+<p class="dp-note">The public archive is not a live team telemetry feed. Some selected historical views may request OpenF1 data. Missing samples stay missing; interpolated replay positions are estimates.</p>
+<h2>The numbers behind the project</h2>
+<dl class="dp-stats">{numbers}</dl>
+<p class="dp-note">Counts are calculated from the repository's bundled data and reading catalog at build time, not from visitors or private analytics. Archive coverage differs by year and session.</p>
+<p><strong>A small data quirk:</strong> one race produces many result rows because each driver has a separate record. And a two-second tire change is not a two-second trip through the pit lane. Context matters.</p>
+<h2>Credit where it is due</h2>
+<ul class="dp-sources">
+<li><a href="https://openf1.org/">OpenF1</a><span>Session timing, car samples, weather and race-control data.</span></li>
+<li><a href="https://github.com/f1db/f1db">F1DB</a><span>Historical race classifications and constructor records; credited CC BY 4.0 data.</span></li>
+<li><a href="https://github.com/f1db/f1-circuits-svg">Roy Jules / F1 circuit vectors</a><span>Circuit outlines used for track references.</span></li>
+<li><a href="https://www.fia.com/regulation/category/110">FIA</a><span>Technical and sporting regulations, official decisions and evidence references.</span></li>
+<li><a href="https://www.formula1.com/">Formula 1</a><span>Published schedules, official results and race references.</span></li>
+<li><a href="https://www.pirelli.com/">Pirelli</a><span>Tire compounds and event-specific tire information referenced in the guides.</span></li>
+<li><a href="https://github.com/theOehrly/Fast-F1">FastF1</a><span>Historical analysis in the separate local Python dashboard.</span></li>
+<li><a href="https://github.com/IAmTomShaw/f1-race-replay">F1 Race Replay</a><span>Optional local desktop replay integration, separate from the public site.</span></li>
+</ul>
+<p>Thanks to the people who maintain these projects and publish the reference material.
+<a href="credits.html">Full credits and licenses</a> · <a href="{REPO}/blob/main/docs/data-flow.md">Technical architecture and data lineage on GitHub</a></p>
+</div></details>"""
 
 
 def icon_link(label, href, symbol):
@@ -154,6 +211,8 @@ def build(out, data, *, private=False):
             css.append("quick.css")
         if route == "about/index.html":
             css.append("evolution/guide.css")
+        if route == "resources.html":
+            css.append("evolution/data-pitwall.css")
         if route == "car/history/index.html":
             css.append("evolution/history.css")
         if route.startswith("car/"):
@@ -363,6 +422,7 @@ def build(out, data, *, private=False):
             panel,
         )
         if route == "resources.html":
+            intro += data_pitwall(out, articles, terms)
             panel = (
                 '<details class="rest" id="install"><summary>Install locally</summary>'
                 + panel.replace(
@@ -459,7 +519,10 @@ def library(out, articles, topics, terms, sources, publish):
     }
     for slug, a in articles.items():
         title, lead = a["title"], a["answer"]
-        content = f'<article class="reader paired"><div class="story"><h1>{esc(title)}</h1><p class="lead">{esc(lead)}</p>'
+        content = (f'<article class="reader paired"><div class="story"><h1>{esc(title)}</h1>'
+                   f'<p class="lead">{esc(lead)}</p>'
+                   f'<p class="reader-why"><strong>Why it matters:</strong> {esc(a["why"])}</p>'
+                   '<p class="reader-language"><a href="../glossary/">Look up an unfamiliar term</a></p>')
         if slug == "car":
             content += '<p id="assembly"><a class="go" href="../../car/">Open the 3D car atlas →</a></p>'
 

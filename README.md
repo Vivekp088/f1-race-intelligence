@@ -84,7 +84,7 @@ flowchart TB
 
 The static site includes published race examples and reviewed snapshots. The dashboard fetches data through provider-specific services and caches. Optional authorized account timing and desktop replay run separately; provider availability and permissions vary.
 
-[Architecture details](docs/architecture.md) · [Data flow](docs/data-flow.md) · [Data sources and licensing](docs/legal/THIRD_PARTY_NOTICES.md)
+[Architecture details](docs/architecture.md) · [Technical data lineage and diagrams](docs/data-flow.md) · [Data sources and licensing](docs/legal/THIRD_PARTY_NOTICES.md) · [Behind the pit wall: public data and project counts](https://vivekp088.github.io/f1-race-intelligence/resources.html#data-pitwall)
 
 ## Find your way around the repository
 

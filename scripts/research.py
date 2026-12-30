@@ -158,7 +158,7 @@ def research_pages(publish):
     facts = "".join(note(year, title, copy, source, "Compare results" if year == 2023 else "Source")
                     for year, title, copy, source in FACTS)
     publish("learn/facts/index.html", "F1 facts", f"""<div class="reading workshop">
-<h1>F1 facts</h1><p class="lead">Eight details to look for the next time you see an old race car.</p>
+<h1>F1 facts</h1><p class="lead">Eight details to look for the next time you see an old race car.</p><p><strong>Why it matters:</strong> Cars that look unusual often reveal a real engineering problem. Each example links to a source so you can check the story yourself.</p><p><a href="../glossary/">Look up an unfamiliar term</a></p>
 <nav class="lab-links" aria-label="Jump to a story"><a href="#fact-1976">Six wheels</a><a href="#fact-2010">F-duct</a><a href="#fact-2023">Dominant seasons</a><a href="../../car/history/">All 77 seasons →</a></nav>
 <div class="engineering-grid">{facts}</div></div>""", desc="Shared wins, six wheels and the engineering stories behind eight surprising F1 results.")
     timeline = []
@@ -171,13 +171,13 @@ def research_pages(publish):
                       for category in sorted({row[1] for row in ERA_RULES}))
     publish("learn/research/index.html", "Research and development", f"""<div class="reading workshop">
 <div class="research-intro"><header><span class="eyeline">Car engineering</span>
-<h1>Research &amp; development</h1><p class="lead">A new floor can make a car faster in a wind tunnel and slower at the track. The team needs to understand where that difference comes from before building a second one.</p>
+<h1>Research &amp; development</h1><p class="lead">A new floor can make a car faster in a wind tunnel and slower at the track. The team needs to understand where that difference comes from before building a second one.</p><p><strong>Why it matters:</strong> Improving a car requires checking whether a computer model, a wind tunnel and the real track tell the same story. A part that looks faster in one test is not automatically faster in a race.</p><p><a href="../glossary/">Look up an unfamiliar term</a></p>
 <nav class="lab-links" aria-label="Research topics"><a href="#rules">FIA rule changes</a><a href="../engineer/#tunnel">Testing allowances</a><a href="../../car/?car=2025&amp;view=tunnel#assembly">3D wind tunnel</a></nav>
 </header>{picture(2022)}</div>
 <section id="development"><h2>Follow a floor upgrade</h2>
 <div class="engineering-grid">
 <article><span class="eyeline">Design</span><h3>Where does grip disappear?</h3><p>Suppose the driver loses the rear on corner entry. Compare steering, speed and ride height with a stable lap. If braking lifts the rear too far, the diffuser may stop drawing air smoothly through the floor.</p><a href="../telemetry/#data-link">Follow the sensor signals</a></article>
-<article><span class="eyeline">Simulation</span><h3>Change one edge</h3><p>Build a baseline in computational fluid dynamics (CFD). Divide the air into small cells and solve for pressure and velocity. Compare the revised edge at several heights and angles. Look for a gradual change in load as the car pitches.</p><a href="../car/">How the floor works</a></article>
+<article><span class="eyeline">Simulation</span><h3>Change one edge</h3><p>Start with a computer model of the original floor, using computational fluid dynamics (CFD). The simulation divides the air into small cells and calculates pressure and air speed. Compare a changed edge at several heights and angles. Check that the downward force changes gradually as the car tilts forward or back.</p><a href="../car/">How the floor works</a></article>
 <article><span class="eyeline">Tunnel</span><h3>Will it work off center?</h3><p>Run both shapes over a moving belt. Turn the model a few degrees to mimic a crosswind. Repeat the baseline. A gain smaller than the variation between identical runs is weak evidence for spending a limited test allowance.</p><a href="../engineer/#tunnel">Check the FIA testing scale</a></article>
 <article><span class="eyeline">Track</span><h3>Does the evidence agree?</h3><p>Make the part, check its stiffness and dimensions, then compare old and new specifications in practice. Pressure probes sample the air. Flow paint reveals surface patterns. Check tire age, fuel and wind before trusting a faster lap.</p><a href="{PIT}">Track testing explained</a></article>
 </div>

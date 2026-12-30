@@ -12,6 +12,8 @@ from __future__ import annotations
 from pathlib import Path
 import base64
 from html import escape
+from html.parser import HTMLParser
+from xml.etree import ElementTree
 import hashlib
 import gzip
 import json
@@ -100,6 +102,93 @@ DIAGRAMS = [
     ROOT / "docs" / "assets" / "data-universe.svg",
     ROOT / "docs" / "assets" / "session-timeline.svg",
 ]
+
+
+
+class PageHead(HTMLParser):
+    """Read existing metadata without rewriting the page markup."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.meta = {}
+        self.canonical = None
+        self.title = ""
+        self.in_title = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "meta":
+            key = attrs.get("name") or attrs.get("property")
+            if key:
+                self.meta[key.lower()] = attrs.get("content", "")
+        elif tag == "link" and attrs.get("rel") == "canonical":
+            self.canonical = attrs.get("href")
+        elif tag == "title":
+            self.in_title = True
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+
+def add_discovery_metadata(out: Path, *, private: bool) -> None:
+    """Complete existing public sitemap routes; never introduce new routes."""
+    host = "https://vivekp088.github.io/f1-race-intelligence/"
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    urls = [node.text for node in ElementTree.parse(out / "sitemap.xml").iter(ns + "loc")]
+    destinations = {}
+    for url in urls:
+        if not url or not url.startswith(host):
+            raise ValueError(f"Invalid sitemap URL: {url}")
+        relative = url[len(host):]
+        if not relative or relative.endswith("/"):
+            relative += "index.html"
+        path = out / relative
+        if not path.is_file() or not path.resolve().is_relative_to(out.resolve()):
+            raise ValueError(f"Missing sitemap page: {relative}")
+        destinations[path] = url
+    for path in out.rglob("*.html"):
+        html = path.read_text(encoding="utf-8")
+        if "</head>" not in html:
+            continue
+        head = PageHead()
+        head.feed(html.split("</head>", 1)[0])
+        additions = []
+        if "referrer" not in head.meta:
+            additions.append('<meta name="referrer" content="strict-origin-when-cross-origin">')
+        if not private and path in destinations and "noindex" not in head.meta.get("robots", "").lower():
+            url = destinations[path]
+            title = head.title.strip()
+            description = head.meta.get("description", "").strip()
+            fallback = {
+                "replay.html": "Compare driver speed, braking, throttle and lap timing in historical Formula 1 telemetry replays.",
+                "grid/index.html": "Explore Formula 1 drivers and teams, career records and season-by-season passports.",
+            }
+            if not description:
+                description = fallback.get(str(path.relative_to(out).as_posix()), title)
+                additions.append(f'<meta name="description" content="{escape(description, quote=True)}">')
+            if not head.canonical:
+                additions.append(f'<link rel="canonical" href="{escape(url, quote=True)}">')
+            elif head.canonical != url:
+                raise ValueError(f"Canonical does not match sitemap: {path.name}")
+            values = {
+                "og:type": "website",
+                "og:title": title,
+                "og:description": description,
+                "og:url": url,
+                "og:image": host + "assets/evolution/icon-512.png",
+                "twitter:card": "summary",
+            }
+            for key, value in values.items():
+                if key not in head.meta:
+                    attribute = "property" if key.startswith("og:") else "name"
+                    additions.append(f'<meta {attribute}="{key}" content="{escape(value, quote=True)}">')
+        if additions:
+            path.write_text(html.replace("</head>", "\n".join(additions) + "\n</head>", 1), encoding="utf-8")
 
 
 def build(history_csv: Path | None = None, *, private=False, context_layouts=None) -> Path:
@@ -365,6 +454,7 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
             else:
                 content = content.replace("</head>", analytics + "\n</head>", 1)
         document.write_text(series.filter_html(content), encoding="utf-8")
+    add_discovery_metadata(OUTPUT, private=private)
     if private:
         (OUTPUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     required = [

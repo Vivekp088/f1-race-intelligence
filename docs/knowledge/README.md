@@ -45,3 +45,11 @@ The same cost-cap arithmetic runs under FIA Checks and the example budget. All s
 The coverage manifest tracks 270 subject and presentation checks. Each source key resolves to the source registry. The classification in each article identifies its evidence type. Engineering plates are original vector schematics. The Ford graphic and tables derive from the validated projection, the caution examples from race control session 7787 and the freight comparison from the 2027 public calendar. The existing credited 3D car, photo gallery and telemetry programs are linked in place. No external image, external script or third-party document is redistributed.
 
 The first guide build passed 166 Python and 122 Node checks. After this extension the combined main-based build passed 168 Python and 123 Node checks, including a 2% cap threshold, alternate engine labels, zero starts, data schema and title counts. Streamlit passed its existing health check. Run the browser command described above after a fresh build and supplying the standings and logo fixtures. Keep physical-device assistive technology checks separate from emulation.
+
+## Writing for a first-time fan
+
+Write the direct answer in everyday language, then explain why the idea changes a race, then keep the technical explanation and worked example intact. Explain uncommon terms at first use; use the glossary for optional detail. Put a date or rule edition next to era-specific claims and distinguish verified facts from estimates. Never simplify a number or rule into a stronger claim than the evidence supports.
+
+Every Tech File has a topic-specific question, answer and reason to care in `scripts/knowledge_data/beginner.psv`; core F1 Explained guides use the matching answer and reason fields in `site/learn/articles.json`. Technical mechanisms, cited evidence, diagrams and worked calculations remain available below. The Engineering Labs are deliberately more technical and follow their own release process.
+
+Example: Instead of saying “a rising positive delta means the comparison car is losing time” without context, first explain that a lap delta shows how the time difference builds as cars travel along the track. Then define the sign convention. The underlying calculation is unchanged.
