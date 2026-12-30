@@ -43,10 +43,19 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       }
     });
     const p=await ctx.newPage(), failures=[], localResponses=[];
+    let journey = 0;
+    const requestJourney = new WeakMap();
     p.setDefaultTimeout(15000);
+    p.on("request",r=>requestJourney.set(r,journey));
     p.on("pageerror",e=>failures.push(e.message));
-    p.on("response",r=>{if(r.url().startsWith(host)&&r.status()>=400) failures.push(r.status()+" "+r.url());});
-    p.on("requestfailed",r=>{if(r.url().startsWith(host)&&!String(r.failure()?.errorText).includes("ABORTED")) failures.push(r.url()+": "+r.failure()?.errorText);});
+    p.on("response",r=>{if(requestJourney.get(r.request())===journey&&r.url().startsWith(host)&&r.status()>=400) failures.push(r.status()+" "+r.url());});
+    p.on("requestfailed",r=>{
+      // Browsers cancel pending fetches as the test leaves a document.
+      // Only a failure attributable to the currently tested document matters.
+      if(requestJourney.get(r)!==journey||!r.url().startsWith(host))return;
+      const reason=String(r.failure()?.errorText);
+      if(!/ABORTED|NS_BINDING_ABORTED|request cancell?ed/i.test(reason)) failures.push(r.url()+": "+reason);
+    });
     p.on("response",r=>{if(r.url().startsWith(host))localResponses.push(r.url());});
     let paths=major;
     if(engine==="chromium"){
@@ -56,10 +65,13 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     for(const width of [390,1440]){
       await p.setViewportSize({width,height:900});
       for(const route of width===390 ? paths : major){
+        journey++;
         failures.length=0;
         const response=await p.goto(host+route,{waitUntil:"load"});
         assert(response?.ok(),route);
         await p.evaluate(()=>document.fonts.ready);
+        // Let lazy startup requests settle before leaving the page.
+        await p.waitForLoadState("networkidle",{timeout:15000});
         const result=await p.evaluate(()=>({
           title:document.title,overflow:document.documentElement.scrollWidth-innerWidth,
           broken:[...document.images].filter(i=>i.complete&&i.naturalWidth===0&&i.getClientRects().length&&i.currentSrc).map(i=>i.currentSrc)
@@ -67,7 +79,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         assert(result.title.trim(),route);
         assert(result.overflow<=2,JSON.stringify({engine,route,width,...result}));
         assert.deepEqual(result.broken,[],route);
-        assert.deepEqual(failures,[],route);
+        assert.deepEqual(failures,[],JSON.stringify({engine,route,width,failures}));
       }
     }
     console.log(engine,paths.length,"mobile routes and",major.length,"desktop routes passed");
