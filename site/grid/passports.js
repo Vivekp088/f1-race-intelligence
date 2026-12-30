@@ -256,6 +256,13 @@
     $("year").value = year;
     for (const k of ["drivers", "teams"])
       $(k).setAttribute("aria-pressed", String(mode === k));
+    // Keep the shared Season links in step with profile changes and browser history.
+    for (const link of $("season-tools")?.querySelectorAll("[data-grid-view]") || []) {
+      const view = link.dataset.gridView;
+      link.href = "?view=" + view + "&year=" + year;
+      if (view === mode) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
     $("filter").value = "";
     photos = cache.get(year) || {};
     $("notice").hidden = true;
@@ -305,10 +312,10 @@
     $("teams").onclick = () => go("?view=teams&year=" + year);
     $("filter").oninput = list;
     document.addEventListener("click", (e) => {
-      const link = e.target.closest("a[data-profile]");
+      const link = e.target.closest("a[data-profile], #season-tools a[data-grid-view]");
       if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      go(link.href, true);
+      go(link.href, link.hasAttribute("data-profile"));
     });
     window.addEventListener("popstate", load);
     await load();

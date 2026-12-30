@@ -91,7 +91,22 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       ]);
       assert.equal(await p.getAttribute(".front .go", "href"), "studio.html");
       assert.equal(await p.locator(".front .go").innerText(), "Open Race Studio");
-      assert.equal(await p.locator(".ri-split section").count(), 11);
+      assert.equal(await p.locator(".ri-split section").count(), 13);
+      const season = p.locator('[data-section="Season"]');
+      for (const menu of [".ri-compact", ".ri-split"]) {
+        assert.deepEqual(await season.locator(menu+" section a").allTextContents(),
+          ["Calendar", "Standings", "Drivers", "Teams"]);
+      }
+      async function icons(selector, names) {
+        const links = p.locator(selector + " a");
+        assert.deepEqual(await links.allTextContents(),names);
+        for (const link of await links.all()) {
+          assert(await link.locator('svg[aria-hidden=true]').isVisible());
+          assert((await link.boundingBox()).height >= 44);
+          assert(await link.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        }
+      }
+      await icons(".resource-links",["Site guide","Pit wall resources","Privacy","Data & credits"]);
       await p.click('.endnote a[href="about/"]');
       await p.waitForURL("**/about/");
       await fit();
@@ -119,6 +134,12 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       assert.equal(await p.locator(".guideList a:visible").count(), 0);
       await p.click(".siteGuide button[type=reset]");
       assert.equal(await p.locator(".guideList details:visible").count(), 7);
+      await p.goto(base+"learn/");
+      await fit();
+      await icons('.pit-search .topicLinks',["Tech Files","Engineering Labs","Glossary","Investigations","Watch along","Mini games"]);
+      await p.click('.pit-search a[href="play/"]');
+      await p.waitForURL("**/learn/play/");
+      assert(await p.locator(".race-games").isVisible());
       await p.goto(base);
       await menu();
       await fit();
@@ -146,6 +167,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         "studio.html?view=strategy",
         "replay.html",
         "grid/",
+        "grid/?view=teams&year=2025",
         "circuits/",
         "standings/",
         "app/",
@@ -155,7 +177,14 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         await fit();
         assert.equal(await p.locator("#ri-top").count(), 1, dest);
         assert.doesNotMatch(await p.innerText(".ri-trail"), /&amp;|&#/);
-        if (["car/checks/", "studio.html?view=strategy", "replay.html"].includes(dest)) {
+        const page = {"calendar.html":"Calendar", "grid/":"Drivers", "grid/?view=teams&year=2025":"Teams", "standings/":"Standings"}[dest];
+        if (page) {
+          await p.locator('#season-tools a[aria-current=page]').filter({hasText:page}).waitFor({state:"attached"});
+          assert.equal(await p.locator('#season-tools a[aria-current=page]').count(),1);
+          assert.equal(await p.locator('#season-tools a').count(),4);
+          assert.equal(await p.locator('#tool-switch strong').textContent(),page);
+        }
+        if (page || ["car/checks/", "studio.html?view=strategy", "replay.html"].includes(dest)) {
           const toggle = p.locator("#tool-switch");
           await toggle.waitFor({ state: "attached" });
           const nav = p.locator("#" + await toggle.getAttribute("aria-controls"));

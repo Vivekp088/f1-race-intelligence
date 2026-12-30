@@ -203,6 +203,7 @@
     max-height:calc(100dvh - 92px);overscroll-behavior:contain;
   }
   #ri-top #site-nav .ri-split.ri-narrow > div {grid-template-columns:1fr 1fr;width:490px}
+  #ri-top #site-nav .ri-group[data-section="Season"] .ri-split > div {margin-left:5%}
   #ri-top #site-nav .ri-group[data-section="Race Studio"] .ri-split > div {margin-left:12%}
   #ri-top #site-nav .ri-group:nth-last-of-type(-n + 2) .ri-split > div {margin-right:0}
   #ri-top .ri-group details[open] > div {overscroll-behavior:contain;max-height:calc(100dvh - 92px)}
@@ -304,17 +305,17 @@
 .field-guide .era-photo:has(noscript img) [data-era-photo] {display:none}
 .field-guide .era-photo img,.field-guide .research-intro figure img {height:auto;aspect-ratio:16/9;object-fit:contain}
 .field-guide .era-photo img {border-radius:14px}
-/* One tool rail for analysis and car workspaces. */
-body:has(#tabs) #tabs.studio-tools, body #race-tools.studio-tools, body #garage-tools.garage-tabs {
+/* One tool rail for Season, Race Studio and Garage. */
+body:has(#tabs) #tabs.studio-tools, body #race-tools.studio-tools, body :is(#garage-tools,#season-tools).section-tabs {
   border-radius:18px;
   border-color:color-mix(in srgb,var(--ink) 13%,transparent);
   background:linear-gradient(125deg,var(--ri-glint),transparent 68%),var(--panel);
   box-shadow:var(--ri-surface)
 }
-body :is(#tabs,#race-tools,#garage-tools) :is(button,a),
+body :is(#tabs,#race-tools,#garage-tools,#season-tools) :is(button,a),
 body #tool-switch.ri-switch, body:has(#tabs) .bar :is(select,button),
 body:has(#broadcast) .title :is(button,select) {border-radius:12px}
-body :is(#tabs,#race-tools,#garage-tools) :is([aria-pressed=true],[aria-current=page]) {
+body :is(#tabs,#race-tools,#garage-tools,#season-tools) :is([aria-pressed=true],[aria-current=page]) {
   box-shadow:inset 0 1px 0 #ffffff38,0 2px 6px #05070d20
 }
 body:has(#tabs) #tabs.studio-tools button:not([aria-pressed=true]),

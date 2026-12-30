@@ -653,8 +653,7 @@ a {
 #season .zone-control {flex:1 1 260px; max-width:none;min-width:0;color:var(--dim)}
 #season #race-zone {width:100%;max-width:none}
 #season .calendar-controls :is(select,input[type=search],.sprint-toggle){min-height:46px}
-#season .topicLinks {flex-wrap:wrap;gap:8px}
-#season .topicLinks a {min-height:44px}
+#season .season-head a {display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.2em}
 @media (min-width:1000px) {
   .publication .paired {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:clamp(28px,3.5vw,88px)}
   .paired .lesson-plate {margin:8px 0 24px}
@@ -740,8 +739,28 @@ a {
 .pit-search {display:flex;align-items:end;flex-wrap:wrap;gap:16px 32px;margin:clamp(24px,3vw,48px) 0 20px;border-top:1px solid var(--edge);padding-top:24px;justify-content:space-between}
 .pit-search label {font-size:15px;font-weight:650;flex:1 1 340px;min-width:0}
 .pit-search input {font:500 16px Manrope,sans-serif;display:block;width:100%;margin:8px 0 0;padding-inline:14px}
-.pit-search .topicLinks {gap:8px;flex-wrap:wrap;margin:0}
-.publication .pit-search .topicLinks a {margin:0;padding:9px 12px;font-size:15px;min-height:44px}
+.pit-search {container:reference / inline-size}
+.publication .pit-search .topicLinks {
+  display:grid;flex:1 1 100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;
+}
+.publication .pit-search .topicLinks a {
+  margin:0;gap:.5em;justify-content:center;text-align:center;flex-wrap:wrap;
+  padding:9px 6px;font-size:clamp(14px,1.3vw,16px);min-height:44px;
+}
+.publication .pit-search .topicLinks a::after {margin:0}
+.publication .pit-search .topicLinks a:is(:hover,:focus-visible) {border-color:var(--action);color:var(--action)}
+@container reference (max-width:38rem) {
+  .publication .pit-search .topicLinks a {flex-direction:column;gap:5px}
+}
+@container reference (min-width:38rem) {
+  .publication .pit-search .topicLinks {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container reference (min-width:65rem) {
+  .publication .pit-search .topicLinks {grid-template-columns:1fr 1.9fr 1fr 1.18fr 1.1fr 1fr}
+}
+@container reference (min-width:88rem) {
+  .publication .pit-search .topicLinks {flex:3 1 65rem}
+}
 .primer .academy {margin-top:16px;gap:32px clamp(20px,2vw,40px)}
 .primer .academy a[hidden],.primer .academy section[hidden] {display:none}
 .publication .paired .lead {line-height:1.52;margin:0 0 16px}
