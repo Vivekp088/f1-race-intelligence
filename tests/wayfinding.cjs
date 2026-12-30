@@ -95,7 +95,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       const season = p.locator('[data-section="Season"]');
       for (const menu of [".ri-compact", ".ri-split"]) {
         assert.deepEqual(await season.locator(menu+" section a").allTextContents(),
-          ["Calendar", "Standings", "Drivers", "Teams"]);
+          ["Calendar", "2027 guide", "Track guide", "Standings", "Drivers", "Teams"]);
       }
       async function icons(selector, names) {
         const links = p.locator(selector + " a");
@@ -159,6 +159,8 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       await fit();
       for (const dest of [
         "calendar.html",
+        "season/guide/",
+        "season/tracks/",
         "analyze.html",
         "resources.html#getting-started",
         "walkthrough.html",
@@ -177,12 +179,27 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         await fit();
         assert.equal(await p.locator("#ri-top").count(), 1, dest);
         assert.doesNotMatch(await p.innerText(".ri-trail"), /&amp;|&#/);
-        const page = {"calendar.html":"Calendar", "grid/":"Drivers", "grid/?view=teams&year=2025":"Teams", "standings/":"Standings"}[dest];
+        const page = {"calendar.html":"Calendar", "season/guide/":"2027 guide", "season/tracks/":"Track guide", "grid/":"Drivers", "grid/?view=teams&year=2025":"Teams", "standings/":"Standings"}[dest];
         if (page) {
           await p.locator('#season-tools a[aria-current=page]').filter({hasText:page}).waitFor({state:"attached"});
           assert.equal(await p.locator('#season-tools a[aria-current=page]').count(),1);
-          assert.equal(await p.locator('#season-tools a').count(),4);
+          assert.equal(await p.locator('#season-tools a').count(),6);
           assert.equal(await p.locator('#tool-switch strong').textContent(),page);
+        }
+        if (dest === "season/guide/") {
+          const picker = p.locator("#wb-round");
+          await picker.selectOption("24");
+          const times = p.locator("#wb-times");
+          const watch = p.locator("#wb-watch");
+          assert.match(await times.getAttribute("href"), /round=24$/);
+          assert.match(await watch.getAttribute("href"), /#round-24$/);
+          await picker.evaluate((el) => {
+            el.options[0].value = "invalid";
+            el.selectedIndex = 0;
+            el.dispatchEvent(new Event("change"));
+          });
+          assert.match(await times.getAttribute("href"), /round=24$/);
+          assert.match(await watch.getAttribute("href"), /#round-24$/);
         }
         if (page || ["car/checks/", "studio.html?view=strategy", "replay.html"].includes(dest)) {
           const toggle = p.locator("#tool-switch");
