@@ -50,37 +50,63 @@ def data_pitwall(out, articles, terms):
         results = list(csv.DictReader(file))
     history = json.loads((knowledge.DATA / "constructors.json").read_text(encoding="utf-8"))["records"]
     years = sorted({int(row[0]) for row in history})
-    stats = (
-        (f"{len(results):,}", "Driver result rows", "Bundled race results CSV"),
-        (f"{len({row['Session'] for row in results}):,}", "Race sessions", "Distinct session IDs in the CSV"),
-        (f"{len(years):,}", "Seasons in team history", f"{years[0]}–{years[-1]} in the constructor archive"),
-        (f"{len(history):,}", "Team-season records", "One record per constructor and season"),
-        (str(sum(len(knowledge.rows(group)) for group in ("innovations", "lessons", "industry"))), "Tech File topics", "Including engineering case studies"),
-        (str(len(articles)), "F1 Explained guides", "Core learning articles"),
-        (str(len(terms)), "Glossary terms", "Plain-language definitions"),
+    # Sum the same laps for both drivers, retaining integer milliseconds until display.
+    import base64
+    import gzip
+    if __package__:
+        from .history_inputs import assignment
+    else:
+        from history_inputs import assignment
+    assets = out / "assets"
+    shard = assignment(assets / "snapshots.js", "lapFiles")["10014"]
+    laps = json.loads(gzip.decompress(base64.b64decode((assets / shard).read_bytes())))["10014"][0]
+    times = {(driver, lap): ms for driver, lap, ms, *_ in laps}
+    window = range(13, 16)
+    totals = [sum(times[car, lap] for lap in window) for car in (63, 81)]
+    if totals != [317010, 318916]:
+        raise ValueError("Review the Bahrain pit-stop story against the updated timing archive")
+    delta = (totals[1] - totals[0]) / 1000
+    table = "".join(
+        f'<tr><th scope="row">{name}</th>'
+        + "".join(f'<td>{times[car, lap] / 1000:.3f}</td>' for lap in window)
+        + f'<td>{total / 1000:.3f}</td></tr>'
+        for car, name, total in zip((63, 81), ("Russell", "Piastri"), totals)
     )
-    numbers = "".join(
-        f'<div><dt>{esc(label)}</dt><dd><strong>{esc(value)}</strong><small>{esc(note)}</small></dd></div>'
-        for value, label, note in stats
-    )
+    seasons = sorted({int(r["Season"]) for r in results})
     return f"""<details class="rest data-pitwall" id="data-pitwall">
-<summary>Behind the pit wall <span>Data &amp; project numbers</span></summary>
-<div class="dp-body">
-<p>Ever wondered how a race becomes a chart on this website? Here is the route the data takes.
- No secret team files were harmed in the making of this project.</p>
-<h2>From the circuit to your screen</h2>
+<summary><span class="dp-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+<span><b>Behind the pit wall</b><small>Follow a pit stop from timing sheet to replay</small></span>
+<span class="dp-toggle" aria-hidden="true"></span></summary>
+<div class="dp-body" id="pit-wall-story">
+<section class="dp-case"><div><small>Bahrain 2025 · Laps 13–15</small>
+<h2>Did pitting first pay off?</h2>
+<p>On lap 14, Russell took 16 seconds longer than Piastri. One lap later, the picture changed. Count both stops and Russell covered the three laps faster.</p>
+<a href="replay.html?session=10014&amp;mode=ghost&amp;drivers=RUS,PIA&amp;lap=13&amp;to=15">Replay the three laps →</a></div>
+<div class="dp-clock"><strong>{delta:.3f} s</strong>Russell’s gain over three laps
+<table><caption>Recorded times in seconds</caption><thead><tr><th>Driver</th><th>13</th><th>14</th><th>15</th><th>Total</th></tr></thead><tbody>{table}</tbody></table>
+</div></section>
+<p class="dp-note">Gaining time and gaining a place are different. You also need the gap before the stops. <a href="learn/strategy/">Work through the strategy</a>.</p>
+<h2>Where did that number come from?</h2>
 <ol class="dp-flow" aria-label="Public website data flow">
-<li><b>1. Sources</b><span>Recorded timing and results, rules and credited artwork.</span></li>
-<li><b>2. Prepare</b><span>Python checks IDs, timestamps and units, then organizes approved snapshots.</span></li>
-<li><b>3. Verify</b><span>Automated tests check calculations, links and the public build.</span></li>
-<li><b>4. Publish</b><span>GitHub Pages serves static files. Replay and charts run in your browser.</span></li>
+<li><b>Record</b><span><a href="https://openf1.org/docs/">OpenF1</a> supplies the lap times for session 10014.</span></li>
+<li><b>Match</b><span>Find cars 63 and 81 in the saved timing file. Take laps 13, 14 and 15 for each.</span></li>
+<li><b>Compare</b><span>Add each driver’s times, then subtract 317.010 from 318.916 seconds.</span></li>
+<li><b>Replay</b><span>The clock uses recorded times. The car’s path between timing lines is estimated.</span></li>
 </ol>
-<p class="dp-note">The public archive is not a live team telemetry feed. Some selected historical views may request OpenF1 data. Missing samples stay missing; interpolated replay positions are estimates.</p>
-<h2>The numbers behind the project</h2>
-<dl class="dp-stats">{numbers}</dl>
-<p class="dp-note">Counts are calculated from the repository's bundled data and reading catalog at build time, not from visitors or private analytics. Archive coverage differs by year and session.</p>
-<p><strong>A small data quirk:</strong> one race produces many result rows because each driver has a separate record. And a two-second tire change is not a two-second trip through the pit lane. Context matters.</p>
-<h2>Credit where it is due</h2>
+<h2>Explore the archive</h2>
+<div class="dp-shelves">
+<section><a href="assets/results.csv">Race results ↓</a><p>{seasons[0]}–{seasons[-1]} · CSV</p>
+<dl class="dp-stats"><div><dt>Races</dt><dd><strong>{len({row['Session'] for row in results}):,}</strong></dd></div>
+<div><dt>Driver results</dt><dd><strong>{len(results):,}</strong></dd></div></dl></section>
+<section><a href="car/history/">Team history →</a><p>{years[0]}–{years[-1]} · By constructor</p>
+<dl class="dp-stats"><div><dt>Seasons</dt><dd><strong>{len(years)}</strong></dd></div>
+<div><dt>Team entries by year</dt><dd><strong>{len(history):,}</strong></dd></div></dl></section>
+<section><a href="learn/">F1 Explained →</a><p>Start with a question</p>
+<dl class="dp-stats"><div><dt>Guides</dt><dd><strong>{len(articles)}</strong></dd></div>
+<div><dt><a href="learn/engineering/">Tech topics</a></dt><dd><strong>{len(knowledge.registry()[0])}</strong></dd></div>
+<div><dt><a href="learn/glossary/">Terms</a></dt><dd><strong>{len(terms)}</strong></dd></div></dl></section></div>
+<p class="dp-note">Each race has a row for each driver. Team history counts a team once per season. Counts come from the published files, not from visitors or private analytics.</p>
+<h2>Meet the people behind the data</h2>
 <ul class="dp-sources">
 <li><a href="https://openf1.org/">OpenF1</a><span>Session timing, car samples, weather and race-control data.</span></li>
 <li><a href="https://github.com/f1db/f1db">F1DB</a><span>Historical race classifications and constructor records; credited CC BY 4.0 data.</span></li>
@@ -91,7 +117,7 @@ def data_pitwall(out, articles, terms):
 <li><a href="https://github.com/theOehrly/Fast-F1">FastF1</a><span>Historical analysis in the separate local Python dashboard.</span></li>
 <li><a href="https://github.com/IAmTomShaw/f1-race-replay">F1 Race Replay</a><span>Optional local desktop replay integration, separate from the public site.</span></li>
 </ul>
-<p>Thanks to the people who maintain these projects and publish the reference material.
+<p>A thank-you to the maintainers, researchers and artists who make these comparisons possible. Even the spreadsheet has a pit crew.<br>
 <a href="credits.html">Full credits and licenses</a> · <a href="{REPO}/blob/main/docs/data-flow.md">Technical architecture and data lineage on GitHub</a></p>
 </div></details>"""
 
@@ -726,7 +752,7 @@ def library(out, articles, topics, terms, sources, publish):
     publish(
         "learn/glossary/index.html",
         "Race glossary",
-        browse("Race glossary", f'<a class="glossary-back" href="../">← All topics</a><p>{len(terms)} racing terms, explained in plain English. Search by word or tap a term to learn more.</p>')
+        browse("Race glossary", '<a class="glossary-back" href="../">← All topics</a>')
         + '<div class="catalogue">'
         + definitions
         + "</div></section>",

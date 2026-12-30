@@ -1,5 +1,11 @@
 # Start here
 
+**Pick one driver.** Watch their position, the gap to the car in front and the lap they stop for tires. The rest of the timing tower can wait.
+
+If the gap drops from 2.0 seconds to 1.5, your driver has gained half a second. They can still be in the same position. Try [[Bahrain Pit Call]] to see why.
+
+## Choose your next stop
+
 You do not need to know Python, engineering or even the F1 rules.
 
 1. [First race](https://vivekp088.github.io/f1-race-intelligence/learn/first-race/) — understand what happens from the starting lights to the finish.

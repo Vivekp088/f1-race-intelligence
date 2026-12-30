@@ -1,18 +1,24 @@
-### Start exploring
+### [[Home]]
 
-- [[Home]]
+**Follow a race**
 - [[Start Here]]
+- [[Bahrain Pit Call]]
 - [[Race Studio]]
 - [[2027 Calendar]]
+
+**Understand the car**
+- [[Inside the Car]]
 - [[FIA Rulebook]]
+- [Race glossary](https://vivekp088.github.io/f1-race-intelligence/learn/glossary/)
 
-### Build and understand
-
-- [[Install and Run]]
-- [[How It Works]]
+**Explore the data**
 - [[Data Sources]]
+- [[How It Works]]
 - [[Project Status]]
-- [[Security and Privacy]]
-- [[Contribute]]
 
-[Website](https://vivekp088.github.io/f1-race-intelligence/) · [Discussions](https://github.com/Vivekp088/f1-race-intelligence/discussions) · [Source code](https://github.com/Vivekp088/f1-race-intelligence)
+**Build with us**
+- [[Install and Run]]
+- [[Contribute]]
+- [[Security and Privacy]]
+
+[Website](https://vivekp088.github.io/f1-race-intelligence/) · [Discussions](https://github.com/Vivekp088/f1-race-intelligence/discussions)

@@ -1,5 +1,15 @@
 # Race Studio
 
+**First visit?** Start with [[Bahrain Pit Call]]. It takes three laps to see how the timing tower can fool you.
+
+| If you want to… | Open | Watch for |
+| --- | --- | --- |
+| Follow one driver | [Director](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=director&session=10006&lap=24) | Changes in the gap at each timing line |
+| Compare two cars | [Replay](https://vivekp088.github.io/f1-race-intelligence/replay.html?session=10006&lap=24&drivers=VER,NOR) | Where each driver gets back on the accelerator |
+| Try another pit lap | [Strategy](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=strategy&session=10014) | How often the earlier stop helps |
+
+## Playback controls
+
 [Take the director’s seat](https://vivekp088.github.io/f1-race-intelligence/studio.html) · [Try a pit call](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=strategy) · [Fly over Austin](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=map&venue=18)
 
 Pick a race from 2023–26. The director opens on lap three so you can see the field spread out. **Start** takes you back to the first recorded crossing. Choose a driver in the tower, then switch to Follow. **Space** toggles playback, **←** and **→** move ten seconds and **1–4** select cameras when focus is outside the controls. Press **Ctrl K** or **⌘ K** to jump to a tool or race.
