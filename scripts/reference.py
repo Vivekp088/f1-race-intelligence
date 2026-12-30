@@ -41,6 +41,70 @@ LINK_SYMBOLS = {
 }
 
 
+def track_guide(data):
+    notes = json.loads((Path(__file__).with_name("knowledge_data") / "track-notes.json").read_text(encoding="utf-8"))
+    if set(notes) != {r["track_id"] for r in data["races"]}:
+        raise ValueError("Check track notes against the season calendar")
+    cards = []
+    jumps = []
+    for race in data["races"]:
+        number = race["round"]
+        track = race["track_id"]
+        sprint = " · Sprint" if race["sprint"] else ""
+        jumps.append(f'<a href="#round-{number}">{number:02} · {esc(race["name"])}</a>')
+        cards.append(f"""<section tabindex="-1" id="round-{number}">
+<img width="112" height="112" loading="lazy" alt="" src="../../assets/tracks/{esc(track)}.svg">
+<small>Round {number:02}{sprint}</small><h2>{esc(race["name"])}</h2>
+<span>{esc(race["venue"])}</span><p>{esc(notes[track])}</p>
+<div><a href="../../circuits/?round={number}">Circuit guide</a>
+<a href="../../studio.html?view=map&amp;venue={number-1}">3D lap ↗</a>
+<a href="../../calendar.html?round={number}">Times</a></div></section>""")
+    return """<article class="weekend-book"><div class="wb-head"><div>
+<small>2027 · Track guide</small><h1>One thing to watch at every track</h1>
+<p>Choose a round and follow one car through the part of the lap that matters.</p>
+<a href="../guide/">New to F1? Open the weekend guide →</a></div></div>
+<details class="wb-jump"><summary>Jump to a track</summary>
+<div>""" + "".join(jumps) + """</div></details>
+<div class="wb-cards wb-tracks">""" + "".join(cards) + """</div>
+<footer class="wb-credit" id="sources">
+<h2>Sources and credits</h2>
+<p>Track tour inspired by <a href="https://www.thef1formula.com/help/free-cheat-sheet">The F1 Formula’s <cite>Grid Ready</cite> (2027 edition)</a>.</p>
+<p><a href="https://www.formula1.com/en/racing/2027">Official Formula 1 calendar</a> ·
+<a href="../../credits.html">Reference layouts by Roy Jules / F1 circuit vectors</a>. Race layouts may change.</p>
+</footer></article>"""
+
+
+def season_guide(data):
+    """Build one accessible race picker from the calendar used by Season."""
+    from datetime import date
+
+    options = []
+    for race in data["races"]:
+        sprint = race["sprint"]
+        track = esc(race["track_id"])
+        fields = {
+            "title": esc(race["venue"]),
+            "format": "Sprint weekend" if sprint else "Standard weekend",
+            "date": date.fromisoformat(race["end_date"]).strftime("%d %B %Y"),
+            "plan": (
+                "One practice, then Sprint Qualifying sets the order for the short race. "
+                "After the Sprint, separate qualifying sets the Grand Prix grid."
+                if sprint else
+                "Three practice sessions, then qualifying sets the starting order for the Grand Prix."
+            ),
+        }
+        if not options:
+            initial = dict(fields, track=track)
+        attrs = " ".join(f'data-{key}="{value}"' for key, value in fields.items())
+        options.append(
+            f'<option value="{race["round"]}" {attrs} data-map="../../assets/tracks/{track}.svg">'
+            f'{race["round"]:02} · {esc(race["name"])}</option>'
+        )
+    page = (Path(__file__).with_name("knowledge_data") / "season-guide.html").read_text(encoding="utf-8")
+    initial["rounds"] = "".join(options)
+    return re.sub(r"{{([a-z]+)}}", lambda match: initial[match[1]], page)
+
+
 def data_pitwall(out, articles, terms):
     """Count only bundled public records; no analytics or external runtime requests."""
     if __package__:
@@ -288,6 +352,8 @@ def build(out, data, *, private=False):
             css.append("evolution/launch.css")
         if route == "walkthrough.html":
             css.append("quick.css")
+        if route in ("season/guide/index.html", "season/tracks/index.html"):
+            css.append("evolution/season-guide.css")
         if route == "about/index.html":
             css.append("evolution/guide.css")
         if route == "resources.html":
@@ -375,6 +441,11 @@ def build(out, data, *, private=False):
         legacy=True,
         scripts=["catalogue", "layouts", "guide", "quick"],
     )
+    publish("season/tracks/index.html", "2027 track guide", track_guide(data),
+            desc="Find every 2027 circuit with a track map, a viewing tip, a 3D lap and weekend times.")
+    publish("season/guide/index.html", "2027 F1 beginner guide", season_guide(data),
+            scripts=["evolution/season-guide"],
+            desc="Pick a 2027 race and learn to read the timing tower, tires, flags, pit stops and points.")
     compact = [
         {k: r[k] for k in ("name", "venue", "track_id", "race_start_utc", "venue_timezone", "round", "sprint")}
         for r in data["races"]
@@ -453,7 +524,7 @@ def build(out, data, *, private=False):
         if route == "resources.html":
             intro = """<div id="resources" class="ri-directory">
 <section id="about"><h2>Learn by example</h2>
-<a href="about/">About and site guide</a>
+<a href="season/guide/">2027 beginner guide</a><a href="about/">About and site guide</a>
 <a href="walkthrough.html">Follow a race lap</a>
 <a href="demo/">Historical demo</a>
 <a href="car/?view=tunnel#benchCar">Wind tunnel</a>

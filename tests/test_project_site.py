@@ -218,6 +218,21 @@ class ProjectSiteTests(unittest.TestCase):
                 if link.get("target") == "_blank":
                     self.assertTrue({"noopener", "noreferrer"} & set(link.get("rel", "").split()), str(path))
 
+    def test_season_guides_cover_every_round(self):
+        guide = (OUTPUT / "season/guide/index.html").read_text(encoding="utf-8")
+        tracks = (OUTPUT / "season/tracks/index.html").read_text(encoding="utf-8")
+        for page in (guide, tracks):
+            self.assertIn('id="sources"', page)
+            self.assertIn("https://www.thef1formula.com/help/free-cheat-sheet", page)
+            self.assertIn("Roy Jules", page)
+        self.assertIn("Race Weekend Cheat Sheet", guide)
+        for number in range(1, 25):
+            self.assertIn(f'<option value="{number}" data-title=', guide)
+            self.assertIn(f'href="#round-{number}"', tracks)
+            self.assertIn(f'id="round-{number}"', tracks)
+            self.assertIn(f'circuits/?round={number}"', tracks)
+            self.assertIn(f'calendar.html?round={number}"', tracks)
+
     def test_public_sitemap_and_local_routes(self) -> None:
         base = "https://vivekp088.github.io/f1-race-intelligence/"
         namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
@@ -225,7 +240,7 @@ class ProjectSiteTests(unittest.TestCase):
         urls = [node.text for node in sitemap.findall("s:url/s:loc", namespace)]
         self.assertEqual(len(urls), len(set(urls)))
         for route in ("replay.html", "standings/", "demo/", "grid/", "learn/",
-                      "app/", "circuits/", "learn/practice/"):
+                      "app/", "circuits/", "learn/practice/", "season/guide/", "season/tracks/"):
             self.assertIn(base + route, urls)
         for url in urls:
             self.assertTrue(url.startswith(base), url)

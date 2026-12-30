@@ -74,6 +74,11 @@ const widths = [320, 390, 768, 1200, 1210, 1440, 2048];
       }
       await band.locator("button").click();
       assert(await band.isHidden());
+      const corner = p.locator(".tips-corner");
+      await corner.click();
+      assert(await band.isVisible());
+      await p.keyboard.press("Escape");
+      assert(await corner.isVisible());
     }
     await p.goto(host + "car/?car=2025&view=tunnel#assembly");
     await p.locator("#windNote").waitFor();

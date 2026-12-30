@@ -1,0 +1,70 @@
+.weekend-book {width:min(1180px,calc(100% - 32px));margin:32px auto 60px;line-height:1.55}
+.weekend-book :is(h1,h2,p) {margin:0;max-width:62ch}
+.weekend-book h1 {font:800 clamp(2rem,5vw,3.65rem)/1.08 Manrope,system-ui;letter-spacing:-.055em;margin:8px 0 14px}
+.weekend-book h2 {font:800 clamp(1.18rem,2vw,1.45rem)/1.25 Manrope,system-ui;letter-spacing:-.035em}
+.weekend-book small {font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.76rem;color:var(--learning)}
+.weekend-book p {color:var(--dim)}
+.weekend-book b {color:var(--ink)}
+.weekend-book :is(a,summary) {color:var(--learning);font-weight:700;cursor:pointer;text-underline-offset:4px}
+.weekend-book :is(select,button) {border-radius:10px;border:1px solid var(--edge);min-height:46px;font:700 1rem Manrope,system-ui;padding:8px 14px;background:var(--paper);color:var(--ink);cursor:pointer;max-width:100%}
+.wb-head,.wb-venue,.wb-more,.wb-tracks section div {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wb-head,.wb-venue {justify-content:space-between}
+.wb-head {margin-bottom:24px}
+.wb-main,.wb-cards {display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.wb-cards {grid-template-columns:repeat(3,minmax(0,1fr));margin-block:16px}
+.weekend-book section {padding:clamp(16px,2vw,26px);border:1px solid var(--edge);background:var(--panel);border-radius:18px;scroll-margin-top:110px}
+.weekend-book section > * + * {margin-top:12px}
+.weekend-book section a,.wb-more a {display:inline-flex;min-height:44px;align-items:center;margin-right:12px}
+.wb-track label {display:block;font-weight:750}
+.wb-track select {width:100%;margin-top:6px}
+.wb-venue {flex-wrap:nowrap}
+.wb-venue img {width:34%;height:auto}
+.wb-venue h2 {overflow-wrap:anywhere}
+.wb-board table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;font-size:clamp(.85rem,2vw,1rem)}
+.wb-board caption,.wb-board tr > :first-child {text-align:left}
+.wb-board caption {padding-bottom:10px;color:var(--dim)}
+.wb-board :is(td,th) {border-bottom:1px solid var(--edge);padding:8px 2px}
+.wb-board summary {padding-block:10px}
+.wb-rubber {list-style:none;padding:0}
+.wb-rubber li {margin:9px 0}
+.wb-rubber i {display:inline-grid;place-items:center;width:26px;height:26px;background:#101318;border-radius:50%;border:3px solid #ff5149;color:white;font:800 12px Manrope,system-ui;margin-right:6px}
+.wb-rubber li:nth-child(2) i {border-color:#ffd34d}
+.wb-rubber li:nth-child(3) i {border-color:white}
+.wb-rubber li:nth-child(4) i {border-color:#39d885}
+.wb-rubber li:nth-child(5) i {border-color:#429eff}
+.wb-more {padding-block:12px;border-block:1px solid var(--edge)}
+.weekend-book .wb-credit {font-size:.86rem;max-width:none;margin-top:18px}
+.wb-tracks section {display:flex;flex-direction:column;align-items:flex-start;position:relative}
+.wb-tracks img {position:absolute;right:12px;top:12px;width:27%;height:auto}
+.wb-tracks section :is(h2,small,span) {max-width:70%;overflow-wrap:anywhere}
+.wb-tracks section p {margin-bottom:16px}
+.wb-tracks section div {margin-top:auto;gap:0 6px;font-size:.9rem}
+.wb-tracks section:target {outline:2px solid var(--learning)}
+@media(max-width:1020px){.wb-cards {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.wb-cards,.wb-main {grid-template-columns:minmax(0,1fr)}.weekend-book{margin-top:18px}.wb-head button {width:100%}}
+.wb-jump {margin-bottom:20px}
+.wb-jump summary {padding:12px 0}
+.wb-jump div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.wb-jump a {padding:11px 0}
+@media print {
+  html:has(.weekend-book),body:has(.weekend-book) main {background:white!important;color-scheme:light}
+  @page {margin:10mm}
+  body:has(.weekend-book) > :not(main),.wb-more,.weekend-book :is(button,details,select,label),.weekend-book section a,.wb-head p {display:none!important}
+  body:has(.weekend-book),.weekend-book {background:white!important;color:black!important;margin:0!important;padding:0!important;width:100%!important;--ink:black;--dim:#222;--panel:white;--edge:#aaa}
+  .weekend-book {font:10pt/1.3 sans-serif}
+  .weekend-book h1 {font-size:18pt}
+  .weekend-book h2 {font-size:12pt}
+  .weekend-book small {color:black}
+  .wb-main,.wb-cards {grid-template-columns:1fr 1fr;gap:6pt}
+  .weekend-book section {break-inside:avoid;padding:8pt;border-radius:5pt}
+  .weekend-book section > * + *,.wb-rubber li {margin:4pt 0}
+  .wb-board table {font-size:9pt}
+  .wb-board :is(td,th) {padding:2pt}
+  .wb-rubber i {height:16pt;width:16pt;print-color-adjust:exact}
+  .wb-venue img {width:25%}
+  .wb-head,.wb-cards {margin:5pt 0}
+  .weekend-book .wb-credit {break-inside:avoid;margin:4pt 0;font:8pt/1.25 sans-serif}
+  .weekend-book .wb-credit h2 {font-size:9pt}
+  .weekend-book .wb-credit p {max-width:none}
+  .weekend-book .wb-credit a {color:black;font-weight:400;text-decoration:none}
+}
