@@ -105,7 +105,7 @@ def season_guide(data):
     return re.sub(r"{{([a-z]+)}}", lambda match: initial[match[1]], page)
 
 
-def data_pitwall(out, articles, terms):
+def data_pitwall(out, terms):
     """Count only bundled public records; no analytics or external runtime requests."""
     if __package__:
         from . import knowledge
@@ -113,8 +113,16 @@ def data_pitwall(out, articles, terms):
         import knowledge
     with (out / "assets/results.csv").open(encoding="utf-8", newline="") as file:
         results = list(csv.DictReader(file))
-    history = json.loads((knowledge.DATA / "constructors.json").read_text(encoding="utf-8"))["records"]
-    years = sorted({int(row[0]) for row in history})
+    history = json.loads((knowledge.DATA / "constructors.json").read_text(encoding="utf-8"))
+    # Count people and constructors once, even when they win in several seasons.
+    winners = [r for r in results if r["Finish"] == "1"]
+    if len(winners) != len({r["Session"] for r in winners}) or (
+        {r["Session"] for r in winners} != {r["Session"] for r in results}
+    ):
+        raise ValueError("Each archived Grand Prix needs one winner")
+    records = (dict(zip(history["columns"], row, strict=True)) for row in history["records"])
+    champions = [r for r in records if r["titles"]]
+    title_years = [r["season"] for r in champions]
     # Sum the same laps for both drivers, retaining integer milliseconds until display.
     import base64
     import gzip
@@ -159,19 +167,21 @@ def data_pitwall(out, articles, terms):
 <li><b>Compare</b><span>Add each driver’s times, then subtract 317.010 from 318.916 seconds.</span></li>
 <li><b>Replay</b><span>The clock uses recorded times. The car’s path between timing lines is estimated.</span></li>
 </ol>
-<h2>Explore the archive</h2>
+<h2 id="archive-facts">Explore the archive</h2>
 <div class="dp-shelves">
-<section><a href="assets/results.csv">Race results ↓</a><p>{seasons[0]}–{seasons[-1]} · CSV</p>
-<dl class="dp-stats"><div><dt>Races</dt><dd><strong>{len({row['Session'] for row in results}):,}</strong></dd></div>
-<div><dt>Driver results</dt><dd><strong>{len(results):,}</strong></dd></div></dl></section>
-<section><a href="car/history/">Team history →</a><p>{years[0]}–{years[-1]} · By constructor</p>
-<dl class="dp-stats"><div><dt>Seasons</dt><dd><strong>{len(years)}</strong></dd></div>
-<div><dt>Team entries by year</dt><dd><strong>{len(history):,}</strong></dd></div></dl></section>
-<section><a href="learn/">F1 Explained →</a><p>Start with a question</p>
-<dl class="dp-stats"><div><dt>Guides</dt><dd><strong>{len(articles)}</strong></dd></div>
-<div><dt><a href="learn/engineering/">Tech topics</a></dt><dd><strong>{len(knowledge.registry()[0])}</strong></dd></div>
-<div><dt><a href="learn/glossary/">Terms</a></dt><dd><strong>{len(terms)}</strong></dd></div></dl></section></div>
-<p class="dp-note">Each race has a row for each driver. Team history counts a team once per season. Counts come from the published files, not from visitors or private analytics.</p>
+<section><h3>Race wins · {seasons[0]}–{seasons[-1]}</h3>
+<p class="dp-fact"><strong>{len({r["Driver"] for r in winners})}</strong> different race winners</p>
+<p>Max Verstappen won {sum(r["Driver"] == "VER" for r in winners)} of the {len(winners)} Grands Prix. Sprints are excluded.</p>
+<div><a href="season/reports/">2026 race reports →</a><a href="assets/results.csv" download>Results CSV ↓</a></div></section>
+<section><h3>Team titles · {min(title_years)}–{max(title_years)}</h3>
+<p class="dp-fact"><strong>{len({r["team"] for r in champions})}</strong> title-winning teams</p>
+<p>Ferrari has won the Constructors’ Championship {sum(r["titles"] for r in champions if r["team"] == "Ferrari")} times.</p>
+<div><a href="learn/engineering/constructors/">Compare teams →</a><a href="car/history/">Car history →</a></div></section>
+<section><h3>F1 Explained</h3>
+<p class="dp-fact"><strong>{len(terms)}</strong> glossary terms</p>
+<p>Look up a word like “undercut” or explore <a href="learn/engineering/">{len(knowledge.registry()[0])} Tech Files</a> on how F1 works.</p>
+<div><a href="learn/glossary/">Open glossary →</a><a href="learn/">Start learning →</a></div></section></div>
+<p class="dp-note">Counts come from published race results, F1DB team records and the glossary, not from visitors or private analytics.</p>
 <h2>Meet the people behind the data</h2>
 <ul class="dp-sources">
 <li><a href="https://openf1.org/">OpenF1</a><span>Session timing, car samples, weather and race-control data.</span></li>
@@ -581,7 +591,7 @@ def build(out, data, *, private=False):
             panel,
         )
         if route == "resources.html":
-            intro += data_pitwall(out, articles, terms)
+            intro += data_pitwall(out, terms)
             panel = (
                 '<details class="rest" id="install"><summary>Install locally</summary>'
                 + panel.replace(

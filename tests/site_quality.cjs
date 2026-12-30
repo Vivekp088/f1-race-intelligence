@@ -97,7 +97,8 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
           const requests=localResponses.length;
           await summary.press("Enter");
           assert.equal(await details.evaluate(d=>d.open),true,"Keyboard opens data panel");
-          assert.equal(await details.locator(".dp-stats > div").count(),7);
+          assert.deepEqual(await details.locator(".dp-fact strong").allTextContents(),["9","15","98"]);
+          assert.equal(await details.locator(".dp-shelves section > div a").count(),6);
           assert.equal(await details.locator(".dp-flow li").count(),4);
           await p.evaluate(()=>document.fonts.ready);
           const panel=await details.evaluate(d=>({

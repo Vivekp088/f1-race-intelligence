@@ -23,7 +23,7 @@
 #feature-reel .feature-image {position:relative;min-width:0;min-height:0;overflow:hidden}
 #feature-reel .feature-image img {position:absolute;width:100%;height:100%;inset:0;object-fit:contain;filter:drop-shadow(0 0 12px #5bc9ff40)}
 #feature-reel .feature-showroom:before {content:"";position:absolute;inset:calc(-1 * var(--pad)) calc(-1 * var(--pad)) -90px;z-index:-1;background:radial-gradient(ellipse at center,#242e3e,#10141d 84%)}
-#feature-reel .feature-showroom .feature-image img {filter:none;mask-image:radial-gradient(ellipse 65% 59%,#000 68%,transparent 100%)}
+#feature-reel .feature-showroom .feature-image img {filter:none}
 #feature-reel .feature-view small {color:#d3e0ee;text-align:center;font:550 clamp(12px,.96vw,16px)/1.45 Manrope,system-ui}
 #feature-reel .feature-controls {position:relative;z-index:3;display:flex;align-items:center;gap:2px;justify-content:center;align-self:end;max-width:100%}
 #feature-reel .feature-controls button {

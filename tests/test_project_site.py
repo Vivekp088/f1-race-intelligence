@@ -169,8 +169,13 @@ class ProjectSiteTests(unittest.TestCase):
         page = self.pages["resources"]
         self.assertIn('id="data-pitwall"', page)
         self.assertNotIn('id="data-pitwall"', self.home)
-        self.assertIn(f'<strong>{len(results):,}</strong>', page)
-        self.assertIn(f'<strong>{len({r["Session"] for r in results}):,}</strong>', page)
+        winners = [r for r in results if r["Finish"] == "1"]
+        self.assertIn(f'<strong>{len({r["Driver"] for r in winners})}</strong> different race winners', page)
+        self.assertIn("Max Verstappen won 41 of the 93 Grands Prix", page)
+        self.assertIn("Team titles · 1958–2026", page)
+        self.assertIn("<strong>15</strong> title-winning teams", page)
+        self.assertIn("Constructors’ Championship 16 times", page)
+        self.assertNotIn("Team entries by year", page)
         self.assertIn("not from visitors or private analytics", page)
         self.assertIn("OpenF1", page)
         self.assertIn("F1DB", page)
@@ -184,7 +189,7 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertEqual(len(re.findall(r'class="dp-flow"', page)), 1)
         terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]
         self.assertIn(f'<strong>{len(terms)}</strong>', page)
-        self.assertIn(f'<strong>{len(knowledge.registry()[0])}</strong>', page)
+        self.assertIn(f'>{len(knowledge.registry()[0])} Tech Files</a>', page)
 
     def test_glossary_is_complete_searchable_and_linked(self):
         from html import unescape

@@ -767,3 +767,11 @@ body :is(#carMessage, #feature-status, .archive-photo-status):not(:empty):not([h
 .publication .reader #timing-tools ul {margin-block: 1.5rem; line-height: 1.65}
 .publication .reader #timing-tools li {padding-block: .5rem}
 .publication .reader:has(> #timing-tools) a {text-underline-offset: .2em}
+
+/* Match the mask to the 2:1 poster itself, including in letterboxed frames. */
+#feature-reel .feature-showroom .feature-image img,
+#assembly #posterCar,
+.pit-intro .pit-model img {
+  -webkit-mask: url(studio-fade.svg) center / contain no-repeat;
+  mask: url(studio-fade.svg) center / contain no-repeat;
+}
