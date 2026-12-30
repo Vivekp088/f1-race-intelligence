@@ -2,6 +2,7 @@
 
 from html import escape as esc
 from pathlib import Path
+from urllib.parse import quote, urlencode
 import csv
 import json
 import re
@@ -122,6 +123,53 @@ def data_pitwall(out, articles, terms):
 </div></details>"""
 
 
+def contact_card(out):
+    """Keep the public card, contact download and email drafts on the same address."""
+    email = "theracedecoded@gmail.com"
+    portfolio = "https://vivekp088.github.io/"
+    linkedin = "https://www.linkedin.com/in/vivekp08/"
+    vcard = (
+        "BEGIN:VCARD", "VERSION:3.0", "N:Patel;Vivek;;;", "FN:Vivek Patel",
+        "ORG:The Race Decoded", f"EMAIL;TYPE=INTERNET:{email}", f"URL:{portfolio}",
+        f"X-SOCIALPROFILE;type=linkedin:{linkedin}", "END:VCARD", "",
+    )
+    (out / "assets/Vivek-Patel.vcf").write_bytes("\r\n".join(vcard).encode("utf-8"))
+
+    def draft(subject, message):
+        params = urlencode({"subject": f"The Race Decoded | {subject}",
+                            "body": f"Hi Vivek,\r\n\r\n{message}\r\n\r\nThanks,\r\n"},
+                           quote_via=quote)
+        return esc(f"mailto:{email}?{params}")
+
+    topics = [
+        ("Share feedback", "I was exploring [page or feature] on The Race Decoded.\r\n\r\nWhat I tried to find: \r\nWhat would make it easier: "),
+        ("Ask an F1 question", "I was reading about [topic] and got curious. Could you explain …?"),
+        ("Suggest a collaboration", "I’m working on [project]. I’d love to team up on …"),
+    ]
+    links = "".join(
+        f'<a href="{draft(title, body)}">{title}<span aria-hidden="true">↗</span></a>'
+        for title, body in topics
+    )
+    hello = draft("A note from an F1 fan", "I came across The Race Decoded and wanted to share a thought about …")
+    return f"""<section id="contact" class="contact-grid" aria-labelledby="contact-heading">
+<div class="contact-pass">
+<svg viewBox="0 0 200 170" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+<path d="M205 14H138L97 55H73L35 93H0M211 25H142L101 66H79L52 93M198 36H148L108 76H96M204 129H157L135 107H102L76 133H34M200 140H153L132 119H108L84 144H16M206 151H148L128 131H114L89 156H0"/>
+<g fill="currentColor"><circle cx="52" cy="93" r="3"/><circle cx="96" cy="76" r="3"/><circle cx="34" cy="133" r="3"/><circle cx="16" cy="144" r="3"/></g>
+<path stroke-width="6" d="M127 61L142 92L157 61M161 94V63H174A9 9 0 0 1 174 81H161"/>
+</svg>
+<small>PADDOCK PASS</small>
+<h2 id="contact-heading">Vivek Patel</h2>
+<p>Creator of The Race Decoded</p>
+<a class="contact-mail" href="{hello}">{email}</a>
+<div><a href="{linkedin}">LinkedIn ↗</a><a href="{portfolio}">Portfolio ↗</a>
+<a href="assets/Vivek-Patel.vcf" download>Save contact ↓</a></div>
+</div>
+<div class="contact-topics"><h2>Get in touch</h2>
+<p>Pick a topic to open an email draft. Edit it before you send.</p>
+{links}</div></section>"""
+
+
 def icon_link(label, href, symbol):
     path = LINK_SYMBOLS[symbol]
     return (f'<a href="{esc(href)}"><svg viewBox="0 0 24 24" width="20" height="20" '
@@ -129,12 +177,14 @@ def icon_link(label, href, symbol):
 
 
 # Use ordinary links when the dialog API or JavaScript is unavailable.
-FOOTER_ACTIONS = f"""<span class="project-links">
+def footer_actions(root):
+    return f"""<span class="project-links">
 <a href="{REPO}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6m9-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
-<a href="https://vivekp088.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3"/>
-<path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 12q10 4 20 0m-10 1v3"/></svg>Portfolio</a>
+<a href="{root}resources.html#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Contact</a>
 <a id="ri-feedback-open" href="{REPO}/issues/new/choose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14q2 0 2 2v10q0 2-2 2H9l-6 4V5q0-2 2-2Zm2 5h10M7 12h6"/></svg>Feedback</a>
 </span>"""
+
+
 FEEDBACK = f"""<dialog id="ri-feedback" aria-labelledby="ri-feedback-title">
 <form method="dialog"><button aria-label="Close feedback" type="submit">×</button></form>
 <h2 id="ri-feedback-title">Box, box. What needs a fix?</h2>
@@ -238,7 +288,7 @@ def build(out, data, *, private=False):
         if route == "about/index.html":
             css.append("evolution/guide.css")
         if route == "resources.html":
-            css.append("evolution/data-pitwall.css")
+            css.extend(["evolution/data-pitwall.css", "evolution/contact.css"])
         if route == "car/history/index.html":
             css.append("evolution/history.css")
         if route.startswith("car/"):
@@ -282,8 +332,7 @@ def build(out, data, *, private=False):
 <!--privacy-slot-->
 <header></header>
 <main id="main">{body}</main>
-<footer class="endnote"><nav class="endnote-links" aria-label="Footer"><span class="resource-links">{footer}</span>{FOOTER_ACTIONS}</nav>
-<p><a href="mailto:theracedecoded@gmail.com">Email the project</a></p>
+<footer class="endnote"><nav class="endnote-links" aria-label="Footer"><span class="resource-links">{footer}</span>{footer_actions(root)}</nav>
 <p>© <span id="year">2026</span> F1 Race Intelligence. Independent project. Not affiliated with Formula 1 or the FIA.</p></footer>
 {FEEDBACK}
 </body></html>"""
@@ -458,6 +507,7 @@ def build(out, data, *, private=False):
                     '</details><details class="rest" id="contribute"><summary>Contributing</summary><section class="section shell community"',
                 )
                 + "</details>"
+                + contact_card(out)
             )
         if route == "analyze.html":
             intro = intro.replace("<nav ", '<nav id="features" ')
