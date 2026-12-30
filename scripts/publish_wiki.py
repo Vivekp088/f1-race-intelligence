@@ -35,7 +35,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="List pages without connecting to GitHub")
     args = parser.parse_args()
 
-    pages = sorted(SOURCE.glob("*.md"))
+    pages = sorted(page for page in SOURCE.glob("*.md") if page.name != "README.md")
     if not (SOURCE / "Home.md").is_file() or not pages:
         raise SystemExit("Wiki source files are missing from wiki/.")
     if args.dry_run:

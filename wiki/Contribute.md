@@ -21,3 +21,15 @@ flowchart LR
 ```
 
 Read [CONTRIBUTING.md](https://github.com/Vivekp088/f1-race-intelligence/blob/main/.github/CONTRIBUTING.md) and [SECURITY.md](https://github.com/Vivekp088/f1-race-intelligence/blob/main/.github/SECURITY.md). Never submit passwords, session cookies, private caches, proprietary media, or copied official regulation PDFs.
+
+## Make your changes easy to review
+
+A good commit says what changed, not how much effort it took. For example:
+
+- `fix(replay): preserve the selected driver on refresh`
+- `test(telemetry): cover missing lap samples`
+- `docs(wiki): explain the first-race workflow`
+
+Keep the subject concise, use an imperative verb, and explain the reason in the body only when it is not obvious. Link the issue, list meaningful test results, and call out limitations. Do not rewrite published history to improve wording.
+
+[Ask a question or propose an idea](https://github.com/Vivekp088/f1-race-intelligence/discussions) before starting a large change.

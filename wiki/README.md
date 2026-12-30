@@ -26,6 +26,7 @@ On Windows, use `.\.venv\Scripts\python.exe` instead of `python` if needed.
 | Page | Topic |
 | --- | --- |
 | `Home.md`, `_Sidebar.md` | Landing page and navigation |
+| `Start-Here.md`, `Security-and-Privacy.md` | First visit, security boundaries and privacy |
 | `2027-Calendar.md`, `FIA-Rulebook.md` | Season dates and regulations |
 | `How-It-Works.md`, `Data-Sources.md` | Architecture and data provenance |
 | `Install-and-Run.md`, `Project-Status.md` | Setup and capabilities |

@@ -37,6 +37,7 @@ Choose a guide based on what you want to do. The live website is the place to ex
 | [Developer guide](development.md) | Setup, tests and conventions |
 | [Contributing](../.github/CONTRIBUTING.md) | How to submit changes |
 | [Community governance](community.md) | Discussion, moderation and merge standards |
+| [Launch and discoverability](discoverability.md) | Search, adoption, commit conventions and verification |
 | [Security policy](../.github/SECURITY.md) | Private reports and credential handling |
 
 ## Project history and maintenance
