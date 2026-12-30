@@ -3,7 +3,6 @@
 from html import escape as esc
 from pathlib import Path
 from urllib.parse import quote, urlencode
-import csv
 import json
 import re
 from hashlib import sha256
@@ -105,33 +104,36 @@ def season_guide(data):
     return re.sub(r"{{([a-z]+)}}", lambda match: initial[match[1]], page)
 
 
-def data_pitwall(out, terms):
+def data_pitwall(out):
     """Count only bundled public records; no analytics or external runtime requests."""
-    if __package__:
-        from . import knowledge
-    else:
-        import knowledge
-    with (out / "assets/results.csv").open(encoding="utf-8", newline="") as file:
-        results = list(csv.DictReader(file))
-    history = json.loads((knowledge.DATA / "constructors.json").read_text(encoding="utf-8"))
-    # Count people and constructors once, even when they win in several seasons.
-    winners = [r for r in results if r["Finish"] == "1"]
-    if len(winners) != len({r["Session"] for r in winners}) or (
-        {r["Session"] for r in winners} != {r["Session"] for r in results}
-    ):
-        raise ValueError("Each archived Grand Prix needs one winner")
-    records = (dict(zip(history["columns"], row, strict=True)) for row in history["records"])
-    champions = [r for r in records if r["titles"]]
-    title_years = [r["season"] for r in champions]
-    # Sum the same laps for both drivers, retaining integer milliseconds until display.
     import base64
     import gzip
     if __package__:
+        from .history_export import FOLDER
         from .history_inputs import assignment
     else:
+        from history_export import FOLDER
         from history_inputs import assignment
     assets = out / "assets"
-    shard = assignment(assets / "snapshots.js", "lapFiles")["10014"]
+    timing = assignment(assets / "snapshots.js", "lapFiles")
+    sessions = assignment(assets / "catalogue.js", "raceCatalogue")
+    if set(timing) != {str(r["id"]) for r in sessions}:
+        raise ValueError("Check the timing archive against the race list")
+    seasons = sorted({int(r["year"]) for r in sessions})
+    reports = out / "season/reports"
+    rounds = json.loads((reports / "rounds.json").read_text(encoding="utf-8"))
+    if any(not (reports / f"{n}.json").is_file() for n, _ in rounds):
+        raise ValueError("Missing race report")
+    # The lightweight offline build omits the historical database.
+    history_card = ""
+    manifest = out / "data" / FOLDER / "manifest.json"
+    if manifest.is_file():
+        history = json.loads(manifest.read_text(encoding="utf-8"))
+        history_card = f"""<section><h3>Race history · 1950–2026</h3>
+<p class="dp-fact"><strong>{history['events']:,}</strong> championship races</p>
+<p>Pick a season to see who started on pole, who won and how the rest of the field finished.</p>
+<div><a href="history.html">Browse race history →</a></div></section>"""
+    shard = timing["10014"]
     laps = json.loads(gzip.decompress(base64.b64decode((assets / shard).read_bytes())))["10014"][0]
     times = {(driver, lap): ms for driver, lap, ms, *_ in laps}
     window = range(13, 16)
@@ -145,7 +147,6 @@ def data_pitwall(out, terms):
         + f'<td>{total / 1000:.3f}</td></tr>'
         for car, name, total in zip((63, 81), ("Russell", "Piastri"), totals)
     )
-    seasons = sorted({int(r["Season"]) for r in results})
     return f"""<details class="rest data-pitwall" id="data-pitwall">
 <summary><span class="dp-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
 <span><b>Behind the pit wall</b><small>Follow a pit stop from timing sheet to replay</small></span>
@@ -169,19 +170,16 @@ def data_pitwall(out, terms):
 </ol>
 <h2 id="archive-facts">Explore the archive</h2>
 <div class="dp-shelves">
-<section><h3>Race wins · {seasons[0]}–{seasons[-1]}</h3>
-<p class="dp-fact"><strong>{len({r["Driver"] for r in winners})}</strong> different race winners</p>
-<p>Max Verstappen won {sum(r["Driver"] == "VER" for r in winners)} of the {len(winners)} Grands Prix. Sprints are excluded.</p>
-<div><a href="season/reports/">2026 race reports →</a><a href="assets/results.csv" download>Results CSV ↓</a></div></section>
-<section><h3>Team titles · {min(title_years)}–{max(title_years)}</h3>
-<p class="dp-fact"><strong>{len({r["team"] for r in champions})}</strong> title-winning teams</p>
-<p>Ferrari has won the Constructors’ Championship {sum(r["titles"] for r in champions if r["team"] == "Ferrari")} times.</p>
-<div><a href="learn/engineering/constructors/">Compare teams →</a><a href="car/history/">Car history →</a></div></section>
-<section><h3>F1 Explained</h3>
-<p class="dp-fact"><strong>{len(terms)}</strong> glossary terms</p>
-<p>Look up a word like “undercut” or explore <a href="learn/engineering/">{len(knowledge.registry()[0])} Tech Files</a> on how F1 works.</p>
-<div><a href="learn/glossary/">Open glossary →</a><a href="learn/">Start learning →</a></div></section></div>
-<p class="dp-note">Counts come from published race results, F1DB team records and the glossary, not from visitors or private analytics.</p>
+{history_card}
+<section><h3>Race replay · {seasons[0]}–{seasons[-1]}</h3>
+<p class="dp-fact"><strong>{len(timing)}</strong> races with lap timing</p>
+<p>Replay a battle lap by lap to see where one driver caught another.</p>
+<div><a href="replay.html">Open race replay →</a><a href="assets/results.csv" download>Results CSV ↓</a></div></section>
+<section><h3>Race reports · 2026</h3>
+<p class="dp-fact"><strong>{len(rounds)}</strong> Grand Prix reports</p>
+<p>Compare sector times, tire choices and pit stops for every race of the season.</p>
+<div><a href="season/reports/">Read race reports →</a></div></section></div>
+<p class="dp-note">These collections overlap. Counts come from published files, not from visitors or private analytics.</p>
 <h2>Meet the people behind the data</h2>
 <ul class="dp-sources">
 <li><a href="https://openf1.org/">OpenF1</a><span>Session timing, car samples, weather and race-control data.</span></li>
@@ -318,6 +316,9 @@ def build(out, data, *, private=False):
         root = "../" * route.count("/")
         if "evolution/assembly.webp" in body:
             poster = sha256((assets / "assembly.webp").read_bytes()).hexdigest()[:12]
+            # A single, versioned image supplies both the car and the studio edges.
+            src = f"{root}assets/evolution/assembly.webp"
+            body = body.replace(f'src="{src}"', f'style="border-image-source:url({src})" src="{src}"')
             body = body.replace("evolution/assembly.webp", f"evolution/assembly.webp?v={poster}")
         rel = route.removesuffix("index.html")
         canonical = HOST + rel
@@ -591,7 +592,7 @@ def build(out, data, *, private=False):
             panel,
         )
         if route == "resources.html":
-            intro += data_pitwall(out, terms)
+            intro += data_pitwall(out)
             panel = (
                 '<details class="rest" id="install"><summary>Install locally</summary>'
                 + panel.replace(

@@ -9,7 +9,7 @@ const engine = process.env.TEST_ENGINE || "chromium";
 const root = path.resolve(process.env.STAGED_FILES || "dist/pages");
 const host = "http://127.0.0.1:8931/";
 const major = ["", "calendar.html", "studio.html", "explore.html", "car/", "labs/",
-  "learn/", "learn/glossary/", "learn/engineering/", "standings/", "resources.html", "history.html",
+  "learn/", "learn/glossary/", "learn/engineering/", "standings/", "resources.html", "history.html", "season/reports/",
   "replay.html", "car/history/", "learn/play/", "app/"];
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 (async () => {
@@ -80,6 +80,16 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         assert(result.overflow<=2,JSON.stringify({engine,route,width,...result}));
         assert.deepEqual(result.broken,[],route);
         assert.deepEqual(failures,[],JSON.stringify({engine,route,width,failures}));
+        if(route==="season/reports/"){
+          await p.locator("#rr-panel").waitFor();
+          const rails=await p.evaluate(()=>{
+            const content=document.querySelector("#report").getBoundingClientRect();
+            const nav=document.querySelector("#season-tools");
+            const season=(nav.offsetWidth ? nav : document.querySelector("#tool-switch")).getBoundingClientRect();
+            return {content:content.width,season:season.width};
+          });
+          assert(Math.abs(rails.content-rails.season)<3,JSON.stringify({engine,width,rails}));
+        }
         if(route==="learn/glossary/"){
           const spacing=await p.evaluate(()=>{
             const back=document.querySelector(".glossary-back").getBoundingClientRect();
@@ -97,8 +107,8 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
           const requests=localResponses.length;
           await summary.press("Enter");
           assert.equal(await details.evaluate(d=>d.open),true,"Keyboard opens data panel");
-          assert.deepEqual(await details.locator(".dp-fact strong").allTextContents(),["9","15","98"]);
-          assert.equal(await details.locator(".dp-shelves section > div a").count(),6);
+          assert.deepEqual(await details.locator(".dp-fact strong").allTextContents(),["1,172","93","23"]);
+          assert.equal(await details.locator(".dp-shelves section > div a").count(),4);
           assert.equal(await details.locator(".dp-flow li").count(),4);
           await p.evaluate(()=>document.fonts.ready);
           const panel=await details.evaluate(d=>({
