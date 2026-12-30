@@ -18,8 +18,8 @@ assert(process.env.STAGED_FILES);
     const errors = [],
       requests = [];
     p.setDefaultTimeout(20000);
+    p.on("request", (r) => requests.push(r.url()));
     p.on("response", (r) => {
-      requests.push(r.url());
       if (r.status() >= 400) errors.push(r.url());
     });
     p.on("pageerror", (e) => errors.push(e.message));
@@ -90,6 +90,12 @@ assert(process.env.STAGED_FILES);
       return $("#machine").screenshot();
     };
     const dimensions=()=>$("#machine").evaluate(c=>[c.width,c.height]);
+    // Give the picker and canvas the same scroll path as every change.
+    // Earlier card responses can finish late. Measure request starts instead.
+    await $("#carColors").scrollIntoViewIfNeeded();
+    await $("#machine").scrollIntoViewIfNeeded();
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForLoadState("networkidle");
     const start = await capture();
     const studioDimensions=await dimensions();
     const images = [start];
@@ -106,7 +112,7 @@ assert(process.env.STAGED_FILES);
       assert.equal(await $("#paintChip").getAttribute("data-scheme"), k);
       assert.equal(await $("#carView").inputValue(), "showroom");
     }
-    assert.equal(requests.length, before);
+    assert.deepEqual(requests.slice(before), [], "Unexpected fetch while switching liveries");
     await btn("#studioLight");
     assert(!(await capture()).equals(start), "Studio reflections should respond");
     await btn("#studioLight");
