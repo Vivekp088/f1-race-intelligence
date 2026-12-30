@@ -36,3 +36,7 @@ The browser site is separate from the local Python dashboard. It does not need y
 See [[Project Status]] for limitations and [[Data Sources]] for attribution. The official Formula 1 calendar and FIA regulations are authoritative; dates and rules can change. See [[2027 Calendar]] and [[FIA Rulebook]] for the current reviewed references.
 
 Independent open-source project. Not affiliated with, sponsored by, or endorsed by Formula 1, Formula One Management, F1 TV or the FIA.
+
+## Contact
+
+For questions about the data, feedback or collaboration, reach The Race Decoded at [theracedecoded@gmail.com](mailto:theracedecoded@gmail.com).

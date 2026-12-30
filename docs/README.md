@@ -50,3 +50,7 @@ Choose a guide based on what you want to do. The live website is the place to ex
 - [Archived printable repository overview](archive/F1-Race-Intelligence-Repository-Overview.pdf) — historical snapshot; use the current README for current structure.
 
 The [published Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) holds reference guides, including the 2027 calendar and FIA rulebook. Maintainers edit version-controlled [Wiki source](../wiki/) rather than duplicating it in this guide.
+
+## Contact
+
+For questions about the data, feedback or collaboration, reach The Race Decoded at [theracedecoded@gmail.com](mailto:theracedecoded@gmail.com).

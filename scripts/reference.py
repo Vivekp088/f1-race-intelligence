@@ -256,6 +256,7 @@ def build(out, data, *, private=False):
 <header></header>
 <main id="main">{body}</main>
 <footer class="endnote"><nav class="endnote-links" aria-label="Footer"><span class="resource-links">{footer}</span>{FOOTER_ACTIONS}</nav>
+<p><a href="mailto:theracedecoded@gmail.com">Email the project</a></p>
 <p>© <span id="year">2026</span> F1 Race Intelligence. Independent project. Not affiliated with Formula 1 or the FIA.</p></footer>
 {FEEDBACK}
 </body></html>"""
