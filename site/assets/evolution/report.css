@@ -117,3 +117,9 @@
 #report .rr-source strong {color:var(--ink)}
 #report .rr-source .rr-links {margin-top:18px}
 #report .rr-source .rr-links a {min-height:44px;padding:11px 15px}
+#report .rr-pickers {display:flex;align-items:center;gap:8px;max-width:100%}
+#report #rr-season {width:auto;flex:none;font-size:1rem}
+@media (max-width:760px) {
+  #report .rr-pickers {width:100%}
+  #report #rr-picker {flex:1}
+}

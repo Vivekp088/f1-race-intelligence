@@ -126,7 +126,7 @@ if (window.Archive) {
     const report = $("pairReport");
     if (report) {
       report.hidden = r.year !== 2026;
-      if (!report.hidden) report.href = "season/reports/?round=" + Number(r.round);
+      if (!report.hidden) report.href = "season/reports/?season=2026&round=" + Number(r.round);
     }
     const selectors = [$("finishA"), $("finishB")];
     for (const [i, s] of selectors.entries()) {

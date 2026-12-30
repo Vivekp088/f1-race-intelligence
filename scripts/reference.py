@@ -178,7 +178,7 @@ def data_pitwall(out):
 <section><h3>Race reports · 2026</h3>
 <p class="dp-fact"><strong>{len(rounds)}</strong> Grand Prix reports</p>
 <p>Compare sector times, tire choices and pit stops for every race of the season.</p>
-<div><a href="season/reports/">Read race reports →</a></div></section></div>
+<div><a href="season/reports/?season=2026">Read race reports →</a></div></section></div>
 <p class="dp-note">These collections overlap. Counts come from published files, not from visitors or private analytics.</p>
 <h2>Meet the people behind the data</h2>
 <ul class="dp-sources">
@@ -455,11 +455,11 @@ def build(out, data, *, private=False):
         legacy=True,
         scripts=["catalogue", "layouts", "guide", "quick"],
     )
-    publish("season/reports/index.html", "2026 race reports", """
+    publish("season/reports/index.html", "Race reports", """
 <article id="report">
-<div class="rr-head"><h1>Race reports</h1><select id="rr-picker" aria-label="Choose a 2026 Grand Prix"></select></div>
+<div class="rr-head"><h1>Race reports</h1><div class="rr-pickers"><select id="rr-season" aria-label="Choose a season" hidden></select><select id="rr-picker" aria-label="Choose a Grand Prix"></select></div></div>
 <div id="rr-body" aria-live="polite">Loading the race report…</div>
-</article>""", scripts=["evolution/report"], desc="Explore every 2026 Grand Prix, from the starting grid to the finish.")
+</article>""", scripts=["evolution/report"], desc="Explore published Grands Prix by season, from the starting grid to the finish.")
     publish("season/tracks/index.html", "2027 track guide", track_guide(data),
             desc="Find every 2027 circuit with a track map, a viewing tip, a 3D lap and weekend times.")
     publish("season/guide/index.html", "2027 F1 beginner guide", season_guide(data),

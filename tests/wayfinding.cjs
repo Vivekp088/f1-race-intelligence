@@ -194,7 +194,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
           assert.equal(await p.locator("#rr-tabs [aria-pressed=true]").innerText(), "Timing");
           await fit();
           await p.selectOption("#rr-picker", "1");
-          await p.waitForURL("**/season/reports/?round=1&view=timing");
+          await p.waitForURL("**/season/reports/?season=2026&round=1&view=timing");
           assert.equal(await p.locator("#sources[open]").count(), 0);
         }
         if (dest === "season/guide/") {

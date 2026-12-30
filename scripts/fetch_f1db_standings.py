@@ -4,8 +4,7 @@ Source: F1DB https://github.com/f1db/f1db
 Data license: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 The latest released archive is downloaded once per GitHub Actions build.
 No standings points are synthesized: the published after-round points and ranks
-are preserved. Race results are used only to count published race wins and
-identify the most recent constructor associated with a driver.
+are preserved. Race reports and the grid use the same completed rounds as the standings.
 
 CLI: python scripts/fetch_f1db_standings.py --output dist/pages/data/standings.json
 """
@@ -35,6 +34,12 @@ CSV_NAMES = {
     "driver": "f1db-races-driver-standings.csv",
     "constructor": "f1db-races-constructor-standings.csv",
     "results": "f1db-races-race-results.csv",
+}
+REPORT_CSV = {
+    "races": "f1db-races.csv",
+    "fastest": "f1db-races-fastest-laps.csv",
+    "grid": "f1db-races-starting-grid-positions.csv",
+    "pits": "f1db-races-pit-stops.csv",
 }
 MAX_BYTES = 80_000_000
 
@@ -79,11 +84,12 @@ def source_release(fetch=fetch_bytes) -> tuple[str, bytes]:
     return str(listing["tag_name"]), fetch(chosen["browser_download_url"])
 
 
-def read_csv_archive(data: bytes) -> dict[str, list[dict]]:
-    """Only extract 5 known CSV files. Reject traversal, duplicates and giant CSVs."""
+def read_csv_archive(data: bytes, *, reports=False) -> dict[str, list[dict]]:
+    """Only extract known CSV files. Reject traversal, duplicates and giant CSVs."""
     if not zipfile.is_zipfile(io.BytesIO(data)) and not data.startswith(b"\x1f\x8b"):
         raise ValueError("Unrecognized F1DB archive format")
-    wanted = set(CSV_NAMES.values())
+    names = CSV_NAMES | REPORT_CSV if reports else CSV_NAMES
+    wanted = set(names.values())
     output = {}
     if zipfile.is_zipfile(io.BytesIO(data)):
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -112,7 +118,7 @@ def read_csv_archive(data: bytes) -> dict[str, list[dict]]:
     missing = wanted - set(output)
     if missing:
         raise ValueError("F1DB source omitted required tables: " + ", ".join(sorted(missing)))
-    return {alias: output[name] for alias, name in CSV_NAMES.items()}
+    return {alias: output[name] for alias, name in names.items()}
 
 
 def point(value: object) -> float:
@@ -261,12 +267,23 @@ def published_tables(tables, year):
             if rnd:
                 results[rnd].append(row)
 
+    grid = defaultdict(set)
+    for row in tables.get("grid", []):
+        if str(row["year"]) == str(year):
+            grid[int(row["round"])].add(row["driverId"])
     last = 0
     entrants = {"driver": set(), "constructor": set()}
     for rnd in range(1, 36):
         races = results[rnd]
         if sum(str(row.get("positionNumber")) == "1" for row in races) != 1:
             break
+        if year >= 2027 and "grid" in tables:
+            # Sprint results and partial classifications must not advance any of the three views.
+            classified = {row["driverId"] for row in races}
+            podium = {str(row["positionNumber"]) for row in races}
+            if (not grid[rnd] or not grid[rnd].issubset(classified)
+                    or not {"1", "2", "3"}.issubset(podium)):
+                break
         complete = True
         for kind, seen in entrants.items():
             key = kind + "Id"
@@ -348,13 +365,19 @@ def update_grid(path, tables, snapshot):
     path.write_text(json.dumps(grid, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
-def generate(*, get_release=source_release, current=None, grid_path=None) -> dict:
+def generate(*, get_release=source_release, current=None, grid_path=None, reports_path=None) -> dict:
     release, archive = get_release()
-    tables = read_csv_archive(archive)
+    tables = read_csv_archive(archive, reports=reports_path is not None)
     now = datetime.now(timezone.utc)
     tables, published = published_tables(tables, current or now.year)
     result = normalize(tables,current=published,release=release,
                      fetched_at=now.isoformat(timespec="seconds").replace("+00:00","Z"))
+    if reports_path is not None:
+        if __package__:
+            from .report_refresh import publish_reports
+        else:
+            from report_refresh import publish_reports
+        publish_reports(reports_path, tables, result)
     if grid_path is not None:
         update_grid(grid_path, tables, result)
     return result
@@ -365,7 +388,10 @@ def main() -> None:
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     grid = args.output.parent.parent / "grid" / "seasons.json"
-    result = generate(grid_path=grid if grid.is_file() and args.output.parent.name == "data" else None)
+    reports = args.output.parent.parent / "season" / "reports"
+    site = args.output.parent.name == "data"
+    result = generate(grid_path=grid if site and grid.is_file() else None,
+                      reports_path=reports if site and (reports / "rounds.json").is_file() else None)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,separators=(",",":"),ensure_ascii=True)+"\n",encoding="utf-8")
     print(f"Generated F1DB standings 2016–{result['current_season']} "

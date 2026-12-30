@@ -228,6 +228,8 @@
     setText("standings-list-heading",view==="drivers"?"Drivers’ standings":"Constructors’ standings");
     setText("standings-asof",standings.round ? "AFTER ROUND "+standings.round : "AWAITING PUBLISHED CLASSIFICATION");
     const winner=snapshot.seasons[String(selectedYear)].winner;
+    const reports=document.getElementById("season-reports");
+    if(reports) reports.href="../season/reports/"+(selectedYear>=2026?"?season="+selectedYear:"");
     setText("standings-round-status", selectedYear+" · Round "+standings.round+
       (winner ? " winner · "+winner.driver+" ("+winner.team+")" : " · Published standings"));
     const leader=data[0],runner=data[1];
