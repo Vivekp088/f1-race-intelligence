@@ -186,6 +186,21 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
           assert.equal(await p.locator('#season-tools a').count(),6);
           assert.equal(await p.locator('#tool-switch strong').textContent(),page);
         }
+        if (dest === "season/guide/") {
+          const picker = p.locator("#wb-round");
+          await picker.selectOption("24");
+          const times = p.locator("#wb-times");
+          const watch = p.locator("#wb-watch");
+          assert.match(await times.getAttribute("href"), /round=24$/);
+          assert.match(await watch.getAttribute("href"), /#round-24$/);
+          await picker.evaluate((el) => {
+            el.options[0].value = "invalid";
+            el.selectedIndex = 0;
+            el.dispatchEvent(new Event("change"));
+          });
+          assert.match(await times.getAttribute("href"), /round=24$/);
+          assert.match(await watch.getAttribute("href"), /#round-24$/);
+        }
         if (page || ["car/checks/", "studio.html?view=strategy", "replay.html"].includes(dest)) {
           const toggle = p.locator("#tool-switch");
           await toggle.waitFor({ state: "attached" });
