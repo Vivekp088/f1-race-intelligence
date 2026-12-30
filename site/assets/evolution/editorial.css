@@ -1019,7 +1019,7 @@ a {
   margin-block: .35rem 1.25rem;
 }
 
-/* Keep navigation, introductory text and the search form distinct on every width. */
+/* Keep navigation and the search form distinct on every width. */
 .glossary-reading .glossary-intro,
 .glossary-reading .glossary-search {
   display: grid;
@@ -1035,9 +1035,6 @@ a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-}
-.glossary-reading .glossary-intro p {
-  margin: 0;
 }
 .glossary-reading .glossary-search label {
   display: block;

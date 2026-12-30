@@ -1,5 +1,21 @@
 # Data Sources
 
+[![Behind the pit wall compares three laps and shows Russell gained 1.906 seconds](https://raw.githubusercontent.com/Vivekp088/f1-race-intelligence/main/docs/assets/wiki/wall-view.webp)](https://vivekp088.github.io/f1-race-intelligence/resources.html#pit-wall-story)
+
+### Can I trust the number on screen?
+
+| What you see | Where it comes from | Check before drawing a conclusion |
+| --- | --- | --- |
+| A recorded lap time | [OpenF1](https://openf1.org/docs/) | Are the driver, lap and session the same? Was it a pit lap? |
+| A finishing place | [F1DB](https://github.com/f1db/f1db), adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Official penalties can change the order after the flag. |
+| A moving car | Timing samples and a reference path | The car’s position between measurements is an estimate. |
+| An alternative pit call | The project’s strategy simulation | Results depend on assumptions about tires and pit loss. |
+| A circuit outline | [Roy Jules and F1DB](https://github.com/f1db/f1-circuits-svg), CC BY 4.0 | Track layouts can change between seasons. |
+
+[[Bahrain Pit Call]] follows six real lap times into one comparison. [See the full credits](https://vivekp088.github.io/f1-race-intelligence/credits.html) for the artists, software and licensing.
+
+## Provider access
+
 The application distinguishes between **historical**, **live**, **experimental**, and **estimated** data.
 
 | Provider | Data | Access |

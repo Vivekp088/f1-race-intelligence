@@ -139,6 +139,9 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("FastF1", page)
         self.assertIn("docs/data-flow.md", page)
         self.assertIn("data-pitwall.css", page)
+        self.assertIn("1.906 s", page)
+        self.assertIn("317.010</td>", page)
+        self.assertIn("318.916</td>", page)
         self.assertNotIn("data-pitwall.css", self.home)
         self.assertEqual(len(re.findall(r'class="dp-flow"', page)), 1)
         terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]
@@ -150,6 +153,7 @@ class ProjectSiteTests(unittest.TestCase):
         glossary = (OUTPUT / "learn/glossary/index.html").read_text(encoding="utf-8")
         self.assertIn('class="glossary-intro"', glossary)
         self.assertIn('class="glossary-back"', glossary)
+        self.assertNotIn("Search by word or tap a term", glossary)
         self.assertIn('class="glossary-search"><label for="find">', glossary)
         self.assertLess(glossary.index('class="glossary-back"'), glossary.index('class="glossary-search"'))
         terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]

@@ -1,5 +1,23 @@
 # How It Works
 
+## Follow a lap through the website
+
+```mermaid
+flowchart LR
+  A[OpenF1 timing] --> B[Saved lap times]
+  B --> C[Check session and driver IDs]
+  C --> D[Build the public pages]
+  D --> E[Replay in your browser]
+  F[F1DB results] --> D
+  G[Reviewed articles] --> D
+```
+
+For [[Bahrain Pit Call]], the build reads six lap durations and checks the two totals. The browser can display that comparison without contacting a timing provider. Selecting additional telemetry may require a separate request.
+
+[See the code and data paths](https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/data-flow.md)
+
+## Local Python dashboard
+
 The system combines independent timing sources and presents them as browser-friendly analysis tools. Not every data source offers the same level of accuracy, recency, or access.
 
 ## The data universe
