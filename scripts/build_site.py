@@ -440,6 +440,7 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
             import history_export
         history_export.install(OUTPUT, history_csv, context_layouts)
     install(OUTPUT, guide_preview=True)
+    series.announcement(OUTPUT)
     # Optional analytics on public pages only; retain restrictive CSP pages unchanged.
     consent = (ROOT / "scripts" / "site_privacy.js").read_text(encoding="utf-8")
     analytics = f"<script>\n{consent}</script>"
