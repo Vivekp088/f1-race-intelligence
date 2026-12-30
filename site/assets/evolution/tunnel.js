@@ -1,5 +1,51 @@
 import * as T from "../three.module.min.js";
 
+// Envelope of the assembled hero car, in metres. At the wing, wheel,
+// roll hoop and rear wing, split the paths above, beside and under the
+// surfaces. Interpolate at the tracer vertices so adjacent segments meet.
+const crown = [
+  [-4,.24],[-3.6,.30],[-3.04,.48],[-2.57,.56],[-2.14,.814],
+  [-1.67,.855],[-1.3,.817],[-.75,.96],[-.4,1.065],[.08,1.157],
+  [.3,1.16],[.9,1.092],[1.46,1.04],[1.75,1.021],[2.34,1.078],
+  [2.66,1.166],[3.3,1.236],[4,1.26],
+];
+function ramp(x,a,b) {
+  const u=Math.min(1,Math.max(0,(x-a)/(b-a)));
+  return u*u*(3-2*u);
+}
+function height(x) {
+  for(let i=1;i<crown.length;i++) {
+    const [b,y]=crown[i], [a,v]=crown[i-1];
+    if(x<=b) return v+(y-v)*ramp(x,a,b);
+  }
+  return 1.26;
+}
+const ceiling=Array.from({length:109},(_,i)=>height(i*8/108-4));
+export function section(u,start,l,cross,gap,wing,out,over=height(u)) {
+  const side=Math.sign(start), r=Math.abs(start);
+  const car=ramp(u,-3.94,-3.04)*(1-ramp(u,2.56,4));
+  const rise=ramp(u,1.18,2.41);
+  if (l===0) {
+    // Feed the inboard channels, clear of both contact patches. Rise out
+    // through the expanding diffuser rather than through the rear tire.
+    const throat=ramp(u,-2.16,.68);
+    out.y = .073 - .043*throat + (gap-40)*.00023 + .141*rise + .086*ramp(u,2.3,4);
+    out.z = start*(1-.35*car) + cross*u*(1-.925*car);
+  } else {
+    const outboard=r>.66, sideFlow=r>.85;
+    const free=start+cross*u;
+    const wrapped=outboard ? side*(1.046+(r-.66)*.54) : start*1.105+cross*u*.18;
+    out.z=free+(wrapped-free)*car;
+    // Keep outer traces low around the wheels. Inboard traces follow the
+    // wing, airbox and rear wing. The separated wake starts downstream.
+    const baseline=.18+.176*l;
+    const high=over+.04+(l-1)*.119-(r>.37?.115*ramp(u,-1.22,-.45)*(1-ramp(u,1.07,1.58)):0);
+    const low=baseline+(sideFlow?.06:.128)*car;
+    out.y=outboard ? low : high+Math.max(0,baseline-high)*(1-car);
+    out.y+=rise*ramp(u,2.32,3.54)*(.025+.12*wing);
+  }
+}
+
 // Sectioned tunnel. Hardware uses car model coordinates, never the real test
 // section dimensions. The tracer paths are hand-authored, not a CFD result.
 export function tunnel() {
@@ -168,7 +214,7 @@ export function tunnel() {
   streaks.frustumCulled = false;
   rig.add(streaks);
   const palette = [amber, cyan, 0x84adff].map((c) => new T.Color(c));
-  const hump = (x, center, width) => Math.exp(-(((x - center) / width) ** 2));
+  const at = { y:0, z:0 };
   const wakeTexture=new T.CanvasTexture(document.createElement('canvas'));
   wakeTexture.colorSpace=T.SRGBColorSpace;
   const plane=new T.Mesh(new T.PlaneGeometry(2.7,1.6),new T.MeshBasicMaterial({
@@ -208,44 +254,27 @@ export function tunnel() {
         floor = l === 0,
         wake = layer === "wake";
       if (
-        (layer==="all" && (j%2===0 || Math.abs(start)>.90) && !floor) ||
+        (layer==="all" && (j%2===0 || Math.abs(start)>1) && !floor) ||
         (layer === "floor" && !floor) ||
-        (layer === "body" && (floor || Math.abs(start) > 0.66)) ||
+        (layer === "body" && (floor || Math.abs(start)>1)) ||
         (floor && Math.abs(start) > 0.69)
       )
         continue;
       const tint = palette[floor ? 0 : wake ? 2 : 1];
-      const speed = floor ? (1+.31*F.floor) : 1 + l * 0.022;
+      const speed = floor ? 1 : 1 + l * .022;
       for (let i = 0; i < 108; i++) {
         const x = i * 8 / 108 - 4;
         if (wake && x < 1.66) continue;
         for (let k = 0; k < 2; k++) {
           const u = x + (8/108) * k;
-          const tail = Math.max(0, u - 1.93);
-          const r = Math.abs(start),
-            center = hump(r, 0, 0.48),
-            wheel = hump(r, 0.83, 0.26);
-          const deflect = hump(u, -1.78, 0.67) + hump(u, 1.78, 0.8);
-          const z =
-            start +
-            cross * u * 0.72 +
-            start * (0.16 * hump(u, 0, 1.74) + 0.25 * wheel * deflect) +
-            0.058 * tail * Math.sin(u * 9 + j * 16 - time * 1.9);
-          const rise =
-            0.39 * hump(u, -1.52, 1.02) +
-            0.85 * hump(u, 0.08, 1.38) +
-            (.56+.48*F.r) * hump(u, 2.43, 0.78);
-          const y = floor
-            ? (.012+p.gap*.0005) + 0.02 * hump(u, -2.65, 0.34) + 0.17 * tail
-            : 0.08 +
-              0.213 * l +
-              (1.16 - 0.146 * l) *
-                (rise * (0.47 + 0.62 * center) + wheel * 0.43 * deflect) +
-              tail * (0.15 + 0.064 * Math.cos(j * 2 + u * 7 - time * 3));
+          section(u, start, l, cross, p.gap, F.r, at, ceiling[i+k]);
+          const wakeWeight=ramp(u,2.56,4);
           positions[n] = u;
-          positions[n + 1] = y;
-          positions[n + 2] = z;
-          const intensity = (floor?.32:.14)+1.4*Math.pow(.5+.5*Math.cos(7*(u-time*speed)+j*3),7);
+          positions[n + 1] = at.y + wakeWeight*.053*Math.cos(j*2+u*7-time*3);
+          positions[n + 2] = at.z + wakeWeight*.092*Math.sin(u*9+j*16-time*1.9);
+          // Compress transit time near the throat, then recover in the diffuser.
+          const travel = floor ? u - .39*F.floor*(Math.tanh((u+.3)/1.38)+1) : u;
+          const intensity = (floor?.38:.16)+1.4*Math.pow(.5+.5*Math.cos(7*(travel-time*speed)+j*3),7);
           colors[n++] = tint.r * intensity;
           colors[n++] = tint.g * intensity;
           colors[n++] = tint.b * intensity;

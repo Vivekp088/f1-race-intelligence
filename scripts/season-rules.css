@@ -1,0 +1,189 @@
+/* Scale the callouts in panel space. Keep labels out of the raster so
+   text zoom and forced colours still work. */
+.k-directory .k-find, #season-rules :is(.se-intro,.se-bar) {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem 1.2rem;
+}
+.k-directory .k-find>a, .k-study #rules>a, #season-rules .se-intro a {
+  display:inline-flex;align-items:center;min-height:44px;
+  text-decoration:underline;text-underline-offset:.25em;font-weight:680;color:var(--ink);
+}
+.k-directory:has(.k-modules[hidden]) #season-rules {display:none}
+#season-rules {
+  container:season / inline-size;
+  margin-top:clamp(2.1rem,4.7vw,5.8rem);border-top:1px solid var(--edge);
+  padding:clamp(1.8rem,3vw,3.4rem) 0 0;scroll-margin-block:1rem;
+}
+#season-rules:focus {outline:none}
+#season-rules:focus-visible h2 {text-decoration:underline;text-decoration-color:var(--action);text-decoration-thickness:3px;text-underline-offset:.16em}
+#season-rules .se-intro {margin:0 0 clamp(1.1rem,2vw,2rem)}
+#season-rules .se-intro p {font-size:.97rem;font-weight:650;color:var(--dim);margin:0 0 .3rem}
+#season-rules h2 {font-size:clamp(2rem,3.7vw,4rem);margin:0;line-height:1.15;letter-spacing:-.05em}
+#season-rules h3 {font-size:clamp(1.4rem,1.95vw,2.05rem);margin:clamp(2rem,3.5vw,4rem) 0 1rem;letter-spacing:-.035em}
+#season-rules .se-plate {
+  background:radial-gradient(90% 70% at 50% 45%,#142537,#070d15);
+  color:#f2f8ff;border-radius:clamp(16px,1.8vw,28px);border:1px solid #8398b347;
+  padding:clamp(.78rem,2.2vw,2.6rem);
+}
+#season-rules .se-bar {font-size:clamp(1rem,1.35vw,1.5rem);margin-bottom:.6rem}
+#season-rules fieldset {
+  border:1px solid #516072;display:flex;flex-wrap:wrap;min-inline-size:0;gap:3px;
+  background:#0a121e;color:#f2f8ff;padding:4px;border-radius:14px;margin:0;
+}
+#season-rules label {flex:1 1 auto;position:relative;margin:0;display:block;padding:0;min-width:0}
+#season-rules input {position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+#season-rules label span {
+  min-height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+  font:700 clamp(.89rem,1vw,1.06rem)/1.3 Manrope,system-ui;padding:6px clamp(7px,1.3vw,22px);border-radius:10px;
+  color:#d2dfef;text-align:center;
+}
+#season-rules input:checked+span {background:#e4effc;color:#0b1826}
+#season-rules input:focus-visible+span {outline:3px solid #ff826d;outline-offset:1px}
+#season-rules figure {display:block;margin:0;padding:0;border:0;max-width:none;background:none}
+#season-rules .se-plate:has(input[type=radio]:checked) figure {display:none}
+#season-rules .se-plate:has(#se-0:checked) #se-view-0,
+#season-rules .se-plate:has(#se-1:checked) #se-view-1,
+#season-rules .se-plate:has(#se-2:checked) #se-view-2 {display:block}
+#season-rules .se-drawing {display:grid;grid-template-columns:minmax(0,1fr)}
+#season-rules :is(.se-marks,.se-drawing img) {position:relative;grid-area:1/1;width:100%;max-width:none;height:auto;align-self:center;border:0;border-radius:0;aspect-ratio:1000/365;background:none}
+#season-rules .se-marks svg {display:block;width:100%;height:auto;overflow:visible}
+#season-rules .se-hairs {stroke:#ff7566;stroke-width:1.1;fill:#ff7566}
+#season-rules .se-dim {stroke:#ff7566;stroke-width:1.4}
+
+#season-rules .se-marks b {
+  position:absolute;transform:translate(-50%,-50%);line-height:1.25;
+  color:#f2f8ff;font-weight:720;font-size:clamp(.89rem,1.84cqw,1.45rem);
+  padding:.19em .4em;background:#0a121e;border-radius:6px;white-space:nowrap;
+}
+#season-rules figcaption {max-width:none;padding:1.1em 0 0;margin:0;line-height:1.55;font-size:clamp(.95rem,1.12vw,1.15rem);color:#d2dfef;text-align:start}
+#season-rules .se-table {
+  display:table;width:100%;table-layout:fixed;border-collapse:collapse;
+  font:inherit;line-height:1.5;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums;
+}
+#season-rules .se-table :is(th,td) {
+  position:static;text-align:start;vertical-align:top;white-space:normal;overflow-wrap:normal;
+  background:none;color:inherit;border:none;border-block-end:1px solid var(--edge);
+  padding:clamp(.92rem,1.45vw,1.7rem) 1.45em clamp(.92rem,1.45vw,1.7rem) 0;
+  font-size:clamp(1rem,1.22vw,1.3rem);line-height:1.55;text-wrap:pretty;
+}
+#season-rules .se-table thead th {font-weight:800;color:var(--dim)}
+#season-rules .se-table thead th:first-child {width:26%}
+#season-rules .se-table :is(td,th):last-child {padding-inline-end:0}
+#season-rules .se-notes,#season-rules dl {display:grid;gap:1rem clamp(1rem,3vw,4rem);grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));margin:1.2rem 0}
+#season-rules .se-notes p,#season-rules .se-sources p {margin:0;max-width:none;line-height:1.64;font-size:clamp(.96rem,1.1vw,1.1rem);color:var(--dim)}
+#season-rules dl {grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));margin-block:1.8rem}
+#season-rules dt {font-weight:750}
+#season-rules dd {margin:.32rem 0 0;line-height:1.55}
+#season-rules .se-sources {background:none;border:0;border-top:1px solid var(--edge);padding:1rem 0 0;border-radius:0}
+#season-rules .se-sources summary {min-height:44px;align-content:center;cursor:pointer;font-weight:700}
+#season-rules .se-sources p {margin:.7rem 0}
+#season-rules .se-sources a {color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@container season (max-width:43rem) {
+  #season-rules fieldset {width:100%;box-sizing:border-box}
+  #season-rules .se-table, #season-rules .se-table tbody {display:block}
+  #season-rules .se-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #season-rules .se-table tbody tr {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.8rem),1fr));gap:.8rem 1.3rem;padding-block:1.1rem;border-top:1px solid var(--edge)}
+  #season-rules .se-table tbody :is(th,td) {display:block;padding:0;border:0}
+  #season-rules .se-table tbody th {grid-column:1/-1;font-size:1.09rem}
+  #season-rules .se-table td::before {content:"2025";display:block;color:var(--dim);font-size:.88rem;font-weight:720}
+  #season-rules .se-table td+td::before {content:"2026"}
+  #season-rules .se-notes {gap:.7rem}
+}
+@media (forced-colors:active) {
+  #season-rules input:checked+span {outline:2px solid Highlight}
+}
+#season-rules .se-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2cqw,2.5rem)}
+#season-rules .se-car {container:carplate / inline-size;min-width:0;padding-top:.65rem}
+#season-rules .se-car h4 {font-size:clamp(1.1rem,2.9cqw,1.45rem);line-height:1.3;letter-spacing:-.02em;margin:0 0 .8rem;color:inherit;text-align:start}
+#season-rules .se-car p {font-size:clamp(1rem,1.12vw,1.18rem);color:#e1eaf4;line-height:1.6;margin:1rem 0 0;text-align:left;max-width:none;text-wrap:pretty}
+#season-rules .se-drawing {background-image:linear-gradient(#5191ac12 1px,transparent 1px),linear-gradient(90deg,#5191ac12 1px,transparent 1px);background-size:4.5cqw 4.5cqw}
+#season-rules figcaption {margin-top:1.25rem;border-top:1px solid #50617688;font-size:1rem;color:#b9cbdc}
+#season-rules .se-legend {display:flex;align-items:center;gap:.45rem 1.5rem;flex-wrap:wrap;margin:.9rem 0;color:#e1eaf4}
+#season-rules .se-legend>span {display:inline-flex;align-items:center;gap:.6rem}
+#season-rules .se-legend>span:before {content:"";width:1.6rem;height:3px;background:#78e9ff;border-radius:4px}
+#season-rules .se-legend>span+span:before {background:#ffbf68}
+#season-rules .se-legend label {flex:0 1 auto;margin-inline-start:auto}
+#season-rules .se-legend label span {border:1px solid #687e91}
+#season-rules .se-legend input:checked+span::before {content:"✓";margin-inline-end:.5rem}
+#season-rules .se-flow {stroke-width:2.2;stroke-linecap:round}
+.se-outside {stroke:#56defb}
+.se-under {stroke:#ffb155}
+.se-flow .se-pulse {stroke-width:3;stroke:#fff;stroke-dasharray:14 230}
+@keyframes se-flow {from {stroke-dashoffset:var(--offset)} to {stroke-dashoffset:calc(var(--offset) - 244)}}
+#se-view-1:has(#se-run:checked) .se-pulse {animation:se-flow 2.9s linear infinite}
+#se-view-1:has(#se-run:checked) .se-pulse.se-under {animation-duration:2.25s}
+@container season (max-width:64rem) {
+  #season-rules .se-pair {grid-template-columns:1fr}
+  #season-rules .se-car+.se-car {padding-top:1.3rem;border-top:1px solid #50617688}
+  #season-rules .se-legend label {margin-inline-start:0}
+}
+@container carplate (max-width:26rem) {
+  #season-rules .se-flow {stroke-width:3}
+}
+@media (prefers-reduced-motion:reduce) {
+  #season-rules .se-legend label {display:none}
+  #season-rules #se-view-1 .se-pulse {animation:none}
+}
+
+/* Paired drawings share the same label positions, scale and baseline. */
+#season-rules .se-plate [hidden] {display:none!important}
+#season-rules .se-car {--line:#69d6ff;--tag:#122f43}
+#season-rules .se-car+.se-car {--line:#ffb578;--tag:#40271b}
+#season-rules .se-hairs {stroke:var(--line);stroke-width:1.75;fill:var(--line)}
+#season-rules .se-hairs circle {stroke:#0c1723;stroke-width:1.1}
+#season-rules .se-car h4 {display:flex;align-items:center;gap:.65em;flex-wrap:wrap;font-size:clamp(1rem,2.55cqw,1.35rem)}
+#season-rules .se-car h4 strong {color:var(--line);font:800 .93em/1.3 Manrope,system-ui}
+#season-rules .se-car p strong {display:block;font-weight:780;margin-bottom:.28rem;color:var(--line);font-size:1.1em}
+#season-rules .se-drawing {margin:1.65rem 0 2rem;background-position:center}
+#season-rules .se-marks b {
+  color:#fff;background:var(--tag);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 42%,transparent);
+  font-size:clamp(.86rem,2.18cqw,1.13rem);padding:.27em .55em;
+  font-weight:670;border-radius:.43em;
+}
+#season-rules .se-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:clamp(1.3rem,2.7cqw,2.5rem) 0;gap:1rem}
+#season-rules .se-stats p {color:var(--dim);max-width:none;line-height:1.4;font-size:clamp(.93rem,1.25cqw,1.1rem);text-align:center;margin:0}
+#season-rules .se-stats p+p {border-left:1px solid var(--edge)}
+#season-rules .se-stats strong {display:block;color:var(--ink);font-size:clamp(1.15rem,2.3cqw,2.3rem);letter-spacing:-.035em;font-weight:790;margin-bottom:.15em}
+#season-rules #se-wipe {
+  display:inline-flex;align-items:center;gap:.5rem;justify-content:center;font:680 1rem/1.3 Manrope,system-ui;
+  width:auto;min-height:44px;padding:.6rem .96rem;border-radius:12px;border:1px solid #63738a;
+  color:#f2f8ff;background:#0a121e;cursor:pointer;
+}
+#season-rules #se-wipe svg {width:1.2em;height:1.2em;background:none}
+#season-rules #se-wipe[aria-pressed=true] {color:#091627;background:#e4effc}
+#season-rules #se-wipe:focus-visible {outline:3px solid #ff826d;outline-offset:3px}
+#season-rules .se-stack .se-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem clamp(.7rem,2cqw,2rem)}
+#season-rules .se-stack .se-car {display:contents}
+#season-rules .se-stack h4 {grid-row:1;margin:0}
+#season-rules .se-stack .se-car+.se-car h4 {grid-column:2;justify-content:end;text-align:right}
+#season-rules .se-stack .se-car p {grid-row:3;margin-top:0}
+#season-rules .se-stack :is(.se-drawing,.se-swipe) {position:relative;grid-area:2/1/3/3;margin:0;width:min(100%,1180px);justify-self:center;align-self:stretch}
+#season-rules .se-stack .se-car:first-child .se-drawing {clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#season-rules .se-stack .se-car+.se-car .se-drawing {clip-path:inset(0 0 0 var(--split))}
+#season-rules .se-stack .se-car+.se-car :is(.se-marks,img) {transform:translateX(-1.7%)}
+#season-rules .se-stack .se-marks b,#season-rules .se-stack .se-hairs {display:none}
+#season-rules .se-swipe {isolation:isolate;min-height:44px}
+#season-rules .se-swipe input {cursor:ew-resize;touch-action:pan-y;z-index:2;min-height:44px}
+#season-rules .se-swipe span {position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:white;box-shadow:0 0 8px #061423;pointer-events:none}
+#season-rules .se-swipe span:after {content:"↔";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#e4effc;border-radius:50%;display:grid;place-items:center;width:34px;height:34px;color:#0a1728;box-shadow:0 0 0 2px #0a1728;font:700 21px/1 system-ui}
+#season-rules .se-swipe input:focus-visible+span:after {outline:3px solid #ff8768;outline-offset:3px}
+#season-rules .se-hint {color:white;font-weight:690}
+@container season (max-width:40rem) {
+  #season-rules .se-bar {display:grid;grid-template-columns:1fr;justify-items:end}
+  #season-rules .se-stats {grid-template-columns:1fr;gap:.7rem}
+  #season-rules .se-stats p {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.3rem .75rem;text-align:start}
+  #season-rules .se-stats p+p {border:none;border-top:1px solid var(--edge);padding-top:.7rem}
+  #season-rules .se-stats strong {font-size:1.05rem}
+  #season-rules .se-stack .se-car p {grid-row:auto;grid-column:span 2}
+  #season-rules .se-stack h4 {display:block;font-size:.93rem;line-height:1.45}
+  #season-rules .se-stack h4 strong {display:block}
+}
+@container carplate (max-width:26rem) {
+  #season-rules .se-marks b {font-size:.785rem;padding:.24em .36em}
+  #season-rules .se-hairs {stroke-width:2.5}
+  #season-rules .se-hairs circle {r:6}
+}
+@container carplate (max-width:19rem) {
+  #season-rules .se-marks b {font-size:.75rem;padding:.22em .32em}
+  #season-rules .se-marks b:first-of-type {left:14%!important}
+  #season-rules .se-marks b:last-of-type {left:85%!important}
+}

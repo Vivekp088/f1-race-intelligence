@@ -1,6 +1,7 @@
 """Shared, build-time site directory. Keep the analytical pages directly addressable."""
 
 from html import escape, unescape
+from pathlib import Path
 import re
 from hashlib import sha256
 
@@ -42,12 +43,12 @@ SECTIONS = {
         ("Research &amp; development", "learn/research/"),
         ("Tires and compounds", "learn/tyres/"),
         ("How the car works", "learn/car/"),
-        ("Engineering guide", "learn/engineering/"),
+        ("Tech Files", "learn/engineering/"),
     ],
     "Labs": [("Engineering Labs", "labs/")],
     "Learn": [
         ("F1 Explained", "learn/"),
-        ("Engineering guide", "learn/engineering/"),
+        ("Tech Files", "learn/engineering/"),
         ("F1 facts", "learn/facts/"),
         ("Free practice", "learn/practice-runs/"),
         ("Pit wall", "learn/pit-wall/"),
@@ -162,14 +163,14 @@ MENU_TITLES = {
         ("Investigate", ("Race Workspace", "Race archive", "Strategy", "Race investigation", "Championship")),
     ],
     "Garage": [
-        ("Inspect", ("Car explorer", "Cockpit and cameras", "Component guide")),
+        ("Inspect", ("Car explorer", "Tech Files", "Cockpit and cameras", "Component guide")),
         ("History", ("Cars through the years", "Design eras")),
-        ("Engineering", ("Engineering guide", "How the car works", "Tires and compounds", "Research &amp; development", "FIA checks &amp; costs")),
+        ("Engineering", ("How the car works", "Tires and compounds", "Research &amp; development", "FIA checks &amp; costs")),
     ],
     "Learn": [
-        ("Start here", ("F1 Explained", "First race", "Watch along", "Glossary")),
+        ("Start here", ("F1 Explained", "Tech Files", "First race", "Watch along", "Glossary")),
         ("At the track", ("Free practice", "Pit wall", "Undercut and overcut")),
-        ("Go deeper", ("Engineering guide", "Reading telemetry", "Investigations", "F1 facts")),
+        ("Go deeper", ("Reading telemetry", "Investigations", "F1 facts")),
     ],
     "Resources": [
         ("Using this site", ("Resource directory", "About and site guide", "Demos")),
@@ -191,12 +192,12 @@ def destinations(label):
 def lab_menu(prefix, label="Labs"):
     sections = []
     for name, items in destinations(label).items():
-        links = "".join(f'<a href="{prefix}{escape(url)}">{text}</a>' for text, url in items)
+        links = "".join((f'<a class="ri-in-guide" href="{prefix}{escape(url)}">{text}</a>' if url == "learn/engineering/" else f'<a href="{prefix}{escape(url)}">{text}</a>') for text, url in items)
         sections.append(f'<section><strong>{name}</strong>{links}</section>')
     return "".join(sections)
 
 
-def header(path, title, prefix):
+def header(path, title, prefix, *, guide_preview=False):
     active = next(
         (
             k
@@ -241,17 +242,19 @@ def header(path, title, prefix):
         if active and title != active and active != "Labs":
             trail += f' / <a href="{prefix}{SECTIONS[active][0][1]}">{active}</a>'
         if path.startswith("learn/engineering/") and path != "learn/engineering/index.html":
-            trail += f' / <a href="{prefix}learn/engineering/">Engineering guide</a>'
+            trail += f' / <a href="{prefix}learn/engineering/">Tech Files</a>'
         trail += " / " + escape(title) + "</nav>"
-    if path.startswith("car/") or path in {"learn/research/index.html", "learn/tyres/index.html"}:
+    if path.startswith(("car/", "learn/engineering/")) or path in {"learn/research/index.html", "learn/tyres/index.html"}:
         tools = [
             ("Car explorer", "car/"), ("Cockpit &amp; sensors", "car/cockpit/"),
             ("Tires", "learn/tyres/"), ("R&amp;D", "learn/research/"), ("FIA checks &amp; costs", "car/checks/"),
-            ("Design eras", "car/eras/"), ("History", "car/history/"),
+            ("Design eras", "car/eras/"), ("History", "car/history/"), ("Tech Files", "learn/engineering/"),
         ]
         trail += '<nav id="garage-tools" class="garage-tabs" aria-label="Garage tools">'
         for name, url in tools:
             mark = ' aria-current="page"' if url == path.removesuffix("index.html") else ""
+            if not mark and url == "learn/engineering/" and path.startswith(url):
+                mark = ' aria-current="location"'
             trail += f'<a href="{prefix}{url}"{mark}>{name}</a>'
         trail += '</nav>'
     return f"""<header class="mast" id="ri-top">
@@ -264,7 +267,11 @@ def header(path, title, prefix):
 <div id="ri-results"></div></dialog>{trail}"""
 
 
-def install(out):
+def install(out, *, guide_preview=False):
+    if guide_preview:
+        # Share the same Tech Files layout on staging and Pages.
+        sheet = out / "assets/evolution/shell.css"
+        sheet.write_bytes(sheet.read_bytes() + Path(__file__).with_name("guide-access.css").read_bytes())
     for page in out.rglob("*.html"):
         path = page.relative_to(out).as_posix()
         if path.startswith("assets/") or path == "404.html":
@@ -291,7 +298,7 @@ def install(out):
         title = unescape(re.search(r"<title>(.*?)</title>", html, re.S)[1].split("·")[0].strip())
         if path == "learn/car/index.html":
             title = "How the car works"
-        bar = header(path, title, root)
+        bar = header(path, title, root, guide_preview=guide_preview)
         if (out / "history.html").is_file():
             anchor = f'<a href="{root}app/#historical-library">'
             link = f'<a href="{root}history.html">Race history · 1950–2026</a>'

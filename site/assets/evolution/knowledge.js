@@ -25,6 +25,43 @@
   if (typeof document === "undefined") return;
   const one = (sel, el = document) => el.querySelector(sel),
     all = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+  // Keep both drawings in the document for print and script-free reading.
+  // Switch in place so a reader's simulation state survives either view.
+  const views = one(".tf-views");
+  if (views) {
+    const buttons = all("button", views);
+    const show = (active) => {
+      for (const button of buttons) {
+        const panel = document.getElementById(
+          button.getAttribute("aria-controls"),
+        );
+        panel.hidden = active !== button;
+        button.setAttribute("aria-pressed", String(active === button));
+        if (panel.hidden) {
+          const running = one("[data-play]", panel);
+          if (running?.textContent === "Pause") running.click();
+        }
+      }
+    };
+    const restoreView = () =>
+      show(buttons[location.hash === "#blueprint" ? 1 : 0]);
+    for (const button of buttons)
+      button.addEventListener("click", () => {
+        show(button);
+        const fragment = button === buttons[1] ? "#blueprint" : "#example";
+        if (location.hash !== fragment) {
+          try {
+            history.replaceState(history.state, "", fragment);
+          } catch (error) {
+            // An embedded preview can forbid history writes. Keep switching locally.
+            if (error.name !== "SecurityError") throw error;
+          }
+        }
+      });
+    restoreView();
+    window.addEventListener("hashchange", restoreView);
+    views.hidden = false;
+  }
   const search = one("#k-search");
   if (search) {
     const catalogue = one(".k-modules"),
@@ -73,7 +110,12 @@
     }
     function follow() {
       search.value = "";
-      browse(true);
+      const compare=location.hash==="#season-rules" && one("#season-rules");
+      browse(!compare);
+      if(compare) {
+        compare.focus({preventScroll:true});
+        compare.scrollIntoView({block:"start"});
+      }
     }
     search.addEventListener("input", () => browse());
     one("[data-back]").addEventListener("click", (e) => {
@@ -82,6 +124,30 @@
         follow();
       }
     });
+    const view = new URLSearchParams(location.search).get("diagram");
+    if (view === "airflow" || view === "dimensions") {
+      const input = one(view === "airflow" ? "#se-1" : "#se-2");
+      if (input) input.checked = true;
+    }
+    const wipe = one("#se-wipe");
+    if (wipe && CSS.supports("clip-path", "inset(0 50% 0 0)")) {
+      const plate = one(".se-plate");
+      wipe.hidden = false;
+      for (const range of all(".se-swipe input", plate)) {
+        const reveal = () => {
+          const percent = range.valueAsNumber;
+          range.closest(".se-pair").style.setProperty("--split", percent + "%");
+          range.setAttribute("aria-valuetext", percent + "% of 2025, " + (100 - percent) + "% of 2026");
+        };
+        range.addEventListener("input", reveal);
+        reveal();
+      }
+      wipe.addEventListener("click", () => {
+        const on = plate.classList.toggle("se-stack");
+        wipe.setAttribute("aria-pressed", String(on));
+        for (const el of all(".se-swipe,.se-hint", plate)) el.hidden = !on;
+      });
+    }
     window.addEventListener("hashchange", follow);
     window.addEventListener("pageshow", () => browse());
     browse(sections.some((s) => "#" + s.id === location.hash));

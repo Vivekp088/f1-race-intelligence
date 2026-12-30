@@ -1,0 +1,1646 @@
+[
+ {
+  "id": "drs",
+  "name": "Rear wing flap · DRS",
+  "system": "aero",
+  "x": 94.43,
+  "y": 50,
+  "mm": [
+   127,
+   953,
+   107
+  ]
+ },
+ {
+  "id": "wheel",
+  "name": "Steering wheel",
+  "system": "electronics",
+  "x": 40.55,
+  "y": 50,
+  "mm": [
+   123,
+   290,
+   163
+  ]
+ },
+ {
+  "id": "display",
+  "name": "Steering display and LEDs",
+  "system": "electronics",
+  "x": 41.75,
+  "y": 50,
+  "mm": [
+   29,
+   165,
+   114
+  ]
+ },
+ {
+  "id": "paddle-l",
+  "name": "Left shift paddle",
+  "system": "electronics",
+  "x": 40.45,
+  "y": 53.03,
+  "mm": [
+   16,
+   124,
+   42
+  ]
+ },
+ {
+  "id": "paddle-r",
+  "name": "Right shift paddle",
+  "system": "electronics",
+  "x": 40.45,
+  "y": 46.97,
+  "mm": [
+   16,
+   124,
+   42
+  ]
+ },
+ {
+  "id": "dial",
+  "name": "Rotary controls",
+  "system": "electronics",
+  "x": 41.54,
+  "y": 49.54,
+  "mm": [
+   10,
+   72,
+   52
+  ]
+ },
+ {
+  "id": "pillar",
+  "name": "Halo front pillar",
+  "system": "safety",
+  "x": 40.41,
+  "y": 50.01,
+  "mm": [
+   443,
+   114,
+   205
+  ]
+ },
+ {
+  "id": "seat",
+  "name": "Seat and cockpit lining",
+  "system": "cell",
+  "x": 39.1,
+  "y": 50.15,
+  "mm": [
+   1729,
+   620,
+   618
+  ]
+ },
+ {
+  "id": "body",
+  "name": "Upper bodywork",
+  "system": "cell",
+  "x": 48.82,
+  "y": 50,
+  "mm": [
+   4739,
+   1559,
+   845
+  ]
+ },
+ {
+  "id": "fin",
+  "name": "Engine cover fin",
+  "system": "aero",
+  "x": 78.82,
+  "y": 50,
+  "mm": [
+   523,
+   38,
+   240
+  ]
+ },
+ {
+  "id": "rear-tip-l",
+  "name": "Left rear endplate",
+  "system": "aero",
+  "x": 92.97,
+  "y": 73.84,
+  "mm": [
+   538,
+   173,
+   580
+  ]
+ },
+ {
+  "id": "rear-tip-r",
+  "name": "Right rear endplate",
+  "system": "aero",
+  "x": 92.97,
+  "y": 26.15,
+  "mm": [
+   538,
+   173,
+   580
+  ]
+ },
+ {
+  "id": "nose",
+  "name": "Nose tip",
+  "system": "aero",
+  "x": 5.27,
+  "y": 50,
+  "mm": [
+   266,
+   334,
+   169
+  ]
+ },
+ {
+  "id": "mirror-l",
+  "name": "Left mirror",
+  "system": "cell",
+  "x": 42.82,
+  "y": 72.55,
+  "mm": [
+   190,
+   432,
+   113
+  ]
+ },
+ {
+  "id": "mirror-r",
+  "name": "Right mirror",
+  "system": "cell",
+  "x": 42.82,
+  "y": 27.46,
+  "mm": [
+   189,
+   432,
+   113
+  ]
+ },
+ {
+  "id": "floor",
+  "name": "Floor and diffuser",
+  "system": "aero",
+  "x": 58.07,
+  "y": 50,
+  "mm": [
+   4520,
+   1625,
+   319
+  ]
+ },
+ {
+  "id": "fence-l",
+  "name": "Left floor fences",
+  "system": "aero",
+  "x": 41.42,
+  "y": 76.4,
+  "mm": [
+   659,
+   439,
+   194
+  ]
+ },
+ {
+  "id": "fence-r",
+  "name": "Right floor fences",
+  "system": "aero",
+  "x": 41.41,
+  "y": 23.59,
+  "mm": [
+   658,
+   439,
+   194
+  ]
+ },
+ {
+  "id": "rear-main",
+  "name": "Rear wing mainplane",
+  "system": "aero",
+  "x": 91.11,
+  "y": 50,
+  "mm": [
+   330,
+   928,
+   56
+  ]
+ },
+ {
+  "id": "pylon",
+  "name": "Rear wing supports",
+  "system": "aero",
+  "x": 89.52,
+  "y": 50,
+  "mm": [
+   523,
+   167,
+   609
+  ]
+ },
+ {
+  "id": "front-main",
+  "name": "Front wing mainplane",
+  "system": "aero",
+  "x": 7.38,
+  "y": 50,
+  "mm": [
+   679,
+   1928,
+   249
+  ]
+ },
+ {
+  "id": "front-lower",
+  "name": "Front lower flaps",
+  "system": "aero",
+  "x": 8.81,
+  "y": 50,
+  "mm": [
+   429,
+   1914,
+   166
+  ]
+ },
+ {
+  "id": "front-upper",
+  "name": "Front upper flaps",
+  "system": "aero",
+  "x": 10.25,
+  "y": 50,
+  "mm": [
+   358,
+   1911,
+   168
+  ]
+ },
+ {
+  "id": "front-tip-l",
+  "name": "Left front endplate",
+  "system": "aero",
+  "x": 10.54,
+  "y": 97.13,
+  "mm": [
+   324,
+   71,
+   280
+  ]
+ },
+ {
+  "id": "front-tip-r",
+  "name": "Right front endplate",
+  "system": "aero",
+  "x": 10.54,
+  "y": 2.87,
+  "mm": [
+   324,
+   71,
+   204
+  ]
+ },
+ {
+  "id": "halo",
+  "name": "Halo hoop",
+  "system": "safety",
+  "x": 47.39,
+  "y": 50,
+  "mm": [
+   1045,
+   802,
+   304
+  ]
+ },
+ {
+  "id": "cell",
+  "name": "Survival cell",
+  "system": "cell",
+  "x": 36.15,
+  "y": 50,
+  "mm": [
+   2094,
+   793,
+   623
+  ]
+ },
+ {
+  "id": "sill-l",
+  "name": "Left floor edge",
+  "system": "aero",
+  "x": 59.8,
+  "y": 75.84,
+  "mm": [
+   1697,
+   415,
+   314
+  ]
+ },
+ {
+  "id": "upper-lr",
+  "name": "Left rear upper wishbone",
+  "system": "arms",
+  "x": 83.42,
+  "y": 66.55,
+  "mm": [
+   467,
+   536,
+   164
+  ]
+ },
+ {
+  "id": "sill-r",
+  "name": "Right floor edge",
+  "system": "aero",
+  "x": 59.8,
+  "y": 24.16,
+  "mm": [
+   1697,
+   415,
+   314
+  ]
+ },
+ {
+  "id": "upper-rr",
+  "name": "Right rear upper wishbone",
+  "system": "arms",
+  "x": 83.42,
+  "y": 33.45,
+  "mm": [
+   467,
+   536,
+   164
+  ]
+ },
+ {
+  "id": "beam",
+  "name": "Beam wing",
+  "system": "aero",
+  "x": 94.37,
+  "y": 50,
+  "mm": [
+   147,
+   826,
+   144
+  ]
+ },
+ {
+  "id": "upright-rr",
+  "name": "Right rear upright",
+  "system": "arms",
+  "x": 85.14,
+  "y": 20.8,
+  "mm": [
+   494,
+   73,
+   421
+  ]
+ },
+ {
+  "id": "upright-lr",
+  "name": "Left rear upright",
+  "system": "arms",
+  "x": 85.14,
+  "y": 79.21,
+  "mm": [
+   494,
+   73,
+   421
+  ]
+ },
+ {
+  "id": "lower-rr",
+  "name": "Right rear lower wishbone",
+  "system": "arms",
+  "x": 84.3,
+  "y": 31.3,
+  "mm": [
+   754,
+   447,
+   199
+  ]
+ },
+ {
+  "id": "lower-lr",
+  "name": "Left rear lower wishbone",
+  "system": "arms",
+  "x": 84.3,
+  "y": 68.7,
+  "mm": [
+   754,
+   447,
+   200
+  ]
+ },
+ {
+  "id": "rod-rr",
+  "name": "Right rear pushrod",
+  "system": "arms",
+  "x": 83.2,
+  "y": 32.53,
+  "mm": [
+   220,
+   498,
+   192
+  ]
+ },
+ {
+  "id": "rod-lr",
+  "name": "Left rear pushrod",
+  "system": "arms",
+  "x": 83.2,
+  "y": 67.47,
+  "mm": [
+   220,
+   498,
+   193
+  ]
+ },
+ {
+  "id": "shaft-rr",
+  "name": "Right driveshaft",
+  "system": "drive",
+  "x": 85.78,
+  "y": 33.11,
+  "mm": [
+   103,
+   521,
+   65
+  ]
+ },
+ {
+  "id": "shaft-lr",
+  "name": "Left driveshaft",
+  "system": "drive",
+  "x": 85.78,
+  "y": 66.89,
+  "mm": [
+   103,
+   521,
+   65
+  ]
+ },
+ {
+  "id": "steer-rr",
+  "name": "Right rear toe link",
+  "system": "arms",
+  "x": 88.52,
+  "y": 33.14,
+  "mm": [
+   88,
+   523,
+   45
+  ]
+ },
+ {
+  "id": "steer-lr",
+  "name": "Left rear toe link",
+  "system": "arms",
+  "x": 88.52,
+  "y": 66.86,
+  "mm": [
+   88,
+   523,
+   45
+  ]
+ },
+ {
+  "id": "steer-lf",
+  "name": "Left front steering link",
+  "system": "arms",
+  "x": 23.3,
+  "y": 70.03,
+  "mm": [
+   310,
+   465,
+   97
+  ]
+ },
+ {
+  "id": "upper-rf",
+  "name": "Right front upper wishbone",
+  "system": "arms",
+  "x": 25.1,
+  "y": 31.4,
+  "mm": [
+   409,
+   449,
+   119
+  ]
+ },
+ {
+  "id": "upper-lf",
+  "name": "Left front upper wishbone",
+  "system": "arms",
+  "x": 25.1,
+  "y": 68.6,
+  "mm": [
+   409,
+   449,
+   119
+  ]
+ },
+ {
+  "id": "rod-rf",
+  "name": "Right front pullrod",
+  "system": "arms",
+  "x": 23.05,
+  "y": 30.71,
+  "mm": [
+   76,
+   425,
+   182
+  ]
+ },
+ {
+  "id": "rod-lf",
+  "name": "Left front pullrod",
+  "system": "arms",
+  "x": 23.06,
+  "y": 69.29,
+  "mm": [
+   76,
+   425,
+   182
+  ]
+ },
+ {
+  "id": "upright-rf",
+  "name": "Right front upright",
+  "system": "arms",
+  "x": 22.19,
+  "y": 19.21,
+  "mm": [
+   421,
+   95,
+   421
+  ]
+ },
+ {
+  "id": "upright-lf",
+  "name": "Left front upright",
+  "system": "arms",
+  "x": 22.19,
+  "y": 80.79,
+  "mm": [
+   421,
+   95,
+   421
+  ]
+ },
+ {
+  "id": "steer-rf",
+  "name": "Right front steering link",
+  "system": "arms",
+  "x": 23.31,
+  "y": 29.98,
+  "mm": [
+   309,
+   465,
+   97
+  ]
+ },
+ {
+  "id": "lower-lf",
+  "name": "Left front lower wishbone",
+  "system": "arms",
+  "x": 24.49,
+  "y": 80.3,
+  "mm": [
+   164,
+   55,
+   35
+  ]
+ },
+ {
+  "id": "lower-rf",
+  "name": "Right front lower wishbone",
+  "system": "arms",
+  "x": 24.5,
+  "y": 19.69,
+  "mm": [
+   164,
+   55,
+   35
+  ]
+ },
+ {
+  "id": "roof",
+  "name": "Roll hoop camera",
+  "system": "electronics",
+  "x": 57.3,
+  "y": 50,
+  "mm": [
+   170,
+   217,
+   64
+  ]
+ },
+ {
+  "id": "headrest",
+  "name": "Head restraint",
+  "system": "safety",
+  "x": 48.36,
+  "y": 50,
+  "mm": [
+   677,
+   557,
+   208
+  ]
+ },
+ {
+  "id": "lamp",
+  "name": "Rear warning light",
+  "system": "electronics",
+  "x": 98.43,
+  "y": 50,
+  "mm": [
+   26,
+   99,
+   146
+  ]
+ },
+ {
+  "id": "tailpipe",
+  "name": "Exhaust outlet",
+  "system": "engine",
+  "x": 86.49,
+  "y": 50,
+  "mm": [
+   1075,
+   157,
+   237
+  ]
+ },
+ {
+  "id": "duct-lf",
+  "name": "Left front brake duct",
+  "system": "brakes",
+  "x": 20.94,
+  "y": 81.01,
+  "mm": [
+   523,
+   207,
+   657
+  ]
+ },
+ {
+  "id": "duct-rf",
+  "name": "Right front brake duct",
+  "system": "brakes",
+  "x": 20.94,
+  "y": 18.98,
+  "mm": [
+   523,
+   207,
+   657
+  ]
+ },
+ {
+  "id": "rim-lf",
+  "name": "Left front rim",
+  "system": "rubber",
+  "x": 22.19,
+  "y": 88.25,
+  "mm": [
+   491,
+   335,
+   491
+  ]
+ },
+ {
+  "id": "tyre-lf",
+  "name": "Left front slick",
+  "system": "rubber",
+  "x": 22.19,
+  "y": 88.31,
+  "mm": [
+   720,
+   365,
+   720
+  ]
+ },
+ {
+  "id": "rim-rf",
+  "name": "Right front rim",
+  "system": "rubber",
+  "x": 22.19,
+  "y": 11.75,
+  "mm": [
+   491,
+   335,
+   491
+  ]
+ },
+ {
+  "id": "tyre-rf",
+  "name": "Right front slick",
+  "system": "rubber",
+  "x": 22.19,
+  "y": 11.69,
+  "mm": [
+   720,
+   365,
+   720
+  ]
+ },
+ {
+  "id": "rim-lr",
+  "name": "Left rear rim",
+  "system": "rubber",
+  "x": 85.78,
+  "y": 86.05,
+  "mm": [
+   491,
+   429,
+   491
+  ]
+ },
+ {
+  "id": "tyre-lr",
+  "name": "Left rear slick",
+  "system": "rubber",
+  "x": 85.78,
+  "y": 86.11,
+  "mm": [
+   720,
+   455,
+   720
+  ]
+ },
+ {
+  "id": "rim-rr",
+  "name": "Right rear rim",
+  "system": "rubber",
+  "x": 85.78,
+  "y": 13.95,
+  "mm": [
+   491,
+   429,
+   491
+  ]
+ },
+ {
+  "id": "tyre-rr",
+  "name": "Right rear slick",
+  "system": "rubber",
+  "x": 85.78,
+  "y": 13.89,
+  "mm": [
+   720,
+   455,
+   720
+  ]
+ },
+ {
+  "id": "cover-rf",
+  "name": "Right front wheel cover",
+  "system": "rubber",
+  "x": 22.19,
+  "y": 2.19,
+  "mm": [
+   454,
+   32,
+   454
+  ]
+ },
+ {
+  "id": "nut-rf",
+  "name": "Right front wheel nut",
+  "system": "rubber",
+  "x": 22.19,
+  "y": 1.9,
+  "mm": [
+   142,
+   30,
+   142
+  ]
+ },
+ {
+  "id": "cover-rr",
+  "name": "Right rear wheel cover",
+  "system": "rubber",
+  "x": 85.78,
+  "y": 2.19,
+  "mm": [
+   454,
+   32,
+   454
+  ]
+ },
+ {
+  "id": "nut-rr",
+  "name": "Right rear wheel nut",
+  "system": "rubber",
+  "x": 85.78,
+  "y": 1.9,
+  "mm": [
+   142,
+   30,
+   142
+  ]
+ },
+ {
+  "id": "cover-lf",
+  "name": "Left front wheel cover",
+  "system": "rubber",
+  "x": 22.19,
+  "y": 97.81,
+  "mm": [
+   454,
+   32,
+   454
+  ]
+ },
+ {
+  "id": "nut-lf",
+  "name": "Left front wheel nut",
+  "system": "rubber",
+  "x": 22.19,
+  "y": 98.1,
+  "mm": [
+   142,
+   30,
+   142
+  ]
+ },
+ {
+  "id": "cover-lr",
+  "name": "Left rear wheel cover",
+  "system": "rubber",
+  "x": 85.78,
+  "y": 97.81,
+  "mm": [
+   454,
+   32,
+   454
+  ]
+ },
+ {
+  "id": "nut-lr",
+  "name": "Left rear wheel nut",
+  "system": "rubber",
+  "x": 85.78,
+  "y": 98.1,
+  "mm": [
+   142,
+   30,
+   142
+  ]
+ },
+ {
+  "id": "nose-cam",
+  "name": "Nose cameras",
+  "system": "electronics",
+  "x": 13.96,
+  "y": 50,
+  "mm": [
+   122,
+   315,
+   52
+  ]
+ },
+ {
+  "id": "cooler-r",
+  "name": "Right radiator",
+  "system": "cooling",
+  "x": 56.87,
+  "y": 27.34,
+  "mm": [
+   714,
+   213,
+   319
+  ]
+ },
+ {
+  "id": "bank-r",
+  "name": "Right cylinder bank",
+  "system": "engine",
+  "x": 68.85,
+  "y": 43.69,
+  "mm": [
+   590,
+   246,
+   264
+  ]
+ },
+ {
+  "id": "cooler-l",
+  "name": "Left radiator",
+  "system": "cooling",
+  "x": 56.87,
+  "y": 72.66,
+  "mm": [
+   714,
+   213,
+   319
+  ]
+ },
+ {
+  "id": "bank-l",
+  "name": "Left cylinder bank",
+  "system": "engine",
+  "x": 68.85,
+  "y": 56.31,
+  "mm": [
+   590,
+   246,
+   264
+  ]
+ },
+ {
+  "id": "battery",
+  "name": "Energy store",
+  "system": "energy",
+  "x": 54.82,
+  "y": 50,
+  "mm": [
+   590,
+   355,
+   113
+  ]
+ },
+ {
+  "id": "bus",
+  "name": "High-voltage leads",
+  "system": "energy",
+  "x": 57.27,
+  "y": 50,
+  "mm": [
+   858,
+   343,
+   178
+  ]
+ },
+ {
+  "id": "ecu",
+  "name": "Control electronics",
+  "system": "electronics",
+  "x": 40.44,
+  "y": 50,
+  "mm": [
+   278,
+   264,
+   144
+  ]
+ },
+ {
+  "id": "block",
+  "name": "V6 crankcase",
+  "system": "engine",
+  "x": 69.95,
+  "y": 50,
+  "mm": [
+   728,
+   351,
+   263
+  ]
+ },
+ {
+  "id": "head-r",
+  "name": "Right cylinder head",
+  "system": "engine",
+  "x": 68.7,
+  "y": 41.67,
+  "mm": [
+   589,
+   224,
+   269
+  ]
+ },
+ {
+  "id": "lines-r",
+  "name": "Right coolant pipes",
+  "system": "cooling",
+  "x": 57.83,
+  "y": 31.27,
+  "mm": [
+   832,
+   306,
+   317
+  ]
+ },
+ {
+  "id": "head-l",
+  "name": "Left cylinder head",
+  "system": "engine",
+  "x": 68.7,
+  "y": 58.33,
+  "mm": [
+   589,
+   224,
+   269
+  ]
+ },
+ {
+  "id": "lines-l",
+  "name": "Left coolant pipes",
+  "system": "cooling",
+  "x": 57.83,
+  "y": 68.73,
+  "mm": [
+   832,
+   306,
+   317
+  ]
+ },
+ {
+  "id": "plenum",
+  "name": "Intake plenum",
+  "system": "engine",
+  "x": 68.99,
+  "y": 50,
+  "mm": [
+   446,
+   161,
+   110
+  ]
+ },
+ {
+  "id": "intake-r",
+  "name": "Right intake runners",
+  "system": "engine",
+  "x": 68.96,
+  "y": 43.44,
+  "mm": [
+   412,
+   155,
+   135
+  ]
+ },
+ {
+  "id": "exhaust-r",
+  "name": "Right exhaust manifold",
+  "system": "engine",
+  "x": 71.07,
+  "y": 39.66,
+  "mm": [
+   628,
+   268,
+   167
+  ]
+ },
+ {
+  "id": "intake-l",
+  "name": "Left intake runners",
+  "system": "engine",
+  "x": 68.96,
+  "y": 56.56,
+  "mm": [
+   412,
+   155,
+   135
+  ]
+ },
+ {
+  "id": "exhaust-l",
+  "name": "Left exhaust manifold",
+  "system": "engine",
+  "x": 71.07,
+  "y": 60.34,
+  "mm": [
+   628,
+   268,
+   167
+  ]
+ },
+ {
+  "id": "turbo-shaft",
+  "name": "Turbo shaft",
+  "system": "engine",
+  "x": 75.96,
+  "y": 50,
+  "mm": [
+   280,
+   62,
+   59
+  ]
+ },
+ {
+  "id": "compressor",
+  "name": "Compressor",
+  "system": "engine",
+  "x": 74.55,
+  "y": 50,
+  "mm": [
+   74,
+   256,
+   256
+  ]
+ },
+ {
+  "id": "turbine",
+  "name": "Exhaust turbine",
+  "system": "engine",
+  "x": 77.51,
+  "y": 50,
+  "mm": [
+   74,
+   256,
+   256
+  ]
+ },
+ {
+  "id": "mgu-h",
+  "name": "MGU-H",
+  "system": "energy",
+  "x": 75.99,
+  "y": 50,
+  "mm": [
+   75,
+   120,
+   114
+  ]
+ },
+ {
+  "id": "mgu-k",
+  "name": "MGU-K",
+  "system": "energy",
+  "x": 61.99,
+  "y": 50,
+  "mm": [
+   185,
+   204,
+   204
+  ]
+ },
+ {
+  "id": "primary",
+  "name": "Gearbox lower shaft",
+  "system": "drive",
+  "x": 82.36,
+  "y": 50,
+  "mm": [
+   560,
+   52,
+   49
+  ]
+ },
+ {
+  "id": "secondary",
+  "name": "Gearbox upper shaft",
+  "system": "drive",
+  "x": 82.36,
+  "y": 50,
+  "mm": [
+   560,
+   44,
+   42
+  ]
+ },
+ {
+  "id": "gear-1",
+  "name": "Gear pair 1",
+  "system": "drive",
+  "x": 78.7,
+  "y": 50,
+  "mm": [
+   40,
+   173,
+   273
+  ]
+ },
+ {
+  "id": "gear-2",
+  "name": "Gear pair 2",
+  "system": "drive",
+  "x": 79.65,
+  "y": 50,
+  "mm": [
+   40,
+   165,
+   273
+  ]
+ },
+ {
+  "id": "gear-3",
+  "name": "Gear pair 3",
+  "system": "drive",
+  "x": 80.59,
+  "y": 50,
+  "mm": [
+   40,
+   155,
+   273
+  ]
+ },
+ {
+  "id": "gear-4",
+  "name": "Gear pair 4",
+  "system": "drive",
+  "x": 81.54,
+  "y": 50,
+  "mm": [
+   40,
+   147,
+   273
+  ]
+ },
+ {
+  "id": "gear-5",
+  "name": "Gear pair 5",
+  "system": "drive",
+  "x": 82.48,
+  "y": 50,
+  "mm": [
+   40,
+   145,
+   273
+  ]
+ },
+ {
+  "id": "gear-6",
+  "name": "Gear pair 6",
+  "system": "drive",
+  "x": 83.43,
+  "y": 50,
+  "mm": [
+   40,
+   153,
+   273
+  ]
+ },
+ {
+  "id": "gear-7",
+  "name": "Gear pair 7",
+  "system": "drive",
+  "x": 84.37,
+  "y": 50,
+  "mm": [
+   40,
+   162,
+   273
+  ]
+ },
+ {
+  "id": "gear-8",
+  "name": "Gear pair 8",
+  "system": "drive",
+  "x": 85.32,
+  "y": 50,
+  "mm": [
+   40,
+   170,
+   273
+  ]
+ },
+ {
+  "id": "diff",
+  "name": "Differential",
+  "system": "drive",
+  "x": 86.92,
+  "y": 50,
+  "mm": [
+   226,
+   280,
+   226
+  ]
+ },
+ {
+  "id": "skids",
+  "name": "Titanium skid rings",
+  "system": "aero",
+  "x": 50.2,
+  "y": 50,
+  "mm": [
+   2223,
+   230,
+   15
+  ]
+ },
+ {
+  "id": "plank",
+  "name": "Underfloor plank",
+  "system": "aero",
+  "x": 52.47,
+  "y": 50,
+  "mm": [
+   2538,
+   250,
+   16
+  ]
+ },
+ {
+  "id": "rotor-lf",
+  "name": "Left front carbon disc",
+  "system": "brakes",
+  "x": 22.19,
+  "y": 84.27,
+  "mm": [
+   328,
+   32,
+   328
+  ]
+ },
+ {
+  "id": "bell-lf",
+  "name": "Left front disc bell",
+  "system": "brakes",
+  "x": 22.19,
+  "y": 84.41,
+  "mm": [
+   210,
+   40,
+   210
+  ]
+ },
+ {
+  "id": "hub-lf",
+  "name": "Left front hub",
+  "system": "arms",
+  "x": 22.19,
+  "y": 83.45,
+  "mm": [
+   132,
+   160,
+   132
+  ]
+ },
+ {
+  "id": "caliper-lf",
+  "name": "Left front caliper",
+  "system": "brakes",
+  "x": 24.61,
+  "y": 84.27,
+  "mm": [
+   114,
+   134,
+   221
+  ]
+ },
+ {
+  "id": "pads-lf",
+  "name": "Left front brake pads",
+  "system": "brakes",
+  "x": 24.46,
+  "y": 84.27,
+  "mm": [
+   69,
+   58,
+   165
+  ]
+ },
+ {
+  "id": "damper-lf",
+  "name": "Left front inboard damper",
+  "system": "arms",
+  "x": 22.81,
+  "y": 55.91,
+  "mm": [
+   340,
+   70,
+   68
+  ]
+ },
+ {
+  "id": "rotor-lr",
+  "name": "Left rear carbon disc",
+  "system": "brakes",
+  "x": 85.78,
+  "y": 83.24,
+  "mm": [
+   280,
+   32,
+   280
+  ]
+ },
+ {
+  "id": "bell-lr",
+  "name": "Left rear disc bell",
+  "system": "brakes",
+  "x": 85.78,
+  "y": 83.39,
+  "mm": [
+   162,
+   40,
+   162
+  ]
+ },
+ {
+  "id": "hub-lr",
+  "name": "Left rear hub",
+  "system": "arms",
+  "x": 85.78,
+  "y": 82.42,
+  "mm": [
+   132,
+   159,
+   132
+  ]
+ },
+ {
+  "id": "caliper-lr",
+  "name": "Left rear caliper",
+  "system": "brakes",
+  "x": 87.83,
+  "y": 83.24,
+  "mm": [
+   109,
+   134,
+   194
+  ]
+ },
+ {
+  "id": "pads-lr",
+  "name": "Left rear brake pads",
+  "system": "brakes",
+  "x": 87.66,
+  "y": 83.24,
+  "mm": [
+   66,
+   58,
+   141
+  ]
+ },
+ {
+  "id": "duct-lr",
+  "name": "Left rear brake duct",
+  "system": "brakes",
+  "x": 85.18,
+  "y": 77.8,
+  "mm": [
+   312,
+   122,
+   313
+  ]
+ },
+ {
+  "id": "damper-lr",
+  "name": "Left rear inboard damper",
+  "system": "arms",
+  "x": 84.71,
+  "y": 55.91,
+  "mm": [
+   340,
+   70,
+   68
+  ]
+ },
+ {
+  "id": "loom",
+  "name": "Control loom",
+  "system": "electronics",
+  "x": 48.22,
+  "y": 50,
+  "mm": [
+   1280,
+   460,
+   161
+  ]
+ },
+ {
+  "id": "rotor-rf",
+  "name": "Right front carbon disc",
+  "system": "brakes",
+  "x": 22.19,
+  "y": 15.73,
+  "mm": [
+   328,
+   32,
+   328
+  ]
+ },
+ {
+  "id": "bell-rf",
+  "name": "Right front disc bell",
+  "system": "brakes",
+  "x": 22.19,
+  "y": 15.59,
+  "mm": [
+   210,
+   40,
+   210
+  ]
+ },
+ {
+  "id": "hub-rf",
+  "name": "Right front hub",
+  "system": "arms",
+  "x": 22.19,
+  "y": 16.55,
+  "mm": [
+   132,
+   160,
+   132
+  ]
+ },
+ {
+  "id": "caliper-rf",
+  "name": "Right front caliper",
+  "system": "brakes",
+  "x": 24.61,
+  "y": 15.73,
+  "mm": [
+   114,
+   134,
+   221
+  ]
+ },
+ {
+  "id": "pads-rf",
+  "name": "Right front brake pads",
+  "system": "brakes",
+  "x": 24.46,
+  "y": 15.73,
+  "mm": [
+   69,
+   58,
+   165
+  ]
+ },
+ {
+  "id": "damper-rf",
+  "name": "Right front inboard damper",
+  "system": "arms",
+  "x": 22.81,
+  "y": 44.09,
+  "mm": [
+   340,
+   70,
+   68
+  ]
+ },
+ {
+  "id": "rotor-rr",
+  "name": "Right rear carbon disc",
+  "system": "brakes",
+  "x": 85.78,
+  "y": 16.76,
+  "mm": [
+   280,
+   32,
+   280
+  ]
+ },
+ {
+  "id": "bell-rr",
+  "name": "Right rear disc bell",
+  "system": "brakes",
+  "x": 85.78,
+  "y": 16.61,
+  "mm": [
+   162,
+   40,
+   162
+  ]
+ },
+ {
+  "id": "hub-rr",
+  "name": "Right rear hub",
+  "system": "arms",
+  "x": 85.78,
+  "y": 17.58,
+  "mm": [
+   132,
+   159,
+   132
+  ]
+ },
+ {
+  "id": "caliper-rr",
+  "name": "Right rear caliper",
+  "system": "brakes",
+  "x": 87.83,
+  "y": 16.76,
+  "mm": [
+   109,
+   134,
+   194
+  ]
+ },
+ {
+  "id": "pads-rr",
+  "name": "Right rear brake pads",
+  "system": "brakes",
+  "x": 87.66,
+  "y": 16.76,
+  "mm": [
+   66,
+   58,
+   141
+  ]
+ },
+ {
+  "id": "duct-rr",
+  "name": "Right rear brake duct",
+  "system": "brakes",
+  "x": 85.18,
+  "y": 22.2,
+  "mm": [
+   312,
+   122,
+   313
+  ]
+ },
+ {
+  "id": "damper-rr",
+  "name": "Right rear inboard damper",
+  "system": "arms",
+  "x": 84.71,
+  "y": 44.09,
+  "mm": [
+   340,
+   70,
+   68
+  ]
+ }
+]

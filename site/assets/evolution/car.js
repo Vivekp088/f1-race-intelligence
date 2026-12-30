@@ -1,10 +1,13 @@
+import { orbitQuality } from "./motion.mjs";
+import { assignPart, catalogue, mechanical } from "./parts.mjs";
 // Licensed exterior and independent illustrative internal systems.
 import { controls as powerControls } from "./driveline.mjs";
 import { gearbox } from "./drive.mjs";
+import { engineSound } from "./engine-audio.mjs";
 import { engineStudy } from "./crank.mjs";
-import { details } from "./detailing.js?v=paint7";
-import { tunnel } from "./tunnel.js?v=rig2";
-import { bodywork, annotate } from "./bodywork.js?v=paint6";
+import { details, repaint } from "./detailing.js";
+import { tunnel } from "./tunnel.js";
+import { bodywork, annotate } from "./bodywork.js";
 import * as T from "../three.module.min.js";
 
 // Broad reflection cards and a contact shadow. No network textures.
@@ -15,12 +18,20 @@ function lightStage(scene, year) {
     draw(sheet.getContext("2d"));
     return new T.CanvasTexture(sheet);
   };
-  const env = paint(512,256, ctx => {
+  const env = paint(1024,512, ctx => {
+    ctx.scale(2,2);
     const sky=ctx.createLinearGradient(0,0,0,256);
-    for (const [y, color] of [[0,"#202c40"],[.29,"#435676"],[.44,"#1c2532"],[.52,"#131822"],[1,"#080b11"]])
+    for (const [y, color] of [[0,"#262c33"],[.28,"#48536b"],[.38,"#151b25"],[.47,"#080b10"],
+        [.49,"#252d39"],[.505,"#a6afbb"],[.517,"#778896"],[.6,"#1b1f26"],[1,"#16191e"]])
       sky.addColorStop(y,color);
     ctx.fillStyle=sky; ctx.fillRect(0,0,512,256);
+    // Long white softboxes and a dark horizon create moving bands in polished metal.
+    ctx.fillStyle="#dfe9f8";ctx.fillRect(3,72,248,5);ctx.fillRect(321,65,154,8);
+    ctx.fillStyle="#d1d9df";ctx.fillRect(0,120,127,4);ctx.fillRect(296,113,180,5);
+    ctx.fillStyle="#25282c";ctx.fillRect(0,122,490,4);
     ctx.fillStyle="#ffe4c8";ctx.fillRect(270,86,88,5);
+    ctx.fillStyle="#fbf6eb";ctx.fillRect(85,138,102,3);ctx.fillRect(385,139,72,2);
+    ctx.fillStyle="#11151e";ctx.fillRect(0,141,512,4);
     ctx.fillStyle="#d2ebff";ctx.fillRect(86,68,58,13);
     for (const x of [20,182,390]) {
       ctx.fillStyle="#fff"; ctx.fillRect(x,46,92,36);
@@ -29,6 +40,7 @@ function lightStage(scene, year) {
   });
   env.mapping=T.EquirectangularReflectionMapping;
   scene.environment=env;
+  scene.environmentIntensity=.93;
   const contact=paint(512,256,ctx=>{
     ctx.scale(2,2);
     const shade=(x,y,w,h) => {
@@ -58,7 +70,8 @@ function lightStage(scene, year) {
   }};
 }
 
-function build(root,year) {
+export function build(root,year) {
+  let id;
   const chunks = [],
     materials = new Map();
   const carbon = 0x313742,
@@ -88,6 +101,7 @@ function build(root,year) {
       axis: new T.Vector3(...axis),
       cover,
     };
+    if (id) assignPart(m,id);
     root.add(m);
     chunks.push(m);
     return m;
@@ -108,6 +122,7 @@ function build(root,year) {
     m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
   }
   for (const s of [-1, 1]) {
+    id=s>0?"cooler-l":"cooler-r";
     box(
       "cooling",
       [0, 0.15, s * 0.34],
@@ -131,6 +146,7 @@ function build(root,year) {
         0.3,
         0.015,
       ).rotation.x = s * 0.39;
+    id=s>0?"bank-l":"bank-r";
     box(
       "engine",
       [0, 0.26, 0],
@@ -142,73 +158,10 @@ function build(root,year) {
       0.211,
       0.171,
     ).rotation.x = s * 0.45;
-    link(
-      "drive",
-      [0.38, 0.02, 0],
-      alloy,
-      [1.8, 0.32, 0],
-      [1.8, 0.36, s * 0.8],
-      0.027,
-    );
-    for (const x of [-1.784217, 1.784217]) {
-      const front = x < 0,
-        w = front ? 0.3 : 0.39,
-        z = s * (front ? 0.789105 : 0.80055),
-        axle = [0, 0, s * 0.56],
-        mount = [0, 0, s * 0.21],
-        brakes = [0, 0, s * 0.31];
-      function disc(k, axis, c, r, width, d) {
-        add(
-          k,
-          axis,
-          new T.CylinderGeometry(r, r, width, 48),
-          c,
-          x,
-          0.36,
-          z + d * s,
-        ).rotation.x = Math.PI / 2;
-      }
-      disc("brakes", brakes, alloy, 0.16, 0.055, -w / 2);
-      box(
-        "brakes",
-        brakes,
-        copper,
-        x + 0.119,
-        0.367,
-        z - s * w * 0.49,
-        0.079,
-        0.184,
-        0.092,
-      );
-      for (const y of [0.228, 0.483])
-        for (const sign of [-1, 1])
-          link(
-            "arms",
-            mount,
-            carbon,
-            [x + 0.31 * sign, y, s * 0.154],
-            [x, y - 0.017, s * 0.689],
-            0.022,
-          );
-      link(
-        "arms",
-        mount,
-        alloy,
-        [x, 0.211, s * 0.639],
-        [x + 0.16, 0.553, s * 0.15],
-        0.016,
-      );
-      if (front)
-        link(
-          "arms",
-          mount,
-          carbon,
-          [x - 0.14, 0.372, 0],
-          [x - 0.112, 0.369, s * 0.675],
-        );
-    }
   }
+  id="battery";
   box("energy", [0, -0.19, 0], copper, 0.047, 0.195, 0, 0.59, 0.108, 0.351);
+  id="bus";
   link(
     "energy",
     [0, -0.19, 0],
@@ -217,6 +170,7 @@ function build(root,year) {
     [0.6, 0.33, 0],
     0.031,
   );
+  id="ecu";
   box(
     "electronics",
     [-0.17, 0.34, 0],
@@ -228,20 +182,9 @@ function build(root,year) {
     0.134,
     0.264,
   );
-  box("cell", [0, 0, 0], graphite, -0.46, 0.592, 0, 0.038, 0.128, 0.268);
-  for (let j = 0; j < 4; j++)
-    box(
-      "electronics",
-      [-0.17, 0.34, 0],
-      alloy,
-      -0.442,
-      0.61,
-      -0.085 + j * 0.053,
-      0.017,
-      0.022,
-      0.029,
-    );
+  id="block";
   box("engine", [0, 0.26, 0], carbon, 0.896, 0.275, 0, 0.728, 0.263, 0.351);
+  id="tailpipe";
   link(
     "engine",
     [0, 0.26, 0],
@@ -257,6 +200,8 @@ function build(root,year) {
     return add(key,axis,new T.TorusGeometry(r,t,8,48),tone,x,y,z);
   }
   for (const s of [-1,1]) {
+    const side=s>0?"-l":"-r";
+    id="head"+side;
     // Three bores per bank, cam covers, exhaust collectors and plumbing.
     for (const x of [.67,.84,1.01]) {
       link("engine",power,graphite,[x,.39,s*.12],[x,.56,s*.20],.068);
@@ -267,18 +212,12 @@ function build(root,year) {
     for (const x of [.54,.62,.7,.78,.86,.94,1.02,1.1]) {
       link("engine",power,graphite,[x,.351,s*.19],[x,.495,s*.265],.009);
     }
+    id="lines"+side;
     link("cooling",[0,.15,s*.34],0x56888f,[.39,.454,s*.49],[.61,.39,s*.25],.029);
+    id="cooler"+side;
     for(let i=0;i<19;i++)box("cooling",[0,.15,s*.34],0x43515c,-.16+i*.033,.356,s*.505,.008,.31,.007).rotation.x=s*.39;
-    for(const x of [-1.784,1.784]){
-      const axis=[0,0,s*.31], z=s*(x<0?.639:.606);
-      ring("brakes",axis,graphite,x,.36,z+.028*s,.119,.029);
-      ring("brakes",axis,copper,x,.36,z+.034*s,.072,.009);
-      for (let i=0;i<10;i++) {
-        const t=i*Math.PI/5;
-        link("brakes",axis,alloy,[x+.072*Math.cos(t),.36+.072*Math.sin(t),z],[x+.072*Math.cos(t),.36+.072*Math.sin(t),z+.048*s],.008);
-      }
-    }
   }
+  id="battery";
   for(let j=0;j<10;j++)box("energy",[0,-.19,0],graphite,-.205+j*.055,.195,0,.013,.113,.355);
 
 // Cutaway study, independent of each team's casing and gear ratios.
@@ -291,14 +230,18 @@ function build(root,year) {
     link(key,axis,c,[x-len/2,y,z],[x+len/2,y,z],r);
 
   // Plenum and paired exhaust manifolds leading to the turbine.
+  id="plenum";
   box("engine",power,graphite,.842,.565,0,.446,.10,.161);
   for (const sign of [-1,1]) {
     for(const x of [.67,.84,1.01]) {
+      id=sign>0?"intake-l":"intake-r";
       pipe("engine",power,steel,.036,[[x,.54,.18*sign],[x,.62,.135*sign],[x,.6,.067*sign]]);
+      id=sign>0?"exhaust-l":"exhaust-r";
       pipe("engine",power,0xb78664,.026,[[x,.46,.21*sign],[x+.032,.38,.303*sign],
         [1.15,.39,.263*sign],[1.25,.48,.093*sign]]);
     }
     // Coolant manifold and return tube on each heat exchanger.
+    id=sign>0?"lines-l":"lines-r";
     const lift=[0,.15,sign*.34];
     for(const h of [.222,.49]) {
       shaft("cooling",lift,steel,.14,h,sign*(h>.35?.51:.4),.68,.026);
@@ -306,8 +249,10 @@ function build(root,year) {
     }
   }
   // Illustrative turbo shaft. The 2026 study drops the electric machine on it.
+  id="turbo-shaft";
   shaft("engine",power,silver,1.233,.51,0,.28,.031);
   for (const [x,c] of [[1.154,silver],[1.32,0xa97555]]) {
+    id=x<1.2?"compressor":"turbine";
     ring("engine",power,c,x,.51,0,.091,.037).rotation.y=Math.PI/2;
     shaft("engine",power,steel,x,.51,0,.046,.068);
     for(let i=0;i<10;i++){
@@ -317,18 +262,24 @@ function build(root,year) {
     }
   }
   const pack=[0,-.19,0];
+  id="mgu-h";
   if(year!==2026) shaft("energy",power,copper,1.235,.51,0,.075,.06);
+  id="mgu-k";
   shaft("energy",power,steel,.449,.31,0,.185,.097);
   for(let i=0;i<5;i++)ring("energy",power,harness,.38+.032*i,.31,0,.092,.01).rotation.y=Math.PI/2;
   for(const s of [-1,1]){
+    id="bus";
     pipe("energy",pack,harness,.012,[[.21,.23,.13*s],[.28,.25,.16*s],[.33,.32,.135*s],[.42,.34,.087*s]]);
     box("energy",pack,silver,.05,.25,.15*s,.59,.016,.032);
   }
 
   // Two shafts with eight opposing pairs. Each pair has the same pitch-center distance.
+  id="primary";
   shaft("drive",transmission,steel,1.592,.33,0,.56,.026);
+  id="secondary";
   shaft("drive",transmission,steel,1.592,.462,0,.56,.022);
   for(let i=0;i<8;i++) {
+    id="gear-"+(i+1);
     const x=1.385+i*.053, r=.082-i*.0044;
     for(const [y,radius] of [[.33,r],[.462,.132-r]]){
       shaft("drive",transmission,i%2?silver:alloy,x,y,0,.036,radius-.004);
@@ -340,42 +291,31 @@ function build(root,year) {
       }
     }
   }
+  id="diff";
   const diff=add("drive",transmission,new T.SphereGeometry(.1,24,14),graphite,1.848,.325,0);
   diff.scale.z=1.4;
   ring("drive",transmission,silver,1.848,.325,0,.101,.012);
-  for(const s of [-1,1]){
-    for (const x of [-1.784,1.784]) {
-      const axis=[0,0,s*.31], z=s*(x<0?.639:.606);
-      // Radial ventilation and a hub face. Counts are schematic.
-      for(let j=0;j<40;j++){
-        const t=j*Math.PI/20;
-        box("brakes",axis,graphite,x+.155*Math.cos(t),.36+.155*Math.sin(t),z,.012,.011,.022).rotation.z=t;
-      }
-      ring("brakes",axis,steel,x,.36,z+.031*s,.149,.006);
-      ring("brakes",axis,silver,x,.36,z+.036*s,.056,.012);
-      for(const y of [.327,.411]) {
-        link("brakes",axis,0xb04e30,[x+.112,y,z-.058],[x+.112,y,z+.058],.029);
-      }
-    }
-  }
+  id=null;
+  mechanical(add);
   // Batch repeated ribs, teeth and fasteners. Only join identical material,
   // system and motion groups so hit testing and assembly travel stay intact.
   const batches=new Map();
   for(const m of chunks) {
-    const id=m.material.uuid+"|"+m.userData.axis.toArray();
+    const id=m.userData.id;
     if(!batches.has(id)) batches.set(id,[]);
     batches.get(id).push(m);
   }
   const result=[];
   for(const group of batches.values()) {
-    if(group.length<3){result.push(...group);continue}
-    const first=group[0],vertices=[],normals=[],indices=[];
+    const first=group[0],vertices=[],normals=[],indices=[],colors=[];
     for(const part of group) {
       part.updateMatrix();
       const g=part.geometry.applyMatrix4(part.matrix);
       const base=vertices.length/3;
       for(const n of g.attributes.position.array)vertices.push(n);
       for(const n of g.attributes.normal.array)normals.push(n);
+      const rgb=part.material.color;
+      for(let i=0;i<g.attributes.position.count;i++)colors.push(rgb.r,rgb.g,rgb.b);
       if(g.index)for(const i of g.index.array)indices.push(base+i);
       else for(let i=0;i<g.attributes.position.count;i++)indices.push(base+i);
       root.remove(part);g.dispose();
@@ -384,10 +324,13 @@ function build(root,year) {
     geometry.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
     geometry.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
     geometry.setIndex(indices);
-    const combined=new T.Mesh(geometry,first.material);
+    geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+    const dark=first.userData.key==="energy";
+    const combined=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,metalness:dark?.28:.53,roughness:dark?.44:.34,side:T.DoubleSide}));
     combined.userData={...first.userData,home:new T.Vector3()};
     root.add(combined);result.push(combined);
   }
+  for(const mat of materials.values())mat.dispose();
   return result;
 
 }
@@ -413,11 +356,11 @@ export async function mount() {
   const scene = new T.Scene(),
     root = new T.Group(),
     camera = new T.OrthographicCamera(-3, 3, 2, -2, 0.05, 50);
-  scene.add(root, new T.HemisphereLight(0xffffff, 0x9798aa, 1.85));
-  const sun = new T.DirectionalLight(0xfff6f1, 2.27);
+  scene.add(root, new T.HemisphereLight(0xffffff, 0x8a91a4, 1.36));
+  const sun = new T.DirectionalLight(0xfff8ef, 2.02);
   sun.position.set(-4, 6, 4);
   scene.add(sun);
-  const rim = new T.DirectionalLight(0x85c4ff, 2);
+  const rim = new T.DirectionalLight(0x9ecfff, 1.72);
   rim.position.set(4, 3, -4);
   scene.add(rim);
   const studio = lightStage(scene, year);
@@ -538,7 +481,19 @@ export async function mount() {
   const spot=el("driveMarker"),projected=new T.Vector3();
   const canvasName=canvas.getAttribute("aria-label");
   const hand=el("crankPhase"),run=el("crankRun");
+  const speed=el("crankSpeed"), motorSound=engineSound(el("crankSound"));
+  const driveSound=engineSound(el("driveSound"));
+  const silent=()=>{motorSound.stop();driveSound.stop()};
+  el("crankSound").onclick=()=>{
+    if(!play)runCycle(true);
+    motorSound.toggle(speed.valueAsNumber);
+  };
+  speed.oninput=()=>{
+    el("crankRpm").textContent=speed.valueAsNumber.toLocaleString("en-US")+" rpm";
+    motorSound.follow(speed.valueAsNumber);
+  };
   function runCycle(on){
+    if(!on)motorSound.stop();
     play=on;
     run.textContent=on?"Pause cycle":"Play cycle";
     run.setAttribute("aria-pressed",String(on));
@@ -564,22 +519,24 @@ export async function mount() {
     const angle=el("crankAngle");
     if(angle.textContent!==d+"°")angle.textContent=d+"°";
     const text=[
-      "Intake · The cyan valve opens as the gold piston moves down.",
-      "Compression · Both valves close. The rising piston compresses the charge.",
+      "Intake · Two cyan valves open as the gold piston moves down.",
+      "Compression · All four valves close. The rising piston compresses the charge.",
       "Power · Expanding gas pushes the piston down, turning the crank.",
-      "Exhaust · The red valve opens for the return stroke."
+      "Exhaust · Two red valves open for the return stroke."
     ][Math.floor(d/180)];
     if(el("strokeText").textContent!==text)el("strokeText").textContent=text;
   }
   function rotateEngine(elapsed){
     if(!machine){machine=engineStudy();scene.add(machine.rig)}
     if(play) {
-      degrees=(degrees+elapsed*.085)%720;
+      degrees=(degrees+elapsed*speed.valueAsNumber/120000)%720;
       readStroke();
       redraw();
     }
     machine.update(degrees,el("cylinderCut").checked,el("oneBank").checked);
   }
+  const orbit = orbitQuality(parts, redraw);
+  let fullRatio = 1;
   function draw(now) {
     // Match the easing duration across devices, including slow mobile GPUs.
     const elapsed = lastFrame ? Math.min(180, now-lastFrame) : 16;
@@ -612,15 +569,13 @@ export async function mount() {
     }
     if(motor) rotateEngine(elapsed);
     if(machine)machine.rig.visible=motor;
-    const blue = mode.value === "blueprint";
+
     const anatomy = mode.value === "anatomy";
     const systems = mode.value === "systems";
     if (destination) {
       const [a, e] = destination;
       const da = Math.atan2(Math.sin(a - az), Math.cos(a - az));
-      // Project a blueprint directly in its final pose. Rendering every
-      // intermediate wireframe stalls software WebGL on dense exteriors.
-      if (blue || reduced.matches || Math.abs(da) + Math.abs(e - elevation) < 0.003) {
+      if (reduced.matches || Math.abs(da) + Math.abs(e - elevation) < 0.003) {
         az = a;
         elevation = e;
         destination = null;
@@ -631,17 +586,17 @@ export async function mount() {
     }
     const target = amount.valueAsNumber / 100;
     spread =
-      blue || reduced.matches || Math.abs(target - spread) < 0.002
+      reduced.matches || Math.abs(target - spread) < 0.002
         ? target
         : spread + (target - spread) * ease;
     const a = canvas.clientWidth / canvas.clientHeight;
-    const radius = ((3.1 + spread * 0.9) / zoom.valueAsNumber) * 100;
+    const radius = ((3.08 + spread * 1.24) / zoom.valueAsNumber) * 100;
     const h = Math.max(
       radius * (0.32 + Math.abs(Math.sin(elevation)) * 0.77),
       radius / a,
     );
-    const field = drive ? Math.max(1.95+1.52*Math.abs(Math.cos(az))*Math.abs(Math.sin(elevation)),3.15/a)*100/zoom.valueAsNumber : motor ? Math.max(1.62,2.35/a)*100/zoom.valueAsNumber : flow.visible ? Math.max(2.04 + Math.abs(Math.sin(elevation))*.34,4.91/a)*100/zoom.valueAsNumber : blue || (anatomy && !isolate.checked)
-      ? Math.max(1.35, 3.05 / a) * (canvas.clientWidth < 550 ? (blue?1.58:1.1) : (blue?1.22:1.07)) * (100/zoom.valueAsNumber) * (1+spread*.35)
+    const field = motor ? Math.max(1.62,2.35/a)*100/zoom.valueAsNumber : flow.visible ? Math.max(2.04 + Math.abs(Math.sin(elevation))*.34,4.91/a)*100/zoom.valueAsNumber : (anatomy && !isolate.checked)
+      ? Math.max(1.74, 3.24 / a) * (canvas.clientWidth < 550 ? 1.12 : 1.08) * (100/zoom.valueAsNumber) * (1+spread*.35)
       : h;
     Object.assign(camera, {
       left: -field * a,
@@ -656,24 +611,22 @@ export async function mount() {
     );
     camera.lookAt(0, 0.4, 0);
     camera.updateProjectionMatrix();
+    if(drive)gearboxRig.fit(camera,a,zoom.valueAsNumber/100);
+    const focusId=picker.value;
     for (const m of parts) {
       const { key, cover, home, axis } = m.userData;
       const internal = !m.userData.external;
-      m.visible = isolate.checked
-        ? (picker.value ? pieces.get(picker.value) === m || m.userData.attachment===picker.value : key === select.value)
-        : internal
-          ? cut.checked ||
-            systems ||
-            spread > 0.01 ||
-            key === select.value ||
-            blue
-          : !cut.checked || !cover;
-      m.material.wireframe = blue;
-      m.material.transparent = !isolate.checked && (systems && key !== select.value ||
-        anatomy && key !== select.value && (cover || key === "rubber"));
-      m.material.opacity = m.material.transparent ? (anatomy ? .29 : .14) : 1;
-      m.material.depthWrite = !m.material.transparent;
-      m.position.copy(home).addScaledVector(axis, spread);
+      const selected=focusId?m.userData.id===focusId:key===select.value;
+      m.visible=isolate.checked?selected:internal
+        ? cut.checked || systems || spread>.01 || selected
+        : !cut.checked || !cover;
+      m.position.copy(home).addScaledVector(axis,spread);
+      if (!m.visible) continue;
+      const dim=!isolate.checked && !selected && (systems||anatomy&&(cover||key==="rubber"));
+      m.material.transparent=dim||!!m.material.alphaTest;
+      m.material.opacity=dim?(anatomy?.25:.12):1;
+      m.material.depthWrite=!dim;
+
       if(m.userData.flap){
         const {front,x,y}=m.userData.flap;
         const angle=-(front?.22:.43)*flapMove;
@@ -681,11 +634,7 @@ export async function mount() {
         m.position.x+=x*(1-Math.cos(angle))+y*Math.sin(angle);
         m.position.y+=y*(1-Math.cos(angle))-x*Math.sin(angle);
       }
-      m.material.emissive.set(
-        key === select.value && !isolate.checked ? 0x964504 : blue ? 0x315570 : 0,
-      );
-      if (blue) m.material.emissiveIntensity = 1.6;
-      else m.material.emissiveIntensity = 1;
+      m.material.emissive.set(selected&&!isolate.checked?0x7c3101:m.userData.id==="lamp"?0x330603:0);
     }
     // Fit an isolated assembly in world space, including exploded offsets.
     if (isolate.checked) {
@@ -693,24 +642,37 @@ export async function mount() {
       for(const mesh of parts) if(mesh.visible)bounds.expandByObject(mesh);
       if (!bounds.isEmpty()) {
         const sphere=bounds.getBoundingSphere(new T.Sphere());
-        const limit=Math.max(.19,sphere.radius)*1.12/Math.min(1,a)*100/zoom.valueAsNumber;
+        const limit=Math.max(.018,sphere.radius)*1.12/Math.min(1,a)*100/zoom.valueAsNumber;
         camera.position.add(sphere.center).sub(new T.Vector3(0,.4,0));
         camera.lookAt(sphere.center);
         Object.assign(camera,{left:-limit*a,right:limit*a,top:limit,bottom:-limit});
         camera.updateProjectionMatrix();
       }
     }
-    studio.shadow.visible = !inCar() && !motor && !drive && !anatomy && !blue && !isolate.checked && !flow.visible && !systems && elevation > .03;
+    // Reuse the rim light below the floor without adding a shadow pass.
+    rim.position.y=3+Math.min(0,elevation)*5;
+    studio.shadow.visible = !inCar() && !motor && !drive && !anatomy && spread<.04 && !isolate.checked && !flow.visible && !systems && elevation > .03;
     if (inCar()) {
       const driver=mode.value==="driver";
-      pilot.position.set(driver?-.40:.06,driver?(aston?.865:.765):(aston?1.29:1.15),0);
-      pilot.lookAt(-1.65,driver?(aston?.51:.42):.48,0);
+      pilot.position.set(driver?-.40:-.166,driver?(aston?.865:.765):(aston?1.29:1.135),0);
+      pilot.lookAt(-1.65,driver?(aston?.51:.42):.165,0);
       pilot.aspect=a;
-      pilot.fov=driver?66:76;
+      pilot.fov=driver?66:69;
       pilot.zoom=zoom.valueAsNumber/100*Math.min(1,a*1.25);
       pilot.updateProjectionMatrix();
     }
-    renderer.render(scene, inCar()?pilot:camera);
+    const quick = orbit.moving(now, root.visible && !inCar() && !isolate.checked);
+    const hd = !quick && polished && mode.value === "showroom";
+    for (const m of finishes) {
+      m.clearcoat = hd ? (m.userData.reflective ? .29 : .49) : .07;
+      m.clearcoatRoughness = hd ? .14 : .26;
+      m.envMapIntensity = hd ? (m.userData.reflective ? 1.19 : 1.26) : 1;
+    }
+    const ratio = quick ? Math.min(fullRatio, Math.sqrt(310000 / (canvas.clientWidth * canvas.clientHeight))) : fullRatio;
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    const render = () => renderer.render(scene, inCar() ? pilot : camera);
+    if (quick) orbit.paint(render);
+    else render();
     if(drive){
       projected.copy(gearboxRig.marker).project(camera);
       const x=(projected.x+1)*.5*canvas.clientWidth, y=(1-projected.y)*.5*canvas.clientHeight;
@@ -729,9 +691,8 @@ export async function mount() {
       tag.style.left=x+"%";tag.style.top=y+"%";
       tag.classList.toggle("reverseTag",x>50);
     }
-    overlay.toggleAttribute("hidden", !(blue || anatomy && !isolate.checked));
-    el("dimension").hidden = !blue || year!==2025;
-    if (blue || anatomy && !isolate.checked) annotate(overlay, parts, camera, select.value, anatomy);
+    overlay.toggleAttribute("hidden", !(anatomy && !isolate.checked));
+    if (anatomy && !isolate.checked) annotate(overlay,parts,camera,select.value);
     if (spread !== target || destination) redraw();
     else if ((!flow.visible || !moving) && !(play && motor) && !driving) lastFrame=0;
   }
@@ -739,40 +700,58 @@ export async function mount() {
   const signal = new AbortController(),
     opts = { signal: signal.signal };
   el("windNote").addEventListener("rigchange",redraw,opts);
-// The separately modeled AMR23 groups can also be examined one at a time.
-  const pieces = new Map();
-  const picker = document.createElement("select");
-  if (aston) {
-    picker.id = "assemblyPiece";
-    picker.add(new Option("All parts", ""));
-    const names = {
-      WHEEL_LF:"Left front wheel", WHEEL_LR:"Left rear wheel",
-      WHEEL_RF:"Right front wheel", WHEEL_RR:"Right rear wheel",
-      Duct_L:"Left brake ducts", Duct_R:"Right brake ducts",
-      Suspension_L:"Left suspension", Suspension_R:"Right suspension",
-      Outlet:"Exhaust outlet"
-    };
-    for (const m of outer) {
-      const name = m.name.split(" / ")[0];
-      pieces.set(name,m);
-      picker.add(new Option(names[name] || name,name));
-    }
-    const label = document.createElement("label");
-    label.className = "part-detail";
-    label.append("Inspect",picker);
-    select.closest("label").after(label);
-    picker.addEventListener("change",()=>{
-      const part=pieces.get(picker.value);
-      select.value=part?.userData.key || "";
-      isolate.checked=!!part;
-      cut.checked=false;
-      zoom.value=100;
-      if(!part) mode.value="showroom";
-      amount.value=0;
-      if (part && mode.value!=="blueprint") mode.value="systems";
-      update();
-    },opts);
+  // Keep the eleven broad systems. Each named part may span several materials.
+  const finishes=outer.map(m=>m.material).filter(m=>m.isMeshPhysicalMaterial);
+  const colors=el("carColors"), studioLight=el("studioLight");
+  let polished = innerWidth >= 760 && !navigator.connection?.saveData;
+  studioLight.setAttribute("aria-pressed", String(polished));
+  studioLight.onclick = () => {
+    polished = !polished;
+    studioLight.setAttribute("aria-pressed", String(polished));
+    resize();
+  };
+  colors.onchange=()=>{
+    const choice=colors.selectedOptions[0];
+    repaint(outer,choice.value,hardware);
+    el("paintChip").dataset.scheme=choice.value;
+    el("paintLink").href=choice.dataset.source;
+    redraw();
+  };
+  const picker=el("assemblyPiece");
+  const used=new Set(parts.map(m=>m.userData.id));
+  // Freeze assembled bounding dimensions. Exploding or isolating the part
+  // must never change its reading. Ignore the printed sidewall overlays.
+  const sizes = new Map();
+  for (const m of parts) {
+    const {id}=m.userData;
+    if(id.startsWith("tyre-") && m.material.name!=="ext_tyre") continue;
+    if(!sizes.has(id)) sizes.set(id,new T.Box3());
+    sizes.get(id).expandByObject(m,true);
   }
+  for (const option of select.options) {
+    if (!option.value) continue;
+    const group=document.createElement("optgroup");
+    group.label=option.textContent;
+    for(const info of catalogue.values()) if(info.key===option.value && used.has(info.id))
+      group.append(new Option(info.name,info.id));
+    if(group.children.length)picker.append(group);
+  }
+  picker.options[0].textContent="All "+used.size+" parts";
+  function choose(id) {
+    const spec=catalogue.get(id);
+    picker.value=spec?.id||"";
+    select.value=spec?.key||"";
+    isolate.checked=!!spec;
+    cut.checked=false;zoom.value=100;amount.value=0;
+    mode.value=spec?"systems":"showroom";
+    const angle=spec?.key==="brakes"?1.12:.84;
+    if(id==="plank"||id==="skids") pointTo(Math.PI/2,-1.24);
+    else pointTo(spec?.axis.z<0?-angle:angle,.36);
+    update();
+  }
+  picker.addEventListener("change",()=>choose(picker.value),opts);
+  const sheet=el("readPlate");
+  const indexFor={aero:"front",rubber:"slick",brakes:"brake",arms:"suspension",safety:"halo",cell:"tub",engine:"engine",cooling:"cooling",drive:"gearbox",energy:"hybrid",electronics:"controls"};
   const study = el("study");
   const guideLinks = new Map([
     ["aero", "#aero"], ["engine", "#engine"], ["arms", "#arms"],
@@ -839,6 +818,10 @@ export async function mount() {
     const current=route.findIndex(r=>r[0]===select.value);
     el("probeControls").hidden=mode.value!=="sensors";
     const drive=mode.value==="drive";
+    const showStudio=mode.value==="showroom";
+    const transition=studioLight.hidden===showStudio;
+    studioLight.hidden=!showStudio;
+    el("paintTools").hidden=drive||["crank","sensors","tunnel"].includes(mode.value);
     drivePanel.hidden=el("driveHud").hidden=!drive;
     if(!drive)power?.leave();
     canvas.setAttribute("aria-label",drive?"Drivetrain. Use the arrow keys to orbit and plus or minus to zoom. The selected gear pair is gold.":canvasName);
@@ -854,42 +837,67 @@ export async function mount() {
     study.hidden = !link;
     if (link) study.href = link;
     else study.removeAttribute("href");
-    el("dimension").hidden=year!==2025||mode.value!=="blueprint";
+    const spec=catalogue.get(picker.value);
+    const zone=spec?.id||"";
+    const dim=sizes.get(zone)?.getSize(new T.Vector3());
+    const reading=el("pieceSize");
+    reading.hidden=!dim||!["showroom","systems","anatomy","exploded","cutaway"].includes(mode.value);
+    if(!dim) reading.textContent="";
+    if(dim) {
+      const mm=[dim.x,dim.z,dim.y].map(n=>Math.round(1000*n));
+      reading.textContent="Model bounds · "+mm.join(" × ")+" mm (length × width × height). "+
+        (/^(plank|skids)$/.test(zone) ? "10 mm thick along the sloped floor." :
+        "Estimated from the model.");
+    }
+    const figure=/^(rear-|beam|drs|pylon)/.test(zone)?"rear":/^(floor|plank|skids|fence|sill)/.test(zone)?null:indexFor[select.value];
+    sheet.href="blueprint/"+(figure?"#"+figure:"");
+    picker.closest("label").hidden=inCar()||["tunnel","drive","crank","sensors"].includes(mode.value);
+    el("spread").disabled=!!spec && isolate.checked;
     if (!select.value) isolate.checked = false;
     // The controls must also switch while the canvas is outside the viewport.
     el("windNote").hidden = mode.value !== "tunnel" || isolate.checked;
-    lens.hidden = !select.value || !["showroom","systems","anatomy"].includes(mode.value);
+    lens.hidden = !select.value || !["showroom","systems","anatomy","exploded","cutaway"].includes(mode.value);
     if (!lens.hidden) {
-      el("lensTitle").textContent=select.selectedOptions[0].textContent;
+      el("lensTitle").textContent=spec?.name||select.selectedOptions[0].textContent;
       lensToggle.textContent=isolate.checked ? "Show car" : "Isolate";
     }
-    help.textContent = drive ? "Drag to orbit. Follow the gold gears to the rear axle. Cyan marks the battery and motor-generator. Switch between Open layout and Stacked shafts to see how the gearbox fits." : mode.value==="sensors" ? "Locations mark representative zones. This guide uses the 2026 camera rules across different reference models. It does not identify the equipment installed on a particular race weekend." : mode.value==="crank" ? "The gold crown marks cylinder one. The camshafts turn once per two crank revolutions. Drag to rotate, then step through the strokes. Generic slider-crank geometry, simplified valve motion and phasing. No team dimensions or firing order." : inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : select.value
+    if (transition) resize();
+    help.textContent = drive ? "Drag to orbit. Follow the gold gears to the rear axle. Cyan marks the battery and motor-generator. Switch between Open layout and Stacked shafts to see how the gearbox fits." : mode.value==="sensors" ? "Locations mark representative zones. This guide uses the 2026 camera rules across different reference models. It does not identify the equipment installed on a particular race weekend." : mode.value==="crank" ? "The gold crown marks cylinder one. The camshafts turn once per two crank revolutions. Drag to rotate, then step through the strokes. Six cylinders, 24 valves and an 80 mm bore. The illustrated 1.6 L engine has a 53.1 mm stroke. Color shows charge and combustion. Timing and firing order are illustrative." : inCar() ? "Illustrative camera angle. Zoom to inspect the cockpit. Drag to return to orbit." : spec ? spec.name+" · "+(isolate.checked?"Drag to rotate the part. Use Show car to see where it fits.":"Use Isolate for a close-up or choose another part.") : select.value
       ? el(select.value).querySelector("p").textContent
       : "Drag or use the arrow keys to rotate the car. Select a part on the model or use the Component menu.";
     redraw();
   }
   function resize() {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
-    renderer.setPixelRatio(
-      Math.min(devicePixelRatio, innerWidth < 700 ? 1.25 : 1.75),
-    );
+    const hd = polished && mode.value === "showroom";
+    fullRatio = Math.min(hd ? Math.max(1.4,devicePixelRatio) : devicePixelRatio,
+      hd ? 2 : innerWidth < 700 ? 1.25 : 1.65,
+      Math.sqrt((hd ? 2350000 : 1800000) / (canvas.clientWidth * canvas.clientHeight)));
+    renderer.setPixelRatio(fullRatio);
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     redraw();
   }
   const ro = new ResizeObserver(resize),
     io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      if (!visible) silent();
       redraw();
     });
   panel.addEventListener("change", e => {
+    if (e.target === amount) orbit.full();
     if (e.target === mode || e.target === select) e.target.dispatchEvent(new Event("input", {bubbles:true}));
   }, opts);
   panel.addEventListener(
     "input",
     (e) => {
-      if ([mode,select,isolate,cut].includes(e.target)) picker.value="";
+      if (e.target === amount) orbit.queue();
+      if ([mode,select,cut].includes(e.target)) picker.value="";
+      if(e.target===isolate && picker.value && isolate.checked) zoom.value=100;
       if ([select,isolate,amount].includes(e.target)) leaveCar();
       if (e.target===cut) isolate.checked=false;
+      if(e.target===select && !e.target.value){isolate.checked=false;cut.checked=false;mode.value="showroom";amount.value=0}
+      if(e.target===isolate && picker.value && !isolate.checked)mode.value="systems";
+      if(e.target===select && ["aero","rubber","arms","safety"].includes(select.value))cut.checked=false;
       if (e.target === isolate && isolate.checked && !select.value) select.value="engine";
       if (e.target === mode) {
         if(!["crank","sensors","tunnel","anatomy"].includes(mode.value))isolate.checked=false;
@@ -900,10 +908,10 @@ export async function mount() {
           if(!gearboxRig){
             gearboxRig=gearbox();
             scene.add(gearboxRig.rig);
-            power=powerControls(drivePanel,redraw,true);
+            power=powerControls(drivePanel,redraw,true,driveSound);
           }
           select.value="";zoom.value=100;isolate.checked=false;
-          pointTo(1.32,el("driveStack").getAttribute("aria-pressed")==="true"?.25:.84);power.enter();
+          pointTo(1.06,el("driveStack").getAttribute("aria-pressed")==="true"?.56:1.12);power.enter();
         }
         if(mode.value==="crank"){
           select.value="";zoom.value=100;isolate.checked=false;
@@ -928,18 +936,17 @@ export async function mount() {
         isolate.checked = false;
         if (mode.value === "systems" && !select.value) select.value = "engine";
         if (mode.value === "showroom") select.value = "";
-        if (mode.value === "blueprint") pointTo(Math.PI / 2, 1.57);
+
         if (mode.value === "showroom") pointTo(0.935, 0.44);
         update();
         return;
       }
-      if (e.target === amount && !["blueprint","anatomy"].includes(mode.value))
+      if (e.target === amount && mode.value!=="anatomy")
         mode.value = "exploded";
       if (e.target === cut) mode.value = cut.checked ? "cutaway" : "showroom";
       if (
         e.target === select &&
         mode.value !== "systems" &&
-        mode.value !== "blueprint" &&
         [
           "energy",
           "engine",
@@ -960,15 +967,15 @@ export async function mount() {
     (e) => {
       if(e.target.id==="driveStack" || e.target.id==="driveSpread"){
         zoom.value=100;
-        pointTo(1.32,e.target.id==="driveStack"?.25:.84);
+        pointTo(1.06,e.target.id==="driveStack"?.56:1.12);
         return;
       }
       const angle = e.target.dataset.angle;
       if (angle) {
         leaveCar();
         pointTo(
-          angle === "top" ? Math.PI / 2 : (Number(angle) * Math.PI) / 180,
-          angle === "top" ? Math.PI / 2 : 0,
+          ["top","bottom"].includes(angle) ? Math.PI / 2 : (Number(angle) * Math.PI) / 180,
+          angle === "top" ? Math.PI / 2 : angle === "bottom" ? -1.56 : 0,
         );
       } else if (e.target.id === "homeCar") {
         pointTo(0.935, 0.44);
@@ -1012,9 +1019,11 @@ export async function mount() {
         return;
     }
     e.preventDefault();
-    elevation = T.MathUtils.clamp(elevation, -0.29, 1.57);
+    orbit.queue();
+    elevation = T.MathUtils.clamp(elevation, -1.56, 1.57);
     redraw();
   };
+  canvas.addEventListener("keyup", orbit.full, opts);
   canvas.onpointerdown = (e) => {
     leaveCar();
     if (e.isPrimary) {
@@ -1025,19 +1034,22 @@ export async function mount() {
   };
   canvas.onpointermove = (e) => {
     if (!drag || !e.isPrimary) return;
+    orbit.queue();
     az = drag[2] + (e.clientX - drag[0]) * 0.011;
     elevation = T.MathUtils.clamp(
       drag[3] + (e.clientY - drag[1]) * 0.01,
-      -0.29,
+      -1.56,
       1.57,
     );
     redraw();
   };
   canvas.onpointercancel = () => {
+    orbit.full();
     drag = null;
   };
   canvas.onpointerup = (e) => {
     if (!drag || !e.isPrimary) return;
+    orbit.full();
     const [x, y] = drag;
     drag = null;
     if (["crank","sensors","drive"].includes(mode.value) || Math.hypot(e.clientX - x, e.clientY - y) > 5) return;
@@ -1055,8 +1067,7 @@ export async function mount() {
     )[0];
     if (hit) {
       select.value = hit.object.userData.key;
-      if (aston && hit.object.userData.external && isolate.checked)
-        picker.value=hit.object.name.split(" / ")[0];
+      picker.value=hit.object.userData.id;
       update();
     }
   };
@@ -1107,8 +1118,15 @@ export async function mount() {
   ro.observe(canvas);
   io.observe(canvas);
   mode.dispatchEvent(new Event("input", {bubbles:true}));
+  const scheme=new URLSearchParams(location.search).get("livery");
+  if (scheme && Array.from(colors.options).some(o=>o.value===scheme)) colors.value=scheme;
+  colors.onchange();
+  const deep=new URLSearchParams(location.search).get("piece");
+  if(deep && used.has(deep))choose(deep);
   resize();
-  document.addEventListener("visibilitychange", redraw, opts);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)silent();redraw()},opts);
+  canvas.addEventListener("webglcontextlost",silent,opts);
+  window.addEventListener("pagehide",silent,opts);
   window.addEventListener(
     "pagehide",
     (e) => {
@@ -1117,8 +1135,11 @@ export async function mount() {
       io.disconnect();
       signal.abort();
       cancelAnimationFrame(raf);
+      orbit.dispose();
       for (const m of parts) m.geometry.dispose();
-      for (const mat of new Set(parts.map((m) => m.material))) {mat.map?.dispose();mat.dispose();}
+      const materials=new Set(parts.map(m=>m.material));
+      for(const texture of new Set([...materials].map(m=>m.map)))texture?.dispose();
+      for(const mat of materials)mat.dispose();
       flow.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});
       machine?.dispose();
       gearboxRig?.dispose();

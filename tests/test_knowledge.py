@@ -76,7 +76,7 @@ def test_guide_module_routes_and_steering():
     assert len(knowledge.MODULES) == 8 and len(index) == 47
     assert set(knowledge.FAMILIES) == set(index)
     for name in ("Learn", "Garage"):
-        assert dict(wayfinding.SECTIONS[name])["Engineering guide"] == knowledge.ROUTE
+        assert dict(wayfinding.SECTIONS[name])["Tech Files"] == knowledge.ROUTE
     cards = knowledge.module_cards()
     reading = knowledge.reading(index["das"], refs, ())
     assert "10.4.2" in reading and refs["das2021"]["url"] in reading

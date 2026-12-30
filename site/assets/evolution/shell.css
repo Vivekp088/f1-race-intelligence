@@ -599,6 +599,7 @@ body :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is(a,button)
   text-decoration:none;line-height:1.22;font:750 clamp(13px,.84vw,18px)/1.22 Manrope,system-ui;
 }
 body :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is(a,button):hover {box-shadow:inset 0 0 0 1px var(--action)}
+body #garage-tools.garage-tabs a[aria-current=location],
 body :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is([aria-pressed=true],[aria-current=page]) {
   color:var(--on-action);background:var(--action)
 }
@@ -666,11 +667,12 @@ body:has(#broadcast) #broadcast .traces a {color:#ff837f;display:inline-block;mi
 @media(max-width:1399px){
   body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-tools {grid-template-columns:repeat(6,minmax(0,1fr))}
 }
-@media(max-width:990px){body .garage-tabs {grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:990px){body .garage-tabs {grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:870px){
   body:has(#tabs) #tabs.studio-tools,body #race-tools.studio-tools {grid-template-columns:repeat(3,minmax(0,1fr))}
   .analysis-start,.lesson-path,.publication main article.reader:not(.paired)>ul {grid-template-columns:1fr}
 }
+@media(max-width:760px){body .garage-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){
   body :is(.garage-tabs,#tabs.studio-tools,#race-tools.studio-tools) :is(a,button) {font-size:clamp(11px,3.2vw,14px)}
   #broadcast .traces #traceControls label {display:grid;flex:1 1 120px}
@@ -856,3 +858,70 @@ a[data-soon]::after {
 @media(min-width:1161px) and (max-width:1370px){
   #ri-top #site-nav .ri-group > a[data-soon]::after {content:"";width:7px;height:7px;padding:0;background:#ed6836}
 }
+
+/* Keep the phone rail at its final height while the menu script loads.
+   The links remain usable by horizontal scrolling if scripting fails. */
+@media screen and (max-width: 760px) and (scripting: enabled) {
+  body:not(:has(#tool-switch)) #garage-tools.garage-tabs {
+    display: flex;
+    overflow-x: auto;
+    box-sizing: border-box;
+    margin: 12px auto 16px;
+    height: 48px;
+    padding: 1px 6px;
+    scrollbar-width: none;
+  }
+  body:not(:has(#tool-switch)) #garage-tools.garage-tabs a {
+    flex: 0 0 auto;
+    padding-inline: 10px;
+  }
+}
+
+/* Project links stay together when the footer wraps. */
+.publication footer.endnote .endnote-links,
+.publication .endnote-links :is(.project-links,.resource-links) {
+  display:flex;flex-wrap:wrap;gap:.25rem clamp(1rem,2vw,2.15rem);
+  align-items:center;justify-content:center;min-width:0;max-width:100%;
+}
+.publication footer.endnote .endnote-links {
+  flex:1 0 100%;font-size:1rem;line-height:1.4;letter-spacing:-.014em;
+}
+.publication .endnote-links .project-links {
+  padding-inline-start:clamp(1rem,2vw,2.15rem);border-inline-start:1px solid var(--edge);
+}
+.publication .endnote-links a {text-align:left;text-wrap:balance;font-weight:660}
+.publication .endnote p {text-wrap:balance;line-height:1.6}
+.publication .project-links :is(a,button.stg-btn) {
+  display:inline-flex;justify-content:center;align-items:center;gap:.48em;
+  min-height:44px;min-width:0;color:var(--ink);border:0;
+  font:inherit;font-weight:680;background:none;padding:0;cursor:pointer;
+}
+.publication .project-links svg {
+  width:1.18em;height:1.18em;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;flex:none;
+}
+.publication .project-links :is(a,button):is(:hover,:focus-visible) {color:var(--action);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:69rem) {
+  .publication .endnote-links .project-links {border-inline:0;padding:0;flex-basis:100%}
+}
+@media(max-width:40rem) {
+  .publication footer.endnote .resource-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:.2rem 1rem}
+  .publication .endnote-links .project-links {border-top:1px solid var(--edge);padding-top:.85rem;gap:.25rem .7rem;justify-content:space-around}
+  .publication .project-links :is(a,button.stg-btn) {flex-direction:column;font-size:.91rem;gap:.35rem;padding-block:.4rem}
+  .publication .project-links svg {width:21px;height:21px}
+  .publication footer.endnote p {font-size:.89rem;padding-top:.45rem}
+}
+#ri-feedback {
+  max-width:min(28rem,90vw);padding:clamp(1.15rem,3vw,2rem);
+  box-sizing:border-box;color:var(--ink);background:var(--panel);border:1px solid var(--edge);
+  box-shadow:0 24px 100px #060c1945;border-radius:20px;text-align:left;
+}
+#ri-feedback::backdrop {background:rgba(3,8,16,.63)}
+#ri-feedback form {margin:0;float:right}
+#ri-feedback button {font:inherit;font-size:1.55rem;width:44px;height:44px;padding:0;color:inherit;background:none;border:0;cursor:pointer}
+#ri-feedback h2 {font-size:1.53rem;line-height:1.25;letter-spacing:-.035em;text-wrap:balance;margin:0}
+#ri-feedback p {line-height:1.55;font-size:1rem;margin:.75rem 0 1.3rem}
+#ri-feedback p:last-child {color:var(--dim);font-size:.92rem;margin:1.1rem 0 0}
+#ri-feedback div {display:flex;flex-wrap:wrap;gap:.55rem}
+#ri-feedback a {display:flex;flex:1 1 9rem;min-height:44px;align-items:center;justify-content:center;font-weight:700;color:var(--ink);border:1px solid var(--edge);border-radius:10px;text-align:center;padding:.35em}
+#ri-feedback a:hover {border-color:var(--action)}

@@ -315,7 +315,7 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
         from . import reference
     else:
         import reference
-    reference.build(OUTPUT, data)
+    reference.build(OUTPUT, data, private=private)
     if __package__:
         from .wayfinding import install
     else:
@@ -326,7 +326,7 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
         else:
             import history_export
         history_export.install(OUTPUT, history_csv, context_layouts)
-    install(OUTPUT)
+    install(OUTPUT, guide_preview=True)
     # Optional analytics on public pages only; retain restrictive CSP pages unchanged.
     consent = (ROOT / "scripts" / "site_privacy.js").read_text(encoding="utf-8")
     analytics = f"<script>\n{consent}</script>"

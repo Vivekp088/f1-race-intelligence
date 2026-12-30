@@ -1,5 +1,6 @@
 // Independent teaching geometry. Shafts run along X and the rear axle along Z.
-// The gear stack is spread out for clarity. Dimensions are arbitrary.
+// World space is metres. A 135 mm illustrative shaft spacing fixes the gear
+// module. Cylinder bore and the rear wheels use the same scale as the car.
 import * as T from "../three.module.min.js";
 import { teeth, ratio, finalDrive } from "./driveline.mjs";
 import { engineStudy } from "./crank.mjs";
@@ -76,24 +77,44 @@ export function gearbox() {
     if (axis === "x") item.rotation.y = Math.PI / 2;
     return item;
   }
+  const unit = .135 / .6, halfTrack = (.965 - .455 / 2) / unit;
+  const frame = group(rig, .25, .36 - .92 * unit, 0);
+  frame.scale.setScalar(unit);
+  const rack = group(frame);
   const engine = engineStudy();
-  engine.rig.scale.setScalar(0.408);
-  engine.rig.position.set(-1.89, 0.32, -0.3);
-  rig.add(engine.rig);
-  const cradle = group(rig, 0, 0.32, -0.3);
-  const input = group(rig, 0, 0.32, -0.3),
-    output = group(cradle, 0, 0, 0.6);
+  // Put the flywheel face on the K coupling. Bore in the engine study is .606.
+  const engineScale = .080 / (.606 * unit);
+  engine.rig.name = "V6 block";
+  engine.rig.scale.setScalar(engineScale);
+  const engineX = -1.203 - 1.685 * engineScale;
+  engine.rig.position.set(engineX, .32, -.3);
+  rack.add(engine.rig);
+  const cradle = group(rack, 0, .32, -.3);
+  const input = group(rack, 0, .32, -.3),
+    output = group(cradle, 0, 0, .6);
+  input.name="Input shaft";
+  output.name="Output shaft";
+  // Pan, machined rails and ribs leave the rods visible above the sump.
+  box(rack, gunmetal, engineX, .023, -.3, 1.84, .14, .66);
+  for (const sign of [-1,1]) {
+    box(rack, steel, engineX, .1, -.3+sign*.34, 1.91,.053,.056);
+    for(let i=0;i<8;i++) {
+      const x=engineX-.84+i*.24;
+      box(rack, black, x,.028,-.3+sign*.34,.046,.12,.047);
+      cyl(rack, silver, x,.14,-.3+sign*.34,.021,.037,"y",6);
+    }
+  }
   cyl(input, steel, 0.06, 0, 0, 0.073, 2.56);
   cyl(output, gunmetal, 0.612, 0, 0, 0.074, 2.35);
   // Cutaway representation of the K and its crank coupling.
   cyl(input, gunmetal, -1.015, 0, 0, 0.173, 0.34);
   for (let i = 0; i < 12; i++) {
-    const stator = group(rig, -1.015, 0.32, -0.3);
+    const stator = group(rack, -1.015, 0.32, -0.3);
     stator.rotation.x = (TAU * i) / 12;
     box(stator, rotor, 0, 0.225, 0, 0.259, 0.084, 0.088);
     for (const x of [-0.102, 0, 0.102]) box(stator, charged, x, 0.228, 0, 0.024, 0.094, 0.093);
   }
-  for (const x of [-1.183, -0.848]) ring(rig, steel, x, 0.32, -0.3, 0.241, 0.027);
+  for (const x of [-1.183, -0.848]) ring(rack, steel, x, 0.32, -0.3, 0.241, 0.027);
   // Alternating plates of the engaged multi-plate clutch.
   for (let j = 0; j < 7; j++) cyl(input, j % 2 ? black : steel, -0.786 + 0.037 * j, 0, 0, 0.208, 0.031);
   for (let j = 0; j < 6; j++) {
@@ -114,23 +135,53 @@ export function gearbox() {
     const collar = cyl(output, steel, x + 0.097, 0, 0, 0.117, 0.054);
     pairs.push({ a, b, free, collar });
   }
+  // The non-rotating fork travels to the selected dog clutch. Its rail
+  // moves with the cutaway cradle when the shafts return to the stack.
+  cyl(cradle,steel,.43,.402,.60,.021,2.21);
+  const fork=group(cradle,0,0,.6);
+  fork.name="Selector fork";
+  cyl(fork,gold,0,.402,0,.044,.08);
+  box(fork,rotor,0,.27,0,.035,.24,.041);
+  const saddle=mesh(fork,new T.TorusGeometry(.135,.018,8,24,Math.PI),gold,0,0,0);
+  saddle.rotation.y=Math.PI/2;
   // Schematic final drive and open differential. Both shafts turn equally on the stand.
-  cyl(output, rotor, 1.5, 0, 0, 0.14, 0.15, "x", 12);
-  const rear = group(rig, 1.83, 0.32, 0);
-  cyl(rear, steel, 0, 0, 0, 0.058, 2.86, "z");
-  cyl(rear, gunmetal, 0, 0, 0, 0.21, 0.51, "z", 10);
+  // A 36:8 reduction is consistent with the stand’s 4.5 final drive.
+  cyl(output, rotor, 1.491, 0, 0, .094, .154, "x", 8);
+  const rear = group(frame, 1.83, .92, 0);
+  rear.name="Rear axle";
+  cyl(rear, steel, 0, 0, 0, .061, 2 * (halfTrack - .51), "z");
+  cyl(rear, gunmetal, 0, 0, 0, .19, .51, "z", 10);
   const crown = group(rear);
-  cyl(crown, steel, 0, 0, 0.24, 0.294, 0.094, "z");
+  cyl(crown, steel, 0, 0, .131, .34, .076, "z");
   for (let i = 0; i < 36; i++) {
-    const tooth = group(crown, 0, 0, 0.271);
+    const tooth = group(crown, 0, 0, .115);
     tooth.rotation.z = (i * TAU) / 36;
-    box(tooth, rotor, 0, 0.292, 0, 0.033, 0.048, 0.086);
+    box(tooth, rotor, 0, .335, 0, .039, .056, .081);
   }
   for (const s of [-1, 1]) {
     cyl(rear, black, 0, 0, 0.34 * s, 0.15, 0.105, "z");
     for (let i = 0; i < 5; i++)
       cyl(rear, gunmetal, 0, 0, s * (0.44 + i * 0.033), 0.126 - 0.008 * i, 0.026, "z");
-    const wheel = group(rear, 0, 0, 1.317 * s);
+    // Outboard CV bell with a six-bolt flange and protective gaiter.
+    const joint=group(rear,0,0,(halfTrack-1.15)*s);
+    cyl(joint,steel,0,0,0,.154,.064,"z",24).name="CV flange";
+    for(let i=0;i<6;i++){
+      const a=TAU*i/6;
+      cyl(joint,rotor,.113*Math.cos(a),.113*Math.sin(a),-.039*s,.019,.018,"z",6);
+      cyl(joint,i%2?black:gunmetal,0,0,(-.183+.025*i)*s,.082+i*.009,.023,"z",20);
+    }
+    cyl(joint,gunmetal,0,0,.216*s,.162,.41,"z");
+    // The inboard face of the wheel carries the hub and vented carbon disc.
+    cyl(joint,black,0,0,.136*s,.140/unit,.105,"z",52);
+    ring(joint,steel,0,0,.074*s,.34,.027,"z");
+    for(let i=0;i<12;i++){
+      const angle=i*TAU/12;
+      cyl(joint,steel,.255*Math.cos(angle),.255*Math.sin(angle),.062*s,.028,.055,"z",6);
+    }
+    const wheel = group(rear, 0, 0, halfTrack * s);
+    wheel.name = s>0 ? "Left rear" : "Right rear";
+    const d=.720/(unit*1.122);
+    wheel.scale.set(d,d,.455/(unit*.472));
     const profile = [
       [0.34, -0.231],
       [0.418, -0.236],
@@ -165,54 +216,92 @@ export function gearbox() {
     }
     for (const face of [-1, 1]) {
       ring(wheel, steel, 0, 0, 0.226 * face, 0.347, 0.014, "z");
-      ring(wheel, gold, 0, 0, 0.235 * face, 0.445, 0.008, "z");
+      ring(wheel, gold, 0, 0, 0.24 * face, 0.445, 0.006, "z");
       for (const start of [0.28, 3.42])
         mesh(
           wheel,
-          new T.TorusGeometry(0.478, 0.014, 5, 32, 1.02),
+          new T.TorusGeometry(0.48, 0.011, 5, 32, 1.02),
           gold,
           0,
           0,
-          0.232 * face,
+          0.241 * face,
         ).rotation.z = start;
     }
     cyl(wheel, black, 0, 0, 0.215 * s, 0.12, 0.057, "z");
     cyl(wheel, rotor, 0, 0, 0.251 * s, 0.079, 0.043, "z", 6);
   }
-  // A cutaway battery tray and inverter beside the V6 for visibility.
-  box(rig, black, -1.972, 0.013, 0.885, 1.32, 0.155, 0.63);
-  for (let i = 0; i < 10; i++) {
-    const x = -2.524 + i * 0.122;
-    box(rig, gunmetal, x, 0.14, 0.887, 0.107, 0.187, 0.539);
-    cells.push(box(rig, charged, x, 0.25, 0.887, 0.101, 0.049, 0.475));
-    for (const z of [0.69, 1.083]) cyl(rig, steel, x, 0.279, z, 0.017, 0.014, "y", 8);
+  // Place the energy store ahead of the engine and route both conductors
+  // round its side. The ten cells represent increments of available charge.
+  const store=group(rack,-4.73,.03,-.3);
+  store.name="Energy store";
+  box(store,black,0,0,0,1.94,.15,1.62);
+  for (const s of [-1,1]) {
+    box(store,gunmetal,0,.204,s*.784,1.94,.372,.07);
+    box(store,steel,0,.4,s*.784,1.94,.037,.077);
+    box(store,gunmetal,s*.932,.204,0,.076,.372,1.51);
   }
-  box(rig, gunmetal, -1.1, 0.117, 0.875, 0.3, 0.253, 0.485);
-  for (let i = 0; i < 6; i++) box(rig, steel, -1.212 + i * 0.044, 0.255, 0.875, 0.019, 0.042, 0.42);
-  const cable = new T.CatmullRomCurve3(
-    [
-      [-1.38, 0.142, 0.82],
-      [-1.1, 0.152, 0.7],
-      [-1.046, 0.186, 0.432],
-      [-1.014, 0.283, -0.02],
-    ].map((v) => new T.Vector3(...v)),
-  );
-  mesh(rig, new T.TubeGeometry(cable, 28, 0.029, 8, false), rotor, 0, 0, 0);
-  for (let i = 0; i < 4; i++) leads.push(mesh(rig, new T.SphereGeometry(0.045, 12, 8), cyan, 0, 0, 0));
-  const path = [];
-  for (let i = 0; i < 17; i++) {
-    const dot = mesh(rig, new T.ConeGeometry(0.049, 0.102, 9), amber, 0, 0, 0);
-    path.push(dot);
+  for (let i=0;i<10;i++) {
+    const x=-.79+i*.176;
+    box(store,gunmetal,x,.2,0,.168,.32,1.49);
+    cells.push(box(store,charged,x,.37,0,.146,.042,1.16));
+    for (const z of [-.65,.65]) cyl(store,steel,x,.37,z,.031,.04,"y",8);
   }
+  for (const side of [-1,1]) {
+    box(store,rotor,0,.39,.65*side,1.59,.018,.031);
+    box(store,steel,.966,.17,.65*side,.426,.038,.08);
+  }
+  const inverter=group(rack,-3.484,.244,-.3);
+  box(inverter,gunmetal,0,0,0,.485,.378,1.39);
+  for (let i=0;i<8;i++) box(inverter,steel,-.203+i*.058,.208,0,.027,.07,1.29);
+  const insulation=material(0xff6925,.22,.43);
+  function conductor(offset) {
+    const cable = new T.CatmullRomCurve3([
+      [-3.53+offset,.25,.371],[-3.513+offset,.274,.643+offset],
+      [-3.18,.29,.78+offset],[-1.64,.294,.78+offset],
+      [-1.118+offset,.31,.58],[-1.014+offset,.32,-.063],
+    ].map((v) => new T.Vector3(...v)));
+    mesh(rack,new T.TubeGeometry(cable,40,.032,8,false),insulation,0,0,0);
+    cyl(rack, black, -3.53+offset,.25,.417,.055,.098,"z");
+    cyl(rack, black, -1.014+offset,.32,-.009,.051,.094,"z");
+    return cable;
+  }
+  const cable=conductor(0);
+  conductor(.096);
+  for (let i=0;i<6;i++) leads.push(mesh(rack,new T.SphereGeometry(.052,12,8),cyan,0,0,0));
+  const path=[];
+  for(let i=0;i<17;i++) path.push(mesh(frame,new T.ConeGeometry(.049,.12,9),amber,0,0,0));
   const waypoints = [
-    [-1.89, 0.62, -0.3],
-    [-1.02, 0.32, -0.3],
-    [-1.97, 0.24, 0.89],
-    [-0.67, 0.32, -0.3],
-    [0, 0.32, 0.3],
-    [1.83, 0.32, 0.08],
-    [1.83, 0.32, 0.78],
+    [engineX, .98, -.3], [-1.02, .32, -.3], [-4.73,.42,-.3],
+    [-.67,.32,-.3], [0,.92,0], [1.83,.92,0], [1.83,.92,1.36]
   ];
+  // Fit the projected assembly, including both wheel shoulders. Use a fixed
+  // envelope so shifts and individual moving parts cannot move the camera.
+  const hull=[];
+  const anchor=(x,y,z)=>new T.Vector3(x,y,z).multiplyScalar(unit).add(frame.position);
+  for (const s of [-1,1]) {
+    for (const face of [-1,1]) for (let i=0;i<24;i++) {
+      const t=i*TAU/24;
+      hull.push(anchor(1.83+1.6*Math.cos(t),.92+1.6*Math.sin(t),s*halfTrack+face*.2275/unit));
+    }
+    for (const x of [-5.70,-3.23]) for (const y of [-.05,1.06])
+      hull.push(anchor(x,y,-.3+s*1.12));
+    for (const x of [-3.18,-1.2]) for (const y of [-.05,1.91])
+      hull.push(anchor(x,y,-.3+s*1.33));
+  }
+  const extent=new T.Box3(), vertex=new T.Vector3();
+  function fit(camera, aspect, zoom) {
+    camera.updateMatrixWorld();
+    extent.makeEmpty();
+    for (const v of hull) extent.expandByPoint(vertex.copy(v).applyMatrix4(camera.matrixWorldInverse));
+    const c=extent.getCenter(vertex);
+    const h=Math.max((extent.max.x-extent.min.x)*.55/aspect,(extent.max.y-extent.min.y)*.645)/zoom;
+    const y=c.y-.02*h;
+    camera.left=c.x-h*aspect;
+    camera.right=c.x+h*aspect;
+    camera.bottom=y-h;
+    camera.top=y+h;
+    camera.updateProjectionMatrix();
+  }
   const marker = new T.Vector3(),
     up = new T.Vector3(0, 1, 0),
     dir = new T.Vector3();
@@ -223,9 +312,11 @@ export function gearbox() {
     // In the open cutaway, swing it toward the viewer to expose the mesh.
     const tilt = stacked ? Math.PI / 2 : 0;
     cradle.rotation.x = -tilt;
-    rear.position.set(1.83, stacked ? 0.92 : 0.32, stacked ? -0.3 : 0);
-    crown.position.z = stacked ? -0.3 : 0;
-    engine.update((turns * 360) / TAU, true, false);
+    // Swing about the output axis. The crown, differential and both tires
+    // stay on the axle centreline in either layout.
+    rack.position.set(0,stacked ? 0 : .6,stacked ? .3 : -.3);
+    engine.update((turns * 360) / TAU, true, false, p.mode!=="brake");
+    fork.position.x=xFor(index)+.073;
     input.rotation.x = turns;
     output.rotation.x = -axle * finalDrive + tilt;
     rear.rotation.z = axle;
@@ -241,34 +332,21 @@ export function gearbox() {
       cells[i].material = i < Math.round(p.stored / 100) ? charged : black;
     leads.forEach((d, i) => {
       d.visible = !!p.k;
-      cable.getPointAt((((chargeFlow + i / 4) % 1) + 1) % 1, d.position);
+      cable.getPointAt((((chargeFlow + i / leads.length) % 1) + 1) % 1, d.position);
     });
     const reverse = p.power < 0,
       x = xFor(index),
-      start = reverse ? -1.03 : -2.41;
+      start = reverse ? -1.03 : engineX - .27;
     marker.set(...waypoints[station]);
-    if (station === 4) marker.set(x, stacked ? 0.92 : 0.32, stacked ? -0.3 : 0.3);
-    if (stacked && station > 4) {
-      marker.y += 0.6;
-      marker.z -= 0.3;
-    }
-    if (lineId !== x + start + tilt) {
-      lineId = x + start + tilt;
+    if (station<4) marker.add(rack.position);
+    if (station===4) marker.x=x;
+    marker.multiplyScalar(unit).add(frame.position);
+    const nextLine = index + 8*Number(reverse) + 16*Number(stacked);
+    if (lineId !== nextLine) {
+      lineId = nextLine;
       const marks = stacked
-        ? [
-            [start, 0.32, 0.18],
-            [x, 0.32, 0.18],
-            [x, 0.92, 0.18],
-            [1.83, 0.92, 0.18],
-            [1.83, 0.92, -0.3],
-          ]
-        : [
-            [start, 0.89, -0.3],
-            [x, 0.89, -0.3],
-            [x, 0.89, 0.3],
-            [1.83, 0.89, 0.3],
-            [1.83, 0.89, 0],
-          ];
+        ? [[start,.32,.51],[x,.32,.51],[x,.92,.51],[1.83,.92,.51],[1.83,.92,0]]
+        : [[start,1.49,-.6],[x,1.49,-.6],[x,1.49,0],[1.83,1.49,0],[1.83,1.24,0]];
       line = new T.CurvePath();
       for (let i = 1; i < marks.length; i++)
         line.add(new T.LineCurve3(new T.Vector3(...marks[i - 1]), new T.Vector3(...marks[i])));
@@ -287,7 +365,7 @@ export function gearbox() {
         d.position.set(
           1.83,
           rear.position.y + 0.36,
-          rear.position.z + s * (0.34 + (reverse ? 1 - t : t) * 0.85),
+          rear.position.z + s * (0.34 + (reverse ? 1 - t : t) * (halfTrack-1.51)),
         );
         dir.set(0, 0, s);
       }
@@ -298,8 +376,9 @@ export function gearbox() {
     rig,
     update,
     marker,
+    fit,
     dispose() {
-      rig.remove(engine.rig);
+      rack.remove(engine.rig);
       engine.dispose();
       const materials = new Set([charged, cyan, amber, black, gold, rotor, silver]);
       rig.traverse((m) => {

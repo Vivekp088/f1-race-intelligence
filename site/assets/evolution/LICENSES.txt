@@ -393,6 +393,13 @@ Race Intelligence simplified and quantized the meshes, changed materials and
 paint, removed textures and rendered the static illustration. Internal teaching
 parts are illustrative. No team endorsement or rights to trademarks are implied.
 
+The 2025 blueprint plates are new projections of that adapted exterior with
+independently drawn teaching assemblies. Race Intelligence preserved the
+original triangles, separated existing surface groups, added materials,
+modeled internal hardware and plotted linework and labels. These derived
+views retain the exterior credits and CC BY 4.0 terms above. Teaching
+geometry does not describe proprietary dimensions or service procedures.
+
 The 2016, 2020, 2023 and 2026 illustrations and preview images are generated
 from original geometry in heritage.js. The air paths, internal parts and
 eleven component diagrams are original schematics. The car names identify

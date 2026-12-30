@@ -31,6 +31,14 @@ on:
       - 'scripts/wayfinding.py'
       - 'scripts/trackside.py'
       - 'scripts/anatomy.py'
+      - 'scripts/blueprint.py'
+      - 'scripts/component-positions.json'
+      - 'scripts/component_notes.py'
+      - 'scripts/guide-*.css'
+      - 'scripts/tech_files.py'
+      - 'scripts/tech-drawings.css'
+      - 'scripts/regulations.py'
+      - 'scripts/season-rules.css'
       - 'scripts/illustrations.py'
       - 'scripts/site_privacy.js'
       - 'scripts/fetch_f1db_standings.py'
@@ -70,6 +78,14 @@ on:
       - 'scripts/wayfinding.py'
       - 'scripts/trackside.py'
       - 'scripts/anatomy.py'
+      - 'scripts/blueprint.py'
+      - 'scripts/component-positions.json'
+      - 'scripts/component_notes.py'
+      - 'scripts/guide-*.css'
+      - 'scripts/tech_files.py'
+      - 'scripts/tech-drawings.css'
+      - 'scripts/regulations.py'
+      - 'scripts/season-rules.css'
       - 'scripts/illustrations.py'
       - 'scripts/site_privacy.js'
       - 'scripts/fetch_f1db_standings.py'
@@ -130,6 +146,7 @@ jobs:
           node tests/phase_d_browser.cjs
           node tests/release_browser.cjs
           node tests/engineering_modules.cjs
+          node tests/season_rules.cjs
           node tests/layout_regression.cjs
   build:
     name: Build and test website
@@ -206,11 +223,11 @@ jobs:
           node tests/site_privacy.cjs
           STAGED_FILES="$PWD/dist/pages" node tests/engineering_modules.cjs
           STAGED_FILES="$PWD/dist/pages" node tests/layout_regression.cjs
-          node --test tests/learn.test.cjs tests/history_model.test.cjs tests/replay_clock.test.cjs
+          node --test tests/learn.test.cjs tests/history_model.test.cjs tests/replay_clock.test.cjs tests/mcl39_geometry.test.cjs tests/mcl39_scale.test.cjs tests/garage_geometry.test.cjs
           node tests/learn_browser.cjs
       - name: Check car assembly and globe interaction
         if: github.event_name == 'pull_request'
-        timeout-minutes: 5
+        timeout-minutes: 12
         run: |
           export NODE_PATH="$RUNNER_TEMP/privacy-check/node_modules"
           export LOCAL_CHROME="$(command -v google-chrome)"
@@ -219,6 +236,17 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8927/learn/car/ -o /dev/null
           node tests/atlas_browser.cjs
+      - name: Check blueprint, deep links and component isolation
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 8
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/privacy-check/node_modules"
+          export LOCAL_CHROME="$(command -v google-chrome)"
+          export STAGED_FILES="$PWD/dist/pages"
+          node tests/mcl39_plate.cjs chromium
+          node tests/mcl39_parts.cjs chromium
+          node tests/garage_review.cjs
+          node tests/garage_acoustics.cjs
       # Package mirror delays should not consume the browser test time budget.
       - name: Install Firefox and WebKit dependencies
         if: github.event_name == 'pull_request'

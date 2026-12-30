@@ -1,0 +1,333 @@
+/* Same drafting paper for the module index, schematics and detail views. */
+.k-read :is(.tf-paper, .k-draft, .k-module .tf-cover) {
+  --pitch: clamp(15px, 1.3vw, 25px);
+  background-color: #0b2c52;
+  background-image:
+    linear-gradient(#9adcff16 1px, transparent 1px),
+    linear-gradient(90deg, #9adcff16 1px, transparent 1px),
+    linear-gradient(#9adcff0b 1px, transparent 1px),
+    linear-gradient(90deg, #9adcff0b 1px, transparent 1px),
+    radial-gradient(ellipse at 48% 42%, #16487a, #092846 72%, #061d36);
+  background-size:
+    calc(var(--pitch) * 5) calc(var(--pitch) * 5),
+    calc(var(--pitch) * 5) calc(var(--pitch) * 5),
+    var(--pitch) var(--pitch),
+    var(--pitch) var(--pitch),
+    auto;
+  background-position: center;
+}
+.k-directory .k-module .tf-cover {
+  --pitch: 10px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px #78b9f455;
+}
+.k-directory .tf-cover :is(img, svg) {
+  position: absolute;
+  width: 94%;
+  height: 92%;
+  object-fit: contain;
+  filter: brightness(1.35);
+}
+.k-read .k-draft {
+  --heat: #ffb362;
+  --rim: #91bcd5;
+  --ink: #d5ecff;
+  --ice: #76fdf2;
+}
+.k-read .k-draft text {
+  paint-order: stroke fill;
+  stroke: #092746;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.k-read .tf-views:not([hidden]) {
+  display: flex;
+  border: 1px solid var(--k-border);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  background: var(--panel);
+}
+.k-read .tf-views button {
+  min-width: 0;
+  min-height: 46px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 6px;
+  font:
+    750 clamp(0.86rem, 1vw, 1rem)/1.3 Manrope,
+    sans-serif;
+  color: var(--dim);
+  background: transparent;
+}
+.k-read .tf-views button:hover,
+.k-read .tf-views button[aria-pressed="true"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--action) 7%, transparent);
+  border-color: var(--action);
+}
+.k-read .tf-views button:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: -5px;
+}
+.k-read .tf-plate {
+  background: var(--panel);
+  overflow: hidden;
+  border: 1px solid var(--k-border);
+  border-radius: 16px;
+}
+.k-read .tf-views:not([hidden]) ~ .tf-plate,
+.k-read .tf-views:not([hidden]) + #tf-diagram .k-figure {
+  border-radius: 0 0 16px 16px;
+}
+.tf-spec,
+.tf-source {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+  padding: 14px clamp(14px, 1.5vw, 26px);
+}
+.tf-spec {
+  color: #d0edff;
+  font:
+    500 0.85rem/1.35 Plex,
+    monospace;
+}
+.tf-spec strong {
+  color: #fff;
+  font:
+    750 clamp(1rem, 1.35vw, 1.3rem)/1.3 Manrope,
+    sans-serif;
+}
+.tf-drawing {
+  position: relative;
+  margin: auto;
+  max-width: min(100%, 880px, 91vh);
+}
+.k-read .tf-drawing :is(img, svg) {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.k-read .tf-drawing img {
+  filter: brightness(1.25);
+}
+.tf-drawing svg {
+  position: absolute;
+  inset: 0;
+}
+.tf-drawing path {
+  fill: none;
+  stroke: #ffc374;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+.tf-drawing circle {
+  fill: #ffbf65;
+  stroke: #092542;
+  stroke-width: 2px;
+}
+.tf-drawing text {
+  font:
+    800 32px Manrope,
+    sans-serif;
+  fill: #092542;
+}
+.k-read .tf-key {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  gap: 6px;
+  border-bottom: 1px solid var(--k-border);
+}
+.k-read .tf-key a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: auto;
+  min-height: 44px;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 8px;
+  text-decoration: underline;
+  text-decoration-color: var(--dim);
+  text-underline-offset: 0.25em;
+  font-size: clamp(0.82rem, 1.1vw, 1rem);
+  font-weight: 750;
+  color: var(--ink);
+}
+.tf-key b {
+  display: inline-grid;
+  place-items: center;
+  height: 1.65em;
+  width: 1.65em;
+  border-radius: 50%;
+  background: #ffbf65;
+  color: #092542;
+  font-weight: 800;
+}
+.k-read .tf-key a:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--action) 10%, transparent);
+}
+.tf-plate:has(.tf-key a:nth-child(1):is(:hover, :focus-visible))
+  .tf-drawing
+  g:not(:nth-child(1)),
+.tf-plate:has(.tf-key a:nth-child(2):is(:hover, :focus-visible))
+  .tf-drawing
+  g:not(:nth-child(2)),
+.tf-plate:has(.tf-key a:nth-child(3):is(:hover, :focus-visible))
+  .tf-drawing
+  g:not(:nth-child(3)) {
+  opacity: 0.26;
+}
+.k-read .tf-plate p {
+  padding: 16px clamp(14px, 1.5vw, 26px) 0;
+  margin: 0;
+  font-size: clamp(0.94rem, 1.18vw, 1.14rem);
+  line-height: 1.6;
+}
+.k-read :is(.tf-credit, .tf-source) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.83rem;
+  color: var(--dim);
+  text-underline-offset: 0.24em;
+}
+.k-read .tf-source {
+  padding-block: 5px 10px;
+  gap: 0 0.8rem;
+}
+.k-read .tf-source a:first-child {
+  color: var(--ink);
+  font-weight: 750;
+}
+.k-directory .tf-credit {
+  margin: 12px 0 0;
+}
+.k-directory.k-browsing .tf-credit {
+  display: none;
+}
+@media (max-width: 560px) {
+  .k-read .tf-key {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: 8px 3px;
+    gap: 0;
+  }
+  .k-read .tf-key a {
+    flex-direction: column;
+    text-align: center;
+    justify-content: start;
+    font-size: 0.79rem;
+    line-height: 1.36;
+  }
+  .tf-spec {
+    font-size: 0.74rem;
+    padding: 10px 12px;
+  }
+}
+@media print {
+  .k-read .tf-views {
+    display: none !important;
+  }
+  .k-read :is(#tf-diagram, #tf-plate)[hidden] {
+    display: block !important;
+  }
+  .tf-plate,
+  .k-figure {
+    break-inside: avoid;
+  }
+  .tf-paper,
+  .k-draft {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+.k-read .tf-floor {
+  width: 100%;
+  max-height: 52vh;
+  display: block;
+}
+.tf-floor text {
+  font:
+    700 26px Manrope,
+    sans-serif;
+  fill: white;
+}
+.tf-floor .tf-upper {
+  stroke: #ffc375;
+  stroke-width: 5;
+}
+.k-read .tf-source > span {
+  font-size: 0.83rem;
+  color: var(--dim);
+}
+.k-visual #blueprint {
+  scroll-margin-top: 5.4rem;
+}
+.tf-drawing .tf-hit {
+  fill: transparent;
+  stroke: none;
+}
+.tf-drawing g:has(a:hover) path {
+  stroke: #fff;
+  stroke-width: 4px;
+}
+.tf-drawing a:hover circle:last-of-type {
+  fill: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tf-drawing g {
+    transition: opacity 0.12s ease;
+  }
+}
+/* Leave room for the drawing now that Tech Files shares the Garage bar. */
+body.publication:has(#garage-tools) main:has(.k-read) {
+  padding-block-start: 0;
+}
+.k-directory .k-heading {
+  padding-block-start: clamp(10px, 1.35vw, 22px);
+}
+.k-study.k-read > header {
+  padding-block: 5px clamp(18px, 1.5vw, 28px);
+}
+
+/* Paint the requested view immediately, even if the controls arrive late.
+   Browsers with scripting disabled keep both drawings and all their links. */
+@media screen and (scripting: enabled) {
+  .k-visual .tf-views[hidden] {
+    display: block !important;
+    visibility: hidden;
+    height: 47px;
+    overflow: hidden;
+  }
+  [data-start-blueprint] .k-visual .tf-views[hidden] ~ #tf-diagram,
+  .k-visual #blueprint:target .tf-views[hidden] ~ #tf-diagram,
+  html:not([data-start-blueprint])
+    .k-visual
+    #blueprint:not(:target)
+    .tf-views[hidden]
+    ~ #tf-plate {
+    display: none;
+  }
+  .k-visual #tf-diagram :is([data-compare], .k-controls)[hidden] {
+    display: flex !important;
+    visibility: hidden;
+  }
+  .k-visual #tf-diagram .k-vent[hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
+}

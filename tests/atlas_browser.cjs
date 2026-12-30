@@ -69,7 +69,6 @@ const base = "http://127.0.0.1:8927/";
         "exploded",
         "cutaway",
         "systems",
-        "blueprint",
         "showroom",
       ]) {
         await p.selectOption("#carView", mode);
@@ -77,12 +76,7 @@ const base = "http://127.0.0.1:8927/";
           assert.equal(await p.inputValue("#spread"), "90");
         if (mode === "cutaway") assert(await p.isChecked("#openCar"));
         if (mode === "systems") assert(await p.inputValue("#pickPart"));
-        if (mode === "blueprint") {
-          await p.waitForSelector("#drawing circle", { state: "attached" });
-          assert(await p.isVisible("#dimension"));
-          assert((await p.locator("#drawing text").count()) >= 5);
-        }
-        if (["blueprint", "exploded"].includes(mode)) {
+        if (mode === "exploded") {
           await p.waitForTimeout(450);
           await shot(mode, ".car-frame");
           if (baseline && mode === "exploded") {
@@ -404,9 +398,9 @@ const base = "http://127.0.0.1:8927/";
             await fit();
           }
           assert.equal(new URL(p.url()).searchParams.get("car"), "2025");
-          assert.equal(await p.locator("#garage button").count(),4);
-          await p.click('[data-explore="blueprint"]');
-          await p.waitForSelector("#drawing:visible");
+          assert.equal(await p.locator("#garage button,#garage a").count(),4);
+          assert.equal(await p.getAttribute("#garage a.sheet-link","href"),"blueprint/");
+          assert.equal(await p.locator("#carView option[value=blueprint]").count(),0);
           await p.click('[data-explore="anatomy"]');
           await p.waitForSelector("#tourPanel:visible");
           const keys = p.locator("#tourKeys button");
@@ -450,6 +444,10 @@ const base = "http://127.0.0.1:8927/";
         await p.click("#driveDeploy");
         await p.click("#driveStep");
         assert.equal(await p.innerText("#driveCharge"),"420 / 1,000 kJ");
+        assert.equal(await p.isVisible("#driveSound"),false);
+        await p.click("#driveBrake");
+        await p.click("#driveStep");
+        assert.equal(await p.innerText("#driveCharge"),"485 / 1,000 kJ");
         assert(await p.isHidden("#drivePlay"));
         await fit();
         await p.unroute("**/three.module.min.js");

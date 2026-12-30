@@ -162,41 +162,61 @@ def car(x, y, attr="", c="#e9603d", wheels=True):
 
 
 def duct():
-    """The control signal and the airbox supply follow different paths."""
+    """A conceptual section through the two air streams. Only the flow changes state."""
+    # Outline the car in quieter ink to keep the independent supplies legible.
+    chassis = """
+    <g fill="#0c2c4c" stroke="#b7daf4" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M31 162Q41 150 105 143L213 129L263 131L289 141L323 131L347 67Q352 59 370 64L512 83L574 87L558 121L482 137L549 194L489 224H202L170 189L76 175L29 171Z"/>
+      <path d="M197 224L448 222L517 207L604 198L617 203L530 219L455 232L184 231Z"/>
+      <path d="M65 173L57 223H48L49 170Z M19 216L59 221L98 214L94 237L22 237Z"/>
+      <path d="M224 211L258 191L338 154Q407 128 482 174L492 214H237Z" fill="#173e64"/>
+      <path d="M345 75L367 73L443 99L536 108M361 89L480 132M335 102L351 93L410 123" fill="none"/>
+      <path d="M367 122L462 136L531 201H466Z M345 141L368 162L466 198L503 199"/>
+      <path d="M75 213L199 155L135 207L207 221M549 202L473 170L466 184L538 211" fill="none"/>
+      <path d="M206 140L206 182L268 205L329 135L315 113L263 136L236 112L228 115L230 137Z"/>
+      <path d="M274 131L277 107L287 96Q306 87 319 107L316 128L296 138Z" fill="#26547b"/>
+      <path d="M278 109L301 107L292 116L275 118Z M250 126L241 116L236 123L250 137Z"/>
+      <path d="M576 138L581 198H598L596 140M567 72L627 53L627 152H565Z" fill-opacity=".5"/>
+      <path d="M550 81Q585 87 616 62L620 71Q586 101 550 81Z M551 105Q590 115 606 98L610 103Q586 126 551 105Z" fill="#cee6ff"/>
+      <path d="M24 245H646 M37 221L65 230L88 223M320 217L388 175L451 219M217 208Q294 217 337 204" fill="none"/>
+    </g>"""
+    wheel = """<circle r="54" stroke-width="2" fill="#0b2644"/>
+      <circle r="48" stroke-dasharray="16 5"/><circle r="34" fill="#16446b"/><circle r="29"/>
+      <circle r="19" stroke-dasharray="2 3"/><circle r="10"/><circle r="4" fill="#bedbf1"/>
+      <path d="M-56 0H56M0 -56V56" stroke-dasharray="7 4" opacity=".55"/>"""
+    spokes = "".join(f'<path d="M-3 -10L-6 -29L-1 -29L2 -10Z" transform="rotate({i * 36})"/>' for i in range(10))
+    for axle in (133, 542):
+        chassis += group(wheel + spokes, f'transform="translate({axle} 191)" fill="none" stroke="#b7d7ed" stroke-width="1.4"')
+    routing = "M41 157L200 147H241V179 M241 147H361 M351 75L359 99V134 M374 130L452 103L571 85 M374 151L431 186H461"
     base = (
-        label(24, 36, "Nose inlet", "ice")
-        + label(283, 36, "Airbox", "white", "middle")
-        + label(650, 36, "Fixed wing", "white", "end")
-        + path("M45 70H170V144H304 M283 51V89 M340 94H472L550 66 M340 112L440 166H510", "rim", 13)
-        + box(249, 87, 100, 78, "#0e1926", "#738aa0", 16)
-        + label(299, 207, "Air switch", "white", "middle")
-        + label(24, 207, "Vent", "ice")
-        + label(475, 207, "Bypass", "white", "middle")
-        + arrow("M35 70H169", "ice", 5)
-        + arrow("M283 52V107", "ink", 5)
-        + path("M170 70V144H254", "rim", 4)
-        + path("M170 144H62V169", "rim", 13)
-        + paint("M517 77Q552 86 613 47L617 57Q558 110 517 77", "#e4effa")
-        + path("M24 227H656", "rim", 1)
+        chassis
+        + path(routing, "rim", 12)
+        + path(routing, "carbon", 9)
+        + box(343, 121, 42, 44, "#06213a", "#dcf4ff", 8)
+        + arrow("M40 157L203 147H237", "ice", 4)
+        + arrow("M351 74L359 99V129", "ink", 4)
+        + path("M35 48H66L75 145 M335 43L348 61 M563 45L579 65 M204 262L241 190 M343 262L365 170 M457 262V195", "ink", 1.5)
+        + label(24, 34, "Nose inlet", "ice")
+        + label(332, 34, "Airbox", "white", "middle")
+        + label(651, 34, "Fixed wing", "white", "end")
+        + label(193, 291, "Vent", "ice", "middle")
+        + label(334, 291, "Air switch", "white", "middle")
+        + label(461, 291, "Bypass", "white", "middle")
     )
     bypass = (
-        arrow("M170 70V144H62V172", "ice", 5)
-        + arrow("M283 104Q283 112 320 112H340L440 166H513", "ink", 5)
-        + path("M511 94Q560 114 645 48 M512 109Q570 136 652 64", "ice", 3)
-        + label(24, 277, "Open vent", "ice")
-        + label(654, 277, "Flow follows the flap", "white", "end")
+        arrow("M241 147V181", "ice", 4)
+        + arrow("M359 128Q359 147 383 156L434 186H462", "ink", 4)
+        + path("M558 94Q600 103 647 61 M574 101Q610 100 653 72 M567 123Q620 133 653 99", "ice", 2.8)
     )
     jet = (
-        arrow("M170 70V144H285V124", "ice", 5)
-        + path("M43 173H81", "heat", 10)
-        + arrow("M283 100Q283 94 325 94H472L555 68", "heat", 6)
-        + arrow("M552 75L578 116", "heat", 4)
-        + path("M516 99Q548 114 591 129C654 152 665 76 624 96C596 110 622 136 651 114", "heat", 4)
-        + path("M528 116Q589 150 652 156", "heat", 3)
-        + label(24, 277, "Vent covered", "heat")
-        + label(654, 277, "Flow separates", "white", "end")
+        arrow("M240 147H362V139", "ice", 4)
+        + path("M225 182H257", "heat", 7)
+        + arrow("M359 127Q359 136 381 128L451 103L579 84", "heat", 4)
+        + arrow("M580 86L599 104", "heat", 3)
+        + path("M589 95C640 131 672 79 639 87C619 90 626 111 655 100 M570 125Q625 134 655 121", "heat", 3)
     )
     return base + group(bypass, 'data-bypass=""') + group(jet, 'data-jet="" opacity="0"')
+
 
 
 def plate(r):
