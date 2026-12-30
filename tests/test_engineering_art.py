@@ -3,6 +3,7 @@
 from html import escape
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 from scripts import anatomy, series
 
@@ -29,10 +30,13 @@ def test_artwork_has_local_webp_images_and_credits():
             assert b"EXIF" not in data
     assert used == set(register["sources"])
     for ref in register["sources"].values():
-        assert ref["file"].startswith("https://")
-        if "commons.wikimedia.org" in ref["file"]:
+        source = urlsplit(ref["file"])
+        assert source.scheme == "https" and source.hostname and source.username is None
+        if source.hostname == "commons.wikimedia.org":
             assert ref["license"].startswith("CC BY")
-            assert ref["url"].startswith("https://creativecommons.org/licenses/")
+            license_url = urlsplit(ref["url"])
+            assert license_url.scheme == "https" and license_url.hostname == "creativecommons.org"
+            assert license_url.username is None and license_url.path.startswith("/licenses/")
         assert all(escape(value) in credits for value in ref.values())
 
 

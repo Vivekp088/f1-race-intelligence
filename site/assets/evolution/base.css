@@ -87,7 +87,37 @@ body > header:has(#command),
 body > header:has(.courseLink) nav {
   flex-wrap: wrap;
 }
-.guideBand:not([hidden]) {
+body > .guideBand, body > .tips-corner {
+  position:fixed;
+  inset:auto max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;
+  z-index:45;
+  background:var(--panel);
+  color:var(--ink);
+  box-shadow:0 4px 18px #0002;
+  border:1px solid var(--edge,var(--line));
+  box-sizing:border-box;
+}
+body > .tips-corner {
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  border-radius:50%;
+  cursor:pointer;
+}
+body > .tips-corner::before {
+  content:"";
+  width:20px;
+  height:20px;
+  background:currentColor;
+  mask:url(icons/learn.svg) center/contain no-repeat;
+}
+body > .tips-corner[hidden], body > .guideBand[hidden] {display:none}
+body > .guideBand:not([hidden]) {
+  width:min(700px,calc(100vw - 28px));
+  max-height:70dvh;
+  overflow:auto;
   display: flex;
   flex-flow: row wrap;
   gap: .5rem 1rem;
@@ -102,7 +132,12 @@ body > header:has(.courseLink) nav {
     sans-serif;
   grid-column: 1/-1;
 }
-main .guideBand[hidden] {display:none}
+body > .guideBand button {
+  border:0;
+  padding:0;
+  cursor:pointer;
+  margin-left:auto;
+}
 .guideBand a,
 .guideBand button {
   display:inline-flex;
@@ -113,7 +148,7 @@ main .guideBand[hidden] {display:none}
   background: none;
 }
 .guideBand span {
-  flex: 1 1 26rem;
+  flex: 1 1 23rem;
   min-width: 0;
 }
 .hero-footnote a {
