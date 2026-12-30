@@ -1,38 +1,31 @@
-# F1 Race Intelligence
+# The race, decoded.
 
-**The race, decoded.** Explore Formula 1 through race data, replays, car engineering and explanations written for fans. Start in your browser; install Python only if you want deeper analysis.
+[![Race Studio, showing the running order alongside a circuit replay](https://raw.githubusercontent.com/Vivekp088/f1-race-intelligence/main/site/assets/social-preview.jpg)](https://vivekp088.github.io/f1-race-intelligence/)
 
-[Open the website](https://vivekp088.github.io/f1-race-intelligence/) · [Browse the code](https://github.com/Vivekp088/f1-race-intelligence) · [Ask the community](https://github.com/Vivekp088/f1-race-intelligence/discussions)
+[Open the website](https://vivekp088.github.io/f1-race-intelligence/) · [Look up a racing term](https://vivekp088.github.io/f1-race-intelligence/learn/glossary/) · [Ask a question](https://github.com/Vivekp088/f1-race-intelligence/discussions)
 
-## Choose a starting point
+## Would you have called Russell in?
 
-| I want to… | Start here |
-| --- | --- |
-| Understand my first race | [[Start Here]] |
-| Relive a race or compare drivers | [[Race Studio]] |
-| Explore the car and engineering | [[Start Here]] |
-| Plan a race weekend | [[2027 Calendar]] |
-| Check a regulation | [[FIA Rulebook]] |
-| Install the Python dashboard | [[Install and Run]] |
-| Understand where data comes from | [[Data Sources]] |
-| Build a feature or fix a bug | [[Contribute]] |
+At Bahrain in 2025, George Russell took 16 seconds longer than Oscar Piastri to complete lap 14. By the end of lap 15, **Russell had gained time** across the three laps covering both stops.
 
-## How the project fits together
+[Watch the three laps](https://vivekp088.github.io/f1-race-intelligence/replay.html?session=10014&mode=ghost&drivers=RUS,PIA&lap=13&to=15) · [[Bahrain Pit Call]]
 
-```mermaid
-flowchart LR
-    A[Public race data] --> B[Reviewed historical exports]
-    B --> C[Static browser website]
-    A --> D[Local Python dashboard]
-    C --> E[Explore, compare, learn]
-    D --> E
-    F[Optional authorized provider access] --> D
-```
+## Pick a question
 
-The browser site is separate from the local Python dashboard. It does not need your provider account. Read [[How It Works]] and [[Security and Privacy]] for the boundaries.
+| What caught your eye? | Start here | Try it |
+| --- | --- | --- |
+| Why did my driver suddenly drop five places? | [[Start Here]] | [Read the timing tower](https://vivekp088.github.io/f1-race-intelligence/learn/timing/) |
+| Where did one car gain time? | [[Race Studio]] | [Compare a lap at Suzuka](https://vivekp088.github.io/f1-race-intelligence/replay.html?session=10006&lap=24&drivers=VER,NOR) |
+| Why would a driver pull the steering wheel? | [[Inside the Car]] | [Inspect the steering system](https://vivekp088.github.io/f1-race-intelligence/learn/engineering/das/) |
+| Why did the result change after the finish? | [[FIA Rulebook]] | [Follow an inspection](https://vivekp088.github.io/f1-race-intelligence/car/checks/) |
+| When do the lights go out in my city? | [[2027 Calendar]] | [Check local race times](https://vivekp088.github.io/f1-race-intelligence/calendar.html) |
 
-## Sources and status
+## Under the hood
 
-See [[Project Status]] for limitations and [[Data Sources]] for attribution. The official Formula 1 calendar and FIA regulations are authoritative; dates and rules can change. See [[2027 Calendar]] and [[FIA Rulebook]] for the current reviewed references.
+**Check the evidence** · [[Data Sources]] · [[How It Works]] · [[Project Status]]
 
-Independent open-source project. Not affiliated with, sponsored by, or endorsed by Formula 1, Formula One Management, F1 TV or the FIA.
+**Run or improve the project** · [[Install and Run]] · [[Contribute]] · [[Security and Privacy]]
+
+[Source code](https://github.com/Vivekp088/f1-race-intelligence) · [Report a problem](https://github.com/Vivekp088/f1-race-intelligence/issues/new/choose)
+
+Independent fan project. No affiliation with Formula 1, Formula One Management, F1 TV or the FIA.
