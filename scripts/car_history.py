@@ -59,7 +59,7 @@ def gallery():
         photo = photos[str(photo_year)]
         # Clone only the requested records. No URLs originate in client-side data.
         templates.append(
-            f'<template id="entry-{y}"><img src="../../assets/car-history/{photo_year}.jpg" alt="{name}">'
+            f'<template id="entry-{y}"><img src="../../assets/car-history/{photo_year}.jpg" data-preview="../../assets/car-history/previews/{photo_year}.webp" decoding="async" alt="{name}">'
             f'<figcaption><a href="{escape(photo["file"])}">{escape(photo["author"])}</a> · Wikimedia Commons · '
             f'<a href="{escape(photo["url"])}">{escape(photo["license"])}</a></figcaption>'
             f'<a class="resultsLink" href="{ref}">Race results</a>'

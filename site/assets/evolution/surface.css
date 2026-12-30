@@ -704,3 +704,17 @@ body.publication #atlas {width:var(--rail);margin-inline:auto;box-sizing:border-
 #passport-main .passport-visual:has(.race-bests-row a:nth-child(3):is(:hover,:focus-visible)) [data-sector="3"] {opacity:1;stroke-width:18}
 #passport-main .passport-track-caption {text-transform:none;letter-spacing:normal;font:600 .92rem/1.5 Manrope,system-ui}
 #passport-main .passport-info #passport-title {font:800 clamp(1.6rem,2.1vw,2.9rem)/1.15 Manrope,system-ui!important;letter-spacing:-.035em}
+
+
+/* Common status treatment, without changing page-specific controls or card layout. */
+body :is(#carMessage, #feature-status, .archive-photo-status):not(:empty):not([hidden]) {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#carMessage[aria-busy=true] {font-weight: 600}
+.ri-conserve :is(.feature-view, .front, .publication main h1, #bench h1,
+  .standings-points-bar, #stintGraphs path, .reader .flow, .wind-stream) {
+  animation: none !important;
+  transition: none !important;
+}
+.ri-conserve {scroll-behavior: auto !important}

@@ -10,7 +10,8 @@
   const circuit = root.querySelector("figcaption");
   const status = root.querySelector("#feature-status");
   const unavailable = new Set();
-  const still = () => motion.matches || navigator.connection?.saveData;
+  const still = () => motion.matches || navigator.connection?.saveData ||
+    (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2);
   let active = 0, timer, revision = 0;
   let playing = !still(), visible = false, hover = false;
   root.setAttribute("aria-roledescription", "carousel");

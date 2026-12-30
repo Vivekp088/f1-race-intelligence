@@ -4,6 +4,7 @@ from __future__ import annotations
 from html.parser import HTMLParser
 import ast
 import hashlib
+import gzip
 import json
 import os
 import re
@@ -142,6 +143,30 @@ class ProjectSiteTests(unittest.TestCase):
                 self.assertTrue(target.is_file(), (path, link))
                 if parsed.fragment and target in documents:
                     self.assertIn(unquote(parsed.fragment), documents[target].ids, (path, link))
+
+    def test_media_transfer_budgets_and_archive_previews(self):
+        from PIL import Image
+        assets = OUTPUT / "assets"
+        mesh = assets / "evolution/formula.glb"
+        encoded = mesh.with_suffix(".glb.gz")
+        self.assertEqual(gzip.decompress(encoded.read_bytes()), mesh.read_bytes())
+        self.assertLess(encoded.stat().st_size, 1_800_000)
+        self.assertLess(encoded.stat().st_size, mesh.stat().st_size * 0.65)
+        photos = assets / "car-history"
+        originals = list(photos.glob("*.jpg"))
+        previews = list((photos / "previews").glob("*.webp"))
+        self.assertEqual({p.stem for p in originals}, {p.stem for p in previews})
+        self.assertLess(sum(p.stat().st_size for p in previews),
+                        sum(p.stat().st_size for p in originals) * 0.70)
+        for preview in previews:
+            with Image.open(preview) as image:
+                self.assertEqual(image.format, "WEBP")
+                self.assertLessEqual(max(image.size), 960)
+                image.verify()
+        home = (OUTPUT / "index.html").read_bytes()
+        self.assertLess(len(home), 65_536)
+        self.assertNotIn(b'formula.glb', home)
+        self.assertNotIn(b'three.module.min.js', home)
 
     def test_race_tire_data_matches_the_replay(self) -> None:
         from scripts.bahrain_tires import compare

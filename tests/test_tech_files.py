@@ -17,6 +17,8 @@ def test_garage_tabs_and_shared_search_label():
     ]:
         html = wayfinding.header(slug, "Example", "../" * slug.count("/"), guide_preview=True)
         mast, tabs = html.split('id="garage-tools"')
+        assert 'data-section="Garage"><a ' in mast
+        assert 'aria-current="true">Garage</a>' in mast
         assert 'data-section="Tech Files"' not in mast
         assert 'data-section="Engineering guide"' not in mast
         assert mast.count('class="ri-in-guide"') == 4

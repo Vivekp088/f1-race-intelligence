@@ -22,6 +22,8 @@ def photograph(year, name, photo, prefix="../../", *, cover=False):
     asset = f"{year}.jpg" if cover else f"cards/{year}.webp"
     url = f"{prefix}assets/car-history/{asset}"
     image = f'<img src="{url}" width="640" height="360" decoding="async" alt="{escape(name)}">'
+    if cover:
+        image = f'<picture><source type="image/webp" srcset="{prefix}assets/car-history/previews/{year}.webp">{image}</picture>'
     if not cover:
         # A stable 16:9 frame keeps the jump targets in place before loading.
         image = (f'<a class="era-photo" href="{prefix}assets/car-history/{year}.jpg" '

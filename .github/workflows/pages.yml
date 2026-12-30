@@ -14,6 +14,7 @@ on:
       - 'data/f1-2027-weekends.ics'
       - 'docs/assets/**'
       - 'scripts/build_site.py'
+      - 'scripts/car_history.py'
       - 'scripts/paddock.py'
       - 'scripts/financial.py'
       - 'scripts/constructor_records.py'
@@ -70,6 +71,7 @@ on:
       - 'data/f1-2027-weekends.ics'
       - 'docs/assets/**'
       - 'scripts/build_site.py'
+      - 'scripts/car_history.py'
       - 'scripts/paddock.py'
       - 'scripts/financial.py'
       - 'scripts/constructor_records.py'
@@ -154,7 +156,7 @@ jobs:
           export PHASE_C_DIR="$PWD/dist/pages" STAGED_FILES="$PWD/dist/pages"
           curl -fLsS --retry 3 -o "$F1_HISTORY_CSV" https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-csv.zip
           curl -fLsS --retry 3 -o "$F1_LAYOUTS" https://codeload.github.com/f1db/f1-circuits-svg/zip/c1bcd6fcb1b6fdb662136daa6bc19f3a2f870f65
-          python -m pip install 'pytest>=8,<10'
+          python -m pip install 'pytest>=8,<10' 'Pillow>=10.4,<13'
           python -m pytest -q tests/test_history_export.py tests/test_race_context.py
           python scripts/build_site.py --history-csv "$F1_HISTORY_CSV" --context-layouts "$F1_LAYOUTS" --private
           node tests/phase_c_acceptance.cjs
@@ -184,6 +186,7 @@ jobs:
           export F1_HISTORY_CSV="$RUNNER_TEMP/season.zip" F1_LAYOUTS="$RUNNER_TEMP/layouts.zip"
           curl -fLsS --retry 3 -o "$F1_HISTORY_CSV" https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-csv.zip
           curl -fLsS --retry 3 -o "$F1_LAYOUTS" https://codeload.github.com/f1db/f1-circuits-svg/zip/c1bcd6fcb1b6fdb662136daa6bc19f3a2f870f65
+          python -m pip install 'Pillow>=10.4,<13'
           python scripts/build_site.py --release --history-csv "$F1_HISTORY_CSV" --context-layouts "$F1_LAYOUTS"
           test -s dist/pages/history.html
           test ! -e dist/pages/assets/evolution/review-panel.js
@@ -284,6 +287,17 @@ jobs:
             TEST_ENGINE=$engine node tests/engineering_modules.cjs
             TEST_ENGINE=$engine node tests/layout_regression.cjs
           done
+      - name: Site-wide mobile, desktop and performance budgets (private loopback)
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 12
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/privacy-check/node_modules"
+          export LOCAL_CHROME="$(command -v google-chrome)"
+          export STAGED_FILES="$PWD/dist/pages"
+          for engine in chromium firefox webkit; do
+            TEST_ENGINE=$engine node tests/site_quality.cjs
+          done
+          node tests/consented-vitals.cjs
       - name: Check JavaScript syntax
         run: |
           node --check site/assets/season-utils.js

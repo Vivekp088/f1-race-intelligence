@@ -27,8 +27,18 @@
     frame.dataset.season=String(season.year);
     frame.hidden=false;
     img.id=image;
-    img.onerror=()=>{if(frame.contains(img)) frame.hidden=true;};
-    frame.replaceChildren(img,clone(season.year,"figcaption"));
+    const notice = text("p", "Photo unavailable. The race results and photo credit are still available.");
+    notice.className = "archive-photo-status";
+    notice.setAttribute("role", "status");
+    notice.hidden = true;
+    img.onerror=()=>{
+      if (!frame.contains(img)) return;
+      if (img.getAttribute("srcset")) { img.removeAttribute("srcset"); return; }
+      img.hidden = true;
+      notice.hidden = false;
+    };
+    if (img.dataset.preview) img.srcset = img.dataset.preview;
+    frame.replaceChildren(img,notice,clone(season.year,"figcaption"));
   }
   el("secondPhoto").addEventListener("toggle",e=>{
     if(e.currentTarget.open) photo("otherPhoto","otherPanel",models.get(+other.value));

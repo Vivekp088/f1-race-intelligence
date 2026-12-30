@@ -424,14 +424,14 @@ const base = "http://127.0.0.1:8927/";
           assert(await p.isChecked("#isolate"));
           await fit();
         }
-        await p.route("**/formula.glb", (r) => r.abort());
+        await p.route(/\/formula\.glb(?:\.gz)?(?:\?.*)?$/, (r) => r.abort());
         await p.goto(base + "car/");
         await p.click("#bootCar");
         await p.waitForFunction(() =>
           document.querySelector("#carMessage").textContent.includes("WebGL"),
         );
         assert(await p.isVisible("#posterCar"));
-        await p.unroute("**/formula.glb");
+        await p.unroute(/\/formula\.glb(?:\.gz)?(?:\?.*)?$/);
         await p.route("**/three.module.min.js", (route) => route.abort());
         await p.goto(base + "car/");
         await p.click("#bootCar");
