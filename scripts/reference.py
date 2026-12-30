@@ -269,6 +269,7 @@ def build(out, data, *, private=False):
             for n in [*scripts, "evolution/navigation"]
         )
         verification = ('<meta name="google-site-verification" content="B7BZT_WfoN6teHuuK_fd60nrrVG9y-tyaN3Z0VRiPQ4">'
+                        '<meta name="google-site-verification" content="4-4OFg37-CgoyTHUqEdlO3pE0vtu76bkMJb-oRPtSGI" />'
                         if route == "index.html" and not private else "")
         social_image = "social-preview.jpg" if route == "index.html" else "evolution/icon-512.png"
         doc = f"""<!doctype html>
@@ -282,6 +283,7 @@ def build(out, data, *, private=False):
 <header></header>
 <main id="main">{body}</main>
 <footer class="endnote"><nav class="endnote-links" aria-label="Footer"><span class="resource-links">{footer}</span>{FOOTER_ACTIONS}</nav>
+<p><a href="mailto:theracedecoded@gmail.com">Email the project</a></p>
 <p>© <span id="year">2026</span> F1 Race Intelligence. Independent project. Not affiliated with Formula 1 or the FIA.</p></footer>
 {FEEDBACK}
 </body></html>"""

@@ -104,6 +104,7 @@ elif page != "Guide & Data Flow":
         st.write(page_summary(page))
         project_guide.shortcuts()
         st.button("See all tools and FAQs", on_click=project_guide.go, args=("Guide & Data Flow",))
+    st.caption("[Email the project](mailto:theracedecoded@gmail.com)")
 selection = st.session_state.get('selection')
 session = None
 if selection and page in fast_pages:
