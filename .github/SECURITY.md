@@ -6,7 +6,11 @@ Report vulnerabilities against the latest `main` branch. This project is communi
 
 ## Report a problem privately
 
-Use GitHub's **Report a vulnerability / private vulnerability reporting** control under **Security** if enabled. Never include passwords, API keys, account tokens, or personal information in a public issue. If private reporting is unavailable, open a generic issue requesting a private contact route **without including exploit details or secrets**.
+Use the [private vulnerability report form](https://github.com/Vivekp088/f1-race-intelligence/security/advisories/new) under **Security**. Private vulnerability reporting is enabled. Never include passwords, API keys, account tokens, or personal information in a public issue. If private reporting is unavailable, open a generic issue requesting a private contact route **without including exploit details or secrets**.
+
+Include the affected version or commit, a concise impact description, reproducible steps using harmless test data, and possible remediation. We aim to acknowledge reports promptly but do not promise a specific response or bounty. Coordinate disclosure with the maintainer before publishing technical details.
+
+Scope: the public website, local application, build tools, APIs as integrated by this project, and repository automation. Report issues in third-party providers to their own maintainers. Do not run intrusive tests against live services, access another person's data, or bypass provider access controls.
 
 ## Credential safety
 
@@ -26,6 +30,10 @@ Use GitHub's **Report a vulnerability / private vulnerability reporting** contro
 ## Data safety
 
 Only public historical examples and synthetic fixtures should be in the repository. Keep provider media, paid timing streams, voice recordings, third-party graphics and private datasets out of source control unless explicit redistribution rights exist.
+
+## Dependency and release safety
+
+Code scanning, dependency and malware alerts, security updates, secret scanning and push protection are enabled in repository settings. Review advisories and actual CI results; scanning does not guarantee that software is vulnerability-free. Use least-privilege workflow permissions, no secrets in public artifacts, and focused PRs instead of bypassing review. Treat any new provider, dependency or asset as a source and licensing review.
 
 ## Image processing
 

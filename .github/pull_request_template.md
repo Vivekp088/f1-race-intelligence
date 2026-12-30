@@ -1,18 +1,20 @@
-## What changed?
+## What changed and why?
 
-Describe the user problem and your solution in plain language.
+Describe the user problem, solution and relevant issue or discussion. Note any limitations.
 
-## How did you test it?
+## Verification
 
-- [ ] Python compilation passes
-- [ ] Relevant automated tests pass
-- [ ] Screenshots or demo data are safe to share (if applicable)
+List the actual commands, test results and environments. Include safe before/after screenshots for visual changes.
 
-## Reviewer checklist
+- [ ] Relevant local tests ran and results are documented.
+- [ ] Website changes were checked on narrow and wide layouts, with keyboard/accessibility checks where applicable.
+- [ ] Data/engineering changes include sources, assumptions and reproducible examples where applicable.
+- [ ] No secrets, private data, paid recordings, local caches or unlicensed assets.
+- [ ] Documentation and attribution reflect the change.
+- [ ] No unrelated changes to Engineering Labs release schedule, manifests or deployment content.
 
-- [ ] No credentials, private files, proprietary media or local caches
-- [ ] Provider limits and data accuracy are respected
-- [ ] Navigation and documentation updated if needed
-- [ ] Existing functionality preserved
+## Reviewer notes
 
-Closes #
+Call out dependencies, provider accesses, performance impact or migration needs. If a check is not applicable, explain why instead of claiming it passed.
+
+Related issue:

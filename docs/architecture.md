@@ -1,8 +1,34 @@
 # System architecture
 
-A guide to how F1 Race Intelligence turns independent racing data sources into one dashboard.
+A guide to the public static website and separate local Python dashboard. The website does not need the dashboard to be running; the dashboard does not depend on GitHub Pages.
 
-## The data universe
+## Public website: build and release
+
+```mermaid
+flowchart LR
+    A["site/ • HTML, CSS, JS, media"] --> C["scripts/build_site.py"]
+    B["data/ and reviewed data sources"] --> C
+    K["scripts/knowledge_data/ • engineering sources"] --> C
+    C --> D["dist/pages/"]
+    D --> E["Private PR browser checks"]
+    E --> F["Maintainer review and merge"]
+    F --> G["Pages build on main"]
+    G --> H["Browser: race / garage / learn"]
+    I["OpenF1 • selected historical API requests"] -.-> H
+```
+
+The site builder collects approved data and assets, generates learning and engineering pages, and writes a static deployment directory. It does not open unreleased modules based on the visitor's clock. The [private release checks](website.md) cover build integrity, route coverage, desktop/mobile browser tests, performance budgets, source data and consent behavior. Published archives and teaching models are separate from real-time provider access.
+
+| Component | Source |
+| --- | --- |
+| Static navigation and browser interactions | [site/](../site/) |
+| Site build and page generation | [scripts/build_site.py](../scripts/build_site.py), [scripts/reference.py](../scripts/reference.py) |
+| Engineering readings and citations | [scripts/knowledge_data/](../scripts/knowledge_data/) |
+| Historical archive export and race context | [scripts/history_export.py](../scripts/history_export.py), [scripts/race_context.py](../scripts/race_context.py) |
+| Published reference data | [data/](../data/) |
+| Verification | [tests/](../tests/), [Pages workflow](../.github/workflows/pages.yml) |
+
+## Local dashboard: the data universe
 
 ![System map showing historical, live and desktop sources](assets/data-universe.svg)
 

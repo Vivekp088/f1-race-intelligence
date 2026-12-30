@@ -1,5 +1,11 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
+  - name: Questions, ideas and show-and-tell
+    url: https://github.com/Vivekp088/f1-race-intelligence/discussions
+    about: Ask questions, share projects or suggest improvements without opening an issue.
   - name: Documentation
     url: https://github.com/Vivekp088/f1-race-intelligence/blob/main/docs/README.md
-    about: Read guides and troubleshooting steps before opening an issue.
+    about: Read guides and troubleshooting steps first.
+  - name: Report a vulnerability privately
+    url: https://github.com/Vivekp088/f1-race-intelligence/security/advisories/new
+    about: Never post security details or credentials in a public issue.

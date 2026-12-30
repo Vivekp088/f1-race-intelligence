@@ -60,7 +60,7 @@ Project updates are recorded here. Release tags will use [semantic versioning](h
 
 ### Navigation and resources
 
-- Put season information, race analysis, exploration, engineering, learning and documentation in a shared directory. Preserve old tutorial bookmarks and reserve consent space before first paint. See [review evidence](experience/README.md).
+- Put season information, race analysis, exploration, engineering, learning and documentation in a shared directory. Preserve old tutorial bookmarks and reserve consent space before first paint. See [review evidence](review/archive/experience/README.md).
 
 ### Added
 - Grouped city-based time-zone dropdown with 30 major world cities, including US, Indian and Australian cities.

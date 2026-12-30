@@ -47,6 +47,12 @@ node --check site/assets/site.js
 
 PR checks run on Windows, Intel macOS, Linux, and Docker. Merged changes to `main` automatically publish the site and Wiki when their maintained sources change. Review deployment results under [GitHub Actions](https://github.com/Vivekp088/f1-race-intelligence/actions).
 
+The repository also verifies relative documentation links and embedded images in the Python test suite. To check them without starting the app:
+
+```bash
+python -m unittest discover -s tests -p 'test_documentation_links.py' -v
+```
+
 ## Security and review
 
 Never commit tokens, environment files, local caches, paid recordings, or unlicensed imagery. Keep new external requests bounded and explain experimental behavior.

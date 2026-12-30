@@ -1,155 +1,157 @@
 <div align="center">
 
+<img src="site/assets/mark.svg" width="82" alt="F1 Race Intelligence project mark">
+
 # F1 Race Intelligence
 
-**Explore race timing, telemetry, strategy, and replay in one open-source dashboard.**
+### The Race, Decoded.
 
-The Race, Decoded.
+Explore Formula 1 through race data, interactive engineering, and clear explanations.
+Built for curious fans, students, analysts, and developers.
 
-[Start F1 Explained](https://vivekp088.github.io/f1-race-intelligence/learn/) · [Garage](https://vivekp088.github.io/f1-race-intelligence/car/) · [Tire lab](https://vivekp088.github.io/f1-race-intelligence/learn/tyres/#stint-lab) · [R&D](https://vivekp088.github.io/f1-race-intelligence/learn/research/) · [Watch along](https://vivekp088.github.io/f1-race-intelligence/learn/watch-along/) · [Learning data and reproduction](docs/learning.md)
+**[Explore the website](https://vivekp088.github.io/f1-race-intelligence/)** · **[Race Studio](https://vivekp088.github.io/f1-race-intelligence/studio.html)** · **[Learn F1](https://vivekp088.github.io/f1-race-intelligence/learn/)**
 
-[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![MIT License](https://img.shields.io/badge/License-MIT-2EA44F)](LICENSE)
+[![Website checks](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/pages.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/pages.yml)
 [![Python checks](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![MIT source license](https://img.shields.io/badge/Source-MIT-2EA44F)](LICENSE)
 
-**[Open Race Workspace](https://vivekp088.github.io/f1-race-intelligence/app/)** ·
-[Project Website](https://vivekp088.github.io/f1-race-intelligence/) ·
-[Documentation](docs/README.md) ·
-[Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) ·
-[Install](#get-started) ·
-[Contribute](.github/CONTRIBUTING.md)
+[Documentation](docs/README.md) · [Architecture](#how-it-works) · [Install locally](#run-locally) · [Contribute](.github/CONTRIBUTING.md) · [Discussions](https://github.com/Vivekp088/f1-race-intelligence/discussions)
 
 </div>
 
-![F1 Race Intelligence architecture: data providers connect through Python services to the dashboard](docs/assets/data-universe.svg)
+[![Race Studio historical review capture](docs/review/archive/experience/director-after-1440.jpg)](https://vivekp088.github.io/f1-race-intelligence/studio.html)
 
-The [public site](https://vivekp088.github.io/f1-race-intelligence/) runs in your browser. Check the [calendar](https://vivekp088.github.io/f1-race-intelligence/calendar.html), [explore the grid](https://vivekp088.github.io/f1-race-intelligence/explore.html) or [analyze a finish](https://vivekp088.github.io/f1-race-intelligence/analyze.html). Historical tools use published data and coverage varies by session. The optional Python dashboard runs separately.
+*Development screenshot of the race experience. Open the live site for the latest interface.*
 
-The [Garage](https://vivekp088.github.io/f1-race-intelligence/car/) pairs eleven 3D component studies with a selectable [sensor and camera map](https://vivekp088.github.io/f1-race-intelligence/car/cockpit/#instruments). Set a pressure reference in the [wind tunnel](https://vivekp088.github.io/f1-race-intelligence/car/?view=tunnel#assembly), then examine [2026 inspection records](https://vivekp088.github.io/f1-race-intelligence/car/checks/). Try isolating a front wing on the [2023 Aston Martin](https://vivekp088.github.io/f1-race-intelligence/car/?car=amr23#assembly) or exploring the 2025 McLaren. [Cars through the years](https://vivekp088.github.io/f1-race-intelligence/car/history/?year=1988&compare=2023) compares the constructors with the most wins in each season from 1950 through 2026. [Model limits and local tests](docs/atlas.md) · [Sources and credits](https://vivekp088.github.io/f1-race-intelligence/credits.html)
+## Start exploring
 
-## Follow a weekend
+No account, installation, or programming knowledge is needed for the public website. Use the separate Python dashboard if you want to work directly with data providers and local analysis tools.
 
-1. Run the [wind tunnel](https://vivekp088.github.io/f1-race-intelligence/car/?car=2025&view=tunnel#assembly) and double air speed. Check the change in dynamic pressure.
-2. Follow the [practice program](https://vivekp088.github.io/f1-race-intelligence/learn/practice-runs/) from the first aero rake readings to qualifying. Inspect the [FIA checklist](https://vivekp088.github.io/f1-race-intelligence/car/checks/).
-3. Open the [pit wall](https://vivekp088.github.io/f1-race-intelligence/learn/pit-wall/) and test the strategy call. Switch between Workspace, Telemetry and Replay in [Race Studio](https://vivekp088.github.io/f1-race-intelligence/studio.html).
-4. See [worked examples](https://vivekp088.github.io/f1-race-intelligence/resources.html) or [review the layout changes](docs/review/garage/README.md).
+| For you | Start here | What you can do |
+| :--- | :--- | :--- |
+| **F1 fan** | [Season & calendar](https://vivekp088.github.io/f1-race-intelligence/calendar.html) · [Standings](https://vivekp088.github.io/f1-race-intelligence/standings/) | Follow racing weekends, results, teams and drivers. |
+| **Race analyst** | [Race Studio](https://vivekp088.github.io/f1-race-intelligence/studio.html) · [Historical demo](https://vivekp088.github.io/f1-race-intelligence/demo/) | Compare laps, sectors, telemetry, tire stints and race strategy. |
+| **Engineering enthusiast** | [3D Garage](https://vivekp088.github.io/f1-race-intelligence/car/) · [Tech Files](https://vivekp088.github.io/f1-race-intelligence/learn/engineering/) | Inspect systems, airflow, technical innovations and regulations. |
+| **New to F1** | [F1 Explained](https://vivekp088.github.io/f1-race-intelligence/learn/) · [Glossary](https://vivekp088.github.io/f1-race-intelligence/learn/glossary/) | Learn the basics and explore the details at your own pace. |
+| **Developer** | [Repository map](docs/project-structure.md) · [Developer guide](docs/development.md) | Understand the code, run tests and make a contribution. |
 
-## Take the director’s seat
+<table>
+<tr>
+<td width="50%"><a href="https://vivekp088.github.io/f1-race-intelligence/car/"><img src="docs/review/garage/after34-garage1808.jpg" alt="Development capture of the 3D Garage"></a><br><strong>Garage</strong> — interactive car studies and component guides.</td>
+<td width="50%"><a href="https://vivekp088.github.io/f1-race-intelligence/learn/"><img src="docs/review/archive/experience/learn-after-1440.jpg" alt="Development capture of the F1 learning pages"></a><br><strong>F1 Explained</strong> — learn how the sport and its engineering work.</td>
+</tr>
+</table>
 
-[Race Studio](https://vivekp088.github.io/f1-race-intelligence/studio.html) opens on lap three. Pick a car in the tower, follow a pit battle and check the recorded timing. Try a different stop in the simulator or fly over the circuit in 3D. [Read the model notes](wiki/Race-Studio.md).
+[Full feature guide](docs/features.md) · [Circuit passports](docs/circuit-passports.md) · [Garage model notes](docs/atlas.md) · [Learning and data notes](docs/learning.md)
 
-[World Tour](https://vivekp088.github.io/f1-race-intelligence/studio.html?view=globe) follows the calendar from 2023 to 2027. Choose a stop, fly into the circuit and follow throttle, braking and sector times on a recorded lap.
+## How it works
 
-## Features
+Two independent experiences share reviewed reference data. There is no requirement to run a Python server to use the public website.
 
-| Feature | Explore |
-| --- | --- |
-| **Race Center** | A combined view of positions, timing, tyres, and available radio |
-| **Race Replay** | Approximate historical car positions on an interactive circuit |
-| **Telemetry** | Lap-by-lap speed, throttle, brake, and driver comparisons |
-| **Tyre Strategy** | Stints, compounds, and lap-time trends |
-| **Live Timing** | Available timing data with refresh and source information |
-| **Team Radio** | Published clips and optional local transcription |
-| **Flags & Weather** | Race-control messages, incidents, and conditions |
-| **2027 Season Guide** | Grand Prix weekends, Sprint events, FIA references, and calendar export |
-
-See the [full feature guide](docs/features.md) for page names, data sources, and advanced tools.
-
-## Historical race demo
-
-**[Launch the browser demo](https://vivekp088.github.io/f1-race-intelligence/demo/)** to compare recorded race laps, inspect tyre stints, and read published race-control messages. It is free to try and does not request credentials. If OpenF1 is unavailable, the demo displays a source error rather than fabricated race data.
-
-The independent **Streamlit version** is `historical_demo.py`, using the same session and driver schema:
-
-```bash
-python -m streamlit run historical_demo.py
+```mermaid
+flowchart TB
+    subgraph SOURCES["Data and reference sources"]
+        F["FastF1 • historical sessions"]
+        O["OpenF1 • timing and race control"]
+        D["Reviewed race archives / reference data"]
+        R["FIA rules and licensed assets"]
+    end
+    subgraph LOCAL["Local Python dashboard"]
+        S["services/ • provider clients and caches"]
+        U["utils/ • analysis and transformations"]
+        P["app.py • views/ • components/"]
+        S --> U --> P
+    end
+    subgraph WEB["Public browser experience"]
+        B["scripts/ • build and validation"]
+        W["site/ • HTML, JavaScript, CSS, and 3D"]
+        G["dist/pages/ • approved public build"]
+        B --> G
+        W --> G
+        G --> H["GitHub Pages • race, garage and learn"]
+    end
+    F --> S
+    O --> S
+    D --> B
+    R --> B
+    O -. "Selected historical browser requests" .-> H
+    T["tests/ • automated verification"] --> B
+    T --> P
+    C["GitHub Actions • private PR checks"] --> T
+    C -->|"Approved main build"| H
 ```
 
-See [Historical demo setup and cloud deployment](docs/historical-demo.md). A Streamlit Community Cloud URL will be listed after the separate hosting step is complete; the existing browser demo is already published through GitHub Pages.
+The static site includes published race examples and reviewed snapshots. The dashboard fetches data through provider-specific services and caches. Optional authorized account timing and desktop replay run separately; provider availability and permissions vary.
 
-## Get started
+[Architecture details](docs/architecture.md) · [Data flow](docs/data-flow.md) · [Data sources and licensing](docs/legal/THIRD_PARTY_NOTICES.md)
 
-**Requirements:** [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/getting-started/installation/), and Python 3.11 (installed automatically by the setup scripts).
+## Find your way around the repository
 
-Clone the repository:
+| Path | Responsibility |
+| :--- | :--- |
+| [site/](site/) | Browser experience: pages, race replay, telemetry, 3D, styles and assets |
+| [scripts/](scripts/) | Python site generation, race-data processing, content, source checks and setup |
+| [data/](data/) | Reviewed reference data and release metadata |
+| [app.py](app.py), [historical_demo.py](historical_demo.py) | Local Streamlit application entry points |
+| [services/](services/), [utils/](utils/) | Provider integrations, caching, transformations and calculations |
+| [views/](views/), [components/](components/) | Streamlit pages and reusable interface elements |
+| [tests/](tests/) | Python, browser, data, geometry and regression tests |
+| [docs/](docs/README.md), [wiki/](wiki/) | Guides, knowledge sources, architecture, and review evidence |
+| [.github/](.github/) | CI, contribution rules, issue templates and security reporting |
+
+[Detailed code map](docs/project-structure.md) · [Review evidence archive](docs/review/README.md)
+
+## Run locally
+
+For the public experience, just [open the website](https://vivekp088.github.io/f1-race-intelligence/). To inspect the separate Python dashboard, install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone:
 
 ```bash
 git clone https://github.com/Vivekp088/f1-race-intelligence.git
 cd f1-race-intelligence
 ```
 
-Then use the commands for your operating system:
-
-| Platform | Install | Launch |
+| Platform | Install | Run |
 | --- | --- | --- |
 | macOS | `bash scripts/setup/setup_mac.sh` | `.venv/bin/python -m streamlit run app.py` |
-| Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File .\scripts\setup\setup_windows.ps1` | `.\.venv\Scripts\python.exe -m streamlit run app.py` |
 | Linux | `bash scripts/setup/setup_linux.sh` | `.venv/bin/python -m streamlit run app.py` |
-| Docker / Linux VM | `docker compose up --build -d` | Open `http://localhost:8501` |
+| Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File .\scripts\setup\setup_windows.ps1` | `.\.venv\Scripts\python.exe -m streamlit run app.py` |
+| Docker | `docker compose up --build -d` | Open http://localhost:8501 |
 
-Open **http://localhost:8501** in your browser. Start with a completed race in **Race Overview**, then explore **Race Center**, **Telemetry**, and **Race Replay**.
+The installers prepare Python 3.11. Start the dashboard at **http://localhost:8501**. Start with a completed race in Race Overview.
 
-Detailed steps: [Installation guide](docs/getting-started.md) · [Windows, macOS, Linux & VM support](docs/platforms.md)
+For a lightweight local website preview (from a Python 3.11 environment with project dependencies):
 
-## How it works
+```bash
+python scripts/build_site.py
+python -m http.server 8000 --directory dist/pages --bind 127.0.0.1
+```
 
-| Data provider | Used for |
+Open http://localhost:8000. The local default build is smaller than the full verified release, which requires additional published archive inputs.
+
+[Full installation guide](docs/getting-started.md) · [Supported platforms](docs/platforms.md) · [Website development](docs/website.md) · [Historical demo](docs/historical-demo.md)
+
+## Build with us
+
+**You can contribute even if you do not write code.** Report a confusing explanation, broken link, accessible design issue, data discrepancy, or an idea you would like to explore.
+
+| I want to… | Where to go |
 | --- | --- |
-| [FastF1](https://github.com/theOehrly/Fast-F1) | Historical sessions, lap telemetry, results, and replay data |
-| [OpenF1](https://github.com/br-g/openf1) | Published timing, weather, race control, and selected team radio |
-| [F1 Race Replay](https://github.com/IAmTomShaw/f1-race-replay) | Optional connection to a separately installed desktop replay |
+| Ask a question, share an analysis or suggest an idea | [Discussions](https://github.com/Vivekp088/f1-race-intelligence/discussions) |
+| Report a reproducible bug or incorrect fact | [Open an issue](https://github.com/Vivekp088/f1-race-intelligence/issues/new/choose) |
+| Find something to work on | [Open issues](https://github.com/Vivekp088/f1-race-intelligence/issues) · [Roadmap](docs/roadmap.md) |
+| Submit a change | [Contributing guide](.github/CONTRIBUTING.md) |
+| Report a security problem privately | [Security policy](.github/SECURITY.md) |
 
-Optional F1 account timing is experimental and depends on provider authorization. OpenF1 live API access has its own subscription requirements, separate from F1 TV.
+Before merging, we review the diff and relevant automated checks. Website changes are tested in private staging, across desktop and mobile viewports and browser engines. Contributions that change data or models must document sources, limitations and reproducible assumptions.
 
-**Explore the system:** [Architecture](docs/architecture.md) · [Data flow](docs/data-flow.md) · [Project structure](docs/project-structure.md)
+[Community conduct](.github/CODE_OF_CONDUCT.md) · [Project governance](docs/community.md) · [Changelog](docs/CHANGELOG.md)
 
-## Repository map
+## Project and data boundaries
 
-The project has two main surfaces: a Python/Streamlit dashboard and a static GitHub Pages site. Provider integrations and analysis are separated from the UI.
+- The [source code](LICENSE) is MIT-licensed; third-party race data, software, media and trademarks retain their respective licenses and permissions.
+- [FastF1](https://github.com/theOehrly/Fast-F1), [OpenF1](https://github.com/br-g/openf1) and [F1 Race Replay](https://github.com/IAmTomShaw/f1-race-replay) are independent projects. Data coverage and access differ by provider and session.
+- Historical race positions and car internals may be approximations or instructional models. We distinguish observations from estimates, missing data and simulated examples.
+- This is an independent community project, not affiliated with or endorsed by Formula 1, F1 TV or the FIA. No protected broadcast video is redistributed.
 
-| Location | Purpose |
-| --- | --- |
-| `app.py` | Main Streamlit dashboard entry point and page routing |
-| `views/` · `components/` | Dashboard pages and reusable UI |
-| `services/` · `utils/` | Data providers, caching, transformations, and analysis |
-| `site/` · `data/` | Static website, browser demo, and reviewed season data |
-| `scripts/` · `tests/` | Build and maintenance tools, automated tests, and fixtures |
-| `docs/` · `wiki/` | Architecture, setup, feature, and reference documentation |
-
-Other useful entry points are `historical_demo.py` for the standalone Streamlit demo, `site/index.html` for the public website source, and `scripts/build_site.py` for building its deployable files.
-
-**Reading path:** `README.md` → `app.py` → `components/ui_nav.py` → `services/fastf1_service.py` and `services/openf1_service.py` → `views/dashboard.py` → `docs/architecture.md`.
-
-For a printable guide, [download the F1 Race Intelligence repository overview PDF](https://raw.githubusercontent.com/Vivekp088/f1-race-intelligence/main/F1-Race-Intelligence-Repository-Overview.pdf).
-
-## 2027 calendar and FIA resources
-
-The [2027 Circuit Explorer](https://vivekp088.github.io/f1-race-intelligence/#season) displays **24 track outlines, official Grand Prix, qualifying and Sprint starts, and a next-race countdown**. Choose from 30 major cities (US, India, Australia and more) or use circuit-local time. Each session offers a downloadable timed calendar reminder. You can also [download all-day race-weekend dates](data/f1-2027-weekends.ics).
-
-- [Official Formula 1 calendar](https://www.formula1.com/en/racing/2027)
-- [FIA regulations library](https://www.fia.com/regulations/category/110)
-- [Calendar and regulations Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki)
-
-The calendar uses reviewed published weekend dates, not inferred race start times. Changes to official sources are checked for maintainer review.
-
-## Documentation and development
-
-| Resource | Purpose |
-| --- | --- |
-| [Documentation hub](docs/README.md) | Installation, features, architecture, and troubleshooting |
-| [GitHub Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) | Season references, diagrams, and project guides |
-| [Developer guide](docs/development.md) | Environment setup and automated testing |
-| [Roadmap](docs/roadmap.md) | Planned improvements and known limitations |
-| [Contributing](.github/CONTRIBUTING.md) | Issues, forks, tests, and pull requests |
-| [Changelog](docs/CHANGELOG.md) | Project history |
-
-Source code is available under the [MIT License](LICENSE). Third-party software, racing data, media, and trademarks retain their own terms; see [Third-party notices](docs/legal/THIRD_PARTY_NOTICES.md) and [Security](.github/SECURITY.md).
-
-<sub>Independent community project. Not affiliated with or endorsed by Formula 1, F1 TV, or the FIA. Historical replay coordinates are approximate, and published live data may be delayed or unavailable.</sub>
-
-### Engineering Labs rollout
-
-[Release order and verification](docs/labs/rollout.md) · [Published module list](data/lab-releases.json)
-
-The public website can be built with an empty module list. After the first release use a Git checkout with the original repository available as origin so the build can read the reviewed assets. Run `python scripts/series.py` to check the list.
+[Source notices](docs/legal/THIRD_PARTY_NOTICES.md) · [Privacy and security](.github/SECURITY.md) · [Documentation hub](docs/README.md)

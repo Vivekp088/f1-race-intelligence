@@ -19,11 +19,14 @@ body:
     attributes:
       label: Area
       options:
-        - Race Center
+        - Season, circuits or standings
+        - Race Studio / Race Center
         - Race replay
         - Telemetry or strategy
         - Live data
         - Team radio
+        - Garage / 3D engineering
+        - Learn / Tech Files
         - Documentation
         - Performance and accessibility
   - type: checkboxes

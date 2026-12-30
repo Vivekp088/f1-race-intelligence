@@ -36,14 +36,15 @@ F1 Race Intelligence is actively developed. This roadmap lists priorities, not p
 
 See [v0.3 implementation and limitations](v0.3-race-insights.md).
 
-## v0.4 — Connected race website (development PR)
+## v0.4 — Connected race website (released)
 
 - [x] Race Weekend Control Center using the existing reviewed 2027 calendar and 30-city time conversion
 - [x] Circuit Passport with shareable links to all 24 existing circuit SVG layouts and published session starts
 - [x] Searchable historical Grand Prix directory (2023 onward), with unique OpenF1 meeting-key selections
 - [x] Offline build, race-selection and browser interaction tests
-- [ ] Review latest CI and manually verify live OpenF1/CORS, mobile layouts and screen-reader navigation
-- [ ] Approve and merge v0.4 PR to main
+- [x] Automated multi-browser and mobile/desktop staging checks for the current site release
+- [ ] Continue physical-device and screen-reader verification; review live OpenF1 availability
+- [x] Connected website published on main
 
 See [v0.4 website details and validation](v0.4-website.md).
 
@@ -53,7 +54,7 @@ See [v0.4 website details and validation](v0.4-website.md).
 - [ ] Accessibility audit, including screen readers and keyboard controls
 - [ ] More consistent replay interpolation and timestamp handling
 - [ ] Improved stale-data indicators and connection recovery
-- [ ] Better mobile layout for replay and timing views
+- [ ] Continue incremental replay and mobile refinements based on feedback
 
 ## Deeper race analysis
 

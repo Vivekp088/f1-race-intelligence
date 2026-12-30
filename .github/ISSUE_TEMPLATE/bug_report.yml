@@ -1,11 +1,22 @@
 name: Bug report
-description: Report a reproducible problem in the app
+description: Report a reproducible problem in the website or local app
 title: "[Bug] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: "Please do not include credentials, access tokens, cookies, or private logs."
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did it occur?
+      options:
+        - Public website
+        - Local Streamlit dashboard
+        - Installation or build
+        - Other
+    validations:
+      required: true
   - type: input
     id: summary
     attributes:
@@ -28,7 +39,7 @@ body:
     id: environment
     attributes:
       label: Environment
-      placeholder: "macOS Intel, Python 3.11, Streamlit version"
+      placeholder: "iPhone Safari, Windows Chrome, or macOS Python 3.11"
   - type: textarea
     id: logs
     attributes:
