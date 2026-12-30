@@ -35,7 +35,7 @@ def test_garage_tabs_and_shared_search_label():
         assert findall('aria-current="(?:location|page)">([^<]*)', tabs) == [current]
         assert tabs.index(">History<") < tabs.index(">Tech Files<")
     assert "garage-tools" not in wayfinding.header("learn/index.html", "Learn", "../", guide_preview=True)
-    assert "ri-in-guide" not in (blueprint.PLATES.parent / "assembly.html").read_text()
+    assert "ri-in-guide" not in (blueprint.PLATES.parent / "assembly.html").read_text(encoding="utf-8")
     assert "ri-in-guide" not in blueprint.drawing() + blueprint.component_index()
 
 
