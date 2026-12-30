@@ -4,6 +4,10 @@ services:
       context: .
     image: f1-race-intelligence:local
     init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     restart: unless-stopped
     # Localhost-only by default: do not expose session tokens to the Internet.
     ports:

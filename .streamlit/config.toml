@@ -8,6 +8,11 @@ textColor = "#F0F2F5"
 [server]
 headless = true
 address = "127.0.0.1"
+enableCORS = true
+enableXsrfProtection = true
 
 [client]
 showErrorDetails = "none"
+
+[browser]
+gatherUsageStats = false
