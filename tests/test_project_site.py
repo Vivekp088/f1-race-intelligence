@@ -87,6 +87,14 @@ class ProjectSiteTests(unittest.TestCase):
         cls.markup = Markup()
         cls.markup.feed(cls.html)
 
+    def test_review_gallery_stays_out_of_the_website(self):
+        self.assertFalse((OUTPUT / "photos").exists())
+        self.assertIn('id="engineering-art"', self.pages["credits"])
+        for page in OUTPUT.rglob("*.html"):
+            text = page.read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"(?i)\breplicas?\b|f1-labs-lights-out\.", page)
+            self.assertNotRegex(text, r"""(?:href|src)=["'](?:\.\.?/|/)*photos/""", page)
+
     def test_beginner_readings_cover_every_technical_topic(self):
         from scripts import knowledge
         from html import escape

@@ -1,4 +1,4 @@
-"""Check all replica illustrations and both sides of the first release boundary."""
+"""Check illustration references and both sides of the first release boundary."""
 
 from html import escape
 from pathlib import Path

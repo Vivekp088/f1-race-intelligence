@@ -445,7 +445,7 @@ https://www.mclaren.com/racing/formula-1/2025/mcl39-launch/
 https://www.astonmartinf1.com/en-GB/news/gallery/in-pictures-amr23-launch
 
 Garage and experiment directory illustrations
-The studio replicas and imagined race scenes are AI-assisted illustrations.
+The component studies and imagined race scenes are AI-assisted illustrations.
 See credits.html#engineering-art and data/engineering-art.json for references,
 photographers and individual source licenses. The adaptations of Creative
 Commons photographs use CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
