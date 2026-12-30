@@ -1,0 +1,267 @@
+{
+  "artwork": {
+    "aero": {
+      "caption": "Papaya flaps above a bare carbon front wing, based on the McLaren MCL36A.",
+      "references": [
+        "wing"
+      ]
+    },
+    "pace": {
+      "caption": "Two cars approach a braking zone side by side in evening light.",
+      "references": [
+        "pack",
+        "aust"
+      ]
+    },
+    "arms": {
+      "caption": "An exposed wheel hub and carbon suspension links based on the McLaren MP4-25.",
+      "references": [
+        "arms"
+      ]
+    },
+    "brakes": {
+      "caption": "A carbon disc, fixed caliper and rear hub based on the McLaren MP4/14.",
+      "references": [
+        "rbr"
+      ]
+    },
+    "panel": {
+      "caption": "A cut panel shows honeycomb cells between woven carbon skins.",
+      "references": [
+        "panel"
+      ]
+    },
+    "corner": {
+      "caption": "A papaya car crosses the inside curb at the apex of a turn.",
+      "references": [
+        "imola",
+        "aust"
+      ]
+    },
+    "energy": {
+      "caption": "The closed energy store from the Mercedes-AMG F1 M10, with its high-voltage cable.",
+      "references": [
+        "energy"
+      ]
+    },
+    "engine": {
+      "caption": "A Mercedes-AMG F1 M10 hybrid power unit with red protective caps on the intakes.",
+      "references": [
+        "engine"
+      ]
+    },
+    "stints": {
+      "caption": "A red-marked Pirelli soft slick with a dark wheel cover and rubber pickup on the shoulder.",
+      "references": [
+        "tire1",
+        "tire2",
+        "aust"
+      ]
+    },
+    "traffic": {
+      "caption": "The pit crew waits at the edge of the box as a car approaches.",
+      "references": [
+        "pit",
+        "night"
+      ]
+    },
+    "electronics": {
+      "caption": "A black TAG-320B control unit with three multi-pin sockets and cooling fins.",
+      "references": [
+        "tag"
+      ]
+    },
+    "duel": {
+      "caption": "The spiral of the Drivers’ trophy beside the enamel panels of the Constructors’ trophy.",
+      "references": [
+        "drivers",
+        "cupfinal",
+        "fox"
+      ]
+    },
+    "rubber": {
+      "caption": "A yellow-marked medium slick with the multicolor wheel cover of the 2025 McLaren.",
+      "references": [
+        "aust",
+        "tire2"
+      ]
+    },
+    "drive": {
+      "caption": "A gearbox with the casing removed to expose parallel shafts and meshing gears.",
+      "references": [
+        "gear"
+      ]
+    },
+    "cooling": {
+      "caption": "Twin radiator cores based on the cooling assembly of the Fittipaldi FD-01.",
+      "references": [
+        "rad"
+      ]
+    },
+    "cell": {
+      "caption": "A bare carbon survival cell with its front bulkhead, cockpit opening and roll hoop.",
+      "references": [
+        "cell"
+      ]
+    },
+    "safety": {
+      "caption": "A halo with a central pillar, two rear mounts and a narrow orange accent.",
+      "references": [
+        "halo"
+      ]
+    },
+    "assembly": {
+      "caption": "The number 4 McLaren MCL39 in papaya and exposed carbon, with a yellow-green camera pod.",
+      "references": [
+        "aust",
+        "imola",
+        "night"
+      ]
+    }
+  },
+  "sources": {
+    "tag": {
+      "title": "TAG-320B product reference",
+      "author": "Motion Applied",
+      "file": "https://mclarenapplied.com/products/tag-320b/"
+    },
+    "fox": {
+      "title": "Drivers’ trophy design",
+      "author": "Fox Silver",
+      "file": "https://foxsilver.net/projects/fia-formula-1%C2%AE-world-championship-drivers%E2%80%99-trophy"
+    },
+    "wing": {
+      "title": "McLaren MCL36A Front Wing at Formula 1 Exhibition, London",
+      "author": "Hullian111",
+      "file": "https://commons.wikimedia.org/wiki/File:McLaren_MCL36A_Front_Wing_at_Formula_1_Exhibition,_London.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "pack": {
+      "title": "Red Bull Racing's Sergio Perez, Ferrari's Charles Leclerc, Mercedes' Lewis Hamilton, Alpine's Fernando Alonso and McLaren's Lando Norris battling over the final podium place at the 2022 British Grand Prix at Silverstone. (52210246114)",
+      "author": "fuji.tim",
+      "file": "https://commons.wikimedia.org/wiki/File:Red_Bull_Racing's_Sergio_Perez,_Ferrari's_Charles_Leclerc,_Mercedes'_Lewis_Hamilton,_Alpine's_Fernando_Alonso_and_McLaren's_Lando_Norris_battling_over_the_final_podium_place_at_the_2022_British_Grand_Prix_at_Silverstone._(52210246114).jpg",
+      "license": "CC BY-SA 2.0",
+      "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    "aust": {
+      "title": "FIA F1 Austria 2025 Nr. 4 Norris",
+      "author": "Lukas Raich",
+      "file": "https://commons.wikimedia.org/wiki/File:FIA_F1_Austria_2025_Nr._4_Norris.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "arms": {
+      "title": "McLaren MP4-25 front wing and suspension",
+      "author": "Nic Redhead",
+      "file": "https://commons.wikimedia.org/wiki/File:McLaren_MP4-25_front_wing_and_suspension.jpg",
+      "license": "CC BY-SA 2.0",
+      "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    "rbr": {
+      "title": "McLaren MP4-14 (exploded view) rear brake Mercedes-Benz Museum",
+      "author": "Morio",
+      "file": "https://commons.wikimedia.org/wiki/File:McLaren_MP4-14_(exploded_view)_rear_brake_Mercedes-Benz_Museum.jpg",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "panel": {
+      "title": "Honeycomb composite material",
+      "author": "Xincailiao.com",
+      "file": "https://commons.wikimedia.org/wiki/File:Honeycomb_composite_material.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "imola": {
+      "title": "FIA F1 Imola 2025 No. 4 Norris",
+      "author": "Jen_ross83",
+      "file": "https://commons.wikimedia.org/wiki/File:FIA_F1_Imola_2025_No._4_Norris.jpg",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "energy": {
+      "title": "Mercedes-AMG F1 M10 ERS Battery at Formula 1 Exhibition, London",
+      "author": "Hullian111",
+      "file": "https://commons.wikimedia.org/wiki/File:Mercedes-AMG_F1_M10_ERS_Battery_at_Formula_1_Exhibition,_London.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "engine": {
+      "title": "Mercedes-AMG F1 M10 EQ Power+ at Formula 1 Exhibition, London",
+      "author": "Hullian111",
+      "file": "https://commons.wikimedia.org/wiki/File:Mercedes-AMG_F1_M10_EQ_Power+_at_Formula_1_Exhibition,_London.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "tire1": {
+      "title": "Pirelli Tyre Sets at Formula 1 Exhibition, London 01",
+      "author": "Hullian111",
+      "file": "https://commons.wikimedia.org/wiki/File:Pirelli_Tyre_Sets_at_Formula_1_Exhibition,_London_01.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "tire2": {
+      "title": "Pirelli Tyre Sets at Formula 1 Exhibition, London 02",
+      "author": "Hullian111",
+      "file": "https://commons.wikimedia.org/wiki/File:Pirelli_Tyre_Sets_at_Formula_1_Exhibition,_London_02.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "pit": {
+      "title": "2024 Singapore Grand Prix - Mclaren Pit Garage",
+      "author": "Asalover2004",
+      "file": "https://commons.wikimedia.org/wiki/File:2024_Singapore_Grand_Prix_-_Mclaren_Pit_Garage.jpg",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "night": {
+      "title": "2025 Singapore GP - McLaren - Lando Norris - FP2",
+      "author": "Liauzh",
+      "file": "https://commons.wikimedia.org/wiki/File:2025_Singapore_GP_-_McLaren_-_Lando_Norris_-_FP2.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "drivers": {
+      "title": "F1 Drivers' World Championship trophy (cropped)",
+      "author": "Raimond Spekking",
+      "file": "https://commons.wikimedia.org/wiki/File:F1_Drivers'_World_Championship_trophy_(cropped).jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "cupfinal": {
+      "title": "MotorExpo 2014 MMB 07 Formula One Constructors' Trophy",
+      "author": "mattbuck",
+      "file": "https://commons.wikimedia.org/wiki/File:MotorExpo_2014_MMB_07_Formula_One_Constructors'_Trophy.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "gear": {
+      "title": "F1 gearbox components (7448373026)",
+      "author": "David Precious",
+      "file": "https://commons.wikimedia.org/wiki/File:F1_gearbox_components_(7448373026).jpg",
+      "license": "CC BY 2.0",
+      "url": "https://creativecommons.org/licenses/by/2.0/"
+    },
+    "rad": {
+      "title": "Fittipaldi FD-01 radiator",
+      "author": "Morio",
+      "file": "https://commons.wikimedia.org/wiki/File:Fittipaldi_FD-01_radiator.jpg",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "cell": {
+      "title": "F1 Monocoque Chassis at Formula 1 Exhibition, London",
+      "author": "Hullian111",
+      "file": "https://commons.wikimedia.org/wiki/File:F1_Monocoque_Chassis_at_Formula_1_Exhibition,_London.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "halo": {
+      "title": "F1 Carbon Fibre Halo at Formula 1 Exhibition, London",
+      "author": "Hullian111",
+      "file": "https://commons.wikimedia.org/wiki/File:F1_Carbon_Fibre_Halo_at_Formula_1_Exhibition,_London.jpg",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  }
+}

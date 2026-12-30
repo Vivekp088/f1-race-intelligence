@@ -144,8 +144,22 @@
 #lab-start a svg {flex:none}
 #shelf .task[id] {scroll-margin-top:6.5rem}
 #shelf .task[aria-current="location"] {outline:2px solid var(--action,#ef5849);outline-offset:2px}
-#shelf .task .tileArt {position:relative}
-#shelf .round-new {color:#83ffc5;display:inline-flex;align-items:center;gap:7px}
+#bench #shelf.pathways .task .tileArt {
+  display:grid;gap:8px;aspect-ratio:auto;background:none;border-radius:0;overflow:visible;
+}
+#bench #shelf.pathways .task .tileArt img {
+  width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;
+}
+#shelf .round-number {
+  display:flex;align-items:center;justify-content:space-between;min-height:44px;
+  flex-wrap:wrap;gap:5px;color:var(--dim);font:750 .8rem/1.35 Manrope,system-ui;
+  text-transform:uppercase;letter-spacing:.07em;
+}
+#shelf .round-new {
+  background:#103329;color:#83ffc5;display:inline-flex;align-items:center;gap:7px;
+  font:750 .86rem/1.2 Manrope,system-ui;border-radius:22px;padding:7px 12px;
+  text-transform:none;letter-spacing:0;
+}
 #shelf .round-new:before {content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 @keyframes lab-ready {from {visibility:hidden}}
 @keyframes lab-in {from {opacity:0;transform:translate3d(0,16px,0) scale(.97)}}
@@ -179,24 +193,20 @@
   #lab-start .round-fx,#lab-start .round-skip {display:none}
 }
 
-/* The only destination on a waiting card is the labeled link to Mini games. */
+/* Keep the controls off the photos, especially in narrow card columns. */
 #bench #shelf.pathways .standby {
-  position:relative;isolation:isolate;grid-template-rows:auto auto 1fr auto;
-  gap:clamp(13px,1vw,19px);padding-bottom:8px;
+  position:relative;isolation:isolate;grid-template-rows:auto auto 1fr;
+  gap:clamp(13px,1vw,19px);padding-bottom:clamp(18px,1.4vw,26px);
 }
-#shelf .standby > div:nth-child(2) {display:grid;gap:.42rem}
-#shelf .standby .tileArt img {filter:saturate(.56) brightness(.82)}
+#bench #shelf.pathways .task > div:nth-child(2) {
+  display:grid;gap:.42rem;margin-top:-.5rem;
+}
 #bench #shelf .standby svg {
   width:20px;height:20px;padding:0;margin:0;
   flex:none;fill:none;stroke:currentColor;stroke-width:1.8;
   stroke-linecap:round;stroke-linejoin:round;
 }
 #bench #shelf .standby .round-lock svg {width:16px;height:16px}
-#shelf .round-lock,#shelf .round-number {
-  position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;
-  padding:7px 11px;border:1px solid #ffffff30;border-radius:24px;
-  background:#10141bea;color:#fff;font:700 .83rem/1.25 Manrope,system-ui;
-}
 #shelf .team-radio {border-top:1px solid var(--line);padding-top:15px;display:grid;gap:6px}
 #shelf .team-radio span {
   display:flex;align-items:center;gap:8px;font:750 .78rem/1.4 Manrope,system-ui;
@@ -204,20 +214,18 @@
 }
 #shelf .team-radio svg {color:var(--action)}
 #bench #shelf .standby .team-radio p {color:var(--ink);line-height:1.52;font-weight:550}
-#bench #shelf .standby .radio-game {
-  position:static;display:inline-flex;align-items:center;gap:8px;
-  min-height:46px;width:fit-content;max-width:100%;border:0;
-  font:750 .96rem/1.42 Manrope,system-ui;color:var(--action);
-  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;
+#bench #shelf .standby .round-lock {
+  display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;
+  min-height:44px;padding:6px 12px;border-radius:24px;border:1px solid var(--line);
+  color:var(--ink);background:var(--panel);font:750 .86rem/1.25 Manrope,system-ui;
+  text-transform:none;letter-spacing:0;text-decoration:none;cursor:pointer;
 }
-#shelf .radio-game:after {content:"";position:absolute;inset:0;border-radius:23px;z-index:1}
-#shelf .radio-game:focus-visible:after {outline:3px solid var(--ring);outline-offset:3px}
+#bench #shelf .standby .round-lock:focus-visible {outline:3px solid var(--ring);outline-offset:2px}
 @media(hover:hover) {
-  #bench #shelf.pathways .standby:hover {border-color:var(--action)}
-  #shelf .standby:hover .tileArt img {filter:none}
+  #bench #shelf .standby .round-lock:hover {color:var(--action);border-color:currentColor}
 }
 @media(prefers-reduced-motion:no-preference) {
-  #shelf .standby .tileArt img {transition:filter .35s ease}
+  #bench #shelf .standby .round-lock {transition:color .2s,border-color .2s}
 }
 .publication .race-games:has(.pit-reply) {width:min(1200px,calc(100% - 32px))}
 .race-games .pit-reply {

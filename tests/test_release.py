@@ -151,6 +151,8 @@ class Series(unittest.TestCase):
             html, replies = series.waiting_grid(cards, opened)
             self.assertEqual(html.count('class="task standby"'), 12 - opened)
             self.assertEqual(html.count("href="), 12 - opened)
+            self.assertEqual(html.count('<a class="round-lock" href="../learn/play/?radio='), 12 - opened)
+            self.assertNotRegex(html, r"radio-game|Play mini games|>[^<>]*[Mm]ini games")
             self.assertNotRegex(html, r"\?lab=|data-entry|download|ipynb|<button|<input")
             self.assertEqual(len(replies), 12 - opened)
             for i, (title, _) in enumerate(series.GROUPS, 1):

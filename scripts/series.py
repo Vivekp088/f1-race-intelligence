@@ -235,7 +235,7 @@ def catalog(text, ids):
     if len(ids) < len(ORDER):
         text = re.sub(r'<details class="readingKey"><summary>Student notebooks.*?</details>', "", text)
     # Keep the experiment index restricted to published IDs. The waiting
-    # cards are plain links to Mini games in the unfiltered directory only.
+    # cards link to games only through their Coming soon badges.
     hooks = {
         'section.className = "task";': 'section.id = "round-" + String(collection.childElementCount + 1).padStart(2, "0");',
         'shelf.replaceChildren(home);': 'document.dispatchEvent(new Event("labs:grouped"));',
@@ -294,9 +294,6 @@ def materialize(out, ids, read):
     if not ids:
         return
     names = "bench.html bench.css investigate.css directory.js aero.mjs".split()
-    # Artwork for the twelve directory cards is public from the first round.
-    # The code, datasets, catalog entries and downloads below stay gated.
-    names += [f"cover-{name}.webp" for name in ("pace", "stints", "corner", "traffic", "panel", "duel")]
     # Aero upgrades uses shared lap math before the Lap Simulation card opens.
     if "AERO-03" in ids:
         names += "adapter.mjs vehicle.js vehicle-art.mjs vehicle-models.mjs".split()
@@ -319,10 +316,17 @@ def materialize(out, ids, read):
     if "DS-05" in ids:
         names += [name+".ipynb" for name in ("circuit","project","instruments","podium","science","signals","vehicle")]
     target.mkdir()
+    # Only these six directory covers join the shared Garage images.
+    # Never export artwork or experiments from outside the allowlist.
+    for name in ("pace", "stints", "corner", "traffic", "panel", "duel"):
+        cover = ROOT / "data/lab-art" / f"{name}.webp"
+        (target / f"cover-{name}.webp").write_bytes(cover.read_bytes())
     for name in names:
         raw = read("site/labs/"+name)
         if name == "directory.js":
-            raw = catalog(raw.decode(), ids).encode()
+            # Use the same version for both sources in the pinned directory.
+            catalog_js = catalog(raw.decode(), ids).replace(".webp?v=2", ".webp?v=4")
+            raw = catalog_js.replace('"cover-" + key + ".webp"', '"cover-" + key + ".webp?v=4"').encode()
         if name == "bench.html":
             if "TEL-01" not in ids:
                 raw = raw.split(b'<div id="lapTools"')[0]+b'<div id="lapTools" hidden></div></div>'
@@ -396,19 +400,16 @@ def waiting_grid(cards, opened):
 <section class="task standby" id="round-{number}">
   <div class="tileArt">
     <img width="480" height="270" alt="" loading="lazy" decoding="async" src="../{escape(art)}">
-    <span class="round-lock"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
+    <span class="round-number">Round {number}
+    <a class="round-lock" href="../learn/play/?radio={number}"
+       aria-label="Round {number} · Coming soon · {escape(title)} · Open Mini games"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
       <rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2m-4 4v2"/>
-    </svg>Round {number} · Coming soon</span>
+    </svg>Coming soon</a></span>
   </div>
   <div><h3>{escape(title)}</h3><p>{escape(topic)}</p></div>
   <div class="team-radio"><span><svg aria-hidden="true" width="20" height="18" viewBox="0 0 20 18">
     <path d="M2 7v4m4-7v10m4-12v14m4-11v8m4-6v4"/></svg>Team radio</span>
     <p>{escape(joke)}</p></div>
-  <a class="radio-game" href="../learn/play/?radio={number}" aria-label="Play mini games while {escape(title)} is locked">
-    <svg width="21" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 6h12c2 0 3 2 3.5 5l1 6a2 2 0 0 1-3.5 1.5L16 15H8l-3 3.5A2 2 0 0 1 1.5 17l1-6C3 8 4 6 6 6Z"/>
-      <path d="M6 10.5h4m-2-2v4m7-1h.2m2.8-2h.2"/>
-    </svg>Play mini games</a>
 </section>""")
     return "".join(waiting), replies
 
@@ -431,7 +432,7 @@ def announcement(out):
             cover = f"assets/evolution/studies/cards/{art}.webp"
         if not (out / cover).is_file():
             raise ValueError(f"Missing launch art for {card[0]}")
-        card[2] = cover
+        card[2] = cover + "?v=4"
     _, topic, cover, _ = cards[index]
     waiting, replies = waiting_grid(cards, index + 1)
     start = int(TARGETS[index].replace(tzinfo=eastern_zone()).timestamp()) * 1000

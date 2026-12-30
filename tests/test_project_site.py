@@ -10,7 +10,7 @@ import os
 import re
 import unittest
 from collections import Counter
-from urllib.parse import urljoin, urlparse, unquote
+from urllib.parse import parse_qs, urljoin, urlparse, unquote
 from xml.etree import ElementTree
 
 from scripts.build_site import OUTPUT, ROOT, build
@@ -87,6 +87,14 @@ class ProjectSiteTests(unittest.TestCase):
         cls.markup = Markup()
         cls.markup.feed(cls.html)
 
+    def test_review_gallery_stays_out_of_the_website(self):
+        self.assertFalse((OUTPUT / "photos").exists())
+        self.assertIn('id="engineering-art"', self.pages["credits"])
+        for page in OUTPUT.rglob("*.html"):
+            text = page.read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"(?i)\breplicas?\b|f1-labs-lights-out\.", page)
+            self.assertNotRegex(text, r"""(?:href|src)=["'](?:\.\.?/|/)*photos/""", page)
+
     def test_beginner_readings_cover_every_technical_topic(self):
         from scripts import knowledge
         from html import escape
@@ -123,6 +131,36 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertEqual(deficit, Decimal("0.1"))
         self.assertIn("still behind by 0.1 seconds", (OUTPUT / "learn/strategy/index.html").read_text(encoding="utf-8"))
 
+    def test_contact_card_and_drafts(self):
+        page = self.pages["resources"]
+        self.assertEqual(page.count('id="contact"'), 1)
+        self.assertIn('class="pass-monogram"', page)
+        self.assertNotIn("Creator of The Race Decoded", page)
+        self.assertNotIn("Just an F1 fan", page)
+        for route in ("index.html", "learn/glossary/index.html"):
+            html = (OUTPUT / route).read_text(encoding="utf-8")
+            self.assertIn(f'href="{"../" * route.count("/")}resources.html#contact"', html)
+            self.assertNotIn("Email the project", html)
+            self.assertNotIn('id="contact"', html)
+
+        parser = Markup()
+        parser.feed(page)
+        drafts = [urlparse(a["href"]) for a in parser.links if a.get("href", "").startswith("mailto:")]
+        self.assertEqual(len(drafts), 4)
+        subjects = set()
+        for draft in drafts:
+            self.assertEqual(draft.path, "theracedecoded@gmail.com")
+            fields = parse_qs(draft.query)
+            self.assertEqual(set(fields), {"subject", "body"})
+            self.assertTrue(fields["body"][0].startswith("Hi Vivek,\r\n"))
+            subjects.add(fields["subject"][0])
+        self.assertEqual(len(subjects), 4)
+        card = (OUTPUT / "assets/Vivek-Patel.vcf").read_text()
+        self.assertIn("EMAIL;TYPE=INTERNET:theracedecoded@gmail.com", card)
+        for url in ("https://www.linkedin.com/in/vivekp08/", "https://vivekp088.github.io/"):
+            self.assertIn(url, card)
+            self.assertIn(f'href="{url}"', page)
+
     def test_resources_lineage_counts_and_scope(self):
         import csv
         from scripts import knowledge
@@ -157,7 +195,7 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn('class="glossary-search"><label for="find">', glossary)
         self.assertLess(glossary.index('class="glossary-back"'), glossary.index('class="glossary-search"'))
         terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]
-        titles = [unescape(raw) for raw in re.findall(r'<a href="[^"]+" data-find="[^"]+"><b>([^<]+)</b>', glossary)]
+        titles = [unescape(raw) for raw in re.findall(r'<a href="[^"]+" data-find="[^"]+"><b><svg class="term-icon[^"]*"[^>]*aria-hidden="true"[^>]*>.*?</svg>([^<]+)</b>', glossary)]
         self.assertEqual(titles, sorted(terms, key=str.casefold))
         self.assertGreaterEqual(len(titles), 98)
         for term in ("Clipping", "Safety Car", "Wheel tether", "Brake balance", "Understeer"):

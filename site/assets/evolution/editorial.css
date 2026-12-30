@@ -1048,3 +1048,21 @@ a {
 .glossary-reading .glossary-search {
   margin-block-end: 1rem;
 }
+
+/* Keep the definitions on the original left edge at narrow widths. */
+.glossary-reading .catalogue b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.term-icon {
+  flex: none;
+  color: var(--dim);
+}
+.glossary-reading a:is(:hover, :focus-visible) .term-icon:not([class*="flag-"]) {
+  color: var(--learning);
+}
+.term-icon.flag-blue { color: #569bff }
+.term-icon.flag-yellow { color: #ecb72e }
+.term-icon.flag-red { color: #f56161 }
+.term-icon.flag-black { color: var(--dim); fill: #101217 }

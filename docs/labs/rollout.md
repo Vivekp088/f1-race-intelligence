@@ -34,7 +34,7 @@ The 3D car anatomy and V6 views are existing Garage shortcuts. The second experi
 
 ## Waiting cards and Mini games
 
-Before the first release, keep the existing Coming soon screen. The first release shows the 12 round cards, with Aerodynamics open and 11 rounds locked. Each release replaces exactly one lock with the real experiment links. A locked card includes cover art, a radio joke and one clearly labeled link to Mini games. Its matching radio reply links back to that card. Direct experiment URLs and contextual links still get the named Coming soon preview. No calendar appears on these pages.
+Before the first release, keep the existing Coming soon screen. The first release shows the 12 round cards, with Aerodynamics open and 11 rounds locked. Each release replaces exactly one lock with the real experiment links. A locked card shows an illustration and a team radio joke. Only its **Coming soon** badge links to Mini games. The link names the destination for screen readers. Its matching radio reply links back to that card. Direct experiment URLs and contextual links still get the named Coming soon preview. No calendar appears on these pages.
 
 Check the active and locked counts, the two games and the return link. Search and the experiment picker use only released entries. Check that the newest badge survives clearing a filter, the home announcement disappears on Escape, and neither appears after 48 hours. The final release removes all waiting cards and radio replies.
 

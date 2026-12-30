@@ -2,6 +2,7 @@
 
 from html import escape as esc
 from pathlib import Path
+from urllib.parse import quote, urlencode
 import csv
 import json
 import re
@@ -13,7 +14,7 @@ if __package__:
     from .garage import garage_pages, photograph, photo_inventory
     from .research import research_pages, tire_bench, data_notes, field_links
     from .car_history import gallery, credits as photo_credits
-    from .anatomy import anatomy, field_notes
+    from .anatomy import anatomy, field_notes, engineering_credits
     from .trackside import lap_demo, tyre_guide
 else:
     from paddock import highlights, games
@@ -21,7 +22,7 @@ else:
     from garage import garage_pages, photograph, photo_inventory
     from research import research_pages, tire_bench, data_notes, field_links
     from car_history import gallery, credits as photo_credits
-    from anatomy import anatomy, field_notes
+    from anatomy import anatomy, field_notes, engineering_credits
     from trackside import lap_demo, tyre_guide
 
 HOST = "https://vivekp088.github.io/f1-race-intelligence/"
@@ -122,6 +123,56 @@ def data_pitwall(out, articles, terms):
 </div></details>"""
 
 
+def contact_card(out):
+    """Keep the public card, contact download and email drafts on the same address."""
+    email = "theracedecoded@gmail.com"
+    portfolio = "https://vivekp088.github.io/"
+    linkedin = "https://www.linkedin.com/in/vivekp08/"
+    vcard = (
+        "BEGIN:VCARD", "VERSION:3.0", "N:Patel;Vivek;;;", "FN:Vivek Patel",
+        "ORG:The Race Decoded", f"EMAIL;TYPE=INTERNET:{email}", f"URL:{portfolio}",
+        f"X-SOCIALPROFILE;type=linkedin:{linkedin}", "END:VCARD", "",
+    )
+    (out / "assets/Vivek-Patel.vcf").write_bytes("\r\n".join(vcard).encode("utf-8"))
+
+    def draft(subject, message):
+        params = urlencode({"subject": f"The Race Decoded | {subject}",
+                            "body": f"Hi Vivek,\r\n\r\n{message}\r\n\r\nThanks,\r\n"},
+                           quote_via=quote)
+        return esc(f"mailto:{email}?{params}")
+
+    topics = [
+        ("Share feedback", "I was exploring [page or feature] on The Race Decoded.\r\n\r\nWhat I tried to find: \r\nWhat would make it easier: "),
+        ("Ask an F1 question", "I was reading about [topic] and got curious. Could you explain …?"),
+        ("Suggest a collaboration", "I’m working on [project]. I’d love to team up on …"),
+    ]
+    links = "".join(
+        f'<a href="{draft(title, body)}">{title}<span aria-hidden="true">↗</span></a>'
+        for title, body in topics
+    )
+    hello = draft("A note for Vivek", "I came across The Race Decoded and wanted to share a thought about …")
+    return f"""<section id="contact" class="contact-grid" aria-labelledby="contact-heading">
+<div class="contact-pass">
+<div class="pass-header">
+<svg class="pass-monogram" viewBox="119 54 72 48" width="60" height="40" aria-hidden="true"
+     fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round">
+<path d="M127 61L142 92L157 61"/><path stroke="#ff6254" d="M161 94V63H174A9 9 0 0 1 174 81H161"/>
+</svg>
+<small>Paddock pass</small>
+</div>
+<h2 id="contact-heading">Vivek Patel</h2>
+<a class="contact-mail" href="{hello}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/>
+<path d="M3 7l9 6 9-6"/></svg>{email}</a>
+<div class="pass-links"><a href="{linkedin}">LinkedIn <span aria-hidden="true">↗</span></a>
+<a href="{portfolio}">Portfolio <span aria-hidden="true">↗</span></a>
+<a href="assets/Vivek-Patel.vcf" download>Save contact ↓</a></div>
+</div>
+<div class="contact-topics"><h2>Get in touch</h2>
+<p>Choose a topic to start an email.</p>
+{links}</div></section>"""
+
+
 def icon_link(label, href, symbol):
     path = LINK_SYMBOLS[symbol]
     return (f'<a href="{esc(href)}"><svg viewBox="0 0 24 24" width="20" height="20" '
@@ -129,12 +180,14 @@ def icon_link(label, href, symbol):
 
 
 # Use ordinary links when the dialog API or JavaScript is unavailable.
-FOOTER_ACTIONS = f"""<span class="project-links">
+def footer_actions(root):
+    return f"""<span class="project-links">
 <a href="{REPO}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6m9-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
-<a href="https://vivekp088.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3"/>
-<path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 12q10 4 20 0m-10 1v3"/></svg>Portfolio</a>
+<a href="{root}resources.html#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Contact</a>
 <a id="ri-feedback-open" href="{REPO}/issues/new/choose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14q2 0 2 2v10q0 2-2 2H9l-6 4V5q0-2 2-2Zm2 5h10M7 12h6"/></svg>Feedback</a>
 </span>"""
+
+
 FEEDBACK = f"""<dialog id="ri-feedback" aria-labelledby="ri-feedback-title">
 <form method="dialog"><button aria-label="Close feedback" type="submit">×</button></form>
 <h2 id="ri-feedback-title">Box, box. What needs a fix?</h2>
@@ -238,7 +291,7 @@ def build(out, data, *, private=False):
         if route == "about/index.html":
             css.append("evolution/guide.css")
         if route == "resources.html":
-            css.append("evolution/data-pitwall.css")
+            css.extend(["evolution/data-pitwall.css", "evolution/contact.css"])
         if route == "car/history/index.html":
             css.append("evolution/history.css")
         if route.startswith("car/"):
@@ -282,13 +335,12 @@ def build(out, data, *, private=False):
 <!--privacy-slot-->
 <header></header>
 <main id="main">{body}</main>
-<footer class="endnote"><nav class="endnote-links" aria-label="Footer"><span class="resource-links">{footer}</span>{FOOTER_ACTIONS}</nav>
-<p><a href="mailto:theracedecoded@gmail.com">Email the project</a></p>
+<footer class="endnote"><nav class="endnote-links" aria-label="Footer"><span class="resource-links">{footer}</span>{footer_actions(root)}</nav>
 <p>© <span id="year">2026</span> F1 Race Intelligence. Independent project. Not affiliated with Formula 1 or the FIA.</p></footer>
 {FEEDBACK}
 </body></html>"""
         if route == "credits.html":
-            doc = doc.replace("<h2>Software and artwork</h2>", data_notes() + photo_credits() + '<h2 id="software">Software and artwork</h2>')
+            doc = doc.replace("<h2>Software and artwork</h2>", data_notes() + photo_credits() + engineering_credits() + '<h2 id="software">Software and artwork</h2>')
         path = out / route
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_text(doc, encoding="utf-8")
@@ -458,6 +510,7 @@ def build(out, data, *, private=False):
                     '</details><details class="rest" id="contribute"><summary>Contributing</summary><section class="section shell community"',
                 )
                 + "</details>"
+                + contact_card(out)
             )
         if route == "analyze.html":
             intro = intro.replace("<nav ", '<nav id="features" ')
@@ -540,8 +593,8 @@ def library(out, articles, topics, terms, sources, publish):
                 '<input id="find" type="search" placeholder="Try brakes, DRS or pit loss">'
                 '<span id="matches" role="status"></span></div>')
 
-    def entry(label, text, url, keywords):
-        return f'<a href="{url}" data-find="{esc((label + " " + text + " " + keywords).lower())}"><b>{esc(label)}</b><span>{esc(text)}</span></a>'
+    def entry(label, text, url, keywords, *, icon=""):
+        return f'<a href="{url}" data-find="{esc((label + " " + text + " " + keywords).lower())}"><b>{icon}{esc(label)}</b><span>{esc(text)}</span></a>'
 
     sessions = {
         10014: ("PIA,RUS", 13, 57),
@@ -740,6 +793,28 @@ def library(out, articles, topics, terms, sources, publish):
         "Mini DRS": "engineering/mini-drs", "Data logger": "telemetry",
         "Team radio": "engineering/signals",
     }
+    # Inline the small drawings so filtering never starts an image request.
+    icon_file = Path(__file__).with_name("knowledge_data") / "glossary-icons.json"
+    icons = json.loads(icon_file.read_text(encoding="utf-8"))
+    if icons.keys() != terms.keys():
+        raise ValueError(f"Glossary icons out of sync: {icons.keys() ^ terms.keys()}")
+
+    def term_icon(term):
+        drawing = icons[term]
+        if drawing.startswith("@"):
+            name = drawing[1:]
+            if not re.fullmatch(r"[a-z-]+", name):
+                raise ValueError(f"Invalid shared icon for {term}")
+            asset = out / "assets/evolution/icons" / f"{name}.svg"
+            svg = asset.read_text(encoding="utf-8").strip()
+        else:
+            svg = (f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+                   f'stroke-linecap="round" stroke-linejoin="round"><path d="{esc(drawing)}"/></svg>')
+        flag = term.split()[0].lower() if drawing == "@flags" else ""
+        modifier = f" flag-{flag}" if flag else ""
+        return svg.replace("<svg ", f'<svg class="term-icon{modifier}" width="20" height="20" '
+                           'aria-hidden="true" focusable="false" ', 1)
+
     definitions = "".join(
         entry(
             k,
@@ -748,6 +823,7 @@ def library(out, articles, topics, terms, sources, publish):
             + (term_lessons.get(k) or next((slug for slug, a in articles.items() if k.lower() in str(a["sections"]).lower()), "first-race"))
             + "/",
             "",
+            icon=term_icon(k),
         )
         for k, v in sorted(terms.items(), key=lambda item: item[0].casefold())
     )
