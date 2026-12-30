@@ -8,6 +8,7 @@ from hashlib import sha256
 SECTIONS = {
     "Season": [
         ("Calendar", "calendar.html"),
+        ("Race reports", "season/reports/"),
         ("2027 guide", "season/guide/"),
         ("Track guide", "season/tracks/"),
         ("Standings", "standings/"),
@@ -140,7 +141,7 @@ for title, keys in series.GROUPS:
 # Task headings describe the choices without introducing a second submenu.
 MENU_TITLES = {
     "Season": [
-        ("Season overview", ("Calendar", "2027 guide", "Track guide", "Standings")),
+        ("Season overview", ("Calendar", "Race reports", "2027 guide", "Track guide", "Standings")),
         ("On the grid", ("Drivers", "Teams")),
     ],
     "Race Studio": [

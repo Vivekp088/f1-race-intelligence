@@ -95,7 +95,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       const season = p.locator('[data-section="Season"]');
       for (const menu of [".ri-compact", ".ri-split"]) {
         assert.deepEqual(await season.locator(menu+" section a").allTextContents(),
-          ["Calendar", "2027 guide", "Track guide", "Standings", "Drivers", "Teams"]);
+          ["Calendar", "Race reports", "2027 guide", "Track guide", "Standings", "Drivers", "Teams"]);
       }
       async function icons(selector, names) {
         const links = p.locator(selector + " a");
@@ -159,6 +159,7 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       await fit();
       for (const dest of [
         "calendar.html",
+        "season/reports/",
         "season/guide/",
         "season/tracks/",
         "analyze.html",
@@ -179,11 +180,11 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
         await fit();
         assert.equal(await p.locator("#ri-top").count(), 1, dest);
         assert.doesNotMatch(await p.innerText(".ri-trail"), /&amp;|&#/);
-        const page = {"calendar.html":"Calendar", "season/guide/":"2027 guide", "season/tracks/":"Track guide", "grid/":"Drivers", "grid/?view=teams&year=2025":"Teams", "standings/":"Standings"}[dest];
+        const page = {"calendar.html":"Calendar", "season/reports/":"Race reports", "season/guide/":"2027 guide", "season/tracks/":"Track guide", "grid/":"Drivers", "grid/?view=teams&year=2025":"Teams", "standings/":"Standings"}[dest];
         if (page) {
           await p.locator('#season-tools a[aria-current=page]').filter({hasText:page}).waitFor({state:"attached"});
           assert.equal(await p.locator('#season-tools a[aria-current=page]').count(),1);
-          assert.equal(await p.locator('#season-tools a').count(),6);
+          assert.equal(await p.locator('#season-tools a').count(),7);
           assert.equal(await p.locator('#tool-switch strong').textContent(),page);
         }
         if (dest === "season/guide/") {

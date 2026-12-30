@@ -718,3 +718,52 @@ body :is(#carMessage, #feature-status, .archive-photo-status):not(:empty):not([h
   transition: none !important;
 }
 .ri-conserve {scroll-behavior: auto !important}
+
+/* Short introductions follow the width of the tool or reference below them.
+   Keep the reading measure inside stories and alongside illustrations. */
+.workshop > header > p.lead,
+.workshop > section > p,
+.workshop .research-intro > div > p,
+.years > p.intro,
+.years .yearMethod > p,
+.years #yearIndex > p,
+.publication .reader:has(> #timing-tools) :is(p, h1) {
+  max-width: none;
+  text-wrap: pretty;
+}
+.publication .reader:has(> #timing-tools) h2,
+.workshop > section > h2 {
+  margin-block: 1.4rem .5rem;
+}
+.publication .reader:has(> #timing-tools) p {
+  line-height: 1.7;
+  margin-block: .75rem 1.15rem;
+}
+.publication .reader :is(details#photos, details#engineering-art),
+.publication .reader .story > details,
+.publication .reader .story > section > details {
+  padding-block: 0;
+  margin-block: .6rem 0;
+}
+.publication .reader details + details:not(.sensor) {
+  margin-top: 0;
+}
+
+.publication main .reader:has(> #timing-tools) {
+  max-width: 1280px;
+  padding-block: clamp(12px, 2vw, 32px);
+}
+.publication .reader:has(> #timing-tools) > h1 {margin-bottom: 2rem}
+.publication main #timing-tools {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  padding: clamp(18px, 2.6vw, 36px);
+  margin-block: clamp(24px, 3vw, 44px);
+  scroll-margin-top: 100px;
+}
+.publication .reader #timing-tools > h2 {margin-top: 0}
+.publication .reader #timing-tools > p:last-child {margin-bottom: 0; color: var(--dim)}
+.publication .reader #timing-tools ul {margin-block: 1.5rem; line-height: 1.65}
+.publication .reader #timing-tools li {padding-block: .5rem}
+.publication .reader:has(> #timing-tools) a {text-underline-offset: .2em}
