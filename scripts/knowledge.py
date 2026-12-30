@@ -250,6 +250,7 @@ def search(r):
                 r["question"],
                 keyed("beginner")[r["slug"]]["question"],
                 keyed("beginner")[r["slug"]]["answer"],
+                keyed("beginner")[r["slug"]]["why"],
                 MODULES[FAMILIES[r["slug"]]][0],
                 r.get("status", ""),
                 {
@@ -526,7 +527,12 @@ def compare_cases(key, selected):
 def reading(r, refs, opened, *, guide_preview=False):
     k = r["slug"]
     simple = keyed("beginner")[k]
-    opening = f'<p class="k-question">{e(simple["question"])}</p><p class="k-answer">{e(simple["answer"])}</p>'
+    opening = (
+        f'<p class="k-question">{e(simple["question"])}</p>'
+        f'<p class="k-answer">{e(simple["answer"])}</p>'
+        f'<p class="k-why"><strong>Why it matters:</strong> {e(simple["why"])}</p>'
+        '<p class="k-language"><a href="../../glossary/">Look up an unfamiliar term</a></p>'
+    )
     is_case = "status" in r
     topic = LESSON[k]
     switch, comparison, common_rules = compare_cases(topic, k)

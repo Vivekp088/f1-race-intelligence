@@ -12,8 +12,8 @@
       ],
       [
         "What decides a Grand Prix?",
-        "Start with the order on the road. The aim is to cover the race distance first, subject to penalties and the final classification. A race normally runs for the smallest whole number of laps beyond 305 km, with a shorter distance at Monaco. A time limit or stoppage can change the finish.",
-        "A driver may set the fastest lap and still lose. Consider a car that stops for fresh tires near the end. It has light fuel and good grip, yet could have spent more time in the pit lane than it can recover."
+        "Start with the order on the road. The aim is to complete the race distance first. Penalties and the final official result can change who wins. A race normally runs for the smallest whole number of laps beyond 305 km, with a shorter distance at Monaco. A time limit or stoppage can change the finish.",
+        "A driver may set the fastest lap and still lose. Consider a car that stops for fresh tires near the end. It has little fuel left to carry and good grip, yet could have spent more time in the pit lane than it can recover."
       ],
       [
         "Why did my driver suddenly lose places?",
@@ -44,7 +44,8 @@
       "timing",
       "engineer",
       "teams"
-    ]
+    ],
+    "why": "You do not have to understand every screen at once. Following one driver’s position, time gap and pit stops is enough to start enjoying the race."
   },
   "weekend": {
     "group": "Race weekend and rules",
@@ -62,12 +63,12 @@
       ],
       [
         "Why the order changes",
-        "Qualifying runs in three stages. With a normal 20-car field in 2025, 15 advanced from Q1 and 10 from Q2. The regular 22-car format in 2026 advances 16 and then 10. Each cut resets the contest. A deleted time can move a driver below the cutoff.",
-        "Parc fermé restricts changes to the car during designated periods. A team cannot freely swap a qualifying setup for a race setup. Penalties and work outside the permitted changes can alter a starting place or require a pit-lane start."
+        "Qualifying runs in three stages. With a normal 20-car field in 2025, 15 advanced from Q1 and 10 from Q2. The regular 22-car format in 2026 advances 16 and then 10. The remaining drivers set new times in the next stage. If officials delete a lap time, a driver may no longer qualify for that stage.",
+        "Parc fermé is a rule that limits changes teams can make to their cars at certain times during the weekend. A team cannot freely swap a qualifying setup for a race setup. Penalties and work outside the permitted changes can alter a starting place or require a pit-lane start."
       ],
       [
         "Starts and classification",
-        "After the formation lap the cars line up for a standing start unless conditions require another procedure. At lights out, launch grip and the approach to the first corner can change the order. The chequered flag ends the contest on track. Cars then face technical checks and the stewards may still review incidents."
+        "After a warm-up lap (the formation lap), the cars normally line up and start from a standstill. When the lights go out, how well the tires grip and how drivers approach the first bend can change the order. Other starting procedures are possible. The chequered flag ends the contest on track. Cars then face technical checks and the stewards may still review incidents."
       ]
     ],
     "race": 10014,
@@ -82,7 +83,8 @@
       "flags",
       "first-race",
       "engineer"
-    ]
+    ],
+    "why": "The fastest practice lap is not necessarily the fastest race car. Each session asks a different question, and qualifying can make Sunday much easier or harder."
   },
   "flags": {
     "group": "Race control",
@@ -91,7 +93,7 @@
     "sections": [
       [
         "What should I look for when a yellow flag appears?",
-        "Find the part of the circuit marked yellow. Watch the driver lift off the throttle before reaching the hazard. A slow sector there might be the safest and only legal response. Look for the green flag beyond the incident before comparing pace again."
+        "Find the part of the circuit marked yellow. Watch the driver release the accelerator (also called the throttle) before reaching the danger. A slow sector there might be the safest and only legal response. Look for the green flag beyond the incident before comparing pace again."
       ],
       [
         "Read the trackside signal",
@@ -100,7 +102,7 @@
       ],
       [
         "Two ways to slow a field",
-        "Under the Virtual Safety Car, drivers must stay above minimum times in monitored sections. Under a physical Safety Car, the field can gather behind it. A ten-second lead can shrink without the chasing driver setting a quicker racing lap.",
+        "Under the Virtual Safety Car, drivers must take at least the required amount of time through monitored sections, preventing them from driving too fast. Under a physical Safety Car, the field can gather behind it. A ten-second lead can shrink without the chasing driver setting a quicker racing lap.",
         "Watch the restart point, the lights and the event instructions. A driver cannot assume that the first sight of green anywhere makes a pass legal. A restart after a suspension can also use a new standing start."
       ],
       [
@@ -119,7 +121,8 @@
     "related": [
       "weekend",
       "strategy"
-    ]
+    ],
+    "why": "A car slowing down is not always having a problem. Flags can change what drivers are allowed to do and explain sudden changes in gaps."
   },
   "track": {
     "group": "Race craft",
@@ -136,12 +139,12 @@
       ],
       [
         "The approach",
-        "A driver chooses a braking reference, reduces speed while the car is relatively straight, then releases brake pressure as steering demands more grip. The apex is the inside point the driver aims to meet. On exit, unwinding the steering frees up grip for acceleration.",
+        "A driver picks a visible point to start braking, slows down while the car is relatively straight, then eases off the brakes as the tires need more grip for turning. The apex is the inside point the driver aims to meet. On exit, straightening the steering wheel lets the tires use more of their grip for acceleration.",
         "A hairpin reverses the direction of travel. In a chicane the next bend turns the opposite way. A fast first apex can leave a poor angle for the second. Time gained on entry can disappear before the next timing line."
       ],
       [
         "What a map hides",
-        "A permanent circuit can offer a smooth, wide exit. On a temporary street layout a wall, a bump or a painted strip can change the available line. Elevation and banking alter tire load. The legal edge depends on track limits, even where the paved surface continues.",
+        "A permanent circuit can offer a smooth, wide exit. On a temporary street layout a wall, a bump or a painted strip can change the available line. Changes in height and the sideways slope of a bend (banking) change how much force the tires carry. The legal edge depends on track limits, even where the paved surface continues.",
         "Three timing sectors split a lap into measurable pieces. The pit lane follows a separate controlled route. Entry and exit can distort two consecutive lap times. Compare the same configuration and the same type of lap."
       ]
     ],
@@ -155,7 +158,8 @@
     "related": [
       "car",
       "telemetry"
-    ]
+    ],
+    "why": "The shortest path around a corner is not always the fastest. A driver who exits with more speed can carry that advantage down the following straight."
   },
   "car": {
     "group": "Cars and engineering",
@@ -169,7 +173,7 @@
       [
         "From nose to diffuser",
         "The front wing pushes the front wheels toward the road and guides air around them. Under the car, a shaped floor changes the speed and pressure of the air. The widening passage at the back is called the diffuser. Helping the car grip using the floor and road is called ground effect.",
-        "The rear wing adds rear load and usually costs speed on the straight. If the front loses grip first the car turns less than requested. If the rear lets go first the car rotates more. The balance of load between axles matters alongside the total."
+        "The rear wing pushes the rear tires down, giving them more grip, but usually reduces speed on a straight. If the front loses grip first the car turns less than requested. If the rear lets go first the car rotates more. How the downward force is shared between the front and rear wheels matters as much as how much total force there is."
       ],
       [
         "Why suspension changes aerodynamics",
@@ -177,7 +181,7 @@
       ],
       [
         "What changed in 2026?",
-        "Through 2025 the drag reduction system opened a rear-wing flap under defined conditions. The 2026 rules use active front and rear wing configurations for straights and corners. Overtake Mode is an electrical deployment opportunity for eligible cars. It is separate from the wing setting."
+        "Through 2025 the drag reduction system (DRS) opened a moving part of the rear wing under permitted conditions to reduce air resistance. The 2026 rules use active front and rear wing configurations for straights and corners. Overtake Mode allows eligible drivers to use a different electrical power allowance to help them attack another car. It is separate from the wing setting."
       ],
       [
         "A protected structure",
@@ -196,7 +200,8 @@
       "power",
       "track",
       "telemetry"
-    ]
+    ],
+    "why": "More grip helps the car turn faster, but creating that grip can also increase air resistance. Finding the right balance is a central design challenge."
   },
   "power": {
     "group": "Cars and engineering",
@@ -214,7 +219,7 @@
       [
         "Braking and recharge",
         "Brakes slow the car by turning much of its movement into heat. The electric motor can also help slow the rear wheels and turn some of that movement into electricity. The car manages both types of braking and cannot recover unlimited energy.",
-        "In the 2026 vocabulary, Recharge restores energy and Boost allows the driver to use available deployment. Overtake Mode is subject to eligibility. Spending energy early may leave less for a later straight. The 2026 power unit removed the older MGU-H, which had been associated with the turbocharger."
+        "In the 2026 vocabulary, Recharge recovers electrical energy and Boost uses available electrical power. Overtake Mode is subject to eligibility. Spending energy early may leave less for a later straight. The 2026 power unit removed the older MGU-H, which recovered energy from the turbocharger system and could also help drive it."
       ],
       [
         "Cooling and control",
@@ -232,7 +237,8 @@
     "related": [
       "car",
       "telemetry"
-    ]
+    ],
+    "why": "There is only so much energy available to the car at once. Recovering and spending it at the right places can affect acceleration, fuel use and passing."
   },
   "strategy": {
     "group": "Strategy and tires",
@@ -246,12 +252,12 @@
       [
         "Count the whole stop",
         "Pit loss is the extra time a car spends slowing down, entering the pit lane, stopping and getting back onto the track compared with a car that stays out. The two-second tire change is only one part of that time. When both cars stop, compare the time each actually loses.",
-        "Compare the gap just before the first car turns in with the gap once both cars are back at racing speed. The intervening laps include the approach to the pits, the stop and the exit. Comparing a pit-out lap with a normal lap answers the wrong question."
+        "Compare the gap just before the first car turns in with the gap once both cars are back at racing speed. The intervening laps include the approach to the pits, the stop and the exit. Comparing the lap when a driver leaves the pits (an out-lap) with a normal racing lap does not capture both drivers’ complete stops."
       ],
       [
         "The break-even calculation",
-        "Imagine a driver is 1.5 seconds behind. If they gain 0.8 seconds on each of three laps, they gain 2.4 seconds. Losing one second behind another car leaves a gain of 1.4 seconds. If both drivers lose the same time in the pits, the first driver is still ahead by 0.1 seconds. This is an example, not a prediction.",
-        "Now change one assumption. A tire that needs a long warm-up can leave the early stopper vulnerable while the rival still has clear air. Staying out longer to gain time is the overcut. The lap on which a car can stop and rejoin with space is part of its pit window."
+        "Imagine a driver is 1.5 seconds behind. If they gain 0.8 seconds on each of three laps, they gain 2.4 seconds. Losing one second behind another car leaves a gain of 1.4 seconds. If both drivers lose the same time in the pits, the first driver is still behind by 0.1 seconds. This is an example, not a prediction.",
+        "Now change one assumption. A tire that needs a long warm-up can leave the early stopper vulnerable while the rival still has clear air. Staying out longer to gain time is the overcut. A pit window is the range of laps when a stop is practical, such as when the driver can return to the track without much traffic."
       ],
       [
         "When the calculation changes",
@@ -270,7 +276,8 @@
       "tyres",
       "timing",
       "engineer"
-    ]
+    ],
+    "why": "The best decision depends on the gap, tire condition, traffic and laps remaining. A driver can lose a place during a stop and gain it back later."
   },
   "tyres": {
     "group": "Strategy and tires",
@@ -284,13 +291,13 @@
       ],
       [
         "The first lap on a set",
-        "Cornering loads flex the tire. Braking heats the wheel assembly. The surface can warm much faster than the structure below it. Push before the tire is ready and sliding can damage the surface. Go too gently and the compound may take longer to reach a useful temperature.",
+        "Forces during cornering bend the tire slightly. Braking heats the wheel assembly. The surface can warm much faster than the structure below it. Push before the tire is ready and sliding can damage the surface. Go too gently and the compound may take longer to reach a useful temperature.",
         "Soft, medium and hard are relative labels for a weekend’s dry selection. Intermediates use grooves to clear water. Full wets move more water. Running a wet-weather tire on a drying track can cause it to overheat."
       ],
       [
         "Reading a stint",
         "A stint is a series of laps driven on the same set of tires. A used set may already have some laps on it when fitted. Compare ordinary racing laps, rather than laps when drivers enter the pits, get stuck in traffic or slow for safety.",
-        "Fuel burns away as the stint continues. The car can get lighter and quicker while grip gets worse. A fitted trend mixes these effects. The standard dry Grand Prix obligation to use more than one specification has weather and event exceptions."
+        "Fuel burns away as the stint continues. The car can get lighter and quicker while grip gets worse. A trend line through the lap times mixes both effects; it is not a direct measure of tire wear. In a normal dry Grand Prix, drivers must use more than one dry tire compound; weather or event-specific rules can change that requirement."
       ]
     ],
     "race": 9693,
@@ -304,7 +311,8 @@
     "related": [
       "strategy",
       "track"
-    ]
+    ],
+    "why": "A tire that is quicker for one lap may wear out sooner. Teams must balance speed today against the grip they will need several laps later."
   },
   "timing": {
     "group": "Timing and telemetry",
@@ -337,7 +345,8 @@
     "related": [
       "telemetry",
       "strategy"
-    ]
+    ],
+    "why": "Place and pace are different. A driver in third can be closing in rapidly without changing position until there is an opportunity to pass."
   },
   "telemetry": {
     "group": "Timing and telemetry",
@@ -351,7 +360,7 @@
       [
         "Choose an alignment",
         "Graphs can compare cars at the same time or at the same place on the track. A faster driver reaches the corner sooner, so a graph measured by time may look different. Use distance to compare what the drivers did at the same corner.",
-        "A lap delta is the cumulative time difference at successive positions. Define the sign first. If you subtract the reference time from the comparison time, a rising positive delta means the comparison car is losing time. Integrating sampled speed to estimate distance can introduce drift."
+        "A lap delta shows how the time difference builds up as the cars move along the track. Check what a positive or negative number means first. If you subtract the reference time from the comparison time, a rising positive delta means the comparison car is losing time. Adding up recorded speeds over small time intervals estimates distance traveled. Small measurement errors can accumulate, so the distance may not line up exactly."
       ],
       [
         "Read the channels together",
@@ -370,7 +379,8 @@
       "power",
       "timing",
       "track"
-    ]
+    ],
+    "why": "The lap time tells you how fast the whole lap was, not where time was gained. The recorded signals let you investigate a specific corner rather than guess."
   },
   "engineer": {
     "group": "Inside a team",
@@ -384,12 +394,12 @@
       [
         "Before the trucks arrive",
         "The logistics team plans how equipment and spare parts get to the race. At the factory, engineers use computer models to study moving air (CFD) and a wind tunnel to blow air over a model car. They compare these results with measurements taken on the real car.",
-        "A simulator lets a driver test balance and gear choices before arriving. Performance engineers use practice to find discrepancies between the simulated car and its behaviour over kerbs, in wind and on worn tires."
+        "A simulator lets a driver test balance and gear choices before arriving. Performance engineers use practice to check where the computer’s predictions differ from the real car over raised track edges (kerbs), in the wind and on worn tires."
       ],
       [
         "A decision in one straight",
         "The strategy group tracks gaps, likely pit loss and rivals’ tire ages. The race engineer needs a short instruction the driver can act on before pit entry. If both cars need tires at once, the second car may have to wait. The pit crew needs the correct set ready for the correct car.",
-        "Afterwards the team separates the original forecast, what was known at the time and what changed. A good debrief explains the evidence that would have justified changing the decision."
+        "Afterwards the team separates the original forecast, what was known at the time and what changed. In the meeting after the session, the team explains what new evidence would have justified a different decision."
       ]
     ],
     "race": 10014,
@@ -402,7 +412,8 @@
     "related": [
       "strategy",
       "tyres"
-    ]
+    ],
+    "why": "The driver can feel problems that a graph cannot fully explain, while the pit wall can see information the driver cannot. Good decisions combine both."
   },
   "history": {
     "group": "Technical history",
@@ -415,7 +426,7 @@
       ],
       [
         "Why the design changes",
-        "The drivers’ world championship began in 1950. A separate constructors’ competition followed in 1958. Designers moved engines behind drivers, learned to use wings for downforce and developed composite survival cells. The problems changed as the rules limited materials, geometry and testing.",
+        "The drivers’ world championship began in 1950. A separate constructors’ competition followed in 1958. Designers moved engines behind drivers, learned to use wings for downforce and developed strong protective driver shells from layered materials such as carbon fiber. The problems changed as the rules limited materials, geometry and testing.",
         "The halo became compulsory in F1 in 2018. The 2022 generation made extensive use of shaped floors for ground effect. The 2026 generation introduced active wing configurations alongside a larger role for electrical power."
       ],
       [
@@ -425,7 +436,7 @@
       ],
       [
         "What does a shorter wheelbase change?",
-        "Wheelbase means the distance between the front and rear wheels’ axles. A shorter car may have less space for the driver, fuel and battery. It may turn differently, but tires, airflow and setup also affect how fast it is."
+        "Wheelbase is the distance between the centers of the front and rear wheels, measured along the car. A shorter car may have less space for the driver, fuel and battery. It may turn differently, but tires, airflow and setup also affect how fast it is."
       ]
     ],
     "race": 10006,
@@ -441,45 +452,108 @@
     "related": [
       "first-race",
       "power"
-    ]
+    ],
+    "why": "Rules, tires and tracks change. Comparing like with like helps you separate what the records actually show from what you might assume about a driver or car."
   },
   "terms": {
+    "ABS": "Anti-lock braking system. It prevents wheel lockup; F1 cars are not allowed to use it.",
+    "Active aero": "Wing parts that move under rules to change air resistance and downforce.",
+    "Active aerodynamics": "Moveable aerodynamic parts that change airflow under the applicable rules.",
+    "Aero balance": "How downforce is shared between the front and rear of the car.",
+    "Aero rake": "A set of sensors fitted to a car to measure airflow during testing or practice.",
     "Apex": "The point where a driver’s path comes closest to the inside of a corner.",
+    "Black flag": "A signal requiring the named driver to return to the pits and stop taking part.",
+    "Blistering": "Heat inside the tire causes bubbles or damage to the rubber surface.",
+    "Blue flag": "A signal telling a driver that a faster car is approaching, often to lap them.",
+    "Brake balance": "How braking force is split between the front and rear wheels.",
+    "Brake duct": "A passage that directs cooling air toward a brake.",
+    "Camber": "The angle at which a wheel leans inward or outward when viewed from the front.",
     "CFD": "Computational fluid dynamics. A computer model that shows how air or liquid moves.",
+    "Chequered flag": "The flag shown when a race or session ends.",
+    "Clipping": "When the car reduces or runs out of electric boost on a straight, often causing acceleration to drop.",
+    "Clutch": "A device that connects or disconnects engine power from the gearbox.",
+    "Compound": "The rubber mix used to make a tire.",
+    "Constructor": "The organization responsible for designing the required parts of its F1 car.",
+    "Cost cap": "FIA rules limiting certain team spending; not all costs are included.",
+    "Customer team": "A team buying a power unit or other permitted components from another manufacturer.",
+    "Damper": "A part that controls how quickly suspension moves, like a shock absorber.",
+    "DAS": "Dual Axis Steering. A 2020 Mercedes system that changed front-wheel alignment by moving the steering wheel forward or back.",
+    "Data logger": "A device that records sensor measurements for engineers to study.",
+    "Degradation": "A tire losing performance as it is used over time.",
     "Delta": "The difference between two numbers, often lap times in seconds.",
-    "DRS": "Drag Reduction System. A rear-wing flap that opened to reduce air resistance under rules through 2025.",
-    "Gap": "Time to the leader unless the display names another reference.",
-    "Grid": "The order and places where cars line up before a race starts.",
-    "Interval": "Time to the car directly ahead.",
-    "MGU-K": "An electric motor-generator that helps drive the car and can recover energy when slowing down.",
-    "Overcut": "Staying out longer to gain time relative to a rival who stopped first.",
-    "Parc fermé": "A time when rules limit which changes teams may make to their cars.",
-    "Pit loss": "The extra time a driver loses by using the pit lane instead of staying on the track.",
-    "RPM": "Revolutions per minute: how many times the engine turns in one minute.",
-    "Sector": "One of three timed sections of a lap.",
-    "Stint": "A continuous run on one set of tires.",
-    "Undercut": "Stopping before a rival in an attempt to gain track position.",
-    "VSC": "Virtual Safety Car. Drivers slow to required times without a physical Safety Car leading the field.",
+    "Differential": "A device that shares engine power between wheels while allowing different wheel speeds.",
+    "Diffuser": "The widening air passage at the back of the floor that helps manage airflow beneath the car.",
+    "Dirty air": "Disturbed air behind a moving car that can reduce the grip of a car following it.",
+    "DNF": "Did not finish. The driver did not complete the race.",
+    "DNS": "Did not start. The driver did not begin the race.",
     "Downforce": "Force from moving air that pushes a car toward the road, helping its tires grip.",
     "Drag": "Air resistance that makes it harder for a car to move forward.",
-    "Dirty air": "Disturbed air behind a moving car that can reduce the grip of a car following it.",
-    "Slipstream": "The area behind a car where reduced air resistance can help a following car go faster.",
-    "Camber": "The angle at which a wheel leans inward or outward when viewed from the front.",
-    "Toe": "The angle at which the front edges of the wheels point inward or outward, viewed from above.",
-    "Compound": "The rubber mix used to make a tire.",
+    "DRS": "Drag Reduction System. A rear-wing flap that opened to reduce air resistance under rules through 2025.",
+    "DRS train": "In seasons using DRS, a line of cars close enough that several can use it, making overtaking harder.",
+    "ERS": "Energy recovery system. It collects and stores energy and can help power the car.",
+    "F-duct": "A system used in 2010 to alter rear-wing airflow and reduce drag on straights.",
     "FIA": "The governing body that sets and enforces Formula 1 rules.",
-    "Constructor": "The organization responsible for designing the required parts of its F1 car.",
-    "Diffuser": "The widening air passage at the back of the floor that helps manage airflow beneath the car.",
-    "Differential": "A device that shares engine power between wheels while allowing different wheel speeds.",
+    "Formation lap": "The lap before the start, when drivers prepare the car and line up again.",
+    "G-force": "A way to describe acceleration compared with gravity; 1 g is about 9.8 metres per second squared.",
+    "Gap": "The time behind the leader, unless the timing screen says otherwise.",
+    "Gear ratio": "How engine rotation relates to wheel rotation; it affects speed and acceleration.",
+    "Graining": "Small pieces of rubber build up on the tire surface, which can reduce grip.",
+    "Grid": "The order and places where cars line up before a race starts.",
+    "Ground effect": "Using airflow between the floor and the road to create grip-producing downforce.",
+    "Halo": "The strong protective hoop above and in front of the driver’s head.",
+    "In-lap": "The lap on which the driver enters the pits.",
+    "Interval": "Time to the car directly ahead.",
+    "Lift and coast": "Releasing the accelerator before the normal braking point to save energy or manage heat.",
+    "Lockup": "When a tire stops spinning during braking and slides along the road.",
+    "MGU-K": "An electric motor-generator that helps drive the car and can recover energy when slowing down.",
+    "Mini DRS": "An informal name for a flexible-wing effect that reduced drag, rather than a separate legal DRS device.",
+    "Monocoque": "The main structural shell of the car, including the protective driver cell.",
+    "Moving under braking": "Changing direction while slowing for a corner in a way that may be unsafe for a following car.",
+    "Out-lap": "The lap immediately after leaving the pits or garage.",
+    "Overcut": "Staying on track longer than a rival, trying to gain enough time to pass them after your stop.",
+    "Oversteer": "The rear of the car slides outward, making the car turn more than the driver wants.",
+    "Paddock": "The area at a race circuit where team facilities and officials are based.",
+    "Parc fermé": "A time when rules limit which changes teams may make to their cars.",
+    "Penalty": "A punishment for breaking a rule, such as added race time or a loss of grid places.",
+    "Pit lane": "A separate lane beside the track where teams service their cars.",
+    "Pit loss": "The extra time a driver loses by using the pit lane instead of staying on the track.",
+    "Pit stop": "When a driver enters the pits to change tires, repair the car or serve certain penalties.",
+    "Pit window": "The range of laps when a driver can stop and still rejoin in a useful position.",
+    "Pole position": "First place on the starting grid.",
+    "Porpoising": "Repeated bouncing caused by changes in airflow under the car and its movement.",
+    "Power unit": "The engine and hybrid equipment that supply power to move the car.",
+    "Power unit supplier": "A manufacturer that supplies the engine and hybrid power unit to one or more teams.",
+    "Qualifying": "A session where drivers try to set fast laps to determine their starting order.",
+    "Red flag": "A signal that stops a session because it cannot safely continue.",
+    "Ride height": "The distance between the car floor and the road.",
+    "Rolling start": "When racing begins or resumes with the cars already moving.",
+    "RPM": "Revolutions per minute: how many times the engine turns in one minute.",
+    "Safety Car": "A real car that leads the field at reduced speed when the track is unsafe for normal racing.",
+    "Sector": "One of three timed sections of a lap.",
+    "Slipstream": "The area behind a car where reduced air resistance can help a following car go faster.",
+    "Sparks": "Hot fragments from skid material rubbing the track when the underside of the car makes contact.",
+    "Sprint": "A shorter race held at selected Grand Prix weekends.",
+    "Standing start": "When racing begins with cars stopped in their grid positions.",
+    "State of charge": "How much usable electrical energy remains in the battery compared with its capacity.",
+    "Steward": "An official who reviews incidents and applies the sporting rules.",
+    "Stint": "A run of laps on the same set of tires.",
+    "Suspension": "The springs, dampers and links connecting the wheels to the car.",
+    "Team radio": "Voice communication between a driver and their team.",
     "Telemetry": "Measurements sent or recorded by a car, such as its speed and engine RPM.",
     "Throttle": "The driver’s accelerator input, which requests more power.",
-    "Lockup": "When a tire stops spinning during braking and slides along the road.",
-    "Understeer": "When the car turns less than the driver asks it to.",
-    "Oversteer": "When the rear of the car swings outward more than the driver wants.",
-    "Halo": "The strong protective hoop above and in front of the driver’s head.",
+    "Tire blanket": "A heated cover that brings tires toward their allowed starting temperature.",
+    "Tire temperature": "How hot the tire is; temperature affects how much grip it can produce.",
+    "Toe": "The angle at which the front edges of the wheels point inward or outward, viewed from above.",
     "Torque": "Turning force, such as the force that spins a wheel.",
-    "Active aero": "Wing parts that move under rules to change air resistance and downforce.",
-    "Clutch": "A device that connects or disconnects engine power from the gearbox."
+    "Track limits": "The rules defining which parts of the track a driver may use.",
+    "Traction control": "A system that automatically limits wheel spin under acceleration. It is banned in F1.",
+    "Undercut": "Stopping for new tires before a rival to try to pass them after both have stopped.",
+    "Understeer": "You turn the steering wheel, but the front of the car does not turn enough.",
+    "VSC": "Virtual Safety Car. Drivers slow to required times without a physical Safety Car leading the field.",
+    "Warm-up lap": "A lap used to prepare the tires, brakes and car before a timed lap.",
+    "Wheel tether": "A strong cable designed to help keep a wheel attached after an impact.",
+    "Wind tunnel": "A facility that blows controlled air around a model or car to measure airflow and forces.",
+    "Yellow flag": "A warning of danger ahead. Drivers must slow and follow overtaking restrictions."
   },
   "sources": {
     "rules": [
@@ -547,7 +621,7 @@
       ],
       [
         "Two standings from one result",
-        "Start with the official classification. Find both cars from one constructor and add their points for that event. Repeat across the season, counting Sprint points separately where they apply. A later change to the classification can change both tables."
+        "Start with the official finishing order, called the classification. Find both cars from one constructor and add their points for that event. Repeat across the season, counting Sprint points separately where they apply. A later change to the classification can change both tables."
       ],
       [
         "Why split a pit strategy?",
@@ -555,7 +629,7 @@
       ],
       [
         "What can the times tell us?",
-        "Compare laps on similar compounds away from pit entry and exit. Look for traffic and changes in track conditions. A faster lap on newer tires alone tells you little about the drivers’ relative skill."
+        "Compare normal racing laps on similar tire compounds, excluding laps when cars enter or leave the pits. Look for traffic and changes in track conditions. A faster lap on newer tires alone tells you little about the drivers’ relative skill."
       ]
     ],
     "example": "At Suzuka in 2025, Lando Norris finished second for 18 points. Oscar Piastri finished third for 15. McLaren collected 33 from the two cars. Max Verstappen won the race and took 25 individual points.",
@@ -569,6 +643,7 @@
       "suzuka",
       "points",
       "sport"
-    ]
+    ],
+    "why": "A team can score more points than its rivals without winning the race. Understanding both championships explains why teammates might follow different instructions."
   }
 }

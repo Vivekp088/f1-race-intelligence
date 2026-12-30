@@ -53,11 +53,11 @@ def _public_fetch(endpoint: str, params: dict) -> list[dict]:
         raise HistoricalDataError("Unsupported historical data endpoint.")
     try:
         payload = get_json(f"{OPENF1_BASE}/{endpoint}", params=params, headers={})
-    except Exception as exc:
+    except Exception:
         # A provider/library error can include URLs or tokens. Never echo it.
         raise HistoricalDataError(
             "The historical data provider is temporarily unavailable. Try another race or retry later."
-        ) from exc
+        ) from None
     if not isinstance(payload, list) or any(not isinstance(x, dict) for x in payload):
         raise HistoricalDataError("The provider returned an unexpected data format.")
     return payload

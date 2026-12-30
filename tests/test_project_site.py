@@ -98,11 +98,87 @@ class ProjectSiteTests(unittest.TestCase):
             self.assertIn('class="k-question">', page, slug)
             self.assertIn('class="k-answer">', page, slug)
             self.assertIn(escape(lesson["answer"], quote=True), page, slug)
-            self.assertLess(page.index('class="k-answer">'), page.index('class="k-intro"'), slug)
+            self.assertLess(page.index('class="k-answer">'), page.index('class="k-why">'), slug)
+            self.assertLess(page.index('class="k-why">'), page.index('class="k-intro"'), slug)
+            self.assertIn(escape(lesson["why"], quote=True), page, slug)
+            self.assertIn('href="../../glossary/"', page, slug)
             self.assertIn("Sources and method", page, slug)
         glossary = (OUTPUT / "learn/glossary/index.html").read_text(encoding="utf-8")
         for term, route in (("Camber", "alignment"), ("Dirty air", "wake"), ("Halo", "safety")):
             self.assertIn(f'href="../engineering/{route}/"', glossary, term)
+
+    def test_explained_why_and_strategy_arithmetic(self):
+        from html import escape
+        articles = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))
+        for slug, article in articles.items():
+            if "sections" not in article:
+                continue
+            page = (OUTPUT / "learn" / slug / "index.html").read_text(encoding="utf-8")
+            self.assertIn(escape(article["why"]), page, slug)
+            self.assertLess(page.index('class="lead"'), page.index('class="reader-why"'), slug)
+            self.assertLess(page.index('class="reader-why"'), page.index("<h2>"), slug)
+            self.assertIn('href="../glossary/"', page, slug)
+        from decimal import Decimal
+        deficit = Decimal("1.5") - (Decimal("0.8") * 3 - Decimal("1"))
+        self.assertEqual(deficit, Decimal("0.1"))
+        self.assertIn("still behind by 0.1 seconds", (OUTPUT / "learn/strategy/index.html").read_text(encoding="utf-8"))
+
+    def test_resources_lineage_counts_and_scope(self):
+        import csv
+        from scripts import knowledge
+        with (OUTPUT / "assets/results.csv").open(encoding="utf-8", newline="") as file:
+            results = list(csv.DictReader(file))
+        page = self.pages["resources"]
+        self.assertIn('id="data-pitwall"', page)
+        self.assertNotIn('id="data-pitwall"', self.home)
+        self.assertIn(f'<strong>{len(results):,}</strong>', page)
+        self.assertIn(f'<strong>{len({r["Session"] for r in results}):,}</strong>', page)
+        self.assertIn("not from visitors or private analytics", page)
+        self.assertIn("OpenF1", page)
+        self.assertIn("F1DB", page)
+        self.assertIn("FastF1", page)
+        self.assertIn("docs/data-flow.md", page)
+        self.assertIn("data-pitwall.css", page)
+        self.assertNotIn("data-pitwall.css", self.home)
+        self.assertEqual(len(re.findall(r'class="dp-flow"', page)), 1)
+        terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]
+        self.assertIn(f'<strong>{len(terms)}</strong>', page)
+        self.assertIn(f'<strong>{len(knowledge.registry()[0])}</strong>', page)
+
+    def test_glossary_is_complete_searchable_and_linked(self):
+        from html import unescape
+        glossary = (OUTPUT / "learn/glossary/index.html").read_text(encoding="utf-8")
+        terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]
+        titles = [unescape(raw) for raw in re.findall(r'<a href="[^"]+" data-find="[^"]+"><b>([^<]+)</b>', glossary)]
+        self.assertEqual(titles, sorted(terms, key=str.casefold))
+        self.assertGreaterEqual(len(titles), 98)
+        for term in ("Clipping", "Safety Car", "Wheel tether", "Brake balance", "Understeer"):
+            self.assertIn(term, titles)
+        markup = Markup()
+        markup.feed(glossary)
+        for link in markup.links:
+            if "data-find" not in link:
+                continue
+            target = (OUTPUT / "learn/glossary" / link["href"]).resolve()
+            self.assertTrue((target / "index.html").is_file(), link["href"])
+
+    def test_public_share_metadata_and_named_replay_controls(self):
+        self.assertIn('name="google-site-verification"', self.home)
+        self.assertIn('assets/social-preview.jpg', self.home)
+        self.assertTrue((OUTPUT / "assets/social-preview.jpg").is_file())
+        replay = (OUTPUT / "replay.html").read_text(encoding="utf-8")
+        self.assertIn('id="fight" hidden>Closest battle</button>', replay)
+        self.assertIn('id="stops" hidden>Pit window</button>', replay)
+        self.assertIn('id="pairReplay" hidden>Replay selected lap</a>', self.pages["analyze"])
+        self.assertIn('id="pairOpen" href="app/"', self.pages["analyze"])
+        for path in OUTPUT.rglob("*.html"):
+            parser = Markup()
+            parser.feed(path.read_text(encoding="utf-8"))
+            for image in parser.images:
+                self.assertIn("alt", image, str(path))
+            for link in parser.links:
+                if link.get("target") == "_blank":
+                    self.assertTrue({"noopener", "noreferrer"} & set(link.get("rel", "").split()), str(path))
 
     def test_public_sitemap_and_local_routes(self) -> None:
         base = "https://vivekp088.github.io/f1-race-intelligence/"

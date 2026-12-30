@@ -75,3 +75,52 @@ sequenceDiagram
 | Browser position map | Sampled reference points | Not calibrated GPS; pit lane and starts may differ |
 
 See [Security](../.github/SECURITY.md) for credential handling and [FAQ](faq.md) for subscription questions.
+
+## Public website: from source to browser
+
+This is the other half of the project. The public site is a static publication, not an externally exposed Streamlit server or a live F1 team feed.
+
+```mermaid
+flowchart TB
+  subgraph upstream["Upstream sources"]
+    OF["OpenF1: session IDs, laps, stints, samples"]
+    DB["F1DB: results and constructor records"]
+    RULES["FIA / F1 / Pirelli: reviewed references"]
+    ART["Licensed circuit and car assets"]
+  end
+  subgraph inputs["Versioned inputs"]
+    CSV["site/assets/results.csv"]
+    SNAP["catalogue.js + snapshots.js + compressed lap shards"]
+    K["knowledge_data/ + articles.json"]
+    CAL["data/ calendar and reference files"]
+  end
+  OF --> SNAP
+  DB --> CSV
+  DB --> K
+  RULES --> K
+  RULES --> CAL
+  ART --> BUILD
+  CSV --> BUILD
+  SNAP --> VERIFY["history_inputs.py: checksums, keys, schemas"]
+  VERIFY --> BUILD["build_site.py + reference.py"]
+  K --> BUILD
+  CAL --> BUILD
+  BUILD --> CHECK["Private loopback build: route, browser, performance tests"]
+  CHECK -->|Approved main release| PAGES["GitHub Pages: static HTML, CSS, JS, assets"]
+  PAGES --> UI["Browser: race replay / learning / Garage"]
+  OF -. "Selected historical API requests; provider availability varies" .-> UI
+  UI --> STATS["Resources: counts from bundled records; no visitor metrics"]
+  PAGES -. "No provider credentials or unreleased lab content" .-> BOUNDARY["Public boundary"]
+```
+
+| Input | Actual consumer | Important limitation |
+|---|---|---|
+| `site/assets/results.csv` | Results downloads, Resources counts | Bundled rows, not every F1 race since 1950 |
+| `site/assets/catalogue.js`, `snapshots.js`, compressed lap shards | Historical race selection and replay; validated by `scripts/history_inputs.py` | Replay can interpolate between samples; it is not exact GPS |
+| `scripts/knowledge_data/constructors.json` | Constructor history and team-season record counts | Records reflect the archived constructor identity, not a modern team's entire lineage |
+| `site/learn/articles.json`, `scripts/knowledge_data/*.psv` | F1 Explained, Tech Files and their glossary | Public evidence and illustrative engineering assumptions are differentiated |
+| `data/calendar_2027.json` | Calendar and timezone validation | Schedule may change; organizer is authoritative |
+
+The Resources numbers are derived on each build from those inputs. They are not traffic, engagement, or visitor counts. No extra API request or analytics event is needed to open the section.
+
+For maintainers: the Sources and Credits page records provider attribution and asset licenses. The [third-party notice](legal/THIRD_PARTY_NOTICES.md) and source-specific lesson references are the detailed record. If a provider is unavailable, keep the missing-data state visible rather than inventing a reading. A graph with a gap is still a graph; guessing the missing numbers is not data engineering.
