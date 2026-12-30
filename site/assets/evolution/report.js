@@ -347,11 +347,11 @@
         el('p','',link('Roy Jules ↗','https://github.com/f1db/f1-circuits-svg'),' drew the circuit outlines. We recolored them under CC BY 4.0. ',link('Formula 1 portraits and project credits','../../credits.html'))));
     source.id='sources';return source;
   }
-  function renderTab(){
+  function renderTab(anchor = ""){
     const panel=$('rr-panel');
     panel.replaceChildren([overview,results,strategy,timing,incidents][active]());
     document.querySelectorAll('#rr-tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(active===i)));
-    if(!local&&location.protocol.startsWith('http'))history.replaceState(null,'','?round='+race.round+'&view='+views[active].toLowerCase());
+    if(!local&&location.protocol.startsWith('http'))history.replaceState(null,'','?round='+race.round+'&view='+views[active].toLowerCase()+anchor);
   }
   const local=window.privateReports;
   async function read(file){
@@ -360,7 +360,7 @@
     if(!res.ok)throw Error('Race data unavailable');
     return res.json();
   }
-  async function load(){
+  async function load(anchor = ""){
     const stamp=++request;
     const n=picker.selectedIndex+1;
     try{
@@ -372,12 +372,12 @@
       tabs.id='rr-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Race report sections');
       const panel=div();panel.id='rr-panel';
       body.replaceChildren(hero(),tabs,panel,credits());
-      renderTab();
-      if(location.hash==='#sources'){
+      renderTab(anchor);
+      if(anchor==='#sources'){
         $('sources').open=true;
         $('sources').scrollIntoView();
       }
-    }catch(err){if(stamp===request)body.replaceChildren(note('This report could not load.'),button('Try again',load));console.error(err);}
+    }catch(err){if(stamp===request)body.replaceChildren(note('This report could not load.'),button('Try again',()=>load(anchor)));console.error(err);}
   }
   async function init(){
     const q=new URLSearchParams(location.search);
@@ -390,8 +390,8 @@
     for(const [n,name] of list)picker.add(new Option('R'+String(n).padStart(2,'0')+'  ·  '+name,n));
     picker.selectedIndex=list.some(r=>r[0]===Number(q.get('round')))?Number(q.get('round'))-1:list.length-1;
     active=Math.max(0,views.findIndex(v=>v.toLowerCase()===q.get('view')));
-    picker.onchange=load;
-    await load();
+    picker.onchange=()=>load();
+    await load(location.hash==='#sources' ? '#sources' : '');
   }
   init().catch(()=>body.replaceChildren(note('Unable to load race list.'),button('Retry',()=>location.reload())));
 })();

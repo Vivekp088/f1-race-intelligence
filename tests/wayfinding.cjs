@@ -187,6 +187,16 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
           assert.equal(await p.locator('#season-tools a').count(),7);
           assert.equal(await p.locator('#tool-switch strong').textContent(),page);
         }
+        if (dest === "season/reports/") {
+          await p.goto(base + dest + "?round=23&view=timing#sources");
+          await p.locator("#sources[open] .rr-source").first().waitFor();
+          assert.equal(new URL(p.url()).hash, "#sources");
+          assert.equal(await p.locator("#rr-tabs [aria-pressed=true]").innerText(), "Timing");
+          await fit();
+          await p.selectOption("#rr-picker", "1");
+          await p.waitForURL("**/season/reports/?round=1&view=timing");
+          assert.equal(await p.locator("#sources[open]").count(), 0);
+        }
         if (dest === "season/guide/") {
           const picker = p.locator("#wb-round");
           await picker.selectOption("24");
