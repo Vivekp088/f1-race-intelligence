@@ -221,6 +221,11 @@ class ProjectSiteTests(unittest.TestCase):
     def test_season_guides_cover_every_round(self):
         guide = (OUTPUT / "season/guide/index.html").read_text(encoding="utf-8")
         tracks = (OUTPUT / "season/tracks/index.html").read_text(encoding="utf-8")
+        for page in (guide, tracks):
+            self.assertIn('id="sources"', page)
+            self.assertIn("https://www.thef1formula.com/help/free-cheat-sheet", page)
+            self.assertIn("Roy Jules", page)
+        self.assertIn("Race Weekend Cheat Sheet", guide)
         for number in range(1, 25):
             self.assertIn(f'<option value="{number}" data-title=', guide)
             self.assertIn(f'href="#round-{number}"', tracks)

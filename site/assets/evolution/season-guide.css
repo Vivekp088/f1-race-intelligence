@@ -49,7 +49,7 @@
 @media print {
   html:has(.weekend-book),body:has(.weekend-book) main {background:white!important;color-scheme:light}
   @page {margin:10mm}
-  body:has(.weekend-book) > :not(main),.wb-more,.wb-credit,.weekend-book :is(button,details,a,select,label),.wb-head p {display:none!important}
+  body:has(.weekend-book) > :not(main),.wb-more,.weekend-book :is(button,details,select,label),.weekend-book section a,.wb-head p {display:none!important}
   body:has(.weekend-book),.weekend-book {background:white!important;color:black!important;margin:0!important;padding:0!important;width:100%!important;--ink:black;--dim:#222;--panel:white;--edge:#aaa}
   .weekend-book {font:10pt/1.3 sans-serif}
   .weekend-book h1 {font-size:18pt}
@@ -62,5 +62,9 @@
   .wb-board :is(td,th) {padding:2pt}
   .wb-rubber i {height:16pt;width:16pt;print-color-adjust:exact}
   .wb-venue img {width:25%}
-  .wb-head,.wb-cards {margin:6pt 0}
+  .wb-head,.wb-cards {margin:5pt 0}
+  .weekend-book .wb-credit {break-inside:avoid;margin:4pt 0;font:8pt/1.25 sans-serif}
+  .weekend-book .wb-credit h2 {font-size:9pt}
+  .weekend-book .wb-credit p {max-width:none}
+  .weekend-book .wb-credit a {color:black;font-weight:400;text-decoration:none}
 }

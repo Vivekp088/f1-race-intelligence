@@ -66,8 +66,12 @@ def track_guide(data):
 <details class="wb-jump"><summary>Jump to a track</summary>
 <div>""" + "".join(jumps) + """</div></details>
 <div class="wb-cards wb-tracks">""" + "".join(cards) + """</div>
-<p class="wb-credit">Reference layouts by <a href="../../credits.html">Roy Jules / F1 circuit vectors</a>.
-Race layouts may change.</p></article>"""
+<footer class="wb-credit" id="sources">
+<h2>Sources and credits</h2>
+<p>Track tour inspired by <a href="https://www.thef1formula.com/help/free-cheat-sheet">The F1 Formula’s <cite>Grid Ready</cite> (2027 edition)</a>.</p>
+<p><a href="https://www.formula1.com/en/racing/2027">Official Formula 1 calendar</a> ·
+<a href="../../credits.html">Reference layouts by Roy Jules / F1 circuit vectors</a>. Race layouts may change.</p>
+</footer></article>"""
 
 
 def season_guide(data):
