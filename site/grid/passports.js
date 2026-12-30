@@ -53,6 +53,7 @@
     } else {
       img.className = "logo";
       const mark = F1TeamLogos.display(p.id, +year);
+      if (!mark) return el("span", "initials", p.name.slice(0, 2).toUpperCase());
       if (mark.id === "alphatauri") img.classList.add("logo-contrast");
       img.src = mark.display_url;
     }
@@ -93,7 +94,7 @@
       season[mode].length +
       " " +
       mode +
-      " · Championship order";
+      (season.round ? " · After round " + season.round : " · Championship order");
     // Keep the intentional selection while filtering, without showing a different profile.
     $("passport").hidden = !rows.includes(current);
     if (term) {
@@ -227,7 +228,7 @@
       trend.append(a);
     }
     career.append(
-      el("h3", "", "Career through 2026"),
+      el("h3", "", "Career through " + Object.keys(data).at(-1)),
       stats(["Titles", "GP wins", "Podiums", "Poles"], p.career),
     );
     if (driver && photos[p.code]) {
@@ -249,9 +250,15 @@
     const stamp = ++seq,
       q = new URLSearchParams(location.search);
     const next = q.get("year");
-    year = Object.hasOwn(data, next) ? next : "2026";
+    year = Object.hasOwn(data, next) ? next : Object.keys(data).at(-1);
     mode = q.get("view") === "teams" ? "teams" : "drivers";
     season = data[year];
+    document.querySelector(".titleRow .eyebrow").textContent = "THE GRID / " + year;
+    const result = $("latest-result");
+    result.hidden = !season.winner;
+    result.textContent = season.winner
+      ? "Round " + season.round + " winner · " + season.winner.driver + " (" + season.winner.team + ")"
+      : "";
     current = lookup(mode, q.get("id")) || season[mode][0];
     $("year").value = year;
     for (const k of ["drivers", "teams"])
@@ -271,7 +278,8 @@
     detail();
     const active = $("roster").querySelector("[aria-current]");
     if (active) $("roster").scrollTop = active.offsetTop;
-    if (cache.has(year)) return;
+    // Future grids use initials until we have verified that year's portraits.
+    if (cache.has(year) || Number(year) > 2026) return;
     try {
       const requested=year;
       let response = await fetch("index-" + requested + ".json");
@@ -302,7 +310,7 @@
     }
   }
   async function init() {
-    const res = await fetch("seasons.json");
+    const res = await fetch("seasons.json", {cache: "no-cache"});
     if (!res.ok) throw Error();
     data = await res.json();
     for (const y of Object.keys(data).reverse())
