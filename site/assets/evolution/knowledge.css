@@ -1725,3 +1725,16 @@
     font-size: 0.94rem;
   }
 }
+
+/* Beginner answer precedes the engineering illustration and detailed evidence. */
+.k-read[data-topic] > header p.k-question {
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 .45rem;
+  max-width: 68ch;
+}
+.k-read[data-topic] > header p.k-answer {
+  color: var(--ink);
+  max-width: 68ch;
+  line-height: 1.6;
+}
