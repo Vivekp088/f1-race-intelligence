@@ -16,7 +16,7 @@ The live home, F1 Explained, Facts, R&D, teams, pit wall, practice, flags, telem
 
 ## Integration boundaries
 
-The reference builder already wraps HTML, versions assets and creates the sitemap before wayfinding. Add a single install hook there. Keep old article URLs, the existing car model, credited photos, longitudinal acceleration processing and the FIA budget calculator. The 34 Labs follow the [release plan](../labs/rollout.md) and its minimum three-day spacing. Until a module is in the validated manifest, route to the public preview only. No labs source tree, experiments, build bypass or schedule changes belong here.
+The reference builder already wraps HTML, versions assets and creates the sitemap before wayfinding. Add a single install hook there. Keep old article URLs, the existing car model, credited photos, longitudinal acceleration processing and the FIA budget calculator. The 34 Labs follow the [12-group release plan](../labs/rollout.md) with at least three days between groups. Until a module is in the validated manifest, route to the public preview only. No labs source tree, experiments, build bypass or schedule changes belong here.
 
 Python standard library and small static records fit this workload. Use SVG for labeled views and native controls for local interactions. Keep the existing 3D scene on demand. The dataset has no need for a database service, SQL/WASM runtime, ML predictions, extra chart framework or new network permissions. Keep FastF1 and OpenF1 session evidence in Studio. The season table comes from F1DB. Jolpica, TracingInsights and TUM layouts add no independent evidence for sanctions or supplier totals. Never use scraped photos or re-host official PDFs.
 

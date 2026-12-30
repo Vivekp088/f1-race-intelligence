@@ -74,87 +74,65 @@ SECTIONS = {
 
 
 # The site menu stays usable without loading a lab module or the 3D renderer.
-LAB_GROUPS = {
-    "Inside the car": [
-        ("3D anatomy", "car/?car=2025&view=anatomy#benchCar"),
-        ("Inside the V6", "car/?car=2025&view=crank#benchCar"),
-        ("Sensors to pit wall", "labs/?lab=OBS-01"),
-        ("Sensor alerts", "labs/?lab=OBS-02"),
-        ("Packet detective", "labs/?lab=OBS-03"),
-        ("Camera positions", "car/?car=2025&view=sensors#benchCar"),
-    ],
-    "Aerodynamics": [
-        ("Wind tunnel", "car/?car=2025&view=tunnel#benchCar"),
-        ("Active wings", "car/?car=2025&view=tunnel&study=forces#benchCar"),
-        ("Aero upgrades", "labs/?lab=AERO-03"),
-        ("Wake survey", "car/?car=2025&view=tunnel&study=wake#benchCar"),
-    ],
-    "Vehicle dynamics": [
-        ("Suspension and ride", "labs/?lab=DYN-01"),
-        ("Braking distance", "labs/?lab=DYN-02"),
-        ("Tire grip", "labs/?lab=DYN-03"),
-        ("Weight transfer", "labs/?lab=DYN-04"),
-    ],
-    "Telemetry": [
-        ("Lap delta", "labs/?lab=TEL-01"),
-        ("Braking zones", "labs/?lab=TEL-02"),
-        ("Lift and coast", "labs/?lab=TEL-03"),
-        ("Tire trend", "labs/?lab=TEL-04"),
-        ("Fuel effect", "labs/?lab=TEL-05"),
-        ("Engine sound", "labs/?lab=TEL-07"),
-    ],
-    "Race strategy": [
-        ("Pit strategy", "labs/?lab=SIM-03"),
-        ("Qualifying traffic", "labs/?lab=TEL-06"),
-    ],
-    "Data science": [
-        ("Points calculator", "labs/?lab=DS-01"),
-        ("Podium predictions", "labs/?lab=DS-02"),
-        ("Teammate pace", "labs/?lab=DS-03"),
-        ("Weather and tires", "labs/?lab=DS-04"),
-        ("Data playground", "labs/?lab=DS-05"),
-    ],
-    "Lap simulation": [
-        ("Racing lines", "labs/?lab=SIM-01"),
-        ("Lap time", "labs/?lab=SIM-02"),
-        ("Circuit profile", "labs/?lab=SIM-04"),
-    ],
-    "Powertrain": [
-        ("Energy deployment", "labs/?lab=PWR-02"),
-        ("Hybrid energy", "labs/?lab=PWR-01"),
-        ("Gears and acceleration", "labs/?lab=PWR-03"),
-        ("Engine eras", "labs/?lab=PWR-04"),
-    ],
-    "Heat and structures": [
-        ("Brake cooling", "labs/?lab=THM-01"),
-        ("Cooling ducts", "labs/?lab=THM-02"),
-        ("Panel design", "labs/?lab=STR-02"),
-        ("Carbon sandwich", "labs/?lab=STR-01"),
-    ],
-}
-
-
 if __package__:
     from . import series
 else:
     import series
 
-# Only the next steps appear in the menu. The complete plan is kept outside the public app.
-QUEUE = {key: title for rows in LAB_GROUPS.values() for title, url in rows
-         for key in series.ORDER if "lab="+key in url}
-QUEUE.update({"AERO-01":"Active wings", "AERO-02":"Wake survey"})
-LAB_GROUPS = {
-    group: candidates for group, rows in LAB_GROUPS.items()
-    if (candidates := [(title, url) for title, url in rows if series.permitted(url)
-                        and (title != "Wind tunnel" or "AERO-02" in series.RELEASED)])
+QUEUE = {
+    "AERO-01": "Active wings",
+    "AERO-02": "Wake survey",
+    "AERO-03": "Aero upgrades",
+    "TEL-01": "Lap delta",
+    "TEL-02": "Braking zones",
+    "TEL-03": "Lift and coast",
+    "DYN-01": "Suspension and ride",
+    "DYN-03": "Tire grip",
+    "DYN-04": "Weight transfer",
+    "DYN-02": "Braking distance",
+    "THM-01": "Brake cooling",
+    "THM-02": "Cooling ducts",
+    "STR-01": "Carbon sandwich",
+    "STR-02": "Panel design",
+    "SIM-01": "Racing lines",
+    "SIM-02": "Lap time",
+    "SIM-04": "Circuit profile",
+    "PWR-01": "Hybrid energy",
+    "PWR-02": "Energy deployment",
+    "PWR-03": "Gears and acceleration",
+    "PWR-04": "Engine eras",
+    "TEL-07": "Engine sound",
+    "TEL-04": "Tire trend",
+    "TEL-05": "Fuel effect",
+    "DS-04": "Weather and tires",
+    "TEL-06": "Qualifying traffic",
+    "SIM-03": "Pit strategy",
+    "OBS-01": "Sensors to pit wall",
+    "OBS-02": "Sensor alerts",
+    "OBS-03": "Packet detective",
+    "DS-01": "Points calculator",
+    "DS-02": "Podium predictions",
+    "DS-03": "Teammate pace",
+    "DS-05": "Data playground"
 }
-
-
-if len(series.RELEASED) < len(series.ORDER):
-    upcoming = series.ORDER[len(series.RELEASED):len(series.RELEASED)+3]
-    if not series.RELEASED:
-        LAB_GROUPS.clear()
-    LAB_GROUPS["Coming soon"] = [(QUEUE[key], "labs/?lab="+key) for key in upcoming]
+_TUNNEL = "car/?car=2025&view=tunnel"
+_ROUTES = {
+    "AERO-01": _TUNNEL + "&study=forces#benchCar",
+    "AERO-02": _TUNNEL + "&study=wake#benchCar",
+}
+_SHORTCUTS = {
+    "AERO-01": [("Wind tunnel", _TUNNEL + "#benchCar"), ("3D anatomy", "car/?car=2025&view=anatomy#benchCar")],
+    "PWR-03": [("Inside the V6", "car/?car=2025&view=crank#benchCar")],
+    "OBS-01": [("Camera positions", "car/?car=2025&view=sensors#benchCar")],
+}
+LAB_GROUPS = {}
+for title, keys in series.GROUPS:
+    if keys[0] not in series.RELEASED:
+        # Preview exactly one card, even when its size is two or four.
+        LAB_GROUPS["Coming soon"] = [(QUEUE[key], "labs/?lab="+key) for key in keys]
+        break
+    links = [(QUEUE[key], _ROUTES.get(key, "labs/?lab="+key)) for key in keys]
+    LAB_GROUPS[title] = links + _SHORTCUTS.get(keys[0], [])
 
 # Keep the same destinations in the guide, both menus and search.
 # Task headings describe the choices without introducing a second submenu.
@@ -199,7 +177,7 @@ def lab_menu(prefix, label="Labs"):
     sections = []
     for name, items in destinations(label).items():
         links = "".join((f'<a class="ri-in-guide" href="{prefix}{escape(url)}">{text}</a>' if url == "learn/engineering/" else f'<a href="{prefix}{escape(url)}">{text}</a>') for text, url in items)
-        sections.append(f'<section><strong>{name}</strong>{links}</section>')
+        sections.append(f'<section><strong>{escape(name)}</strong>{links}</section>')
     return "".join(sections)
 
 

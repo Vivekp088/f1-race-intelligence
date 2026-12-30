@@ -84,7 +84,7 @@ def guide(course):
         if name == "Race Studio":
             rows = [*rows, ("Pit stops and strategy", "learn/strategy/")]
         if name == "Labs":
-            extra = "".join(f"<h3>{label}</h3>{links(items)}" for label, items in LAB_GROUPS.items())
+            extra = "".join(f"<h3>{escape(label)}</h3>{links(items)}" for label, items in LAB_GROUPS.items())
         rows = [(label, link) for label, link in rows if series.permitted(link)]
         sections.append(f'<details><summary><b>{name}</b><span>{NOTES[name]}</span></summary>'
                         f'<div>{links(rows)}{extra}</div></details>')
