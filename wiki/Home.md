@@ -1,6 +1,6 @@
 # The race, decoded.
 
-[![Race Studio, showing the running order alongside a circuit replay](https://raw.githubusercontent.com/Vivekp088/f1-race-intelligence/main/site/assets/social-preview.jpg)](https://vivekp088.github.io/f1-race-intelligence/)
+[![McLaren car explorer on desktop beside the mobile race homepage](https://raw.githubusercontent.com/Vivekp088/f1-race-intelligence/main/docs/assets/wiki/grid.webp)](https://vivekp088.github.io/f1-race-intelligence/)
 
 [Open the website](https://vivekp088.github.io/f1-race-intelligence/) · [Look up a racing term](https://vivekp088.github.io/f1-race-intelligence/learn/glossary/) · [Ask a question](https://github.com/Vivekp088/f1-race-intelligence/discussions)
 

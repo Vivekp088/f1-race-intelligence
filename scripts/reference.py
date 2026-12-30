@@ -77,7 +77,7 @@ def data_pitwall(out, articles, terms):
 <summary><span class="dp-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
 <span><b>Behind the pit wall</b><small>Follow a pit stop from timing sheet to replay</small></span>
 <span class="dp-toggle" aria-hidden="true"></span></summary>
-<div class="dp-body">
+<div class="dp-body" id="pit-wall-story">
 <section class="dp-case"><div><small>Bahrain 2025 · Laps 13–15</small>
 <h2>Did pitting first pay off?</h2>
 <p>On lap 14, Russell took 16 seconds longer than Piastri. One lap later, the picture changed. Count both stops and Russell covered the three laps faster.</p>
@@ -532,7 +532,11 @@ def library(out, articles, topics, terms, sources, publish):
     investigations = []
 
     def browse(title, content):
-        return f'<section class="reading"><h1>{title}</h1>{content}<label for="find">Search topics and terms</label><input id="find" type="search" placeholder="Try brakes, DRS or pit loss"><span id="matches" role="status"></span>'
+        return (f'<section class="reading glossary-reading"><h1>{title}</h1>'
+                f'<div class="glossary-intro">{content}</div>'
+                '<div class="glossary-search"><label for="find">Search topics and terms</label>'
+                '<input id="find" type="search" placeholder="Try brakes, DRS or pit loss">'
+                '<span id="matches" role="status"></span></div>')
 
     def entry(label, text, url, keywords):
         return f'<a href="{url}" data-find="{esc((label + " " + text + " " + keywords).lower())}"><b>{esc(label)}</b><span>{esc(text)}</span></a>'
@@ -748,7 +752,7 @@ def library(out, articles, topics, terms, sources, publish):
     publish(
         "learn/glossary/index.html",
         "Race glossary",
-        browse("Race glossary", f'<a href="../">All topics</a><p>{len(terms)} racing terms, explained in plain English. Search by word or tap a term to learn more.</p>')
+        browse("Race glossary", '<a class="glossary-back" href="../">← All topics</a>')
         + '<div class="catalogue">'
         + definitions
         + "</div></section>",

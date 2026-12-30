@@ -1,5 +1,7 @@
 # Data Sources
 
+[![Behind the pit wall compares three laps and shows Russell gained 1.906 seconds](https://raw.githubusercontent.com/Vivekp088/f1-race-intelligence/main/docs/assets/wiki/wall-view.webp)](https://vivekp088.github.io/f1-race-intelligence/resources.html#pit-wall-story)
+
 ### Can I trust the number on screen?
 
 | What you see | Where it comes from | Check before drawing a conclusion |

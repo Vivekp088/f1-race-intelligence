@@ -1,5 +1,7 @@
 # Bahrain 2025 · Did the early stop work?
 
+[![The Bahrain circuit and recorded lap times for Russell and Piastri](https://raw.githubusercontent.com/Vivekp088/f1-race-intelligence/main/docs/assets/wiki/race-view.webp)](https://vivekp088.github.io/f1-race-intelligence/replay.html?session=10014&mode=ghost&drivers=RUS,PIA&lap=13&to=15)
+
 **Try it before you read the answer.** [Open laps 13–15](https://vivekp088.github.io/f1-race-intelligence/replay.html?session=10014&mode=ghost&drivers=RUS,PIA&lap=13&to=15). Follow George Russell (RUS) and Oscar Piastri (PIA). Pause after lap 14. Which car looks quicker?
 
 ## Read the timing sheet

@@ -34,7 +34,7 @@
 .dp-toggle::before { content:"+";font:24px/1 system-ui }
 #data-pitwall[open] .dp-toggle::before { content:"−" }
 #data-pitwall summary:hover .dp-toggle { border-color:var(--signal) }
-.dp-body { border-top:1px solid var(--edge);padding:var(--gutter) }
+.dp-body { scroll-margin-top:120px;border-top:1px solid var(--edge);padding:var(--gutter) }
 .dp-body h2 { font-size:clamp(20px,2.1vw,28px);line-height:1.2;letter-spacing:-.03em;margin:32px 0 16px }
 .dp-body p { margin:8px 0 14px;max-width:75ch }
 .dp-body a { color:var(--signal);font-weight:700 }

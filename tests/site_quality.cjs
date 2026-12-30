@@ -9,7 +9,7 @@ const engine = process.env.TEST_ENGINE || "chromium";
 const root = path.resolve(process.env.STAGED_FILES || "dist/pages");
 const host = "http://127.0.0.1:8931/";
 const major = ["", "calendar.html", "studio.html", "explore.html", "car/", "labs/",
-  "learn/", "learn/engineering/", "standings/", "resources.html", "history.html",
+  "learn/", "learn/glossary/", "learn/engineering/", "standings/", "resources.html", "history.html",
   "replay.html", "car/history/", "learn/play/", "app/"];
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 (async () => {
@@ -80,6 +80,15 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         assert(result.overflow<=2,JSON.stringify({engine,route,width,...result}));
         assert.deepEqual(result.broken,[],route);
         assert.deepEqual(failures,[],JSON.stringify({engine,route,width,failures}));
+        if(route==="learn/glossary/"){
+          const spacing=await p.evaluate(()=>{
+            const back=document.querySelector(".glossary-back").getBoundingClientRect();
+            const label=document.querySelector(".glossary-search label").getBoundingClientRect();
+            const input=document.getElementById("find").getBoundingClientRect();
+            return {back:back.bottom,labelTop:label.top,labelBottom:label.bottom,inputTop:input.top,overflow:document.documentElement.scrollWidth-innerWidth};
+          });
+          assert(spacing.labelTop-spacing.back>=12&&spacing.inputTop-spacing.labelBottom>=4&&spacing.overflow<=2,JSON.stringify({engine,width,spacing}));
+        }
         if(route==="resources.html"){
           const summary=p.locator("#data-pitwall > summary");
           const details=p.locator("#data-pitwall");

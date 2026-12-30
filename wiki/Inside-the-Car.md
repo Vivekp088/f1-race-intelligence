@@ -1,6 +1,6 @@
 # Inside the car
 
-[![The project’s interactive car explorer](https://raw.githubusercontent.com/Vivekp088/f1-race-intelligence/main/docs/review/archive/experience/car-after-1440.jpg)](https://vivekp088.github.io/f1-race-intelligence/car/)
+[![McLaren MCL39 in the interactive Garage](https://raw.githubusercontent.com/Vivekp088/f1-race-intelligence/main/docs/assets/wiki/garage.webp)](https://vivekp088.github.io/f1-race-intelligence/car/)
 
 [Rotate the car](https://vivekp088.github.io/f1-race-intelligence/car/) · [Open the flat drawing](https://vivekp088.github.io/f1-race-intelligence/car/blueprint/) · [Find a part by name](https://vivekp088.github.io/f1-race-intelligence/car/blueprint/parts/)
 
