@@ -18,7 +18,7 @@
   const link = (text,url) => {
     const a=el('a','',text);
     a.href=local&&url.startsWith('../../')?'https://vivekp088.github.io/f1-race-intelligence/'+url.slice(6):url;
-    if(local||url.endsWith('.mp3')){a.target='_blank';a.rel='noopener noreferrer';}
+    if(local){a.target='_blank';a.rel='noopener noreferrer';}
     return a;
   };
   function button(text,fn) {
@@ -316,26 +316,24 @@
     }
     show(0);
     const added=drivers.filter(d=>d.pen>0);
-    const radio=race.radio.map(([code,l,url])=>link(code+' · '+l+' ↗',url));
     return div(box(title('Race control'),note('A review is not a penalty. “Served” means a driver has already taken the penalty. The same decision may appear twice.'),
       note(added.length?'Time added to the published results · '+added.map(d=>d.code+' +'+d.pen+'s').join(' / '):'No extra time listed in the final results file.'),
-      filter,panel),box(title('Team radio'),note('Original Formula 1 recordings open separately. Lap labels are approximate, based on the winner’s clock.'),
-      radio.length?el('div','rr-radio',...radio):note('No radio recordings in the OpenF1 archive for this race.')),
+      filter,panel),
       box(title('Retirements and non-starters'),drivers.some(d=>d.reason)?table(['Driver','Laps','Reason'],drivers.filter(d=>d.reason).map(d=>[d.name,d.laps,d.reason])):note('No retirement reasons recorded.')));
   }
   function credits(){
     const group = (heading,...items) => el('section','rr-source',title(heading),...items);
     const feeds = {laps:'Lap times',stints:'Tire stints',pit:'Pit stops',race_control:'Race control',
-      team_radio:'Team radio',weather:'Weather',position:'Positions',overtakes:'Overtakes'};
+      weather:'Weather',position:'Positions',overtakes:'Overtakes'};
     const source = el('details','rr-box rr-credits',el('summary','','Sources and calculation notes'),
       group('Results and decisions',
         el('p','',link('F1DB v2026.23.0 ↗','https://github.com/f1db/f1db/releases/tag/v2026.23.0'),
           ' supplies results, starting grids, fastest laps, points, qualifying times and time penalties. We adapted the data under ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),'.'),
         note('Race points cover the Grand Prix only. Championship totals include Sprint points and published adjustments.'),
-        el('div','rr-radio',link('Official race result ↗','https://www.formula1.com'+race.source),link('FIA decisions and appeals ↗','https://www.fia.com/documents/championships/fia-formula-one-world-championship-14'))),
-      group('Timing and team radio',
-        el('p','',link('OpenF1 ↗','https://openf1.org/docs/'),' provides the timing feeds for session '+race.session+'. Formula 1 provides race control messages and radio recordings.'),
-        el('div','rr-radio',Object.entries(feeds).map(([k,label])=>link(label+' ↗','https://api.openf1.org/v1/'+k+'?session_key='+race.session)))),
+        el('div','rr-links',link('Official race result ↗','https://www.formula1.com'+race.source),link('FIA decisions and appeals ↗','https://www.fia.com/documents/championships/fia-formula-one-world-championship-14'))),
+      group('Timing and race control',
+        el('p','',link('OpenF1 ↗','https://openf1.org/docs/'),' provides the timing feeds for session '+race.session+'. Formula 1 provides race control messages.'),
+        el('div','rr-links',Object.entries(feeds).map(([k,label])=>link(label+' ↗','https://api.openf1.org/v1/'+k+'?session_key='+race.session)))),
       group('How to read the numbers',
         ...[
           ['Pit stops','We rank stops by time spent stationary. Some visits only have a total time in the pit lane, so we leave them out of this ranking.'],
