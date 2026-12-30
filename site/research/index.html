@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Try four race studies on pit strategy, following distance, tyre wear and stop predictions using recorded Formula 1 timing."
+    />
+    <title>Research Lab · The Race Decoded</title>
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="lab.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../resources.html#data-pitwall"
+        ><img
+          src="../assets/mark.svg"
+          width="34"
+          height="34"
+          alt=""
+        />Resources</a
+      ><b>/</b> Research Lab <span>THE RACE DECODED</span>
+    </header>
+    <main id="study">
+      <noscript
+        >Enable JavaScript to explore these four interactive race studies.
+        <a href="../resources.html">Return to Resources</a></noscript
+      >
+      <nav id="studies" aria-label="Investigations"></nav>
+      <div id="story"></div>
+      <section class="panel">
+        <div id="controls"></div>
+        <div id="result" aria-live="polite"></div>
+        <div id="chart"></div>
+        <div id="inspect"></div>
+      </section>
+      <div id="context"></div>
+      <details id="method">
+        <summary>How the numbers work</summary>
+        <div></div>
+      </details>
+      <details>
+        <summary>Data, sources and credits</summary>
+        <div id="sources"></div>
+      </details>
+      <details id="raw">
+        <summary>Inspect the data</summary>
+        <div></div>
+      </details>
+      <footer>
+        <a href="../resources.html#data-pitwall">Resources</a
+        ><a id="mail">Send a correction</a><a id="next"></a>
+      </footer>
+    </main>
+    <script src="timing.js"></script>
+    <script src="lab.js"></script>
+  </body>
+</html>
