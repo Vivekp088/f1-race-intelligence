@@ -506,7 +506,11 @@ def library(out, articles, topics, terms, sources, publish):
     investigations = []
 
     def browse(title, content):
-        return f'<section class="reading"><h1>{title}</h1>{content}<label for="find">Search topics and terms</label><input id="find" type="search" placeholder="Try brakes, DRS or pit loss"><span id="matches" role="status"></span>'
+        return (f'<section class="reading glossary-reading"><h1>{title}</h1>'
+                f'<div class="glossary-intro">{content}</div>'
+                '<div class="glossary-search"><label for="find">Search topics and terms</label>'
+                '<input id="find" type="search" placeholder="Try brakes, DRS or pit loss">'
+                '<span id="matches" role="status"></span></div>')
 
     def entry(label, text, url, keywords):
         return f'<a href="{url}" data-find="{esc((label + " " + text + " " + keywords).lower())}"><b>{esc(label)}</b><span>{esc(text)}</span></a>'
@@ -722,7 +726,7 @@ def library(out, articles, topics, terms, sources, publish):
     publish(
         "learn/glossary/index.html",
         "Race glossary",
-        browse("Race glossary", f'<a href="../">All topics</a><p>{len(terms)} racing terms, explained in plain English. Search by word or tap a term to learn more.</p>')
+        browse("Race glossary", f'<a class="glossary-back" href="../">← All topics</a><p>{len(terms)} racing terms, explained in plain English. Search by word or tap a term to learn more.</p>')
         + '<div class="catalogue">'
         + definitions
         + "</div></section>",

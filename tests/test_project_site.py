@@ -148,6 +148,10 @@ class ProjectSiteTests(unittest.TestCase):
     def test_glossary_is_complete_searchable_and_linked(self):
         from html import unescape
         glossary = (OUTPUT / "learn/glossary/index.html").read_text(encoding="utf-8")
+        self.assertIn('class="glossary-intro"', glossary)
+        self.assertIn('class="glossary-back"', glossary)
+        self.assertIn('class="glossary-search"><label for="find">', glossary)
+        self.assertLess(glossary.index('class="glossary-back"'), glossary.index('class="glossary-search"'))
         terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]
         titles = [unescape(raw) for raw in re.findall(r'<a href="[^"]+" data-find="[^"]+"><b>([^<]+)</b>', glossary)]
         self.assertEqual(titles, sorted(terms, key=str.casefold))

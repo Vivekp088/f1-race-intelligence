@@ -1018,3 +1018,36 @@ a {
   font-size: .88rem;
   margin-block: .35rem 1.25rem;
 }
+
+/* Keep navigation, introductory text and the search form distinct on every width. */
+.glossary-reading .glossary-intro,
+.glossary-reading .glossary-search {
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+  max-width: 42rem;
+  min-width: 0;
+}
+.glossary-reading .glossary-intro {
+  margin-block: 0 1.25rem;
+}
+.glossary-reading .glossary-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.glossary-reading .glossary-intro p {
+  margin: 0;
+}
+.glossary-reading .glossary-search label {
+  display: block;
+  font-weight: 700;
+}
+.glossary-reading .glossary-search input {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+.glossary-reading .glossary-search {
+  margin-block-end: 1rem;
+}
