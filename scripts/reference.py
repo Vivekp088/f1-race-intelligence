@@ -538,8 +538,8 @@ def library(out, articles, topics, terms, sources, publish):
                 '<input id="find" type="search" placeholder="Try brakes, DRS or pit loss">'
                 '<span id="matches" role="status"></span></div>')
 
-    def entry(label, text, url, keywords):
-        return f'<a href="{url}" data-find="{esc((label + " " + text + " " + keywords).lower())}"><b>{esc(label)}</b><span>{esc(text)}</span></a>'
+    def entry(label, text, url, keywords, *, icon=""):
+        return f'<a href="{url}" data-find="{esc((label + " " + text + " " + keywords).lower())}"><b>{icon}{esc(label)}</b><span>{esc(text)}</span></a>'
 
     sessions = {
         10014: ("PIA,RUS", 13, 57),
@@ -738,6 +738,28 @@ def library(out, articles, topics, terms, sources, publish):
         "Mini DRS": "engineering/mini-drs", "Data logger": "telemetry",
         "Team radio": "engineering/signals",
     }
+    # Inline the small drawings so filtering never starts an image request.
+    icon_file = Path(__file__).with_name("knowledge_data") / "glossary-icons.json"
+    icons = json.loads(icon_file.read_text(encoding="utf-8"))
+    if icons.keys() != terms.keys():
+        raise ValueError(f"Glossary icons out of sync: {icons.keys() ^ terms.keys()}")
+
+    def term_icon(term):
+        drawing = icons[term]
+        if drawing.startswith("@"):
+            name = drawing[1:]
+            if not re.fullmatch(r"[a-z-]+", name):
+                raise ValueError(f"Invalid shared icon for {term}")
+            asset = out / "assets/evolution/icons" / f"{name}.svg"
+            svg = asset.read_text(encoding="utf-8").strip()
+        else:
+            svg = (f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+                   f'stroke-linecap="round" stroke-linejoin="round"><path d="{esc(drawing)}"/></svg>')
+        flag = term.split()[0].lower() if drawing == "@flags" else ""
+        modifier = f" flag-{flag}" if flag else ""
+        return svg.replace("<svg ", f'<svg class="term-icon{modifier}" width="20" height="20" '
+                           'aria-hidden="true" focusable="false" ', 1)
+
     definitions = "".join(
         entry(
             k,
@@ -746,6 +768,7 @@ def library(out, articles, topics, terms, sources, publish):
             + (term_lessons.get(k) or next((slug for slug, a in articles.items() if k.lower() in str(a["sections"]).lower()), "first-race"))
             + "/",
             "",
+            icon=term_icon(k),
         )
         for k, v in sorted(terms.items(), key=lambda item: item[0].casefold())
     )

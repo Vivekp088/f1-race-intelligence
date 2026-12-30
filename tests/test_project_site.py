@@ -157,7 +157,7 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn('class="glossary-search"><label for="find">', glossary)
         self.assertLess(glossary.index('class="glossary-back"'), glossary.index('class="glossary-search"'))
         terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]
-        titles = [unescape(raw) for raw in re.findall(r'<a href="[^"]+" data-find="[^"]+"><b>([^<]+)</b>', glossary)]
+        titles = [unescape(raw) for raw in re.findall(r'<a href="[^"]+" data-find="[^"]+"><b><svg class="term-icon[^"]*"[^>]*aria-hidden="true"[^>]*>.*?</svg>([^<]+)</b>', glossary)]
         self.assertEqual(titles, sorted(terms, key=str.casefold))
         self.assertGreaterEqual(len(titles), 98)
         for term in ("Clipping", "Safety Car", "Wheel tether", "Brake balance", "Understeer"):
