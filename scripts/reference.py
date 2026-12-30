@@ -14,7 +14,7 @@ if __package__:
     from .garage import garage_pages, photograph, photo_inventory
     from .research import research_pages, tire_bench, data_notes, field_links
     from .car_history import gallery, credits as photo_credits
-    from .anatomy import anatomy, field_notes
+    from .anatomy import anatomy, field_notes, engineering_credits
     from .trackside import lap_demo, tyre_guide
 else:
     from paddock import highlights, games
@@ -22,7 +22,7 @@ else:
     from garage import garage_pages, photograph, photo_inventory
     from research import research_pages, tire_bench, data_notes, field_links
     from car_history import gallery, credits as photo_credits
-    from anatomy import anatomy, field_notes
+    from anatomy import anatomy, field_notes, engineering_credits
     from trackside import lap_demo, tyre_guide
 
 HOST = "https://vivekp088.github.io/f1-race-intelligence/"
@@ -407,7 +407,7 @@ def build(out, data, *, private=False):
 {FEEDBACK}
 </body></html>"""
         if route == "credits.html":
-            doc = doc.replace("<h2>Software and artwork</h2>", data_notes() + photo_credits() + '<h2 id="software">Software and artwork</h2>')
+            doc = doc.replace("<h2>Software and artwork</h2>", data_notes() + photo_credits() + engineering_credits() + '<h2 id="software">Software and artwork</h2>')
         path = out / route
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_text(doc, encoding="utf-8")

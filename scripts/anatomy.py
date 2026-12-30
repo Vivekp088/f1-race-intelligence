@@ -57,11 +57,11 @@ PARTS = {
 # The render and the cutaway line diagram show different views of each assembly.
 STUDIES = {
     "aero": ("Stacked wing elements", "Trace the gaps between the blades. Fast air through each slot helps the flow stay attached to the next surface at a steeper angle. Compare front and rear balance readings at the same air speed before changing the flap."),
-    "engine": ("Exhaust headers and turbo", "Follow each bank of three cylinders to the turbine. The shaft drives the compressor on the intake side. Compare boost pressure with turbo speed and intake temperature. A hot charge can be less dense at the same pressure."),
-    "arms": ("Upright and inboard damper", "The diagonal link transmits wheel movement through a pivot to a spring and damper. The spring supports load. The damper resists motion. After a curb strike, check how quickly suspension travel settles back to its earlier value."),
+    "engine": ("Exhaust headers and turbo", "The red caps protect the intake openings on display. In the blueprint, follow the exhaust from each bank of three cylinders to the turbine. The shaft drives the compressor on the intake side. Compare boost pressure with turbo speed and intake temperature. A hot charge can be less dense at the same pressure."),
+    "arms": ("From wheel to spring", "The diagonal link transmits wheel movement through a pivot to a spring and damper. The spring supports load. The damper resists motion. After a curb strike, check how quickly suspension travel settles back to its earlier value."),
     "brakes": ("Disc, hub and fixed caliper", "The disc turns with the hub while the caliper stays on the upright. Compare line pressure and individual wheel speeds. A single front wheel slowing abruptly while the car is still moving suggests a lockup. Check the onboard picture for smoke."),
     "rubber": ("Slick and center lock", "On the 2025 rear slick, 405/720–18 gives the nominal width and diameter in millimeters, then the rim diameter in inches. The yellow marking identifies the weekend’s medium compound. A single central nut clamps the wheel to the hub. Drive pegs transfer torque. A pressure sensor travels around with the rim. Check whether a pressure rise tracks temperature over several laps before diagnosing a leak."),
-    "energy": ("Battery modules and busbars", "Copper links join groups of cells. A cold plate carries heat away. Compare voltage and current at the same instant for electrical power, then integrate power over time to find energy. Heat losses reduce what reaches the wheels."),
+    "energy": ("Inside the energy store", "The case encloses the cells and high-voltage connections. Copper links join groups of cells. A cold plate carries heat away. Compare voltage and current at the same instant for electrical power, then integrate power over time to find energy. Heat losses reduce what reaches the wheels."),
     "cell": ("Cockpit opening and bulkhead", "Look for the attachment points that spread concentrated loads into the shell. Carbon skins separated by a light core resist bending. An impact can separate layers beneath intact paint, so engineers can use ultrasound to inspect the bond."),
     "electronics": ("Controller and wiring connectors", "A transducer converts pressure into an electrical signal. Calibration turns that signal into a pressure reading. When several unrelated channels drop together, check the shared supply, connector and timestamps before blaming the parts."),
     "cooling": ("Heat exchanger and end tanks", "Fluid enters a tank and divides across fine tubes. Air passes between the fins. Compare inlet and outlet temperatures at a known flow rate. A large temperature drop alone can also mean too little coolant is circulating."),
@@ -119,6 +119,35 @@ def study(key, points):
     return diagram
 
 
+def engineering_art():
+    """Reference register shared by the Garage, Learn, homepage and Labs."""
+    data = PLATES.parents[3] / "data/engineering-art.json"
+    return json.loads(data.read_text(encoding="utf-8"))
+
+
+def engineering_credits():
+    catalog = engineering_art()
+
+    def credit(key):
+        ref = catalog["sources"][key]
+        link = f'<a href="{escape(ref["file"])}">{escape(ref["title"])}</a> by {escape(ref["author"])}'
+        if "license" in ref:
+            link += f' (<a href="{escape(ref["url"])}">{escape(ref["license"])}</a>)'
+        return link
+
+    items = "".join(
+        f'<li><strong>{escape(art["caption"])}</strong><br>'
+        + " · ".join(credit(key) for key in art["references"]) + "</li>"
+        for art in catalog["artwork"].values()
+    )
+    return f"""<details id="engineering-art"><summary>Garage and Engineering Labs illustrations</summary>
+<p>These AI-assisted reconstructions use cars and parts from several seasons. We isolated components,
+changed lighting and viewpoints, and composed fictional track scenes. Markings and internal details are approximate.</p>
+<p>Reference photographs and product pages are listed below. Our adaptations of Creative Commons photographs
+are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+Product names and marks belong to their owners.</p><ul>{items}</ul></details>"""
+
+
 def anatomy(html):
     stations = "".join(
         f'<option value="{code}" data-lesson="{escape(text)}">{code} · {escape(label)}</option>'
@@ -128,6 +157,7 @@ def anatomy(html):
     # One geometry throughout the viewer. Historical cars live in the photo archive.
     html = html.replace('<div id="mclInfo">', '<div id="mclInfo" class="modelReference">')
     points = json.loads((PLATES / "anchors.json").read_text())
+    illustrations = engineering_art()["artwork"]
     for key, (slug, title, desc) in PARTS.items():
         diagram = study(key, points)
         subject, observation = STUDIES[key]
@@ -141,7 +171,7 @@ def anatomy(html):
         html = html.replace(
             summary,
             summary + f'<img width="480" height="270" loading="lazy" decoding="async" src="{small}" '
-            f'srcset="{small} 480w, {large} 824w" sizes="auto, (max-width: 950px) 75vw, 480px" alt=""><span>',
+            f'srcset="{small} 480w, {large} 816w" sizes="auto, (max-width: 950px) 75vw, 480px" alt="{escape(illustrations[key]["caption"])}"><span>',
         )
         card = f'''<div class="inspection"><h3>{subject}</h3><p>{observation}</p></div><div class="component-study">{diagram}
 <div><p>{desc}</p><button hidden type="button" data-inspect="{key}">Isolate in 3D</button>
