@@ -536,6 +536,7 @@ def build(out, data, *, private=False):
 <a href="walkthrough.html">Follow a race lap</a>
 <a href="demo/">Historical demo</a>
 <a href="car/?view=tunnel#benchCar">Wind tunnel</a>
+<a href="research/">Research Lab</a>
 <a href="studio.html?session=10014&amp;view=strategy&amp;lap=14&amp;drivers=RUS,PIA">Try the Bahrain pit strategy</a></section>
 <section id="demos"><h2>Race replays</h2>
 <a href="replay.html?session=10014&amp;mode=ghost&amp;drivers=RUS,PIA&amp;lap=13"><span><small>Bahrain 2025 · Lap 13</small>Russell pits before Piastri</span></a>
