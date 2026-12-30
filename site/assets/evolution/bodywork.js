@@ -78,10 +78,30 @@ function coordinates(geo,wheel) {
   geo.setAttribute("uv",new T.BufferAttribute(st,2));
 }
 export async function bodywork(aston = false) {
-  const response = await fetch(new URL(aston ? "amr23.glb" : "formula.glb", import.meta.url));
-  if (!response.ok) throw Error("Missing assembly");
-  const bytes = await response.arrayBuffer(),
-    view = new DataView(bytes);
+  // A gzip member is served as an ordinary static asset, not Content-Encoding.
+  // Preserve the exact mesh and fall back to the original if unsupported or unavailable.
+  const url = new URL(aston ? "amr23.glb" : "formula.glb", import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  let bytes;
+  if (!aston && typeof DecompressionStream === "function") {
+    try {
+      const compressed = new URL(url);
+      compressed.pathname += ".gz";
+      const response = await fetch(compressed);
+      if (response.ok && response.body) {
+        const decoded = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+        const header = new DataView(decoded);
+        if (decoded.byteLength >= 20 && header.getUint32(0, true) === 0x46546c67 &&
+            header.getUint32(8, true) === decoded.byteLength) bytes = decoded;
+      }
+    } catch { /* Old browsers and unavailable preview assets use the original. */ }
+  }
+  if (!bytes) {
+    const response = await fetch(url);
+    if (!response.ok) throw Error("Missing assembly");
+    bytes = await response.arrayBuffer();
+  }
+  const view = new DataView(bytes);
   if (
     view.getUint32(0, true) !== 0x46546c67 ||
     view.getUint32(8, true) !== bytes.byteLength

@@ -13,8 +13,27 @@ from pathlib import Path
 import base64
 from html import escape
 import hashlib
+import gzip
 import json
 import shutil
+
+
+def optimize_media(out: Path) -> None:
+    """Build lossless mesh transport and efficient archive previews; retain originals."""
+    from PIL import Image, ImageOps
+
+    assets = out / "assets"
+    mesh = assets / "evolution/formula.glb"
+    raw = mesh.read_bytes()
+    (mesh.parent / "formula.glb.gz").write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
+    archive = assets / "car-history"
+    previews = archive / "previews"
+    previews.mkdir(exist_ok=True)
+    for source in sorted(archive.glob("*.jpg")):
+        with Image.open(source) as image:
+            preview = ImageOps.exif_transpose(image).convert("RGB")
+            preview.thumbnail((960, 960), Image.Resampling.LANCZOS)
+            preview.save(previews / (source.stem + ".webp"), "WEBP", quality=80, method=5)
 
 
 def build_grid_previews(grid: Path) -> None:
@@ -126,6 +145,7 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
         shutil.rmtree(OUTPUT)
 
     shutil.copytree(SOURCE, OUTPUT)
+    optimize_media(OUTPUT)
     if __package__:
         from . import series
     else:
@@ -316,6 +336,10 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
     else:
         import reference
     reference.build(OUTPUT, data, private=private)
+    # These are build-time fragments, not standalone pages. Their relative
+    # links are correct only after insertion into the generated routes.
+    for fragment in ("assembly.html", "compounds.html"):
+        (OUTPUT / "assets/evolution" / fragment).unlink()
     if __package__:
         from .wayfinding import install
     else:

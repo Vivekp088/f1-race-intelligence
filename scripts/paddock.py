@@ -33,6 +33,7 @@ def highlights(assets):
         for i, name in enumerate(("circuit", "blueprint", "engine", "showroom"))
     )
     return content + f"""
+      <p id="feature-status" role="status"></p>
       <div hidden class="feature-controls" role="group" aria-label="Slideshow controls">
         <button type="button" id="feature-run" aria-label="Pause slideshow">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>

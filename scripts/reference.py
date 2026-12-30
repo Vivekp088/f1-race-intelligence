@@ -254,7 +254,7 @@ def build(out, data, *, private=False):
         for label, text, target, icon in paths
     )
     home = f"""<section class="front">
-<div><h1 id="hero-title">The Race,<br><span>Decoded.</span></h1><p>Follow a race from lights out to the pit calls that decided it.</p>
+<div><h1 id="hero-title">The Race, <br><span>Decoded.</span></h1><p>Follow a race from lights out to the pit calls that decided it.</p>
 <div class="actions"><a class="go" href="studio.html">Open Race Studio</a><a href="learn/">Learn Formula 1</a></div></div>
 <figure class="circuitPlate" id="feature-reel" aria-label="Race highlights">
 <figcaption><span id="trace">Sakhir</span><a id="circuitLink" href="circuits/?round=1">Circuit details</a></figcaption>

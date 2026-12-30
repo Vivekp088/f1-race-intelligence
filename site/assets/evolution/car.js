@@ -703,7 +703,8 @@ export async function mount() {
   // Keep the eleven broad systems. Each named part may span several materials.
   const finishes=outer.map(m=>m.material).filter(m=>m.isMeshPhysicalMaterial);
   const colors=el("carColors"), studioLight=el("studioLight");
-  let polished = innerWidth >= 760 && !navigator.connection?.saveData;
+  let polished = innerWidth >= 760 && !navigator.connection?.saveData && !reduced.matches &&
+    !(navigator.deviceMemory > 0 && navigator.deviceMemory <= 2);
   studioLight.setAttribute("aria-pressed", String(polished));
   studioLight.onclick = () => {
     polished = !polished;

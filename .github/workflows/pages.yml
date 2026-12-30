@@ -14,6 +14,16 @@ on:
       - 'data/f1-2027-weekends.ics'
       - 'docs/assets/**'
       - 'scripts/build_site.py'
+      - 'scripts/car_history.py'
+      - 'scripts/paddock.py'
+      - 'scripts/financial.py'
+      - 'scripts/constructor_records.py'
+      - 'scripts/site_guide.py'
+      - 'scripts/research.py'
+      - 'scripts/wheel.py'
+      - 'scripts/garage.py'
+      - 'scripts/sector_bests.py'
+      - 'scripts/instrumentation.py'
       - 'scripts/history_export.py'
       - 'scripts/race_context.py'
       - 'scripts/history_inputs.py'
@@ -61,6 +71,16 @@ on:
       - 'data/f1-2027-weekends.ics'
       - 'docs/assets/**'
       - 'scripts/build_site.py'
+      - 'scripts/car_history.py'
+      - 'scripts/paddock.py'
+      - 'scripts/financial.py'
+      - 'scripts/constructor_records.py'
+      - 'scripts/site_guide.py'
+      - 'scripts/research.py'
+      - 'scripts/wheel.py'
+      - 'scripts/garage.py'
+      - 'scripts/sector_bests.py'
+      - 'scripts/instrumentation.py'
       - 'scripts/history_export.py'
       - 'scripts/race_context.py'
       - 'scripts/history_inputs.py'
@@ -136,7 +156,7 @@ jobs:
           export PHASE_C_DIR="$PWD/dist/pages" STAGED_FILES="$PWD/dist/pages"
           curl -fLsS --retry 3 -o "$F1_HISTORY_CSV" https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-csv.zip
           curl -fLsS --retry 3 -o "$F1_LAYOUTS" https://codeload.github.com/f1db/f1-circuits-svg/zip/c1bcd6fcb1b6fdb662136daa6bc19f3a2f870f65
-          python -m pip install 'pytest>=8,<10'
+          python -m pip install 'pytest>=8,<10' 'Pillow>=10.4,<13'
           python -m pytest -q tests/test_history_export.py tests/test_race_context.py
           python scripts/build_site.py --history-csv "$F1_HISTORY_CSV" --context-layouts "$F1_LAYOUTS" --private
           node tests/phase_c_acceptance.cjs
@@ -166,6 +186,7 @@ jobs:
           export F1_HISTORY_CSV="$RUNNER_TEMP/season.zip" F1_LAYOUTS="$RUNNER_TEMP/layouts.zip"
           curl -fLsS --retry 3 -o "$F1_HISTORY_CSV" https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-csv.zip
           curl -fLsS --retry 3 -o "$F1_LAYOUTS" https://codeload.github.com/f1db/f1-circuits-svg/zip/c1bcd6fcb1b6fdb662136daa6bc19f3a2f870f65
+          python -m pip install 'Pillow>=10.4,<13'
           python scripts/build_site.py --release --history-csv "$F1_HISTORY_CSV" --context-layouts "$F1_LAYOUTS"
           test -s dist/pages/history.html
           test ! -e dist/pages/assets/evolution/review-panel.js
@@ -225,6 +246,7 @@ jobs:
           STAGED_FILES="$PWD/dist/pages" node tests/layout_regression.cjs
           node --test tests/learn.test.cjs tests/history_model.test.cjs tests/replay_clock.test.cjs tests/mcl39_geometry.test.cjs tests/mcl39_scale.test.cjs tests/garage_geometry.test.cjs
           node tests/learn_browser.cjs
+          node --test tests/gallery.test.cjs
       - name: Check car assembly and globe interaction
         if: github.event_name == 'pull_request'
         timeout-minutes: 12
@@ -247,6 +269,7 @@ jobs:
           node tests/mcl39_parts.cjs chromium
           node tests/garage_review.cjs
           node tests/garage_acoustics.cjs
+          node tests/paddock.cjs
       # Package mirror delays should not consume the browser test time budget.
       - name: Install Firefox and WebKit dependencies
         if: github.event_name == 'pull_request'
@@ -264,6 +287,17 @@ jobs:
             TEST_ENGINE=$engine node tests/engineering_modules.cjs
             TEST_ENGINE=$engine node tests/layout_regression.cjs
           done
+      - name: Site-wide mobile, desktop and performance budgets (private loopback)
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 12
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/privacy-check/node_modules"
+          export LOCAL_CHROME="$(command -v google-chrome)"
+          export STAGED_FILES="$PWD/dist/pages"
+          for engine in chromium firefox webkit; do
+            TEST_ENGINE=$engine node tests/site_quality.cjs
+          done
+          node tests/consented-vitals.cjs
       - name: Check JavaScript syntax
         run: |
           node --check site/assets/season-utils.js

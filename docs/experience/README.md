@@ -13,10 +13,15 @@ Baseline f68fa1e. Each row names the public entry or route family. All 98 sample
 | learn/car/#assembly | Assembly came after the article | Direct engineering link, legacy fragment retained |
 | resources.html, credits.html | Tutorial interrupted downloads and installation | Directory, expandable setup and contribution sections, original source notices |
 | walkthrough.html | Previously embedded first replay and lap exercise | Standalone walkthrough, old architecture fragments forwarded |
-| 404.html, assets/evolution/assembly.html | Error recovery and a build fragment | Outside the primary navigation |
+| 404.html | Error recovery | Outside the primary navigation |
 
 ## Checks and limitations
 
 Run the normal website build with standings and logos, then run node tests/wayfinding.cjs with Playwright. Coverage includes search with metadata in the index, menu dismissal, legacy URLs, season, Studio, replay and the tutorial. Privacy tests stall a deferred script and check the panel is already in place. Internal search uses local links if the article catalogue is unavailable.
 
 The two baseline Circuit 3D runs initialized WebGL in Chromium software rendering. This does not rule out device-specific failures. A bare static build needs the separate standings snapshot and logos from the website workflow. Analytics, private settings and independent device testing are outside this check. Measurements use local intercepted requests with a cold page and a short observation window. No field or user-study claims.
+
+
+### Staging performance gates
+
+The static build uses Pillow for WebP archive previews and Python gzip for the byte-identical 3D mesh transport. Install the project requirements before building. Original JPEGs and uncompressed GLB remain available as fallbacks. Preview downloads are bounded by regression tests. Browser CI uses a loopback-only server and checks mobile/desktop layout, local resource failures, homepage request budgets, lab LCP/CLS and menu interaction responsiveness. Lab targets are not field Core Web Vitals; the production field targets are p75 LCP ≤2.5 s, CLS ≤0.1 and INP ≤200 ms. Do not introduce a public preview of unreleased labs.

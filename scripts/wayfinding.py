@@ -192,9 +192,9 @@ def header(path, title, prefix, *, guide_preview=False):
     )
     if path == "history.html":
         active = "Race Studio"
-    if path.startswith("car/"):
+    if path.startswith(("car/", "learn/engineering/")) or path in {"learn/research/index.html", "learn/tyres/index.html"}:
         active = "Garage"
-    if path.startswith("learn/engineering/") or (path.startswith("learn/") and not active):
+    if path.startswith("learn/") and not active:
         active = "Learn"
     if path.startswith("demo/"):
         active = "Resources"

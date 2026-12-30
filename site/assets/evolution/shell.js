@@ -1,4 +1,10 @@
 (() => {
+  // Respect data-saving and low-memory devices without hiding content or controls.
+  const connection = navigator.connection;
+  const conserve = () => document.documentElement.classList.toggle("ri-conserve",
+    !!connection?.saveData || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2));
+  conserve();
+  connection?.addEventListener?.("change", conserve);
   const bar = document.querySelector("#ri-top"),
     menu = document.querySelector("#site-nav"),
     button = document.querySelector("#nav-toggle");
