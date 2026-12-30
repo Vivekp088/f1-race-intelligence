@@ -99,6 +99,7 @@ if full_width:
     st.caption("Turn off Focus mode to change pages or sessions.")
 elif page != "Guide & Data Flow":
     st.caption(f"{area}  /  {page_label(page)}")
+    st.button("Find a tool / help", key="main_tool_guide", on_click=project_guide.go, args=("Guide & Data Flow",))
     with st.expander("New here? Find a tool or check account access"):
         st.write(page_summary(page))
         project_guide.shortcuts()

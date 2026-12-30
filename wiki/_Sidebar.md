@@ -1,13 +1,18 @@
-### F1 Race Intelligence
+### Start exploring
 
 - [[Home]]
+- [[Start Here]]
 - [[Race Studio]]
 - [[2027 Calendar]]
 - [[FIA Rulebook]]
+
+### Build and understand
+
+- [[Install and Run]]
 - [[How It Works]]
 - [[Data Sources]]
-- [[Install and Run]]
 - [[Project Status]]
+- [[Security and Privacy]]
 - [[Contribute]]
 
-[Source code](https://github.com/Vivekp088/f1-race-intelligence) · [Issues](https://github.com/Vivekp088/f1-race-intelligence/issues)
+[Website](https://vivekp088.github.io/f1-race-intelligence/) · [Discussions](https://github.com/Vivekp088/f1-race-intelligence/discussions) · [Source code](https://github.com/Vivekp088/f1-race-intelligence)
