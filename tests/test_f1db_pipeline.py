@@ -166,4 +166,61 @@ class F1DBTests(unittest.TestCase):
         self.assertEqual(generate(get_release=lambda:(tag,archive),current=2026)["source_release"],tag)
 
 
-if __name__=="__main__":unittest.main()
+
+
+class ReportRollOver(unittest.TestCase):
+    def test_only_completed_grands_prix_advance_the_archive(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from scripts.fetch_f1db_standings import REPORT_CSV
+
+        data = fixtures(2027)
+        data["drivers"].append(dict(data["drivers"][0], id="third", name="Third Driver"))
+        for driver in data["drivers"]:
+            driver["abbreviation"] = driver["id"][:3].upper()
+        for rnd in (1, 2):
+            for key in ("results", "driver"):
+                data[key].append(dict(data[key][-2], year=2027, round=rnd, driverId="third",
+                                      positionNumber=3, positionText="3"))
+            data["results"][-1]["constructorId"] = "ferrari"
+        for r in data["results"]:
+            r.update(raceId=r["round"], positionDisplayOrder=r["positionNumber"],
+                     positionText=str(r["positionNumber"]), gridPositionNumber=r["positionNumber"],
+                     driverNumber=r["positionNumber"], time="1:20:30", laps=50,
+                     points=0, reasonRetired="", timePenalty="", qualificationPositionText="",
+                     gapMillis="", gap="", gridPositionText="")
+        data["grid"] = [dict(r) for r in data["results"] if r["year"] == 2027]
+        data["races"] = [dict(year=2027, round=n, id=n, date=f"2027-03-0{n}",
+                              grandPrixId="example", circuitId="test", courseLength="5")
+                         for n in (1, 2)]
+        data["pits"] = [dict(year=2027, round=1, driverId="third", lap=25, timeMillis=22000)]
+        data["fastest"] = [dict(year=2027, round=1, driverId="third", lap=15, timeMillis=81000)]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "1.json").write_text("archive")
+            def refresh():
+                buf = io.BytesIO(make_zip(data))
+                with zipfile.ZipFile(buf, "a") as archive:
+                    for key, name in REPORT_CSV.items():
+                        archive.writestr(name, csv_text(data[key]))
+                generate(get_release=lambda: ("fixture", buf.getvalue()), current=2027, reports_path=root)
+                return json.loads((root / "seasons.json").read_text())
+
+            missing = data["results"].pop(-2)
+            self.assertEqual(refresh(), [2026])
+            data["results"].append(missing)
+            pending = data["constructor"].pop()
+            self.assertEqual(refresh(), [2026, 2027])
+            self.assertFalse((root / "2027/2.json").exists())
+            first = json.loads((root / "2027/1.json").read_text())
+            self.assertEqual(first["drivers"][2]["stops"], [[25, None, 22, None, None]])
+            self.assertEqual(first["drivers"][2]["fastest"], 81000)
+            data["constructor"].append(pending)
+            self.assertEqual(refresh(), [2026, 2027])
+            self.assertEqual(len(json.loads((root / "2027/rounds.json").read_text())), 2)
+            self.assertEqual((root / "1.json").read_text(), "archive")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const picker = $('rr-picker'), body = $('rr-body');
+  const season = $('rr-season'), picker = $('rr-picker'), body = $('rr-body');
   const views = ['Overview','Results','Strategy','Timing','Incidents'];
   const el = (tag, cls, ...children) => {
     const node = document.createElement(tag);
@@ -81,16 +81,17 @@
     for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));
     return e;
   }
+  const finishGap = d => d.ms!=null?'+'+sec(d.ms)+'s':d.gap||'—';
   function hero() {
     const map=svg('svg',{viewBox:'0 0 500 500','aria-hidden':true});
-    map.append(svg('path',{d:race.track,fill:'none',stroke:'currentColor','stroke-width':8,'stroke-linejoin':'round'}));
+    if(race.track)map.append(svg('path',{d:race.track,fill:'none',stroke:'currentColor','stroke-width':8,'stroke-linejoin':'round'}));
     const date=new Date(race.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-    const head=el('div','rr-hero',div(tag('Round '+String(race.round).padStart(2,'0')+' / 23   ·   '+date),
+    const head=el('div','rr-hero',div(tag('Round '+String(race.round).padStart(2,'0')+(race.year?'':' / 23')+'   ·   '+date),
       el('h2','',race.name+' Grand Prix'),el('p','',race.venue+'   /   '+race.laps+' laps   /   '+race.km+' km per lap')),map);
     const podium=el('div','rr-podium',drivers.slice(0,3).map((d,i)=>{
       const img=el('img'); img.alt='';img.width=75;img.height=76;
-      if(pics[d.code])img.src=pics[d.code];
-      return div(el('b','rr-rank','0'+(i+1)),img,div(tag(i?d.team:'Winner · '+d.team),el('strong','',d.name),el('small','',i?d.gap+'s':d.time)));
+      if(!race.year&&pics[d.code])img.src=pics[d.code];else img.hidden=true;
+      return div(el('b','rr-rank','0'+(i+1)),img,div(tag(i?d.team:'Winner · '+d.team),el('strong','',d.name),el('small','',i?finishGap(d):d.time)));
     }));
     return div(head,podium);
   }
@@ -171,6 +172,15 @@
   }
   function overview() {
     const gains=drivers.filter(d=>delta(d)!=null).sort((a,b)=>delta(b)-delta(a));
+    if(race.year){
+      const mover=gains[0];
+      return div(metrics(tile('Winning margin',second.ms==null?finishGap(second):sec(second.ms)+'s','Ahead of '+second.code),
+        tile('Fastest lap',clock(fast?.fastest),fast?fast.code+' · Lap '+fast.raceLap:'Unavailable'),
+        tile('Pit lane visits',stops.length||'—','Recorded across the field'),
+        tile('Most places gained',mover?signed(delta(mover)):'—',mover?mover.code+' · P'+mover.grid+' to P'+mover.pos:'Unavailable')),
+        box(title('After the flag'),note(winner.name+' won from '+pos(winner.grid)+'. '+race.dc[0][0]+' led the drivers’ championship and '+race.cc[0][0]+' led the teams’ championship.'),
+          note('These reports use published race results. Lap-by-lap timing, tire data and race control messages are available in the 2026 archive.')));
+    }
     const close=minBy(drivers.flatMap((d,i)=>i&&d.ms!=null&&drivers[i-1].ms!=null?[[drivers[i-1],d,d.ms-drivers[i-1].ms]]:[]),a=>a[2]);
     const steady=minBy(drivers.filter(d=>d.clean.length>=race.laps/2),d=>d.spread);
     const long=minBy(drivers.flatMap(d=>d.runs.filter(r=>r[0]&&r[1]).map(r=>[d,r[2],r[1]-r[0]+1])),v=>-v[2]);
@@ -206,6 +216,12 @@
     const panel=div(),s=selector('Driver report card',drivers.map(d=>d.name),show);
     function show(i) {
       const d=drivers[i],mates=drivers.filter(x=>x.team===d.team&&x!==d);
+      if(race.year){
+        panel.replaceChildren(metrics(tile('Qualifying',pos(d.qual),'Started '+pos(d.grid)),
+          tile('Finish',pos(d.pos),d.reason||d.points+' points'),tile('Fastest lap',clock(d.fastest),d.raceLap?'Race lap '+d.raceLap:'Unavailable'),
+          tile('Laps',d.laps,d.team)));
+        return;
+      }
       panel.replaceChildren(metrics(tile('Qualifying',pos(d.qual),'Started '+pos(d.grid)),tile('Finish',pos(d.pos),d.reason||d.points+' points'),
         tile('Typical lap',clock(d.pace),d.clean.length+' laps sampled'),tile('Variation',d.spread!=null?sec(d.spread)+'s':'—','Median deviation')),
         note('Excludes lap one, pit entry and exit laps. Lower variation means more consistent times.'),
@@ -253,6 +269,8 @@
   }
 
   function strategy(){
+    if(race.year)return box(title('Pit lane visits'),note('Lane time includes driving through the pits. It is longer than the tire change itself.'),
+      stops.length?table(['Driver','Lap','Lane time'],stops.sort((a,b)=>a.lap-b.lap).map(s=>[s.d.name,s.lap,s.lane?s.lane.toFixed(3)+'s':'—'])):note('No pit data published.'));
     const timeline=drivers.map(d=>{
       const strip=el('div','rr-strip'),describe=[];
       for(const [a,b,c,age] of d.runs){
@@ -285,6 +303,8 @@
         pitRows.length?table(['Driver','Lap','Stopped','Lane','Places ±'],pitRows):note('No stop measurements recorded.')),simulation());
   }
   function timing(){
+    if(race.year)return box(title('Fastest laps'),fast?table(['Driver','Time','Race lap','Off best'],
+      drivers.filter(d=>d.fastest).sort((a,b)=>a.fastest-b.fastest).map(d=>[d.name,clock(d.fastest),d.raceLap,'+'+sec(d.fastest-fast.fastest)+'s'])):note('No lap times published.'));
     const records=drivers.flatMap(d=>d.times.filter(t=>!t[5]&&t[1]>0&&t.slice(2,5).every(v=>v>0)&&Math.abs(t[2]+t[3]+t[4]-t[1])<10).map(t=>({d,t})));
     const best=[2,3,4].map(i=>minBy(records,r=>r.t[i]));
     const perfect=best.reduce((sum,r,i)=>sum+r.t[i+2],0);
@@ -316,13 +336,22 @@
     }
     show(0);
     const added=drivers.filter(d=>d.pen>0);
-    return div(box(title('Race control'),note('A review is not a penalty. “Served” means a driver has already taken the penalty. The same decision may appear twice.'),
+    return div(box(title(race.year?'Time penalties':'Race control'),race.year?null:note('A review is not a penalty. “Served” means a driver has already taken the penalty. The same decision may appear twice.'),
       note(added.length?'Time added to the published results · '+added.map(d=>d.code+' +'+d.pen+'s').join(' / '):'No extra time listed in the final results file.'),
-      filter,panel),
+      race.year?null:[filter,panel]),
       box(title('Retirements and non-starters'),drivers.some(d=>d.reason)?table(['Driver','Laps','Reason'],drivers.filter(d=>d.reason).map(d=>[d.name,d.laps,d.reason])):note('No retirement reasons recorded.')));
   }
   function credits(){
     const group = (heading,...items) => el('section','rr-source',title(heading),...items);
+    if(race.year){
+      const source=el('details','rr-box rr-credits',el('summary','','Sources and calculation notes'),
+        group('Race results and standings',el('p','',link('F1DB '+race.release+' ↗','https://github.com/f1db/f1db/releases/tag/'+encodeURIComponent(race.release)),
+          ' supplies the classification, qualifying positions, fastest laps, pit lane times and standings. Adapted under ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),'.'),
+          note('We check every six hours. A new report appears after F1DB publishes the Grand Prix result and both championships. Sprint points count toward the championships.'),
+          race.track?div(link('Circuit artwork by Roy Jules · Credits','../../credits.html')):null,
+          link('FIA decisions and appeals ↗','https://www.fia.com/documents/championships/fia-formula-one-world-championship-14')));
+      source.id='sources';return source;
+    }
     const feeds = {laps:'Lap times',stints:'Tire stints',pit:'Pit stops',race_control:'Race control',
       weather:'Weather',position:'Positions',overtakes:'Overtakes'};
     const source = el('details','rr-box rr-credits',el('summary','','Sources and calculation notes'),
@@ -349,20 +378,22 @@
     const panel=$('rr-panel');
     panel.replaceChildren([overview,results,strategy,timing,incidents][active]());
     document.querySelectorAll('#rr-tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(active===i)));
-    if(!local&&location.protocol.startsWith('http'))history.replaceState(null,'','?round='+race.round+'&view='+views[active].toLowerCase()+anchor);
+    if(!local&&location.protocol.startsWith('http'))history.replaceState(null,'','?season='+(race.year||2026)+'&round='+race.round+'&view='+views[active].toLowerCase()+anchor);
   }
   const local=window.privateReports;
   async function read(file){
     if(local)return local[file];
-    const res=await fetch('./'+file+'.json');
+    const res=await fetch('./'+file+'.json',{cache:'no-cache'});
     if(!res.ok)throw Error('Race data unavailable');
     return res.json();
   }
   async function load(anchor = ""){
     const stamp=++request;
-    const n=picker.selectedIndex+1;
+    const year=Number(season.value),n=Number(picker.value);
+    body.replaceChildren(note('Loading the race report…'));
     try{
-      const data=await read(n);
+      const data=await read(year===2026?n:year+'/'+n);
+      if((data.year||2026)!==year||data.round!==n)throw Error('Report mismatch');
       if(stamp!==request)return;
       selected=0;
       prepare(data);
@@ -377,19 +408,38 @@
       }
     }catch(err){if(stamp===request)body.replaceChildren(note('This report could not load.'),button('Try again',()=>load(anchor)));console.error(err);}
   }
+  async function chooseSeason(round,anchor=''){
+    const stamp=++request,year=Number(season.value);
+    picker.disabled=true;
+    picker.replaceChildren();
+    body.replaceChildren(note('Loading races…'));
+    try{
+      const list=await read(year===2026?'rounds':year+'/rounds');
+      if(stamp!==request)return;
+      for(const [n,name] of list)picker.add(new Option('R'+String(n).padStart(2,'0')+'  ·  '+name,n));
+      picker.value=String(list.some(([n])=>n===round)?round:list.at(-1)[0]);
+      picker.disabled=false;
+      await load(anchor);
+    }catch{
+      if(stamp===request)body.replaceChildren(note('Unable to load races.'),button('Retry',()=>chooseSeason(round,anchor)));
+    }
+  }
   async function init(){
     const q=new URLSearchParams(location.search);
-    const list=await read('rounds');
+    const years=local?[2026]:await read('seasons');
+    const requested=Number(q.get('season'))||(q.has('round')?2026:years.at(-1));
+    for(const year of [...years].reverse())season.add(new Option(year,year));
+    season.value=String(years.includes(requested)?requested:years.at(-1));
+    season.hidden=years.length<2;
     if(local)pics=local.pics;
     else try{
       const index=await (await fetch('../../grid/index-2026.json')).json();
       for(const [code,row] of Object.entries(index))pics[code]='../../grid/'+row[2];
     }catch{ /* Portraits are optional. */ }
-    for(const [n,name] of list)picker.add(new Option('R'+String(n).padStart(2,'0')+'  ·  '+name,n));
-    picker.selectedIndex=list.some(r=>r[0]===Number(q.get('round')))?Number(q.get('round'))-1:list.length-1;
+    season.onchange=()=>chooseSeason();
     active=Math.max(0,views.findIndex(v=>v.toLowerCase()===q.get('view')));
     picker.onchange=()=>load();
-    await load(location.hash==='#sources' ? '#sources' : '');
+    await chooseSeason(Number(q.get('round')),location.hash==='#sources' ? '#sources' : '');
   }
   init().catch(()=>body.replaceChildren(note('Unable to load race list.'),button('Retry',()=>location.reload())));
 })();
