@@ -9,7 +9,8 @@ SECTIONS = {
     "Season": [
         ("Calendar", "calendar.html"),
         ("Standings", "standings/"),
-        ("Drivers &amp; teams", "grid/"),
+        ("Drivers", "grid/"),
+        ("Teams", "grid/?view=teams"),
     ],
     "Race Studio": [
         ("Race Director", "studio.html"),
@@ -58,6 +59,7 @@ SECTIONS = {
         ("Glossary", "learn/glossary/"),
         ("Watch along", "learn/watch-along/"),
         ("Investigations", "learn/practice/"),
+        ("Mini games", "learn/play/"),
     ],
     "Resources": [
         ("Resource directory", "resources.html"),
@@ -157,6 +159,10 @@ if len(series.RELEASED) < len(series.ORDER):
 # Keep the same destinations in the guide, both menus and search.
 # Task headings describe the choices without introducing a second submenu.
 MENU_TITLES = {
+    "Season": [
+        ("Season overview", ("Calendar", "Standings")),
+        ("On the grid", ("Drivers", "Teams")),
+    ],
     "Race Studio": [
         ("Watch", ("Race Director", "Replay", "Race walkthrough")),
         ("Compare", ("Telemetry", "Driver comparison", "Lap heatmap", "Finish comparison")),
@@ -170,7 +176,7 @@ MENU_TITLES = {
     "Learn": [
         ("Start here", ("F1 Explained", "Tech Files", "First race", "Watch along", "Glossary")),
         ("At the track", ("Free practice", "Pit wall", "Undercut and overcut")),
-        ("Go deeper", ("Reading telemetry", "Investigations", "F1 facts")),
+        ("Go deeper", ("Reading telemetry", "Investigations", "F1 facts", "Mini games")),
     ],
     "Resources": [
         ("Using this site", ("Resource directory", "About and site guide", "Demos")),
@@ -223,7 +229,7 @@ def header(path, title, prefix, *, guide_preview=False):
         if label in MENU_TITLES or label == "Labs":
             grouped = lab_menu(prefix, label)
             style = "ri-flyout" if label == "Labs" else "ri-split"
-            if label == "Resources":
+            if label in ("Season", "Resources"):
                 style += " ri-narrow"
             more = f'<a class="ri-all" href="{first}">All engineering labs</a>' if label == "Labs" else ""
             if label == "Labs" and not series.RELEASED:
@@ -244,13 +250,20 @@ def header(path, title, prefix, *, guide_preview=False):
         if path.startswith("learn/engineering/") and path != "learn/engineering/index.html":
             trail += f' / <a href="{prefix}learn/engineering/">Tech Files</a>'
         trail += " / " + escape(title) + "</nav>"
+    if active == "Season":
+        trail += '<nav id="season-tools" class="section-tabs season-tabs" aria-label="Season">'
+        for name, url in SECTIONS["Season"]:
+            mark = ' aria-current="page"' if url == path.removesuffix("index.html") else ""
+            view = f' data-grid-view="{name.lower()}"' if url.startswith("grid/") else ""
+            trail += f'<a href="{prefix}{url}"{view}{mark}>{name}</a>'
+        trail += '</nav>'
     if path.startswith(("car/", "learn/engineering/")) or path in {"learn/research/index.html", "learn/tyres/index.html"}:
         tools = [
             ("Car explorer", "car/"), ("Cockpit &amp; sensors", "car/cockpit/"),
             ("Tires", "learn/tyres/"), ("R&amp;D", "learn/research/"), ("FIA checks &amp; costs", "car/checks/"),
             ("Design eras", "car/eras/"), ("History", "car/history/"), ("Tech Files", "learn/engineering/"),
         ]
-        trail += '<nav id="garage-tools" class="garage-tabs" aria-label="Garage tools">'
+        trail += '<nav id="garage-tools" class="section-tabs garage-tabs" aria-label="Garage tools">'
         for name, url in tools:
             mark = ' aria-current="page"' if url == path.removesuffix("index.html") else ""
             if not mark and url == "learn/engineering/" and path.startswith(url):

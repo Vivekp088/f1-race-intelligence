@@ -121,7 +121,7 @@
   );
   // Reuse the same links, button handlers and race context in both layouts.
   // Without scripting the original navigation stays expanded.
-  const tools = document.querySelector(".studio-tools, .garage-tabs");
+  const tools = document.querySelector(".studio-tools, .section-tabs");
   if (tools) {
     const phone = matchMedia("(max-width: 760px)");
     const switcher = document.createElement("button");
@@ -131,7 +131,7 @@
     switcher.setAttribute("aria-controls", tools.id);
     const hint = document.createElement("span");
     const current = document.createElement("strong");
-    hint.textContent = tools.id === "garage-tools" ? "Garage" : "View";
+    hint.textContent = { "garage-tools": "Garage", "season-tools": "Season" }[tools.id] || "View";
     switcher.append(hint, current);
     const selected = () => tools.querySelector('[aria-current="page"],[aria-current="location"],[aria-pressed="true"]');
     const actions = new Map([
@@ -248,6 +248,7 @@
     ["car/checks/", "scrutineering weight plank inspection penalties"],
     ["car/cockpit/", "steering wheel onboard cameras"],
     ["learn/pit-wall/", "pit lane pit stop"],
+    ["learn/play/", "lights out box box reaction time braking pit stop"],
     ["app/", "historical race data reports"],
     ["learn/practice-runs/", "aero rake flow vis"],
     ["labs/?lab=DYN-03", "friction ellipse"],

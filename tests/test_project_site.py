@@ -246,7 +246,10 @@ class ProjectSiteTests(unittest.TestCase):
     def test_local_images_and_styles_exist(self) -> None:
         for image in self.markup.images:
             self.assertIn("alt", image)
-            self.assertTrue((OUTPUT / image["src"]).is_file(), image["src"])
+            name, query, version = image["src"].partition("?v=")
+            self.assertTrue((OUTPUT / name).is_file(), image["src"])
+            if query:
+                self.assertEqual(version, hashlib.sha256((OUTPUT / name).read_bytes()).hexdigest()[:12])
         for path in ["assets/site.css", "assets/site.js", "assets/mark.svg"]:
             self.assertTrue((OUTPUT / path).is_file())
 
@@ -286,7 +289,7 @@ class ProjectSiteTests(unittest.TestCase):
                 expected = hashlib.sha256((OUTPUT / asset).read_bytes()).hexdigest()[:12]
                 self.assertEqual(version, expected, name)
         self.assertEqual(set(re.findall(r'src="assets/([a-z0-9/-]+)\.js', self.home)),
-                         {"theme", "layouts", "guide", "circuits", "season-utils", "evolution/navigation", "evolution/shell"})
+                         {"theme", "layouts", "guide", "circuits", "season-utils", "evolution/gallery", "evolution/navigation", "evolution/shell"})
         self.assertEqual(self.home.count('<a class="feature-card'), 0)
         self.assertIn('id="earth"', self.pages["explore"])
 

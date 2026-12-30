@@ -20,8 +20,16 @@ const origin = "http://127.0.0.1:8927/";
       assert.match(portrait, /^portraits\//);
       if (width===390)
         assert.match(await p.getAttribute("#passport .portrait","src"),/^thumbs\//);
+      assert(!await p.isVisible(".gridSwitch"));
+      await p.selectOption("#year","2025");
       for (const id of ["drivers","teams"]) {
-        await p.click("#"+id);
+        if(width<=760) await p.click("#tool-switch");
+        const link = p.locator('#season-tools [data-grid-view="'+id+'"]');
+        await link.click();
+        assert.equal(await link.getAttribute("aria-current"),"page");
+        assert.equal(await p.inputValue("#year"),"2025");
+        assert.equal(new URL(p.url()).searchParams.get("view"),id);
+        assert.equal(await p.locator("#season-tools [aria-current]").count(),1);
         const before = await p.innerText("#passport h2");
         await p.fill("#filter","no-such-profile");
         assert.match(await p.innerText("#count"),/^0 /);
@@ -31,6 +39,9 @@ const origin = "http://127.0.0.1:8927/";
         assert(await p.isVisible("#passport"));
         await fits();
       }
+      await p.goBack();
+      await p.waitForSelector('#season-tools [data-grid-view=drivers][aria-current=page]',{state:"attached"});
+      assert.equal(await p.inputValue("#year"),"2025");
       await p.goto(origin+"car/eras/");
       await p.locator(".era-photo").last().scrollIntoViewIfNeeded();
       await p.waitForFunction(()=>[...document.querySelectorAll(".era-photo")].at(-1)?.querySelector("img")?.naturalWidth>0);

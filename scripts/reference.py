@@ -7,6 +7,7 @@ import re
 from hashlib import sha256
 
 if __package__:
+    from .paddock import highlights, games
     from .site_guide import guide
     from .garage import garage_pages, photograph, photo_inventory
     from .research import research_pages, tire_bench, data_notes, field_links
@@ -14,6 +15,7 @@ if __package__:
     from .anatomy import anatomy, field_notes
     from .trackside import lap_demo, tyre_guide
 else:
+    from paddock import highlights, games
     from site_guide import guide
     from garage import garage_pages, photograph, photo_inventory
     from research import research_pages, tire_bench, data_notes, field_links
@@ -23,6 +25,26 @@ else:
 
 HOST = "https://vivekp088.github.io/f1-race-intelligence/"
 REPO = "https://github.com/Vivekp088/f1-race-intelligence"
+LINK_SYMBOLS = {
+    "map": "M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16m6-14v16",
+    "headset": "M3 14v-3a9 9 0 0 1 18 0v7q0 3-4 3h-5M3 11h4v7H5q-2 0-2-2zM21 11h-4v7h4",
+    "shield": "M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 11.5l2.5 2.5 4.5-5",
+    "database": "M3 6a9 3.5 0 1 0 18 0A9 3.5 0 1 0 3 6v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0",
+    "book": "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+    "sliders": "M2 5h4m4 0h12M2 12h12m4 0h4M2 19h5m4 0h11M6 3h4v4H6zM14 10h4v4h-4zM7 17h4v4H7z",
+    "dictionary": "M20 21H6a3 3 0 0 1 0-6h14V3H6a3 3 0 0 0-3 3v12m16-3v6M9 12l2.5-6 2.5 6m-4-2h3",
+    "search": "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6M7 11l2-2 2 1 2-3",
+    "screen": "M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2zM10 8v6l5-3zM8 21h8",
+    "gamepad": "M8 6h8q4 0 5 5l1 6q-1 4-4 2l-3-3H9l-3 3q-3 2-4-2l1-6q1-5 5-5zM6 11h4m-2-2v4m7-1h.2m2-2h.2",
+}
+
+
+def icon_link(label, href, symbol):
+    path = LINK_SYMBOLS[symbol]
+    return (f'<a href="{esc(href)}"><svg viewBox="0 0 24 24" width="20" height="20" '
+            f'aria-hidden="true" focusable="false"><path d="{path}"/></svg><span>{esc(label)}</span></a>')
+
+
 # Use ordinary links when the dialog API or JavaScript is unavailable.
 FOOTER_ACTIONS = f"""<span class="project-links">
 <a href="{REPO}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6m9-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
@@ -99,16 +121,13 @@ def build(out, data, *, private=False):
                     fingerprint.update((out / "assets/evolution" / module).read_bytes())
             return f"{root}{path}?v={fingerprint.hexdigest()[:12]}"
 
-        def anchor(text, url):
-            return f'<a href="{root}{url}">{esc(text)}</a>'
-
         footer = " ".join(
-            anchor(*pair)
-            for pair in [
-                ("Site guide", "about/"),
-                ("Pit wall resources", "resources.html"),
-                ("Privacy", "resources.html#privacy"),
-                ("Data & credits", "credits.html"),
+            icon_link(label, root + url, symbol)
+            for label, url, symbol in [
+                ("Site guide", "about/", "map"),
+                ("Pit wall resources", "resources.html", "headset"),
+                ("Privacy", "resources.html#privacy", "shield"),
+                ("Data & credits", "credits.html", "database"),
             ]
         )
         css = (
@@ -127,6 +146,8 @@ def build(out, data, *, private=False):
         )
         if route.startswith("car/") or route in ("learn/practice-runs/index.html", "learn/pit-wall/index.html", "learn/tyres/index.html", "learn/facts/index.html", "learn/research/index.html", "car/index.html"):
             css.append("evolution/laboratory.css")
+        if route in ("index.html", "learn/play/index.html"):
+            css.append("evolution/paddock.css")
         if route == "labs/index.html":
             css.append("evolution/launch.css")
         if route == "walkthrough.html":
@@ -235,11 +256,11 @@ def build(out, data, *, private=False):
     home = f"""<section class="front">
 <div><h1 id="hero-title">The Race,<br><span>Decoded.</span></h1><p>Follow a race from lights out to the pit calls that decided it.</p>
 <div class="actions"><a class="go" href="studio.html">Open Race Studio</a><a href="learn/">Learn Formula 1</a></div></div>
-<figure class="circuitPlate">
+<figure class="circuitPlate" id="feature-reel" aria-label="Race highlights">
 <figcaption><span id="trace">Sakhir</span><a id="circuitLink" href="circuits/?round=1">Circuit details</a></figcaption>
 <div class="circuitPlot">
 <img id="outline" alt="" width="440" height="300" src="assets/tracks/bahrain-1.svg"><span id="drawingPreview" aria-hidden="true"></span></div>
-<div id="sectorTimes"></div><small id="lapSource"></small></figure></section>
+<div id="sectorTimes"></div><small id="lapSource"></small>{highlights(assets)}</figure></section>
 <section class="nextRace" aria-label="Upcoming race"><div><small>Next Grand Prix</small><h2 id="grandPrix">2027 season</h2><span id="venue"></span></div>
 <div><label for="city">Race start</label><select id="city"><option value="local">My time zone</option><option value="venue">Circuit time</option></select>
 <time id="lights" aria-live="polite"></time></div><a href="calendar.html" id="full">Full calendar</a></section>
@@ -249,7 +270,7 @@ def build(out, data, *, private=False):
         "index.html",
         "The Race, Decoded.",
         home,
-        scripts=["season-utils", "circuits", "layouts", "guide"],
+        scripts=["season-utils", "circuits", "layouts", "guide", "evolution/gallery"],
         payload=blob("stops", compact) + blob("bookmarks", fragments),
         desc="Explore historical race data, follow the next Grand Prix and learn how Formula 1 works.",
     )
@@ -325,11 +346,6 @@ def build(out, data, *, private=False):
         if route == "explore.html":
             panel = panel.replace('<div class="planet">', intro + '<div class="planet">', 1)
         if route == "calendar.html":
-            intro = (
-                '<nav class="topicLinks"><a href="standings/">Standings</a><a href="grid/">Drivers</a><a href="grid/?view=teams">Teams</a>'
-                + intro
-                + "</nav>"
-            )
             panel = panel.replace('<h3 id="world-times-title">2027 Grand Prix start times</h3>',
                                   '<h2 id="world-times-title">2027 Grand Prix start times</h2>')
             panel = panel.replace('<h4>Race weekend sessions</h4>', '<h3>Race weekend sessions</h3>')
@@ -530,7 +546,17 @@ def library(out, articles, topics, terms, sources, publish):
         keywords = " ".join(" ".join(block) for block in a["sections"])
         keywords += " " + {"engineer":"aerodynamic testing wind tunnel FIA CFD occupancy", "history":"W07 W11 RB19 MCL39 W17 rule changes hybrid 2016 2020 2023 2025 2026", "telemetry":"sensors telemetry radio electronics", "strategy":"simulation box traffic pit wall"}.get(slug,"")
         cards[slug] = entry(title, "", slug + "/", keywords + " " + lead + " " + a["group"])
-    head = """<section class="reading primer">
+    reference_tools = "".join(
+        icon_link(*tool) for tool in [
+            ("Tech Files", "engineering/", "book"),
+            ("Engineering Labs", "../labs/", "sliders"),
+            ("Glossary", "glossary/", "dictionary"),
+            ("Investigations", "practice/", "search"),
+            ("Watch along", "watch-along/", "screen"),
+            ("Mini games", "play/", "gamepad"),
+        ]
+    )
+    head = f"""<section class="reading primer">
 <div class="pit-intro"><div><h1>F1 <span class="ri-brand">Explained</span></h1>
 <p class="lead">Follow a race in six steps, from the first practice lap to the final inspection. Each step ends with something to try.</p>
 <a class="go" href="first-race/">Start with race weekend</a></div>
@@ -538,7 +564,7 @@ def library(out, articles, topics, terms, sources, publish):
 <span>Explore the 3D Garage</span></a></div>
 
 <div class="pit-search"><label for="find">Find a topic<input id="find" type="search" placeholder="Try tires, brakes or pit stops"></label>
-<nav class="topicLinks" aria-label="Reference tools"><a href="../labs/">Engineering Labs</a><a href="glossary/">Glossary</a><a href="practice/">Investigations</a><a href="watch-along/">Watch along</a></nav>
+<nav class="topicLinks" aria-label="Reference tools">{reference_tools}</nav>
 </div><span id="matches" role="status"></span>"""
     cards["research"] = entry("How rule changes reshape a car", "", "research/", "research development R&D FIA rules testing engine regulations")
     cards["facts"] = entry("F1 facts from the archive", "", "facts/", "curiosities fun facts history car records unusual innovations")
@@ -571,6 +597,8 @@ def library(out, articles, topics, terms, sources, publish):
             + f'<a data-activity href="{url}">{activity}</a></section>'
         )
     weekend = '<nav class="lesson-path" aria-label="Weekend field guide"><a href="practice-runs/"><b>Practice</b>Read an aero rake</a><a href="../car/checks/"><b>Qualifying</b>Follow the FIA checks</a><a href="pit-wall/"><b>Race day</b>Make a pit call</a></nav>'
+    publish("learn/play/index.html", "Mini games", games(), scripts=["evolution/games"],
+            desc="Test your race start reaction and brake on the pit marks in two short driving games.")
     publish("learn/index.html", "F1 Explained", head + '<div class="catalogue academy">' + entries
             + '</div><h2 class="field-heading">Put it to work on race weekend</h2>' + weekend + "</section>")
     definitions = "".join(

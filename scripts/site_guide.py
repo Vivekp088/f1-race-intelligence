@@ -68,8 +68,6 @@ def guide(course):
         paths.append(f'<section id="path{i}"><h2>{question}</h2><ol>{path}</ol></section>')
     for name, rows in SECTIONS.items():
         extra = ""
-        if name == "Season":
-            rows = [*rows, ("Teams", "grid/?view=teams")]
         if name == "Learn":
             pages = {path for _, path in rows}
             rows = [*rows, *((item["title"], "learn/" + item["slug"] + "/") for item in course

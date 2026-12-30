@@ -36,6 +36,8 @@ body {
   color: var(--ui-accent);
   font-style: normal;
 }
+/* Keep the standalone grid controls when the shared site header is absent. */
+body:has(#season-tools) .gridSwitch {display:none}
 .gridSwitch {
   display: flex;
   gap: 5px;

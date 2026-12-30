@@ -1,5 +1,12 @@
 # Changelog
 
+## December 30, 2026
+
+- Test your reaction off the grid in **Lights out** or brake on the pit mark in **Box, box**. Open **Learn → Mini games** to play with a keyboard or touch screen.
+- Switch between the circuit, McLaren cutaway, V6 and showroom on the homepage. Pause the slideshow at any time. Reduced motion starts it paused.
+- Switch between Calendar, Standings, Drivers and Teams from the Season bar. Driver and team profiles keep the selected year.
+- Find resources by icon in the footer and on the Learn page. Engineering Labs keeps its existing release schedule.
+
 ## Website refresh
 
 - Explore the McLaren in one workspace with Anatomy, Blueprint and Wind tunnel views. The cockpit guide uses a published wheel from a different season and identifies it explicitly.

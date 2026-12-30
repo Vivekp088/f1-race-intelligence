@@ -744,9 +744,7 @@ def connect(out, index):
         html = html.replace("</main>", nav + "</main>", 1)
         file.write_text(html, encoding="utf-8")
     file = out / "learn/index.html"
-    html = file.read_text(encoding="utf-8").replace(
-        'aria-label="Reference tools">', 'aria-label="Reference tools"><a href="engineering/">Tech Files</a>', 1
-    )
+    html = file.read_text(encoding="utf-8")
     file.write_text(
         html.replace(
             '<div class="catalogue academy">',
