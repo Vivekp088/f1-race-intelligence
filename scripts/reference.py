@@ -426,7 +426,7 @@ def build(out, data, *, private=False):
         labs.install(out, publish)
     else:
         publish("labs/index.html","Engineering Labs",series.preview(out),
-                desc="Coming soon. Explore how engineers test an idea, one experiment at a time.")
+                desc="Coming soon. Explore how engineers test a setup, read telemetry and compare results.")
     sitemap = out / "sitemap.xml"
     xml = sitemap.read_text(encoding="utf-8")
     extra = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls if u not in xml)

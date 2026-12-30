@@ -15,9 +15,27 @@ PIN = "8727746570da18ff0798b3cfe5970e06893c8bfa"
 TREE = "56ef80c5ddd5feb7f7f7a07d0685d33ef9eba93b"
 START = date(2027, 1, 5)
 OPEN_HOUR = 8  # New York local time
-ORDER = tuple("""AERO-01 AERO-02 TEL-01 TEL-02 TEL-03 DYN-02 DYN-03 DYN-04 DYN-01 TEL-04 TEL-05
-PWR-01 PWR-03 SIM-01 SIM-02 SIM-04 AERO-03 PWR-02 SIM-03 TEL-06 THM-01 THM-02 STR-01 STR-02
-OBS-01 OBS-02 OBS-03 TEL-07 PWR-04 DS-01 DS-03 DS-04 DS-02 DS-05""".split())
+# One release per directory card. Garage shortcuts are not release IDs.
+GROUPS = (
+    ("Aerodynamics", ("AERO-01", "AERO-02", "AERO-03")),
+    ("Lap Analysis", ("TEL-01", "TEL-02", "TEL-03")),
+    ("Vehicle Dynamics", ("DYN-01", "DYN-03", "DYN-04")),
+    ("Brakes & Cooling", ("DYN-02", "THM-01", "THM-02")),
+    ("Carbon Composites", ("STR-01", "STR-02")),
+    ("Lap Simulation", ("SIM-01", "SIM-02", "SIM-04")),
+    ("Hybrid Energy", ("PWR-01", "PWR-02")),
+    ("Engines & Gearing", ("PWR-03", "PWR-04", "TEL-07")),
+    ("Tires & Stint Pace", ("TEL-04", "TEL-05", "DS-04")),
+    ("Race Strategy", ("TEL-06", "SIM-03")),
+    ("Sensors & Diagnostics", ("OBS-01", "OBS-02", "OBS-03")),
+    ("Race Data & Predictions", ("DS-01", "DS-02", "DS-03", "DS-05")),
+)
+ORDER = tuple(key for _, keys in GROUPS for key in keys)
+INTERVAL = timedelta(days=3)
+
+
+def next_group(ids):
+    return next(((name, keys) for name, keys in GROUPS if keys[0] not in ids), None)
 
 
 def eastern():
@@ -33,24 +51,38 @@ def validate(rows, now, previous=None):
     if type(rows) is not list or len(rows) > len(ORDER):
         raise ValueError("Invalid release list")
     due = START
-    for index, row in enumerate(rows):
-        if not isinstance(row, dict) or set(row) != {"id", "date"} or row["id"] != ORDER[index]:
-            raise ValueError("Keep the approved order")
-        day = date.fromisoformat(row["date"])
-        if day.isoformat() != row["date"] or day < due or day > now.date() or (day == now.date() and now.hour < OPEN_HOUR):
+    offset = 0
+    for _, keys in GROUPS:
+        if offset == len(rows):
+            break
+        batch = rows[offset:offset + len(keys)]
+        if len(batch) != len(keys) or not isinstance(batch[0], dict):
+            raise ValueError("Each release must contain a complete group")
+        stamp = batch[0].get("date")
+        if not isinstance(stamp, str) or batch != [{"id": key, "date": stamp} for key in keys]:
+            raise ValueError("Keep the approved order and use one date per group")
+        day = date.fromisoformat(stamp)
+        if day.isoformat() != stamp or day < due or day > now.date() or (day == now.date() and now.hour < OPEN_HOUR):
             raise ValueError("Release outside the approved window")
-        due = day + timedelta(days=3)
+        due = day + INTERVAL
+        offset += len(keys)
     if previous is not None and rows != previous:
-        if rows[:-1] != previous or len(rows) != len(previous)+1 or day != now.date():
-            raise ValueError("Append only one module on its release date")
-    return ORDER[:len(rows)]
+        released = validate(previous, now)
+        group = next_group(released)
+        if not group or rows != previous + _entries(group[1], now):
+            raise ValueError("Append only the next complete group on its release date")
+    return ORDER[:offset]
+
+
+def _entries(keys, now):
+    return [{"id": key, "date": now.date().isoformat()} for key in keys]
 
 
 def advance(rows, now):
-    pos = len(validate(rows, now))
-    if pos == len(ORDER):
+    group = next_group(validate(rows, now))
+    if not group:
         raise ValueError("Series complete")
-    result = rows + [{"id": ORDER[pos], "date": now.date().isoformat()}]
+    result = rows + _entries(group[1], now)
     validate(result, now, rows)
     return result
 
@@ -123,20 +155,39 @@ def filter_html(html, ids=RELEASED):
     return re.sub(r"""<a\b[^>]*?\bhref=(["'])(.*?)\1[^>]*>.*?</a>(?: · )?""", allowed, html, flags=re.S)
 
 
+def card_groups(text, ids):
+    """Match the reviewed cards by membership. Keep their art, questions and Garage links."""
+    a, b = text.index("const paths = ["), text.index("const byKey")
+    cards = {}
+    for line in text[a:b].splitlines()[1:-1]:
+        _, question, art, entries = json.loads(line.strip().rstrip(","))
+        keys = frozenset(key for key in entries if key not in ("car", "v6"))
+        if keys in cards or len(entries) != len(set(entries)):
+            raise ValueError("Duplicate lab card or experiment")
+        cards[keys] = (question, art, [k for k in entries if k in ("car", "v6")])
+    groups = []
+    for title, keys in GROUPS:
+        card = cards.pop(frozenset(keys), None)
+        if not card:
+            raise ValueError(f"Review the experiment list for {title}")
+        if set(keys).issubset(ids):
+            question, art, shortcuts = card
+            groups.append([title, question, art, [*keys, *shortcuts]])
+    if cards:
+        raise ValueError("Unrecognized lab card")
+    return groups
+
+
 def catalog(text, ids):
     """Physically omit unopened entries from the directory, grouped tasks and selector."""
     a, b = text.index("const catalog = ["), text.index("const byKey")
     entries = re.findall(r'^  \[\n    "([^"]+)",.*?^  \],', text[a:b], flags=re.M|re.S)
     if sorted(key for key in entries if "-" in key) != sorted(ORDER):
         raise ValueError("Unexpected directory shape")
-    block = re.sub(r'^  \[\n    "([^"]+)",.*?^  \],\n', lambda m: m[0] if m[1] in ids else "",
+    groups = card_groups(text, ids)
+    visible = {key for group in groups for key in group[3]}
+    block = re.sub(r'^  \[\n    "([^"]+)",.*?^  \],\n', lambda m: m[0] if m[1] in visible else "",
                    text[a:text.index("const paths = [")], flags=re.M|re.S)
-    groups = []
-    for line in text[text.index("const paths = ["):b].splitlines()[1:-1]:
-        group = json.loads(line.strip().rstrip(","))
-        group[3] = [key for key in group[3] if key in ids]
-        if group[3]:
-            groups.append(group)
     text = text[:a]+block+"const paths = "+json.dumps(groups)+";\n"+text[b:]
     text = re.sub(r'^    "([A-Z]+-\d+)": "[^"]*",\n', lambda m: m[0] if m[1] in ids else "", text, flags=re.M)
     if len(ids) < len(ORDER):
@@ -195,21 +246,23 @@ def materialize(out, ids, read):
     covers = {"TEL-01": "pace", "TEL-04": "stints", "SIM-01": "corner",
               "SIM-03": "traffic", "STR-01": "panel", "DS-01": "duel"}
     names += [f"cover-{name}.webp" for first, name in covers.items() if first in ids]
-    if "TEL-01" in ids:
-        names += "adapter.mjs bench.js models.mjs plots.mjs".split()
-    if "DYN-03" in ids:
-        names += "vehicle.js vehicle-art.mjs vehicle-models.mjs".split()
-    if "SIM-01" in ids:
+    # Aero upgrades uses shared lap math before the Lap Simulation card opens.
+    if "AERO-03" in ids:
+        names += "adapter.mjs vehicle.js vehicle-art.mjs vehicle-models.mjs".split()
         names += "studies.mjs study-art.mjs lap.mjs decisions.mjs".split()
+    if "TEL-01" in ids:
+        names += "bench.js models.mjs plots.mjs".split()
+    if "PWR-04" in ids:
+        names += "instruments.js investigate.js".split()
     if "OBS-03" in ids:
-        names += "instruments.js investigate.js incident.mjs".split()
+        names.append("incident.mjs")
     if "TEL-07" in ids:
         names.append("frequency.mjs")
+    # Weather uses the race archive before the last card adds teammate comparisons.
+    if "DS-04" in ids:
+        names += "science.js conditions.mjs".split()
     if "DS-01" in ids:
-        names += "science.js championship.mjs".split()
-    # The matched teammate study and the later weather study share aligned lap records.
-    if "DS-03" in ids:
-        names.append("conditions.mjs")
+        names.append("championship.mjs")
     if "DS-02" in ids:
         names.append("podium.mjs")
     if "DS-05" in ids:
@@ -219,8 +272,6 @@ def materialize(out, ids, read):
         raw = read("site/labs/"+name)
         if name == "directory.js":
             raw = catalog(raw.decode(), ids).encode()
-        if name == "aero.mjs" and "AERO-02" not in ids:
-            raw = raw.split(b"// Schematic normalized")[0]+b"export const FIA ="+raw.split(b"export const FIA =")[1]
         if name == "bench.html":
             if "TEL-01" not in ids:
                 raw = raw.split(b'<div id="lapTools"')[0]+b'<div id="lapTools" hidden></div></div>'
@@ -230,9 +281,6 @@ def materialize(out, ids, read):
     rig = out / "assets/evolution/rig.mjs"
     if "AERO-02" in ids:
         rig.write_bytes(read("site/assets/evolution/rig.mjs"))
-    else:
-        code = rig.read_text(encoding="utf-8").replace("const wings = null;", "const wings = await import('../../labs/aero.mjs');")
-        rig.write_text(code, encoding="utf-8")
 
 
 def prepare(out):
@@ -263,11 +311,7 @@ def preview(out, hidden=False):
         from wayfinding import QUEUE
     from html import escape
     titles = json.dumps({key: name for key, name in QUEUE.items() if key not in RELEASED})
-    next_title = escape(QUEUE[ORDER[len(RELEASED)]])
-    schedule = "New labs are scheduled three days apart."
-    if not RELEASED:
-        schedule = (f"The first lab is scheduled for {START:%A, %B} {START.day}, {START.year} "
-                    f"at {OPEN_HOUR} a.m. New York time. A new lab follows every three days.")
+    next_title = escape(next_group(RELEASED)[0])
     destination = "./" if hidden else "../car/"
     action = "See open experiments" if hidden else "Explore the Garage"
     return f'''
@@ -276,7 +320,7 @@ def preview(out, hidden=False):
     <div class="pitKicker">Engineering Labs <span>Coming soon</span></div>
     <h1 id="launchTitle">Still warming<br> <em>the tires.</em></h1>
     <p id="radioLine">The engineers asked for one more lap. They said that last lap, too.</p>
-    <p>Change a setup, compare the numbers and see what made the difference. {schedule}</p>
+    <p>Change a setup, compare the numbers and see what made the difference.</p>
     <a class="pitAction" href="{destination}">{action} <b aria-hidden="true">→</b></a>
   </div>
   <div class="pitBoard">
@@ -291,7 +335,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--advance"]:
         updated = advance(json.loads(LOG.read_bytes()), eastern())
         LOG.write_text(json.dumps(updated, indent=2)+"\n", encoding="utf-8")
-        print("Candidate", updated[-1]["id"], "requires a verified pull request")
+        print("Candidate group", *[r["id"] for r in updated[len(RELEASED):]], "requires a verified pull request")
     else:
         verify_change()
         print(len(RELEASED), "published modules")

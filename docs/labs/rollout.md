@@ -1,56 +1,35 @@
 # Engineering Labs release plan
 
-The public website launches with an empty release list. The Labs link opens a starting-grid preview. Keep the full staging PR separate. The production build uses the reviewed tree at `8727746570da18ff0798b3cfe5970e06893c8bfa`.
+The public site starts with an empty release list. The 34 experiments open in 12 groups. The public preview shows the next group without a date or release cadence. Private staging retains the full directory.
 
-## Cadence
+## Release schedule
 
-The first module, Active wings (`AERO-01`), is scheduled for Tuesday, January 5, 2027 at 8 a.m. New York time. Run once every three local calendar days at 8 a.m. in `America/New_York`, including weekends. The 34th scheduled slot is Wednesday, April 14, 2027. If a release is delayed, count three days from its actual release. Never batch missed releases.
+Start at 8 a.m. in `America/New_York` on Tuesday, January 5, 2027. Release one complete group every three local calendar days, including weekends. If delayed, allow at least three local calendar days from the actual previous release. Skip catch-up batches. These are the earliest dates.
 
-1. Check production `lab-releases.json` against the main branch and confirm the last Pages deployment was successful.
-2. Branch from current main. Run `python scripts/series.py --advance` in a Git checkout with the original remote. It proposes just one entry in `data/lab-releases.json`. The GitHub build checks the approved order, today's date, the previous list and the minimum interval.
-3. Build and verify the exact output, menu, picker, deep links, downloads and shared controls. Run the candidate on a phone and desktop, check numerical examples, input limits, exports, keyboard access and provenance. No deployment on a failed check.
-4. Open a dedicated PR, verify checks on that revision and merge only that entry. Check the Pages job, deployed receipt and experiment. Report failures and stop further releases until the problem is resolved.
+| Group | Date | Name | IDs in release order | Experiments |
+| ---: | --- | --- | --- | --- |
+| 1 | 2027-01-05 | Aerodynamics | AERO-01, AERO-02, AERO-03 | Active wings, Wake survey, Aero upgrades |
+| 2 | 2027-01-08 | Lap Analysis | TEL-01, TEL-02, TEL-03 | Lap delta, Braking zones, Lift and coast |
+| 3 | 2027-01-11 | Vehicle Dynamics | DYN-01, DYN-03, DYN-04 | Suspension and ride, Tire grip, Weight transfer |
+| 4 | 2027-01-14 | Brakes & Cooling | DYN-02, THM-01, THM-02 | Braking distance, Brake cooling, Cooling ducts |
+| 5 | 2027-01-17 | Carbon Composites | STR-01, STR-02 | Carbon sandwich, Panel design |
+| 6 | 2027-01-20 | Lap Simulation | SIM-01, SIM-02, SIM-04 | Racing lines, Lap time, Circuit profile |
+| 7 | 2027-01-23 | Hybrid Energy | PWR-01, PWR-02 | Hybrid energy, Energy deployment |
+| 8 | 2027-01-26 | Engines & Gearing | PWR-03, PWR-04, TEL-07 | Gears and acceleration, Engine eras, Engine sound |
+| 9 | 2027-01-29 | Tires & Stint Pace | TEL-04, TEL-05, DS-04 | Tire trend, Fuel effect, Weather and tires |
+| 10 | 2027-02-01 | Race Strategy | TEL-06, SIM-03 | Qualifying traffic, Pit strategy |
+| 11 | 2027-02-04 | Sensors & Diagnostics | OBS-01, OBS-02, OBS-03 | Sensors to pit wall, Sensor alerts, Packet detective |
+| 12 | 2027-02-07 | Race Data & Predictions | DS-01, DS-02, DS-03, DS-05 | Points calculator, Podium predictions, Teammate pace, Data playground |
 
-The website imports selected resources from a fixed Git tree only at build time. It never executes the staging build code. The public menu can preview upcoming names. Experiments do not unlock from a visitor's clock. Shared math files support multiple studies. The schedule governs access to the working website, not the visibility of development source on GitHub.
+The 3D car anatomy and V6 views are existing Garage shortcuts. The second experiment opens the wake survey in the wind tunnel. The approved source for the cards, studies and data is the [reviewed snapshot](https://github.com/Vivekp088/f1-race-intelligence/tree/8727746570da18ff0798b3cfe5970e06893c8bfa). Leave the staging PR separate.
 
-## Approved order
+## Release procedure
 
+1. Verify the most recent successful Pages deployment and its actual date. Compare the live `lab-releases.json` with `data/lab-releases.json` on current main. Stop on any mismatch.
+2. Start from current main. Run `python scripts/series.py --advance` in a Git checkout with the original remote. It proposes one append to the receipt with the next group's IDs in order, all dated today in New York. CI checks the complete group, base receipt, date and interval. Leave every other file unchanged.
+3. Test the exact build privately on phone and desktop. Check each newly available experiment, its controls, data, numerical examples, export, keyboard access and provenance. Check existing links, the picker and all remaining previews. Verify the two extra Garage views are separate from the count. Keep notebook downloads closed through group 11.
+4. Open a dedicated pull request. After all checks pass on the exact head and the base is still current, merge that single receipt change. Verify the Pages job, live receipt, newly opened experiments and closed previews. Stop and report any failure before the next release.
 
-Each row represents a distinct requirement. Shared workspaces and shortcuts do not change the count. The dependency column describes shared teaching material.
+## Shared code and data
 
-| Step | Earliest day | Experiment | Requires |
-| ---: | ---: | --- | --- |
-| 1 | 0 | AERO-01 · Active aerodynamics simulator | Foundation |
-| 2 | 3 | AERO-02 · Virtual wind tunnel and wake visualization | AERO-01 |
-| 3 | 6 | TEL-01 · Delta-time and mini-sector analyzer | Foundation |
-| 4 | 9 | TEL-02 · Braking zone and corner performance | Foundation |
-| 5 | 12 | TEL-03 · Lift-and-coast detector | Foundation |
-| 6 | 15 | DYN-02 · Braking physics simulator | Foundation |
-| 7 | 18 | DYN-03 · Tire grip and friction ellipse | Foundation |
-| 8 | 21 | DYN-04 · Weight transfer and vehicle balance | Foundation |
-| 9 | 24 | DYN-01 · Ride-height and suspension dynamics | Foundation |
-| 10 | 27 | TEL-04 · Tire degradation laboratory | Foundation |
-| 11 | 30 | TEL-05 · Fuel-effect sensitivity estimator | TEL-04 |
-| 12 | 33 | PWR-01 · Hybrid energy recovery and battery SoC | DYN-02 |
-| 13 | 36 | PWR-03 · Gear ratio and acceleration simulator | Foundation |
-| 14 | 39 | SIM-01 · Racing-line optimizer | Foundation |
-| 15 | 42 | SIM-02 · Quasi-steady-state lap time simulator | SIM-01, DYN-03, AERO-01 |
-| 16 | 45 | SIM-04 · Circuit performance profiling | SIM-01, TEL-02 |
-| 17 | 48 | AERO-03 · Hypothetical aero upgrade development | AERO-01, SIM-02 |
-| 18 | 51 | PWR-02 · Energy deployment optimizer | PWR-01, SIM-02 |
-| 19 | 54 | SIM-03 · Race Strategy Simulator 2.0 | TEL-04 |
-| 20 | 57 | TEL-06 · Qualifying traffic optimizer | Foundation |
-| 21 | 60 | THM-01 · Brake thermal management and heat transfer | DYN-02 |
-| 22 | 63 | THM-02 · Cooling duct and thermal design trade-offs | THM-01, AERO-02 |
-| 23 | 66 | STR-01 · Composite sandwich structures and structural FEA | Foundation |
-| 24 | 69 | STR-02 · Structural optimization and materials comparison | STR-01 |
-| 25 | 72 | OBS-01 · Sensor atlas and telemetry pipeline | Foundation |
-| 26 | 75 | OBS-02 · Real-time-style telemetry anomaly detection | OBS-01 |
-| 27 | 78 | OBS-03 · Telemetry reliability and incident investigation | OBS-02 |
-| 28 | 81 | TEL-07 · Engine frequency and RPM analyzer | Foundation |
-| 29 | 84 | PWR-04 · Engine technology through the eras | Foundation |
-| 30 | 87 | DS-01 · Championship recalculator | Foundation |
-| 31 | 90 | DS-03 · Explainable driver performance | Foundation |
-| 32 | 93 | DS-04 · Weather and circuit condition analysis | Foundation |
-| 33 | 96 | DS-02 · Podium prediction and model evaluation | Foundation |
-| 34 | 99 | DS-05 · Motorsport data playground and project notebooks | Foundation |
+The build selects resources from a fixed Git tree and never executes build scripts from that tree. Aero upgrades uses the shared lap calculation in group 1. The interactive lap simulator stays closed until group 6. Engine studies use the instruments interface in group 8. Weather uses the race and conditions data in group 9. Championship and prediction tools stay closed until group 12. A visitor's clock cannot open an experiment.
