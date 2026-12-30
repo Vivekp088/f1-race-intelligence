@@ -445,9 +445,10 @@ https://www.mclaren.com/racing/formula-1/2025/mcl39-launch/
 https://www.astonmartinf1.com/en-GB/news/gallery/in-pictures-amr23-launch
 
 Garage and experiment directory illustrations
-The component covers (except the yellow medium tire rendered in Blender)
-and the racing scenes are AI-generated teaching illustrations. They depict
-generic parts and fictional scenes. Use the separate schematics and documented
-sources for the engineering principles. Do not infer dimensions, gear counts,
-team specifications or actual race events from the covers. The interactive
-geometry, recorded data and plotted results are independent of these images.
+The component studies and imagined race scenes are AI-assisted illustrations.
+See credits.html#engineering-art and data/engineering-art.json for references,
+photographers and individual source licenses. The adaptations of Creative
+Commons photographs use CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Changes include isolated assemblies, new lighting, viewpoints and scenes.
+The manufacturer pages are design references. No endorsement is implied.
+The 3D geometry, recorded data and plotted results are independent.
