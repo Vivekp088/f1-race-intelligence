@@ -153,16 +153,19 @@ def contact_card(out):
     hello = draft("A note from an F1 fan", "I came across The Race Decoded and wanted to share a thought about …")
     return f"""<section id="contact" class="contact-grid" aria-labelledby="contact-heading">
 <div class="contact-pass">
-<svg viewBox="0 0 200 170" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
-<path d="M205 14H138L97 55H73L35 93H0M211 25H142L101 66H79L52 93M198 36H148L108 76H96M204 129H157L135 107H102L76 133H34M200 140H153L132 119H108L84 144H16M206 151H148L128 131H114L89 156H0"/>
-<g fill="currentColor"><circle cx="52" cy="93" r="3"/><circle cx="96" cy="76" r="3"/><circle cx="34" cy="133" r="3"/><circle cx="16" cy="144" r="3"/></g>
-<path stroke-width="6" d="M127 61L142 92L157 61M161 94V63H174A9 9 0 0 1 174 81H161"/>
+<div class="pass-header">
+<svg class="pass-monogram" viewBox="0 0 112 48" width="84" height="36" aria-hidden="true">
+<path fill="#ff5547" d="M0 4h13l3 8H3zM7 20h12l3 8H10z"/>
+<path fill="#fff" d="M18 4h15l7 24L60 4h17L43 44H31z"/>
+<path fill="#ff5547" d="M81 4h17c12 0 16 8 12 17-3 7-10 11-20 11H76l-5 12H57l12-23h22q5 0 6-3t-4-3H72z"/>
 </svg>
-<small>PADDOCK PASS</small>
+<small>Paddock pass</small>
+</div>
 <h2 id="contact-heading">Vivek Patel</h2>
-<p>Creator of The Race Decoded</p>
+<p>Just an F1 fan sharing what I learn.</p>
 <a class="contact-mail" href="{hello}">{email}</a>
-<div><a href="{linkedin}">LinkedIn ↗</a><a href="{portfolio}">Portfolio ↗</a>
+<div class="pass-links"><a href="{linkedin}">LinkedIn <span aria-hidden="true">↗</span></a>
+<a href="{portfolio}">Portfolio <span aria-hidden="true">↗</span></a>
 <a href="assets/Vivek-Patel.vcf" download>Save contact ↓</a></div>
 </div>
 <div class="contact-topics"><h2>Get in touch</h2>
