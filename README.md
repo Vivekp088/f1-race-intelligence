@@ -16,7 +16,7 @@ Built for curious fans, students, analysts, and developers.
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![MIT source license](https://img.shields.io/badge/Source-MIT-2EA44F)](LICENSE)
 
-[Documentation](docs/README.md) · [Architecture](#how-it-works) · [Install locally](#run-locally) · [Contribute](.github/CONTRIBUTING.md) · [Discussions](https://github.com/Vivekp088/f1-race-intelligence/discussions)
+[Documentation](docs/README.md) · [Wiki](https://github.com/Vivekp088/f1-race-intelligence/wiki) · [Architecture](#how-it-works) · [Install locally](#run-locally) · [Contribute](.github/CONTRIBUTING.md) · [Discussions](https://github.com/Vivekp088/f1-race-intelligence/discussions)
 
 </div>
 

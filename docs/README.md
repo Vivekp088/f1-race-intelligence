@@ -11,7 +11,7 @@ Choose a guide based on what you want to do. The live website is the place to ex
 | [Getting started](getting-started.md) | Install, launch and explore a completed race |
 | [Platform support](platforms.md) | Windows, macOS, Linux and Docker |
 | [Features](features.md) | Race analysis capabilities and provider coverage |
-| [Public website](website.md) | Browser experience and local preview |
+| [Project website](website.md) | Browser experience and local preview |
 | [Historical demo](historical-demo.md) | Saved-race exploration and separate Streamlit demo |
 | [FAQ](faq.md) | Accounts, timing, radio and troubleshooting |
 

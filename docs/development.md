@@ -50,7 +50,7 @@ PR checks run on Windows, Intel macOS, Linux, and Docker. Merged changes to `mai
 The repository also verifies relative documentation links and embedded images in the Python test suite. To check them without starting the app:
 
 ```bash
-python -m unittest discover -s tests -p 'test_documentation_links.py' -v
+python -m pytest -q tests/test_documentation_integrity.py
 ```
 
 ## Security and review

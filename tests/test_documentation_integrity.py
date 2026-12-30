@@ -7,6 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKDOWN_LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)")
+HTML_LINK = re.compile(r'\b(?:href|src)="([^"]+)"')
 WIKI_LINK = re.compile(r"\[\[([^\]]+)\]\]")
 
 
@@ -24,7 +25,7 @@ def test_local_document_links_exist():
     missing = []
     for page in markdown_pages():
         source = page.read_text(encoding="utf-8")
-        for target in MARKDOWN_LINK.findall(source):
+        for target in MARKDOWN_LINK.findall(source) + HTML_LINK.findall(source):
             # External URLs, email links, and same-page anchors are not local paths.
             if target.startswith("#"):
                 continue
