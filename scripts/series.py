@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 LOG = ROOT / "data/lab-releases.json"
 PIN = "8727746570da18ff0798b3cfe5970e06893c8bfa"
 TREE = "56ef80c5ddd5feb7f7f7a07d0685d33ef9eba93b"
-START = date(2027, 1, 1)
+START = date(2027, 1, 5)
+OPEN_HOUR = 8  # New York local time
 ORDER = tuple("""AERO-01 AERO-02 TEL-01 TEL-02 TEL-03 DYN-02 DYN-03 DYN-04 DYN-01 TEL-04 TEL-05
 PWR-01 PWR-03 SIM-01 SIM-02 SIM-04 AERO-03 PWR-02 SIM-03 TEL-06 THM-01 THM-02 STR-01 STR-02
 OBS-01 OBS-02 OBS-03 TEL-07 PWR-04 DS-01 DS-03 DS-04 DS-02 DS-05""".split())
@@ -36,7 +37,7 @@ def validate(rows, now, previous=None):
         if not isinstance(row, dict) or set(row) != {"id", "date"} or row["id"] != ORDER[index]:
             raise ValueError("Keep the approved order")
         day = date.fromisoformat(row["date"])
-        if day.isoformat() != row["date"] or day < due or day > now.date() or (day == now.date() and now.hour < 8):
+        if day.isoformat() != row["date"] or day < due or day > now.date() or (day == now.date() and now.hour < OPEN_HOUR):
             raise ValueError("Release outside the approved window")
         due = day + timedelta(days=3)
     if previous is not None and rows != previous:
@@ -263,6 +264,10 @@ def preview(out, hidden=False):
     from html import escape
     titles = json.dumps({key: name for key, name in QUEUE.items() if key not in RELEASED})
     next_title = escape(QUEUE[ORDER[len(RELEASED)]])
+    schedule = "New labs are scheduled three days apart."
+    if not RELEASED:
+        schedule = (f"The first lab is scheduled for {START:%A, %B} {START.day}, {START.year} "
+                    f"at {OPEN_HOUR} a.m. New York time. A new lab follows every three days.")
     destination = "./" if hidden else "../car/"
     action = "See open experiments" if hidden else "Explore the Garage"
     return f'''
@@ -271,7 +276,7 @@ def preview(out, hidden=False):
     <div class="pitKicker">Engineering Labs <span>Coming soon</span></div>
     <h1 id="launchTitle">Still warming<br> <em>the tires.</em></h1>
     <p id="radioLine">The engineers asked for one more lap. They said that last lap, too.</p>
-    <p>Change a setup, compare the numbers and see what made the difference. One experiment opens every three days, starting January 1.</p>
+    <p>Change a setup, compare the numbers and see what made the difference. {schedule}</p>
     <a class="pitAction" href="{destination}">{action} <b aria-hidden="true">→</b></a>
   </div>
   <div class="pitBoard">
