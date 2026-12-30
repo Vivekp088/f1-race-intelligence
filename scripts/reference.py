@@ -151,6 +151,7 @@ def data_pitwall(out, articles, terms):
 <table><caption>Recorded times in seconds</caption><thead><tr><th>Driver</th><th>13</th><th>14</th><th>15</th><th>Total</th></tr></thead><tbody>{table}</tbody></table>
 </div></section>
 <p class="dp-note">Gaining time and gaining a place are different. You also need the gap before the stops. <a href="learn/strategy/">Work through the strategy</a>.</p>
+<p class="dp-note"><a href="research/">Research Lab ↗</a> · Four questions about race strategy and pace</p>
 <h2>Where did that number come from?</h2>
 <ol class="dp-flow" aria-label="Public website data flow">
 <li><b>Record</b><span><a href="https://openf1.org/docs/">OpenF1</a> supplies the lap times for session 10014.</span></li>
