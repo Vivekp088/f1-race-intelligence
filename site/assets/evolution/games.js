@@ -30,7 +30,7 @@
   function startSequence(n) {
     light(n);
     if (n < 5) {
-      delay = setTimeout(() => startSequence(n + 1), 680);
+      delay = setTimeout(() => startSequence(n + 1), 1000);
     } else {
       delay = setTimeout(() => {
         launchTime = requestAnimationFrame(() => {
@@ -41,7 +41,7 @@
           begin = performance.now();
           delay = setTimeout(() => endStart("No launch detected. Try again.", "Time out"), 5000);
         });
-      }, 850 + Math.random() * 2300);
+      }, 1000 + Math.random() * 2000);
     }
   }
   function launch() {

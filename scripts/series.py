@@ -47,7 +47,7 @@ POSTS = tuple(datetime.fromisoformat(stamp) for stamp in (
     "2027-02-09T16:00",
 ))
 if len(POSTS) != len(GROUPS) or any(a.date() >= b.date() for a, b in zip(POSTS, POSTS[1:])):
-    raise ValueError("Each group needs a distinct, ordered launch date")
+    raise ValueError("Each round needs a distinct, ordered launch date")
 TARGETS = tuple(post - timedelta(minutes=15) for post in POSTS)
 PR_LEAD = timedelta(minutes=15)
 
@@ -83,10 +83,10 @@ def validate(rows, now, previous=None, *, preflight=False):
             break
         batch = rows[offset:offset + len(keys)]
         if len(batch) != len(keys) or not isinstance(batch[0], dict):
-            raise ValueError("Each release must contain a complete group")
+            raise ValueError("Each release must contain a complete round")
         stamp = batch[0].get("date")
         if not isinstance(stamp, str) or batch != [{"id": key, "date": stamp} for key in keys]:
-            raise ValueError("Keep the approved order and use one date per group")
+            raise ValueError("Keep the approved order and use one date per round")
         due = target - PR_LEAD if preflight else target
         if stamp != target.date().isoformat() or now < due:
             raise ValueError("Release outside the approved window")
@@ -95,7 +95,7 @@ def validate(rows, now, previous=None, *, preflight=False):
         released = validate(previous, now)
         group = next_group(released)
         if not group or rows != previous + _entries(group[1], now):
-            raise ValueError("Append only the next complete group on its release date")
+            raise ValueError("Append only the next complete round on its release date")
     return ORDER[:offset]
 
 
@@ -237,7 +237,7 @@ def catalog(text, ids):
     # Keep the experiment index restricted to published IDs. The waiting
     # cards are plain links to Mini games in the unfiltered directory only.
     hooks = {
-        'section.className = "task";': 'section.id = "group-" + keys[0];',
+        'section.className = "task";': 'section.id = "round-" + String(collection.childElementCount + 1).padStart(2, "0");',
         'shelf.replaceChildren(home);': 'document.dispatchEvent(new Event("labs:grouped"));',
     }
     for anchor, extra in hooks.items():
@@ -393,12 +393,12 @@ def waiting_grid(cards, opened):
         joke, reply = RADIO[title]
         replies[number] = [title, reply]
         waiting.append(f"""
-<section class="task standby" id="waiting-{number}">
+<section class="task standby" id="round-{number}">
   <div class="tileArt">
     <img width="480" height="270" alt="" loading="lazy" decoding="async" src="../{escape(art)}">
     <span class="round-lock"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
       <rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2m-4 4v2"/>
-    </svg>Coming soon</span>
+    </svg>Round {number} · Coming soon</span>
   </div>
   <div><h3>{escape(title)}</h3><p>{escape(topic)}</p></div>
   <div class="team-radio"><span><svg aria-hidden="true" width="20" height="18" viewBox="0 0 20 18">
@@ -438,7 +438,7 @@ def announcement(out):
     revision = sha256(b"".join((assets / name).read_bytes() for name in names)).hexdigest()[:12]
     common = f'data-round="{index + 1:02}" data-key="{keys[0]}" data-start="{start}"'
     detail = (f'data-title="{escape(title)}" data-topic="{escape(topic)}" data-count="{len(keys)}" '
-              f'data-cover="{escape(cover)}" data-destination="labs/#group-{keys[0]}"')
+              f'data-cover="{escape(cover)}" data-destination="labs/#round-{index + 1:02}"')
     pages = [("index.html", "", common + " " + detail), ("labs/index.html", "../", common)]
     if replies:
         data = escape(json.dumps(replies, ensure_ascii=False), quote=True)
@@ -484,7 +484,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--advance"]:
         updated = advance(json.loads(LOG.read_bytes()), eastern(), preflight=True)
         LOG.write_text(json.dumps(updated, indent=2)+"\n", encoding="utf-8")
-        print("Candidate group", *[r["id"] for r in updated[len(RELEASED):]], "requires a verified pull request")
+        print("Candidate round", *[r["id"] for r in updated[len(RELEASED):]], "requires a verified pull request")
     else:
         verify_change()
         print(len(RELEASED), "published modules")

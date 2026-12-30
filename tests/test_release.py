@@ -160,6 +160,8 @@ class Series(unittest.TestCase):
                 if i > opened:
                     joke, reply = series.RADIO[title]
                     self.assertIn(escape(joke), html)
+                    self.assertIn(f'id="round-{slug}"', html)
+                    self.assertIn(f"Round {slug} · Coming soon", html)
                     self.assertEqual(replies[slug], [title, reply])
 
     def test_manifest_matches_current_artifact(self):
@@ -191,8 +193,8 @@ class Series(unittest.TestCase):
             self.assertIn("pitPreview", page)
             self.assertNotIn("directory.js", page)
         else:
-            latest = next(keys for _, keys in series.GROUPS if keys[-1] == series.RELEASED[-1])
-            self.assertIn(f'data-destination="labs/#group-{latest[0]}"', home)
+            latest = next(i for i, (_, keys) in enumerate(series.GROUPS, 1) if keys[-1] == series.RELEASED[-1])
+            self.assertIn(f'data-destination="labs/#round-{latest:02}"', home)
             self.assertIn("directory.js", lab_files)
             self.assertEqual("bench.js" in lab_files, "TEL-01" in series.RELEASED)
             for filename in ("vehicle.js", "adapter.mjs", "lap.mjs", "studies.mjs", "decisions.mjs"):
