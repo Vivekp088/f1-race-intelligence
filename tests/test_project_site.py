@@ -10,7 +10,7 @@ import os
 import re
 import unittest
 from collections import Counter
-from urllib.parse import urljoin, urlparse, unquote
+from urllib.parse import parse_qs, urljoin, urlparse, unquote
 from xml.etree import ElementTree
 
 from scripts.build_site import OUTPUT, ROOT, build
@@ -122,6 +122,36 @@ class ProjectSiteTests(unittest.TestCase):
         deficit = Decimal("1.5") - (Decimal("0.8") * 3 - Decimal("1"))
         self.assertEqual(deficit, Decimal("0.1"))
         self.assertIn("still behind by 0.1 seconds", (OUTPUT / "learn/strategy/index.html").read_text(encoding="utf-8"))
+
+    def test_contact_card_and_drafts(self):
+        page = self.pages["resources"]
+        self.assertEqual(page.count('id="contact"'), 1)
+        self.assertIn('class="pass-monogram"', page)
+        self.assertNotIn("Creator of The Race Decoded", page)
+        self.assertNotIn("Just an F1 fan", page)
+        for route in ("index.html", "learn/glossary/index.html"):
+            html = (OUTPUT / route).read_text(encoding="utf-8")
+            self.assertIn(f'href="{"../" * route.count("/")}resources.html#contact"', html)
+            self.assertNotIn("Email the project", html)
+            self.assertNotIn('id="contact"', html)
+
+        parser = Markup()
+        parser.feed(page)
+        drafts = [urlparse(a["href"]) for a in parser.links if a.get("href", "").startswith("mailto:")]
+        self.assertEqual(len(drafts), 4)
+        subjects = set()
+        for draft in drafts:
+            self.assertEqual(draft.path, "theracedecoded@gmail.com")
+            fields = parse_qs(draft.query)
+            self.assertEqual(set(fields), {"subject", "body"})
+            self.assertTrue(fields["body"][0].startswith("Hi Vivek,\r\n"))
+            subjects.add(fields["subject"][0])
+        self.assertEqual(len(subjects), 4)
+        card = (OUTPUT / "assets/Vivek-Patel.vcf").read_text()
+        self.assertIn("EMAIL;TYPE=INTERNET:theracedecoded@gmail.com", card)
+        for url in ("https://www.linkedin.com/in/vivekp08/", "https://vivekp088.github.io/"):
+            self.assertIn(url, card)
+            self.assertIn(f'href="{url}"', page)
 
     def test_resources_lineage_counts_and_scope(self):
         import csv

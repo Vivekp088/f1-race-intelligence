@@ -1,0 +1,89 @@
+.publication .contact-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(24px,5vw,76px);
+  margin:clamp(32px,5vw,64px) auto;
+  width:min(1060px,calc(100% - 36px));
+  scroll-margin-top:110px;
+}
+.contact-grid h2 {font:800 clamp(24px,2.6vw,36px)/1.15 Manrope,system-ui;letter-spacing:-.04em;margin:0}
+.contact-grid p {margin:6px 0 12px;line-height:1.5;color:var(--dim)}
+.contact-grid a {display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:inherit;text-decoration:none}
+.contact-grid a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+.contact-pass {
+  --inset:clamp(18px,2vw,28px);
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  padding:var(--inset) var(--inset) 0;
+  border:1px solid #40434c;
+  border-radius:20px;
+  background:linear-gradient(116deg,#1b1e26,#101218 65%,#23191e);
+  color:#f5f7fb;
+  box-shadow:0 12px 26px #0002;
+}
+.contact-pass::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:url("../tracks/bahrain-1.svg") right -38px center / 56% auto no-repeat;
+  opacity:.32;
+  mask-image:linear-gradient(90deg,transparent 48%,#000 95%);
+}
+.pass-header,.pass-links {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pass-header {margin-bottom:22px}
+.pass-monogram {width:56px;height:auto;color:#fff}
+.pass-header small {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font:700 11px/1.4 Manrope,system-ui;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+}
+.pass-header small::before {
+  content:"";
+  width:20px;
+  height:12px;
+  background:repeating-conic-gradient(#fc5e50 0 25%,transparent 0 50%) 0 0 / 8px 8px;
+  transform:skew(-14deg);
+}
+.contact-pass h2 {color:inherit;font:800 clamp(28px,2.65vw,38px)/1.15 Manrope,system-ui;letter-spacing:-.045em}
+.contact-pass .contact-mail {gap:9px;font-size:clamp(.9rem,1.3vw,1rem);color:#bcd9ff;overflow-wrap:anywhere;max-width:100%}
+.pass-links {
+  margin:14px calc(-1 * var(--inset)) 0;
+  padding:9px var(--inset);
+  border-top:1px dashed #ffffff38;
+  background:#080a0f99;
+  flex-wrap:wrap;
+  gap:0 12px;
+  font-size:.89rem;
+}
+.pass-links a {gap:4px}
+.pass-links span {color:#acb2c1}
+.pass-links a:last-child {color:#ff8d81}
+.contact-topics a {display:flex;justify-content:space-between;border-top:1px solid var(--edge);min-height:50px;gap:10px}
+.contact-topics span {color:var(--dim)}
+@media(max-width:850px) {
+  .publication .contact-grid {grid-template-columns:minmax(0,1fr);max-width:500px}
+}
+@media(max-width:540px) {
+  .publication .contact-grid {width:calc(100% - 32px);gap:28px}
+  .contact-pass {--inset:16px}
+  .pass-header {margin-bottom:18px}
+  .pass-monogram {width:48px}
+  .contact-pass .contact-mail {min-height:48px;font-size:.91rem}
+  .pass-links {display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding-block:12px}
+  .pass-links a {justify-content:center}
+  .pass-links a:last-child {
+    grid-column:1/-1;
+    min-height:48px;
+    background:#fff;
+    border-radius:12px;
+    color:#11151c;
+    font-size:1rem;
+  }
+  .contact-topics a {min-height:54px}
+}
