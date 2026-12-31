@@ -54,6 +54,7 @@ on:
       - 'scripts/fetch_f1db_standings.py'
       - 'scripts/report_refresh.py'
       - 'scripts/report_timing.py'
+      - 'scripts/report_events.py'
       - 'tests/test_report_timing.py'
       - 'scripts/normalize_f1_logos.py'
       - 'tests/*.cjs'
@@ -114,6 +115,7 @@ on:
       - 'scripts/fetch_f1db_standings.py'
       - 'scripts/report_refresh.py'
       - 'scripts/report_timing.py'
+      - 'scripts/report_events.py'
       - 'tests/test_report_timing.py'
       - 'scripts/normalize_f1_logos.py'
       - 'tests/*.cjs'
@@ -217,7 +219,7 @@ jobs:
           path: .timing-cache
           key: report-feeds-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: report-feeds-v1-
-      - name: Add recorded laps and tire stints to completed Grands Prix
+      - name: Add timing, strategy and race events to completed Grands Prix
         id: report-timing
         run: python scripts/report_timing.py dist/pages/season/reports .timing-cache
       - name: Cache validated historical feeds outside the website
