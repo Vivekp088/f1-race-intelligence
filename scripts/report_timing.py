@@ -7,6 +7,11 @@ import sys
 import time
 from urllib.request import urlopen
 
+if __package__:
+    from .report_events import refresh_events
+else:
+    from report_events import refresh_events
+
 API = "https://api.openf1.org/v1/"
 LIMIT = 8_000_000
 FIELDS = ("lap_duration", "duration_sector_1", "duration_sector_2", "duration_sector_3")
@@ -167,6 +172,8 @@ def refresh(root, cache, get=fetch, pause=time.sleep):
                     values = driver[field] = data.get(driver["num"], [])
                     if kind == "laps" and driver["fastest"]:
                         driver["fl"] = next((t[0] for t in values if t[1] == driver["fastest"]), None)
+            if refresh_events(report, session, saved, request):
+                updated = True
             if updated:
                 key.write_text(json.dumps(saved, separators=(",", ":")))
                 changed = True

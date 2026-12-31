@@ -172,41 +172,50 @@
     const pair=minBy([...pairs.values()],p=>-p.count),mover=minBy(Object.entries(race.moves),p=>-p[1]);
     return box(title('Battle of the race'),pair?el('h3','',pair.a.code+' vs '+pair.b.code):'—',
       note(pair?pair.count+' lap finishes within one second as neighbors, from lap '+pair.first+' to '+pair.last+'. '+(pair.swaps?'They reversed order on the next lap '+pair.swaps+(pair.swaps===1?' time.':' times.'):'Neither moved ahead of the other on the following lap.'):'No close pairs recorded.'),
-      mover?note(mover[0]+' had the most recorded gains outside pit windows ('+mover[1]+'). These can include retirements or corrections. They are not all on-track passes.'):'');
+      mover?note(mover[0]+' had the most recorded gains outside pit windows ('+mover[1]+'). These can include retirements or corrections. They are not all on-track passes.'):null,
+      race.year&&!mover?note('No verified position gains available.'):null,
+      race.year&&mover?el('details','',el('summary','','Overtakes and position gains'),table(['Driver','Recorded gains'],
+        Object.entries(race.moves).sort((a,b)=>b[1]-a[1]))):null);
   }
   const hasLaps=()=>drivers.some(d=>d.times.length);
   const hasTires=()=>drivers.some(d=>d.runs.length);
+  function lapOrder(){
+    const view=div(),slider=el('input'),label=el('output');
+    slider.type='range';slider.min=1;slider.max=race.laps;slider.value=1;
+    slider.setAttribute('aria-label','Choose a race lap');
+    slider.oninput=()=>{
+      const lap=Number(slider.value),rows=orders[lap];
+      label.textContent='Lap '+lap+' of '+race.laps;
+      view.replaceChildren(rows.length?table(['Order','Driver','Lap time','Gap','Tire'],rows.map(({d,end},i)=>[
+        i+1,d.code,clock(d.byLap.get(lap)[1]),i?'+'+sec(end-rows[0].end)+'s':'Leader',tire(d,lap)])):note('No shared timing on this lap.'));
+    };
+    slider.oninput();
+    return el('details','rr-box',el('summary','','Lap-by-lap order'),note('Compare drivers as they finish the same lap. Missing times, lapped cars and penalties can change the official order.'),label,slider,view);
+  }
   function overview() {
     const gains=drivers.filter(d=>delta(d)!=null).sort((a,b)=>delta(b)-delta(a));
-    if(race.year){
-      const mover=gains[0];
-      return div(metrics(tile('Winning margin',second.ms==null?finishGap(second):sec(second.ms)+'s','Ahead of '+second.code),
-        tile('Fastest lap',clock(fast?.fastest),fast?fast.code+' · Lap '+fast.raceLap:'Unavailable'),
-        tile('Pit lane visits',stops.length||'—','Recorded across the field'),
-        tile('Most places gained',mover?signed(delta(mover)):'—',mover?mover.code+' · P'+mover.grid+' to P'+mover.pos:'Unavailable')),
-        box(title('After the flag'),note(winner.name+' won from '+pos(winner.grid)+'. '+race.dc[0][0]+' led the drivers’ championship and '+race.cc[0][0]+' led the teams’ championship.'),
-          note(hasLaps()?'Open Timing to compare laps and sector speeds.':'Lap timing is pending.'),
-          note(hasTires()?'Open Strategy to see when each driver changed tires.':'Tire data is pending.')),
-        hasLaps()&&race.laps>1?gapChart():null);
-    }
     const close=minBy(drivers.flatMap((d,i)=>i&&d.ms!=null&&drivers[i-1].ms!=null?[[drivers[i-1],d,d.ms-drivers[i-1].ms]]:[]),a=>a[2]);
     const steady=minBy(drivers.filter(d=>d.clean.length>=race.laps/2),d=>d.spread);
     const long=minBy(drivers.flatMap(d=>d.runs.filter(r=>r[0]&&r[1]).map(r=>[d,r[2],r[1]-r[0]+1])),v=>-v[2]);
+    const quickest=quick?stops.filter(s=>s.stationary===quick.stationary):[];
+    const timed=stops.filter(s=>s.stationary>0).length;
     const winStops=winner.stops.map(s=>s[0]);
     const lastBehind=orders.map((_,i)=>i).filter(i=>gapAt(winner,second,i)<0).at(-1);
     const turn=lastBehind&&lastBehind<race.laps&&gapAt(winner,second,lastBehind+1)>0?
       winner.code+' was behind '+second.code+' at the end of lap '+lastBehind+' and ahead at the end of lap '+(lastBehind+1)+'. ':'';
-    const summary=winner.name+' won from '+pos(winner.grid)+', beating '+second.name+' by '+sec(second.ms)+' seconds. '+
+    const summary=winner.name+' won from '+pos(winner.grid)+'. '+second.name+' finished second'+(second.ms!=null?', '+sec(second.ms)+' seconds behind':'')+'. '+
       turn+(winStops.length?winner.code+' visited the pits on '+(winStops.length>1?'laps ':'lap ')+winStops.join(', ')+'. ':'')+
       (race.dc[0][0]===winner.name?'The win left '+winner.code+' on top of the championship.':race.dc[0][0]+' led the championship after this race.');
-    return div(metrics(tile('Winning margin',sec(second.ms)+'s','Ahead of '+second.code),
-      tile('Fastest lap',clock(fast.fastest),fast.code+' · Lap '+fast.raceLap),
-      tile('Best timed stop',quick?quick.stationary.toFixed(1)+'s':'—',quick?quick.d.code+' · L'+quick.lap+' · '+stops.filter(s=>s.stationary>0).length+'/'+stops.length+' timed':'No stationary times'),
-      tile('Most places gained',signed(delta(gains[0])),gains[0].code+' · P'+gains[0].grid+' to P'+gains[0].pos)),
-      el('div','rr-story',gapChart(),div(box(tag('The race in 60 seconds'),el('p','rr-summary',summary),link('Watch the lap replay ↗','../../replay.html?session='+race.session)),battle())),
+    return div(metrics(tile('Winning margin',second.ms==null?finishGap(second):sec(second.ms)+'s','Ahead of '+second.code),
+      tile('Fastest lap',clock(fast?.fastest),fast?fast.code+' · Lap '+fast.raceLap:'Unavailable'),
+      tile('Best timed stop',quick?quick.stationary.toFixed(1)+'s':'—',quick?
+        quickest.map(s=>s.d.code+' L'+s.lap).join(' / ')+' · '+timed+'/'+stops.length+' timed':'No stationary times'),
+      tile('Most places gained',gains.length?signed(delta(gains[0])):'—',gains.length?gains[0].code+' · P'+gains[0].grid+' to P'+gains[0].pos:'Grid unavailable')),
+      el('div','rr-story',hasLaps()&&race.laps>1?gapChart():note('Lap timing is pending.'),div(box(tag('The race in 60 seconds'),el('p','rr-summary',summary),race.year?null:link('Watch the lap replay ↗','../../replay.html?session='+race.session)),battle())),
+      race.year&&hasLaps()?lapOrder():null,
       box(title('Three things to tell a friend'),grid(
-        tile('Closest classified pair',close[0].code+' / '+close[1].code,sec(close[2])+'s apart at the finish'),
-        tile('Longest recorded stint',long[0].code+' · '+long[2]+' laps',long[1]+' tires'),
+        tile('Closest classified pair',close?close[0].code+' / '+close[1].code:'—',close?sec(close[2])+'s apart at the finish':'No comparable gaps'),
+        tile('Longest recorded stint',long?long[0].code+' · '+long[2]+' laps':'—',long?long[1]+' tires':'Tire data pending'),
         tile('Steadiest lap times',steady?.code||'—',steady?'Typical variation of '+sec(steady.spread)+'s':'Not enough laps')),
         note('Consistency uses the median distance from each driver’s typical lap time, excluding the start and pit laps. At least half the race distance is required. Cautions can affect this.')),
       weather());
@@ -217,8 +226,8 @@
       const a=race.weather.map(r=>r[i]).filter(v=>Number.isFinite(v)&&(i!==2||v!==0));
       return a.length?Math.min(...a)+'–'+Math.max(...a):'—';
     };
-    return box(title('Race conditions'),metrics(tile('Air',range(1)+' °C','Temperature range'),tile('Track',range(2)+' °C',race.weather.some(r=>r[2]===0)?'One zero reading excluded':'Surface temperature'),
-      tile('Rain',race.weather.some(r=>r[3])?'Detected':'None logged','At the weather station'),tile('Wind',range(4)+' m/s',race.weather.length+' readings')));
+    return box(title('Race conditions'),metrics(tile('Air',range(1)+' °C','Temperature range'),tile('Track',range(2)+' °C',race.weather.some(r=>r[2]===0)?'Zero readings excluded':'Surface temperature'),
+      tile('Rain',race.weather.some(r=>r[3])?'Detected':race.weather.some(r=>r[3]!=null)?'None logged':'Unavailable','At the weather station'),tile('Wind',range(4)+' m/s',race.weather.length+' readings')));
   }
   function profile() {
     const panel=div(),s=selector('Driver report card',drivers.map(d=>d.name),show);
@@ -277,9 +286,6 @@
   }
 
   function strategy(){
-    const laneVisits=()=>box(title('Pit lane visits'),note('Lane time includes driving through the pits. It is longer than the tire change itself.'),
-      stops.length?table(['Driver','Lap','Lane time'],stops.sort((a,b)=>a.lap-b.lap).map(s=>[s.d.name,s.lap,s.lane?s.lane.toFixed(3)+'s':'—'])):note('No pit data published.'));
-    if(race.year&&!hasTires())return div(note('Tire stints are pending.'),laneVisits());
     const timeline=drivers.map(d=>{
       const strip=el('div','rr-strip'),describe=[];
       for(const [a,b,c,age] of d.runs){
@@ -306,10 +312,10 @@
       })));
     }
     show(winner);
-    return div(box(title('Tire strategy'),note('S soft · M medium · H hard · I intermediate · W wet. Open a row for the lap ranges. Blank space means no recorded stint.'),...timeline),
-      hasLaps()?box(title('Did the tires slow down?'),pick,wear,note('Median of the first and last three non-pit laps, excluding the opening lap. At least six are needed. Fuel, cautions and traffic also change pace.')):null,
-      race.year?laneVisits():box(title('Pit stops'),note('Stationary times available for '+stops.filter(s=>s.stationary>0).length+' of '+stops.length+' lane visits. Lane time includes driving through the pits and can include stoppages. Positions compare the running order before and after each visit, including other cars’ moves.'),
-        pitRows.length?table(['Driver','Lap','Stopped','Lane','Places ±'],pitRows):note('No stop measurements recorded.')),race.year?null:simulation());
+    return div(hasTires()?box(title('Tire strategy'),note('S soft · M medium · H hard · I intermediate · W wet. Open a row for the lap ranges. Blank space means no recorded stint.'),...timeline):note('Tire stints are pending.'),
+      hasLaps()&&hasTires()?box(title('Did the tires slow down?'),pick,wear,note('Median of the first and last three non-pit laps, excluding the opening lap. At least six are needed. Fuel, cautions and traffic also change pace.')):null,
+      box(title('Pit stops'),note('Stationary times available for '+stops.filter(s=>s.stationary>0).length+' of '+stops.length+' lane visits. Lane time includes driving through the pits and can include stoppages. Positions compare the running order before and after each visit, including other cars’ moves.'),
+        pitRows.length?table(['Driver','Lap','Stopped','Lane','Places ±'],pitRows):note('No stop measurements recorded.')),drivers.filter(d=>d.ms!=null).length>1?simulation():null);
   }
   function timing(){
     if(!hasLaps())return box(title('Fastest laps'),note('Lap-by-lap timing is pending.'),fast?table(['Driver','Time','Race lap','Off best'],
@@ -339,49 +345,43 @@
     const groups=['Penalties','Flags & safety cars','Reviews','All messages'];
     const filter=selector('Race control category',groups,show);
     function show(i){
-      const rows=race.events.filter(([,flag,msg])=>[ /PENALTY|DISQUALIFIED|REPRIMAND/.test(msg),flag||damp.test(msg),/REVIEW|INVESTIGAT|INCIDENT|NO FURTHER/.test(msg),true ][i]);
+      const rows=race.events.filter(([,flag,msg])=>[
+        /PENALT(Y|IES)|DISQUALIFI|REPRIMAND|DRIVE[ -]THROUGH/i.test(msg)&&!/NO PENALTY|POTENTIAL PENALTY/i.test(msg),
+        flag||damp.test(msg),/REVIEW|INVESTIGAT|INCIDENT|NO FURTHER|NO PENALTY|POTENTIAL PENALTY|NOTED/i.test(msg),true
+      ][i]);
       panel.replaceChildren(...rows.map(([lap,flag,msg])=>el('div','rr-event',tag(lap?'Lap '+lap:'Race'),el('p','',msg))));
       if(!rows.length)panel.append(note('No matching messages in the saved feed.'));
     }
     show(0);
     const added=drivers.filter(d=>d.pen>0);
-    return div(box(title(race.year?'Time penalties':'Race control'),race.year?null:note('A review is not a penalty. “Served” means a driver has already taken the penalty. The same decision may appear twice.'),
+    return div(box(title('Race control'),note('A review is not a penalty. “Served” means a driver has already taken the penalty. The same decision may appear twice.'),
       note(added.length?'Time added to the published results · '+added.map(d=>d.code+' +'+d.pen+'s').join(' / '):'No extra time listed in the final results file.'),
-      race.year?null:[filter,panel]),
+      race.year&&!race.events.length?note('Race control messages are pending.'):[filter,panel]),
       box(title('Retirements and non-starters'),drivers.some(d=>d.reason)?table(['Driver','Laps','Reason'],drivers.filter(d=>d.reason).map(d=>[d.name,d.laps,d.reason])):note('No retirement reasons recorded.')));
   }
   function credits(){
     const group = (heading,...items) => el('section','rr-source',title(heading),...items);
-    if(race.year){
-      const source=el('details','rr-box rr-credits',el('summary','','Sources and calculation notes'),
-        group('Race results and standings',el('p','',link('F1DB '+race.release+' ↗','https://github.com/f1db/f1db/releases/tag/'+encodeURIComponent(race.release)),
-          ' supplies the classification, qualifying positions, fastest laps, pit lane times and standings. Adapted under ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),'.'),
-          note('We check every six hours. A new report appears after F1DB publishes the Grand Prix result and both championships. Sprint points count toward the championships.'),
-          race.session?group('Timing and tires',
-            note('OpenF1 provides recorded laps and tire stints. Gaps use estimated lap finish times. Missing readings are left blank.'),
-            el('div','rr-links',hasLaps()?link('OpenF1 laps ↗','https://api.openf1.org/v1/laps?session_key='+race.session):null,
-              hasTires()?link('OpenF1 stints ↗','https://api.openf1.org/v1/stints?session_key='+race.session):null)):null,
-          race.track?div(link('Circuit artwork by Roy Jules · Credits','../../credits.html')):null,
-          link('FIA decisions and appeals ↗','https://www.fia.com/documents/championships/fia-formula-one-world-championship-14')));
-      source.id='sources';return source;
-    }
+    const release=race.release||'v2026.23.0';
+    const available=new Set([...(race.feeds||[]),hasLaps()?'laps':'',hasTires()?'stints':'']);
     const feeds = {laps:'Lap times',stints:'Tire stints',pit:'Pit stops',race_control:'Race control',
       weather:'Weather',position:'Positions',overtakes:'Overtakes'};
     const source = el('details','rr-box rr-credits',el('summary','','Sources and calculation notes'),
       group('Results and decisions',
-        el('p','',link('F1DB v2026.23.0 ↗','https://github.com/f1db/f1db/releases/tag/v2026.23.0'),
+        el('p','',link('F1DB '+release+' ↗','https://github.com/f1db/f1db/releases/tag/'+encodeURIComponent(release)),
           ' supplies results, starting grids, fastest laps, points, qualifying times and time penalties. We adapted the data under ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),'.'),
         note('Race points cover the Grand Prix only. Championship totals include Sprint points and published adjustments.'),
-        el('div','rr-links',link('Official race result ↗','https://www.formula1.com'+race.source),link('FIA decisions and appeals ↗','https://www.fia.com/documents/championships/fia-formula-one-world-championship-14'))),
-      group('Timing and race control',
+        el('div','rr-links',race.source?link('Official race result ↗','https://www.formula1.com'+race.source):null,link('FIA decisions and appeals ↗','https://www.fia.com/documents/championships/fia-formula-one-world-championship-14'))),
+      race.year?note('We check every six hours. Delayed OpenF1 readings appear separately from the published result.'):null,
+      race.session?group('Timing and race control',
         el('p','',link('OpenF1 ↗','https://openf1.org/docs/'),' provides the timing feeds for session '+race.session+'. Formula 1 provides race control messages.'),
-        el('div','rr-links',Object.entries(feeds).map(([k,label])=>link(label+' ↗','https://api.openf1.org/v1/'+k+'?session_key='+race.session)))),
+        el('div','rr-links',Object.entries(feeds).filter(([key])=>!race.year||available.has(key)).map(([k,label])=>link(label+' ↗','https://api.openf1.org/v1/'+k+'?session_key='+race.session)))):null,
       group('How to read the numbers',
         ...[
-          ['Pit stops','We rank stops by time spent stationary. Some visits only have a total time in the pit lane, so we leave them out of this ranking.'],
+          ['Pit stops','We rank only stops with a measured stationary time. Lane time includes driving.'+
+            (race.year?' If sources disagree on the lap, we use the published lap when the driver and lane time uniquely identify a visit.':'')],
           ['Overtakes','We exclude passes within 30 seconds of either car’s pit timestamp, before or after. For longer visits we use the full pit lane time on each side instead.'],
           ['Gaps','We compare when drivers finish the same lap, using the start time plus the lap time. Missing data, lapped cars, safety periods and later penalties can change the final result.'],
-          ['Weather','We omit isolated zero track temperatures between positive readings. Zero wind speed still counts.']
+          ['Weather','We show readings during the race and exclude zero track temperature readings. Zero wind speed still counts.']
         ].map(([label,copy])=>el('p','',el('strong','',label+'. '),copy))),
       group('Circuit maps and photos',
         el('p','',link('Roy Jules ↗','https://github.com/f1db/f1-circuits-svg'),' drew the circuit outlines. We recolored them under CC BY 4.0. ',link('Formula 1 portraits and project credits','../../credits.html'))));
