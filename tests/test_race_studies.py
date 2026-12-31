@@ -110,3 +110,24 @@ class RaceStudies(unittest.TestCase):
         self.assertEqual(sum(margins.values()), 15023)
         self.assertEqual(min(margins.items(), key=lambda item: item[1]), (42, 31))
         self.assertEqual(max(margins.items(), key=lambda item: item[1]), (56, 1601))
+
+    def test_bahrain_estimate_separation(self):
+        js = (SITE / "research/lab.js").read_text(encoding="utf-8")
+        data = json.loads(js.split("const bahrainEstimates = ", 1)[1].split(";", 1)[0])
+        laps, _ = weekend(SITE, 10014)
+        totals = {r[1]: r[2] for r in laps if r[0] == 63}
+        self.assertEqual(list(map(int, data["rows"])), list(range(38, 58)))
+        for key, (method, *times) in data["rows"].items():
+            lap = int(key)
+            self.assertEqual(method, "trace" if lap < 45 else "partial" if lap == 45 else "model")
+            self.assertEqual(len(times), 3)
+            self.assertTrue(all(t > 0 for t in times))
+            self.assertEqual(sum(times), totals[lap])
+        for score in data["validation"].values():
+            self.assertEqual(len(score["errors"]), 2)
+            for errors in score["errors"]:
+                self.assertEqual(len(errors), 3)
+                self.assertEqual(sum(errors), 0)
+            absolute = [abs(v) for row in score["errors"] for v in row]
+            self.assertEqual(max(absolute), score["max"])
+            self.assertEqual(round(sum(absolute) / 6, 1), score["mae"])

@@ -504,3 +504,16 @@ body:has(#study) {
 #study #result:has(+ #chart .split-times) .stats div:first-child strong {
   color: var(--blueLine);
 }
+#study .split-estimate, #study .estimate-note strong {
+  color: var(--accent);
+}
+#study .estimate-note {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.8rem;
+  background: var(--paper);
+  color: var(--dim);
+  font-size: 0.875rem;
+}
+#study .estimate-note p { color: var(--ink); }
+#study #method th[scope="row"] { position: static; text-align: left; }
