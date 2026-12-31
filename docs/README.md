@@ -12,6 +12,7 @@ Choose a guide based on what you want to do. The live website is the place to ex
 | [Platform support](platforms.md) | Windows, macOS, Linux and Docker |
 | [Features](features.md) | Race analysis capabilities and provider coverage |
 | [Project website](website.md) | Browser experience and local preview |
+| [Bahrain 2025 lap analysis](research/bahrain-2025.md) | Compare Piastri and Russell over 22 laps with a reproducible Python example |
 | [Research Notes](https://vivekp088.github.io/f1-race-intelligence/research/notes/) | Five race studies with methods, limitations and interactive comparisons |
 | [Race Charts](https://vivekp088.github.io/f1-race-intelligence/research/media/) | Individual graphics and a ZIP with timing sources |
 | [Historical demo](historical-demo.md) | Saved-race exploration and separate Streamlit demo |

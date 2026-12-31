@@ -4,11 +4,11 @@
 
 # F1 Race Intelligence
 
-### The Race, Decoded.
+**The Race, Decoded.**
 
-Compare Formula 1 lap times, replay driver telemetry and test pit stop strategies in your browser. Explore tyre wear, circuit maps and a 3D F1 car, or run the Python dashboard locally with Streamlit, FastF1 and OpenF1.
+[**F1 Race Intelligence**](https://vivekp088.github.io/f1-race-intelligence/) is a free, open-source Formula 1 analytics platform. Compare driver telemetry, replay a Grand Prix and test a pit stop strategy in your browser.
 
-**[Explore the website](https://vivekp088.github.io/f1-race-intelligence/)** · **[Race Studio](https://vivekp088.github.io/f1-race-intelligence/studio.html)** · **[Research Lab](https://vivekp088.github.io/f1-race-intelligence/research/)** · **[Learn F1](https://vivekp088.github.io/f1-race-intelligence/learn/)**
+[Race replays](https://vivekp088.github.io/f1-race-intelligence/studio.html) · [Research Lab](https://vivekp088.github.io/f1-race-intelligence/research/) · [3D Garage](https://vivekp088.github.io/f1-race-intelligence/car/) · [F1 Explained](https://vivekp088.github.io/f1-race-intelligence/learn/) · [Python dashboard](#run-locally)
 
 [![Website checks](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/pages.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/pages.yml)
 [![Python checks](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml)
@@ -19,17 +19,17 @@ Compare Formula 1 lap times, replay driver telemetry and test pit stop strategie
 
 </div>
 
-[![Race Studio historical review capture](docs/review/archive/experience/director-after-1440.jpg)](https://vivekp088.github.io/f1-race-intelligence/studio.html)
+[![Race Studio replay at Yas Marina with the circuit map, driver positions and timing tower](docs/review/archive/experience/director-after-1440.jpg)](https://vivekp088.github.io/f1-race-intelligence/studio.html)
 
-*Development screenshot of the race experience. Open the live site for the latest interface.*
+## F1 intelligence in practice
 
-## Try a race question
+**How did Oscar Piastri pull away from George Russell at the 2025 Bahrain Grand Prix?** Piastri gained 3.898 seconds over laps 36–46 and another 11.125 seconds over laps 47–57. Almost three quarters of the gain came in the second half of that run.
 
-**Where did Piastri gain 15.023 seconds on Russell?** At the 2025 Bahrain Grand Prix, Piastri was quicker on each of the final 22 laps. On lap 42 the difference was just 0.031 seconds. On lap 56 it was 1.601 seconds.
+Compare [lap 42](https://vivekp088.github.io/f1-race-intelligence/research/?study=bahrain&bahrainLap=42) with [lap 56](https://vivekp088.github.io/f1-race-intelligence/research/?study=bahrain&bahrainLap=56). Piastri’s lap time changed by just 0.006 seconds. Russell’s changed by 1.564 seconds.
 
-[Read the Bahrain study](https://vivekp088.github.io/f1-race-intelligence/research/notes/bahrain/) · [Compare lap 56](https://vivekp088.github.io/f1-race-intelligence/research/?study=bahrain&bahrainLap=56) · [See the timing sources](https://vivekp088.github.io/f1-race-intelligence/credits.html)
+[See the Bahrain lap times and Python calculation](docs/research/bahrain-2025.md) · [Explore the interactive study](https://vivekp088.github.io/f1-race-intelligence/research/?study=bahrain) · [Check data coverage](https://vivekp088.github.io/f1-race-intelligence/credits.html)
 
-The 15.023 seconds measure time gained over those laps. The gap at the start of lap 36 is excluded. Both drivers have recorded sector times on laps 36 and 37 only.
+## Formula 1 strategy and telemetry studies
 
 | Question | Read the analysis | Try it yourself |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ The 15.023 seconds measure time gained over those laps. The gap at the start of 
 
 ## Start exploring
 
-No account, installation, or programming knowledge is needed for the public website. Use the separate Python dashboard if you want to work directly with data providers and local analysis tools.
+The public website runs without an account or installation. For local analysis, the Python dashboard uses Streamlit, FastF1 and OpenF1.
 
 | For you | Start here | What you can do |
 | :--- | :--- | :--- |
