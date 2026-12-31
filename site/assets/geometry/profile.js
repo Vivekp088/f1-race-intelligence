@@ -27,7 +27,26 @@ export async function profile(i,pts,scale,distance){
   const section=surveyed ? await widthsFor(i,distance).catch(()=>null) : null;
   width=section?.width || (()=>12);
   const source=section ? 'Width estimates follow <a href="https://github.com/TUMFTM/racetrack-database/blob/master/tracks/'+section.name+'.csv">TUM’s '+section.name+' centreline</a>. We aligned corner sequences, combined both sides and smoothed 500 samples. <a href="assets/geometry/widths.json">Adapted data</a> · <a href="assets/geometry/LICENSE.txt">LGPL 3.0</a>.' : 'Road width is an illustrative 12 m. No verified width profile is loaded.';
-  if(i===14){
+  // FIA reference widths describe a circuit, not every individual corner.
+  const register="https://api.fia.com/sites/default/files/circuits_fia20261104.pdf";
+  const references={
+    1:[12.5,"Jeddah’s 10–15 m range is represented by its midpoint.","Saudi GP guide","https://www.fia.com/sites/default/files/pdf_saudi_media_kit-2025-english.pdf#page=11"],
+    2:[12,"The approach to Turn 11 is 15 m wide. Elsewhere the model uses an estimated 12 m.","Australian GP guide","https://www.fia.com/sites/default/files/gp22_166_media_kit_v2.pdf#page=20",[[3930,12],[4030,15],[4122,15],[4220,12]],["Turn 11 approach",4050]],
+    5:[12,"Miami varies from 10 to 15.24 m. The model uses the FIA reference of 12 m.","Apex Circuit Design","https://www.apexcircuitdesign.com/experience/formula-1-miami-grand-prix"],
+    8:[14,"The model uses the 14 m FIA reference width.","Algarve circuit","https://autodromodoalgarve.com/the-park/racing-track/"],
+    15:[9,"Baku narrows to 7.6 m near the castle. The rest uses the 9 m FIA reference.","Baku City Circuit","https://www.bakucitycircuit.com/news/10-years-10-grands-prix-how-baku-left-its-mark-on-formula-1-history",[[2650,9],[2719,7.6],[2733,7.6],[2800,9]],["Castle",2720]],
+    16:[18,"Istanbul Park ranges from 14.5 to 21.5 m. The model uses the midpoint.","TOSFED","https://tosfedistanbulpark.com/en/the-circuit/"],
+    17:[9,"Marina Bay uses the 9 m FIA reference for the 4.927 km layout.","FIA circuit list",register+"#page=2"],
+    21:[13,"The Strip varies from 12 to 15 m. The model uses the 13 m FIA reference.","Las Vegas GP guide","https://api.fia.com/sites/default/files/las_vegas_grand_prix_2026_media_kit.pdf#page=14"],
+    22:[12,"The circuit lists a 12 m track width.","Lusail","https://www.lcsc.qa/circuit-and-venue-hire"],
+    23:[12,"Turn 5 was widened to 20 m. Elsewhere the model uses an estimated 12 m.","Yas Marina","https://www.yasmarinacircuit.com/en/w/track-reveal-1",[[1340,12],[1420,20],[1450,20],[1530,12]],["Turn 5 hairpin",1444]]
+  };
+  if(references[i]){
+    const [base,info,title,url,knots,jump]=references[i];
+    width=knots?d=>sample(knots,d):()=>base;
+    jumps=jump?[jump]:[];
+    description=info+' <a href="'+url+'">'+title+'</a>.'+([5,8,15,21].includes(i)?' <a href="'+register+'">FIA circuit list</a>.':'')+' Displayed widths are model values. Heights follow the replay. Banking is unverified and shown level.';
+  }else if(i===14){
     // Corner stations from the saved polyline. Bank is signed: positive
     // lowers the right edge. Crossfall between published points is modeled.
     const widths=[[0,15],[445,15],[499,12.5],[659,12],[1084,12],[1480,13],[1528,12],[1550,13],[1553,12.09],[1585,11.02],[1771,12],[2696,12],[3269,17],[3315,12.10],[3484,12],[4165,12],[4258,25],[4348,12],[4370,12],[4513,11.1],[4799,12],[5177,12],[5297,14.88],[5414,15]];
@@ -55,5 +74,11 @@ export async function profile(i,pts,scale,distance){
     description=source+' Heights follow a recorded lap. Banking is unverified, so the surface stays level from side to side.';
     jumps=[];
   }
-  return {metres,at,width,bank,elevation,relief,description,jumps,estimated:!!section||i===7||i===14};
+  if(i===3){
+    const original=width;
+    width=d=>Math.max(10,Math.min(16,original(d)));
+    jumps=[["Degner exit",2455],["Underpass",2538],["Upper deck",4910]];
+    description+=' The <a href="https://www.suzukacircuit.jp/eng/course_s/">Suzuka course guide</a> gives a 10–16 m width range. The bridge clearance is modeled from adjacent lap heights.';
+  }
+  return {reference:!!references[i],bridge:i===3,metres,at,width,bank,elevation,relief,description,jumps,estimated:!!section||i===7||i===14};
 }

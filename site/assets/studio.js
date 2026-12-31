@@ -2220,9 +2220,12 @@
     }
     const skin=new T.CanvasTexture(facade);
     skin.wrapS=T.RepeatWrapping; skin.colorSpace=T.SRGBColorSpace;
-    const vertices=[],colors=[],uv=[];
+    // Keep nearby buildings together so off-camera blocks can be culled.
+    const tiles=new Map();
+    let tile;
     const flat=[0,.97,0,.97,0,.97];
     function tri(a,b,c,color,tex=flat) {
+      const {vertices,colors,uv}=tile;
       vertices.push(...a,...b,...c);
       uv.push(...tex);
       for(let k=0;k<3;k++)colors.push(color.r,color.g,color.b);
@@ -2253,6 +2256,9 @@
         const box=new T.Box2().setFromPoints(ring).expandByScalar(halfWidth);
         if(line.some(p=>p.x>=box.min.x && p.x<=box.max.x && p.z>=box.min.y && p.z<=box.max.y))continue;
       }
+      const district=Math.floor(ring[0].x/110)+32*Math.floor(ring[0].y/110);
+      tile=tiles.get(district);
+      if(!tile)tiles.set(district,tile={vertices:[],colors:[],uv:[]});
       const top=Math.max(...ring.map(p=>height(p.x,p.y)))+roof+8;
       const xyz=(v,y=top)=>[v.x,y,v.y];
       const key=Math.abs(Math.round(ring[0].x*5+ring[0].y));
@@ -2300,20 +2306,42 @@
         tri(xyz(b,-6),xyz(a,-6),xyz(b),c,[u,0,0,0,u,h]);
       });
     }
-    const surface=new T.BufferGeometry();
-    surface.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
-    surface.setAttribute("color",new T.Float32BufferAttribute(colors,3));
-    surface.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
-    const blocks=add(new T.Mesh(surface,new T.MeshBasicMaterial({map:skin,vertexColors:true,side:T.DoubleSide})));
+    const facades=new T.MeshBasicMaterial({map:skin,vertexColors:true,side:T.DoubleSide});
+    for(const {vertices,colors,uv} of tiles.values()){
+      if(!vertices.length)continue;
+      const surface=new T.BufferGeometry();
+      surface.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+      surface.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+      surface.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      surface.computeBoundingSphere();
+      add(new T.Mesh(surface,facades));
+    }
+    tiles.clear();
     const texture=new T.CanvasTexture(atlas);
     texture.colorSpace=T.SRGBColorSpace;
-    const bed=add(new T.Mesh(ground,new T.MeshBasicMaterial({map:texture,vertexColors:true})));
+    // Share vertex buffers and texture. Only submit visible patches of the ground.
+    const turf=new T.MeshBasicMaterial({map:texture,vertexColors:true});
+    const step=lowQuality?15:42;
+    const indices=ground.index.array;
+    for(let z=0;z<nz;z+=step)for(let x=0;x<nx;x+=step){
+      const patch=new T.BufferGeometry();
+      for(const attr of ["position","uv","color"])patch.setAttribute(attr,ground.attributes[attr]);
+      const endX=Math.min(x+step,nx),endZ=Math.min(z+step,nz);
+      const subset=[],bounds=new T.Box3(),corner=new T.Vector3();
+      for(let r=z;r<=endZ;r++){
+        if(r<endZ)subset.push(...indices.subarray(6*(r*nx+x),6*(r*nx+endX)));
+        for(let c=x;c<=endX;c++)bounds.expandByPoint(corner.fromBufferAttribute(pos,r*(nx+1)+c));
+      }
+      patch.setIndex(subset);
+      patch.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
+      add(new T.Mesh(patch,turf));
+    }
     const base=add(new T.Mesh(new T.PlaneGeometry(8000,8000),new T.MeshBasicMaterial()));
     base.rotation.x=-Math.PI/2;base.position.y=-5.05;
-    return {height,light(night){
+    return {height,base,light(night){
       base.material.color.set(night?0x162235:0xb3bfb6);
-      bed.material.color.set(night?0x263452:0xffffff);
-      blocks.material.color.set(night?0x52658a:0xffffff);
+      turf.color.set(night?0x263452:0xffffff);
+      facades.color.set(night?0x52658a:0xffffff);
     }};
   }
 // The circuit and the car share a scale. A separate ring marks the car from above.
@@ -2499,7 +2527,7 @@
         // reference lap. Z samples use decimeters. Keep a positive range.
         sampledPaths.set(l,pts);
         const road=i>=0 && i<24 ?
-          await import("./geometry/profile.js").then(m=>m.profile(i,pts,scale,distance)) : null;
+          await import("./geometry/profile.js?v=13").then(m=>m.profile(i,pts,scale,distance)) : null;
         const publishedRange=road?.relief || venues[i]?.[4];
         const relief=publishedRange>0 ? publishedRange : (high-low)/10;
         const height = v => (v-low)/Math.max(1, high-low)*relief*scale;
@@ -2514,6 +2542,12 @@
         const minQ=reference.find(r=>r[6]===low)[5]/30000;
         const maxQ=reference.find(r=>r[6]===high)[5]/30000;
         function level(q){
+          // At Suzuka the upper trace snaps down toward the lower deck.
+          // Interpolate from the adjacent stretch of the back straight.
+          if(i===3 && q>.708 && q<.742){
+            const f=(q-.708)/.034;
+            return (31.8+.3*f)*scale;
+          }
           if(road?.elevation)return road.elevation(road.metres(q))*scale;
           if(i===14){
             q=q<lowAt?q*minQ/lowAt:q<crestAt?minQ+(maxQ-minQ)*(q-lowAt)/(crestAt-lowAt):maxQ+(1-maxQ)*(q-crestAt)/(1-crestAt);
@@ -2572,7 +2606,7 @@
         if (!terrain || !current()) return;
         function pavement(path, half, pitLane=false) {
           const vertices=[], colors=[];
-          const count=pitLane ? 160 : road ? (compactTerrain?1200:1440) : compactTerrain ? 480 : 960;
+          const count=pitLane ? 160 : road ? (compactTerrain && !road.bridge?960:1440) : compactTerrain ? 480 : 960;
           const section = j => {
             const tangent=path.getTangent(j/count);
             const point=path.getPoint(j/count);
@@ -2594,22 +2628,35 @@
             function band(left,right,color) {
               const p=a.at(left), q=a.at(right), r=b.at(left), s=b.at(right);
               const ink=new T.Color(color);
+              if(road?.bridge && !pitLane){
+                const shade=Math.min(1,Math.max(0,(Math.abs(road.metres((i+.5)/count)-2538)-6)/6));
+                ink.multiplyScalar(.38+.62*shade);
+              }
               for(const v of [p,q,r,q,s,r]) {
                 vertices.push(v.x,v.y,v.z);
                 colors.push(ink.r,ink.g,ink.b);
               }
             }
-            // Tie both road edges into their local terrain. Keep the deck
-            // shallow over a second, lower section of track (e.g. Suzuka).
-            for(const offset of [-half,half]){
-              const p=a.at(offset),q=b.at(offset);
-              const bottom=v=>new T.Vector3(v.x,Math.max(v.y-8,Math.min(v.y-.3,terrain.height(v.x,v.z)-1.1)),v.z);
-              const u=bottom(p),v=bottom(q);
-              for(const t of [p,q,u,q,v,u]){
-                vertices.push(t.x,t.y,t.z);colors.push(.082,.097,.12);
+            const bridge=road?.bridge && !pitLane && Math.abs(road.metres((i+.5)/count)-4910)<28;
+            if(bridge){
+              const lower=(v)=>v.add(new T.Vector3(0,-scale*1.05,0));
+              const p=lower(a.at(-half*1.29)),q=lower(a.at(half*1.29));
+              const r=lower(b.at(-half*1.29)),s=lower(b.at(half*1.29));
+              for(const v of [p,q,r,q,s,r]){
+                vertices.push(v.x,v.y,v.z);colors.push(.065,.078,.096);
               }
             }
-            const edge=half*(road ? .974 : .91);
+            // Tie both road edges into their local terrain. Keep the deck
+            // shallow over a second, lower section of track (e.g. Suzuka).
+            for(const offset of (bridge?[-half*1.29,half*1.29]:[-half,half])){
+              const p=a.at(offset),q=b.at(offset);
+              const bottom=v=>bridge?new T.Vector3(v.x,v.y-1.05*scale,v.z):new T.Vector3(v.x,Math.max(v.y-8,Math.min(v.y-.3,terrain.height(v.x,v.z)-1.1)),v.z);
+              const u=bottom(p),v=bottom(q);
+              for(const t of [p,q,u,q,v,u]){
+                vertices.push(t.x,t.y,t.z);colors.push(...(bridge?[.33,.385,.408]:[.082,.097,.12]));
+              }
+            }
+            const edge=half*(road ? .954 : .91);
             const lane=half*(overview ? .61 : road ? .085 : .21);
             const asphalt=0x3a404b;
             if (pitLane || mode==="asphalt") band(-edge,edge,pitLane?0x556271:asphalt);
@@ -2758,6 +2805,11 @@
           stand.scale.y=1+j*.8;
           stand.position.y=base+stand.scale.y*2.5-.4;
           stand.rotation.y = Math.atan2(-tan.z, tan.x);
+        }
+        if(road && !overview){
+          const {landmarks}=await import("./geometry/landmarks.js");
+          if(!current())return;
+          landmarks(T,add,curve,line,road,scale,i,terrain,compactTerrain);
         }
         const marker = racer(T, add, !!road);
         const halo = add(
@@ -3119,9 +3171,13 @@
         canvas.id = "three";
         const quality=$("quality3").value;
         // Cap the number of pixels shaded during motion, especially on high-DPI phones.
-        const flightRatio=Math.max(.55,Math.min(1,Math.sqrt(240000/Math.max(1,stage.clientWidth*stage.clientHeight))));
+        // Choose the drawing buffer once. Resizing it during a lap stalls the GPU.
+        const px=stage.clientWidth*Math.max(300,stage.clientHeight);
+        const flightRatio=Math.min(1.25,Math.max(.7,Math.sqrt(420000/Math.max(1,px))));
         const ratios={low:.75,medium:1,high:2};
-        const autoRatio=autoFlight ? Math.min(flightRatio,stage.clientWidth<600 ? .95 : .72) : 1.25;
+        const software = renderer.getContext().getExtension("WEBGL_debug_renderer_info");
+        const fallbackGPU = software && /swiftshader|llvmpipe|software rasterizer/i.test(renderer.getContext().getParameter(software.UNMASKED_RENDERER_WEBGL));
+        const autoRatio=fallbackGPU ? Math.min(1,Math.max(.5,Math.sqrt(147000/px))) : flightRatio;
         const ratio=reuse ? renderer.getPixelRatio() : Math.min(devicePixelRatio,ratios[quality] ?? autoRatio);
         if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
         if(!reuse)stage.append(canvas);
@@ -3134,7 +3190,9 @@
         };
         canvas.addEventListener("webglcontextlost",lost,{once:true});
         const overview=["stationary","orbit"].includes($("camera").value);
-        const compactTerrain=quality==="low" || (quality==="auto" && (autoFlight || stage.clientWidth<600));
+        const closeView=["fly","chase","on"].includes($("camera").value);
+        const compactTerrain=quality==="low" || (quality==="auto" &&
+          (autoFlight || fallbackGPU || stage.clientWidth<600 || closeView));
         const built=warm?.built || await circuitBase(T,scene,i,l,ride,area,custom,$("layer").value,$("camera").value,compactTerrain,
           ()=>gen===generation && token===serial);
         if(!built || gen!==generation || token!==serial)return;
@@ -3384,7 +3442,7 @@
             jump.append(b);
           }
           const details=document.createElement("details");
-          details.innerHTML='<summary>Scale and sources · '+carWidth.toFixed(2)+' m wide · '+wheelbase.toFixed(2)+' m wheelbase</summary><p>'+road.description+'</p><p>Illustrative car sized to <a href="https://www.fia.com/news/new-era-competition-fia-showcases-future-focused-formula-1-regulations-2026-and-beyond">FIA width and wheelbase limits</a> for this era. The car follows the reference line. Road positions are approximate.</p>';
+          details.innerHTML='<summary>Scale and sources · '+carWidth.toFixed(2)+' m wide · '+wheelbase.toFixed(2)+' m wheelbase</summary><p>'+road.description+'</p><p>Illustrative car sized to <a href="https://www.fia.com/news/new-era-competition-fia-showcases-future-focused-formula-1-regulations-2026-and-beyond">FIA width and wheelbase limits</a> for this era. The car follows the reference line. Road positions are approximate. Trackside structures and trees are illustrative.</p>';
           tools.append(jump,details);
           jump.setAttribute("role","group");
           jump.setAttribute("aria-label","Jump to a point on the lap");
@@ -3432,12 +3490,29 @@
           (custom ? "OpenF1 race lap" : "Saved replay") +
           " · " +
           fmt(duration);
+        function positionAt(time,k){
+          while(k>0 && trace[k][0]>time)k--;
+          while(k<trace.length-2 && trace[k+1][0]<time)k++;
+          const a=trace[k],b=trace[k+1];
+          const t=Math.max(0,Math.min(1,(time-a[0])/Math.max(1,b[0]-a[0])));
+          return (a[5]+(b[5]-a[5])*t)/30000;
+        }
+        const timingLines=[0,splits[0]*1000,(splits[0]+splits[1])*1000,duration*1000];
+        function lapPosition(time,k,moving){
+          const center=positionAt(time,k);
+          if(!moving || !road || timingOnly)return center;
+          let step=55;
+          for(const boundary of timingLines)step=Math.min(step,Math.abs(time-boundary)/3);
+          // Symmetric filter avoids a time delay at speed.
+          return (6*center+4*(positionAt(time-step,k)+positionAt(time+step,k))+
+            positionAt(time-2*step,k)+positionAt(time+2*step,k))/16;
+        }
         let smoothPosition=null, smoothTarget=null;
         if (entrySector) {
           seekSector(entrySector-1);
           entrySector=0;
         }
-        let perfStart=performance.now(),perfFrames=0,adaptiveRatio=renderer.getPixelRatio();
+
         let lastUpdate = -Infinity,
           previousFrame;
         changeLapUnits=()=>{
@@ -3490,7 +3565,6 @@
             const ramp = landingTime ? Math.min(1,descentMs/2000) : 1;
             p = (p + (dt * ramp * +$("rate").value) / duration) % 1;
             if ($("camera").value === "orbit") angle += dt * 0.11;
-            if(!landingTime || descentMs>flightDuration*.58)$("travel").value = Math.round(p * 1000);
           }
           const frame = playing && !flight?.waiting ? null : [
             angle,
@@ -3516,11 +3590,9 @@
           const a = trace[lo],
             b = trace[hi],
             row = ms >= b[0] ? b : a;
-          const f = Math.max(
-            0,
-            Math.min(1, (ms - a[0]) / Math.max(1, b[0] - a[0])),
-          );
-          const q = p === 1 ? 1 : (a[5] + (b[5] - a[5]) * f) / 30000;
+          // Only filter the visual position. The dashboard reads the original
+          // sample and the clock still crosses each timing line at its saved split.
+          const q = p === 1 ? 1 : lapPosition(ms,lo,playing && !reduced);
           const v = curve.getPoint(q),
             ahead = curve.getPoint((q + 0.012) % 1),
             cam = $("camera").value;
@@ -3563,10 +3635,14 @@
           } else if(road){
             // Use a short chord for the chase rig so GPS noise and tiny
             // changes in the reference line do not shake the horizon.
-            const span=(cam==="fly"?8:4)/road.metres(1);
+            const span=(cam==="fly"?11:5)/road.metres(1);
             const tangent=curve.getPoint((q+span)%1).sub(curve.getPoint((q+1-span)%1)).normalize();
-            const back=cam==="fly"?24:cam==="chase"?8.5:0;
-            const rise=cam==="fly"?18:cam==="chase"?3.2:1.05;
+            // Descend before Degner's exit and hold until the camera clears the span.
+            const delta=road.metres(q)-2538;
+            const ramp=road.bridge?Math.max(0,Math.min(1,(Math.abs(delta-10)-36)/70)):1;
+            const ease=ramp*ramp*(3-2*ramp);
+            const back=cam==="fly"?10+14*ease:cam==="chase"?8.5:0;
+            const rise=cam==="fly"?3.1+14.9*ease:cam==="chase"?3.2:1.05;
             camera.position.copy(marker.position).addScaledVector(tangent,-back*scale);
             camera.position.y+=rise*scale;
             ahead.copy(marker.position).addScaledVector(tangent,(cam==="fly"?7:12)*scale);
@@ -3600,26 +3676,31 @@
               undefined, timingOnly ? null : RaceInstruments.longitudinalG(samples, row === b ? hi : lo));
             cursor.setAttribute("transform","translate("+720*q+" 0)");
             readingHeight.textContent=readHeight(Math.max(0,Math.min(relief,v.y/scale)));
+            $("travel").value=Math.round(p*1000);
             scrub.value=Math.round(q*30000);
             scrub.setAttribute("aria-valuetext","Sector "+(sector+1)+", "+fmt(t)+", "+readingHeight.textContent+" above low point");
             if(road){
               const d=road.metres(q),bank=100*Math.abs(road.bank(d));
               const w=road.width(d);
-              const label=road.estimated ? "≈ "+(RaceUnits.speedLabel()==="mph"?(w*3.28084).toFixed(1)+" ft":w.toFixed(2)+" m")+" wide  ·  " : "";
+              const label=road.estimated || road.reference ? (road.reference?"Model ":"≈ ")+(RaceUnits.speedLabel()==="mph"?(w*3.28084).toFixed(1)+" ft":w.toFixed(1)+" m")+" wide  ·  " : "";
               gauge.textContent=label+"Elevation +"+readHeight(Math.max(0,v.y/scale))+(i===14?"  ·  "+bank.toFixed(1)+"% bank":"");
             }
             hudValue.textContent="S"+(sector+1)+" · "+meta.driver+"  ·  "+(timingOnly?"Est.":ms<row[0]||ms-row[0]>1000?"—":readSpeed(row[1]))+"  ·  "+(t>0?fmt(t):"0:00.000");
             $("timer3").textContent = (t > 0 ? fmt(t) : "0:00.000") + " / " + fmt(duration);
           }
           if (["fly","chase","on"].includes(cam) && !reduced && playing) {
-            const desired=camera.position.clone();
-            if(!smoothPosition) smoothPosition=desired.clone();
-            smoothPosition.lerp(desired,1-Math.exp(-dt*(road && cam!=="fly"?38:12)));
-            camera.position.copy(smoothPosition);
-            if (cam==="fly") {
-              if (!smoothTarget) smoothTarget=ahead.clone();
-              smoothTarget.lerp(ahead,1-Math.exp(-dt*10));
-              ahead.copy(smoothTarget);
+            // Filter the rig relative to the car. Filtering world coordinates
+            // made the car pulse in size whenever frame times changed.
+            const desired=camera.position.clone().sub(marker.position);
+            if(!smoothPosition)smoothPosition=desired.clone();
+            const response=1-Math.exp(-dt*(cam==="fly"?14:38));
+            smoothPosition.lerp(desired,response);
+            camera.position.copy(marker.position).add(smoothPosition);
+            if(cam==="fly"){
+              ahead.sub(marker.position);
+              if(!smoothTarget)smoothTarget=ahead.clone();
+              smoothTarget.lerp(ahead,response);
+              ahead.copy(marker.position).add(smoothTarget);
             }
             camera.lookAt(cam==="chase"?marker.position:ahead);
           } else smoothPosition=smoothTarget=null;
@@ -3649,6 +3730,19 @@
             camera.lookAt(ahead.lerp(approachPose.focus,remaining*remaining));
             if(progress===1)landingTime=0;
           }
+          if(road && closeView){
+            // Avoid drawing distant buildings through the full descent.
+            const altitude=flight?.waiting ? 1 : landingTime ? Math.max(0,1-descentMs/flightDuration) : 0;
+            const mix=altitude*altitude*(3-2*altitude);
+            const horizon=scale*(compactTerrain?400:650);
+            const far=horizon+(4500-horizon)*mix;
+            // Skip the backdrop if the whole visible frustum lies over terrain.
+            const radius=far*Math.hypot(1,slope,slope*camera.aspect);
+            terrain.base.visible=Math.abs(camera.position.x)+radius>=750 || Math.abs(camera.position.z)+radius>=500;
+            if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix()}
+            scene.fog.near=far*(.48-.34*mix);
+            scene.fog.far=far*(.97-.06*mix);
+          }
           renderer.render(scene, camera);
           if((landingTime || playing) && !flight?.waiting && !fence && !context.isContextLost())fence=context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE,0);
           if (entering) {
@@ -3661,16 +3755,6 @@
             });
             entering = null;
           }
-          if(quality==="auto" && playing && !flight?.waiting && !landingTime){
-            perfFrames++;
-            const elapsed=now-perfStart;
-            if(elapsed>=4000){
-              const fps=perfFrames*1000/elapsed;
-              const next=Math.max(.55,Math.min(1.25,devicePixelRatio,adaptiveRatio+(fps<25?-.08:fps>53?.08:0)));
-              if(Math.abs(next-adaptiveRatio)>.04){adaptiveRatio=next;renderer.setPixelRatio(next);}
-              perfStart=now;perfFrames=0;
-            }
-          }else{perfStart=now;perfFrames=0;}
           if ((playing || landingTime) && !flight?.waiting) requestDraw();
         }
         activeScene={key:sceneKey,context,canvas,renderer,scene,built};
