@@ -9,11 +9,11 @@
     />
     <title>Research Lab · The Race Decoded</title>
     <link rel="icon" href="../assets/mark.svg" />
-    <link rel="stylesheet" href="lab.css" />
+    <link rel="stylesheet" href="lab.css?v=2" />
   </head>
   <body>
     <header>
-      <a href="../resources.html#data-pitwall"
+      <a href="../resources.html#about"
         ><img
           src="../assets/mark.svg"
           width="34"
@@ -28,13 +28,17 @@
         <a href="../resources.html">Return to Resources</a></noscript
       >
       <nav id="studies" aria-label="Investigations"></nav>
-      <div id="story"></div>
-      <section class="panel">
-        <div id="controls"></div>
-        <div id="result" aria-live="polite"></div>
-        <div id="chart"></div>
-        <div id="inspect"></div>
-      </section>
+      <div class="experiment">
+        <div class="setup">
+          <div id="story"></div>
+          <div id="controls"></div>
+        </div>
+        <section class="panel" aria-label="Results">
+          <div id="result" aria-live="polite"></div>
+          <div id="chart"></div>
+          <div id="inspect"></div>
+        </section>
+      </div>
       <div id="context"></div>
       <details id="method">
         <summary>How the numbers work</summary>
@@ -49,7 +53,7 @@
         <div></div>
       </details>
       <footer>
-        <a href="../resources.html#data-pitwall">Resources</a
+        <a href="../resources.html#about">Resources</a
         ><a id="mail">Send a correction</a><a id="next"></a>
       </footer>
     </main>
