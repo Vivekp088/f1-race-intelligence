@@ -106,3 +106,7 @@ class RaceStudies(unittest.TestCase):
             self.assertEqual(sum(row[2:5]), row[1])
             self.assertEqual(sum(row[6:9]), row[5])
             self.assertEqual(tuple(row[i + 4] - row[i] for i in (2, 3, 4, 1)), expected)
+        margins = {r[0]: r[5] - r[1] for r in rows}
+        self.assertEqual(sum(margins.values()), 15023)
+        self.assertEqual(min(margins.items(), key=lambda item: item[1]), (42, 31))
+        self.assertEqual(max(margins.items(), key=lambda item: item[1]), (56, 1601))

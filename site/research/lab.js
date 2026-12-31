@@ -807,57 +807,72 @@ const bahrainRows = [
 
 function bahrain() {
   chartState = null;
-  const complete = bahrainRows.filter((row) => row.every(Number.isInteger));
+  const gaps = bahrainRows.map((row) => row[5] - row[1]);
+  const peak = Math.max(...gaps);
+  const margin = (ms) => (ms > 0 ? "Piastri" : "Russell") + " by " + sec(Math.abs(ms)) + " s";
   const replay = (lap) =>
     '<a href="../replay.html?session=10014&amp;drivers=PIA%2CRUS&amp;lap=' +
     lap + '">Replay lap ' + lap + ' →</a>';
   story(
     "05 / Bahrain · 2025",
-    "Where did Russell gain time on Piastri?",
-    "On lap 36, George Russell was quicker through the final sector at Sakhir. Was it enough to win the lap? Compare the two laps with complete sector times after the Safety Car.",
-    select("bahrainLap", "Compare sectors", complete.map(([lap]) => [lap, "Lap " + lap]), 36) +
-      '<div class="coverage"><strong>Complete timing · ' + complete.length + ' of ' +
-      bahrainRows.length + ' laps</strong><div aria-hidden="true">' +
-      bahrainRows.map((row) => row.every(Number.isInteger) ? "<i></i>" : "<span></span>").join("") +
-      '</div>Russell’s sector times are missing from lap 38 through lap 57.</div>',
+    "How did Piastri pull away from Russell?",
+    "Oscar Piastri was quicker on all 22 laps after the Safety Car. The closest was lap 42, when just 0.031 s separated their lap times. Select a lap to compare the two drivers.",
+    select("bahrainLap", "Compare lap times", bahrainRows.map((row) => [
+      row[0], "Lap " + row[0] + (row.every(Number.isInteger) ? " · With sectors" : ""),
+    ]), 36) +
+      '<div class="coverage"><strong>Piastri’s advantage per lap (seconds)</strong>' +
+      '<div class="lap-bars" aria-hidden="true">' +
+      gaps.map((ms) => '<span style="height:' + (100 * ms / peak) + '%"></span>').join("") +
+      '</div><div class="lap-axis"><span>Lap 36</span><span>Lap 57</span></div>' +
+      '<p id="lap-summary"></p>Both drivers have sector times on laps 36 and 37 only.</div>',
     () => {
       const lap = Number(get("bahrainLap"));
-      const row = complete.find(([n]) => n === lap);
-      const delta = [2, 3, 4].map((i) => row[i + 4] - row[i]);
-      const gap = row[5] - row[1];
-      const margin = (ms) => (ms > 0 ? "Piastri" : "Russell") + " by " + sec(Math.abs(ms)) + " s";
+      const index = bahrainRows.findIndex(([n]) => n === lap);
+      const row = bahrainRows[index];
+      const complete = row.every(Number.isInteger);
+      const delta = complete ? [2, 3, 4].map((i) => row[i + 4] - row[i]) : null;
+      document.querySelectorAll("#controls .lap-bars span").forEach((bar, i) =>
+        bar.classList.toggle("selected", i === index),
+      );
+      set("#lap-summary", "Lap " + lap + " · " + sec(gaps[index]) + " s faster");
       result(
-        "Lap " + lap + " · " + margin(gap),
+        "Lap " + lap + " · " + margin(gaps[index]),
         [
           ["Piastri", sec(row[1]) + " s"],
           ["Russell", sec(row[5]) + " s"],
-          ["Sector 3 winner", delta[2] < 0 ? "Russell" : "Piastri"],
+          ["Gain since lap 36", sec(sum(gaps.slice(0, index + 1))) + " s"],
         ],
         lap === 36
           ? "Piastri gained 0.494 s in the first two sectors. Russell took back 0.116 s in the third, less than a quarter of what he lost."
-          : "Piastri was faster in every sector. Sector two alone accounted for 0.329 s of his 0.467 s advantage.",
+          : lap === 37
+            ? "Piastri was faster in every sector. Sector two alone accounted for 0.329 s of his 0.467 s advantage."
+            : "The FIA and OpenF1 report Russell’s lap time but no sector splits for this lap. We can compare the full lap, but cannot tell where either driver gained time.",
       );
-      set("#chart",
-        '<div class="split-key"><b>← Piastri</b><b>Russell →</b></div>' +
-        delta.map((ms, i) =>
-          '<div class="split-line"><span>Sector ' + (i + 1) + '</span><strong>' +
-          margin(ms) + '</strong></div><div class="split-track" aria-hidden="true"><i class="' +
-          (ms > 0 ? "pia" : "rus") + '" style="width:' +
-          (50 * Math.abs(ms) / 350) + '%"></i></div>'
-        ).join("") +
-        '<table class="split-times"><caption>Sector times in seconds</caption>' +
+      const table = '<table class="split-times"><caption>Sector times in seconds</caption>' +
         '<thead><tr><th scope="col">Sector</th><th scope="col">Piastri</th><th scope="col">Russell</th></tr></thead><tbody>' +
-        delta.map((_, i) => '<tr><th scope="row">' + (i + 1) + '</th><td>' +
-          sec(row[i + 2]) + '</td><td>' + sec(row[i + 6]) + '</td></tr>').join("") +
-        '</tbody></table>');
+        [2, 3, 4].map((i) => '<tr><th scope="row">' + (i - 1) + '</th><td>' +
+          sec(row[i]) + '</td><td>' + (row[i + 4] == null ? "Unavailable" : sec(row[i + 4])) +
+          '</td></tr>').join("") + '</tbody></table>';
+      if (complete) {
+        set("#chart",
+          '<div class="split-key"><b>← Piastri</b><b>Russell →</b></div>' +
+          delta.map((ms, i) =>
+            '<div class="split-line"><span>Sector ' + (i + 1) + '</span><strong>' +
+            margin(ms) + '</strong></div><div class="split-track" aria-hidden="true"><i class="' +
+            (ms > 0 ? "pia" : "rus") + '" style="width:' +
+            (50 * Math.abs(ms) / 350) + '%"></i></div>'
+          ).join("") + table);
+      } else {
+        set("#chart", table);
+      }
       set("#inspect", replay(lap));
       context(
-        "Did the advantage last?",
-        "On lap 37, Piastri was 0.020 s faster in sector three. The remaining lap totals tell us who was quicker over a full lap, but we can’t tell whether Russell regained his edge in sector three.",
+        "How much time did Piastri gain?",
+        "Piastri took 15.023 s less than Russell to complete laps 36–57. His biggest gain came on lap 56, when he was 1.601 s faster. The total excludes the gap between the cars at the start of lap 36.",
         "What about the tyres?",
-        'Both final stints began on lap 33. Piastri had fresh mediums. Russell’s softs already had three laps on them. Two complete laps cannot separate tyre effects from traffic or restart pace. <a href="../learn/tyres/#stint-lab">Compare tyres →</a>',
-        "<p>Subtract Piastri’s time from Russell’s in milliseconds. A positive difference favours Piastri. Each bar starts at zero and extends toward the faster driver, with 0.350 s at each edge. The lap difference measures time taken, not the gap between cars on track.</p><p>Only laps with all six sector times qualify. Each driver’s three sectors add up to the recorded lap time on both laps.</p>",
-        'Bahrain 2025 · <a href="https://api.openf1.org/v1/laps?session_key=10014&amp;driver_number=81">Piastri (81)</a> · <a href="https://api.openf1.org/v1/laps?session_key=10014&amp;driver_number=63">Russell (63)</a>',
+        'Both final stints began on lap 33. Piastri had fresh mediums. Russell’s softs already had three laps on them. Lap times alone cannot separate tyre effects from traffic or restart pace. <a href="../learn/tyres/#stint-lab">Compare tyres →</a>',
+        "<p>Subtract Piastri’s time from Russell’s in milliseconds. A positive difference favours Piastri. The running gain adds the differences from lap 36 through the selected lap. Each vertical bar shows one lap’s difference on a shared scale from zero to 1.601 s. Each horizontal sector bar starts at zero and extends toward the faster driver, with 0.350 s at each edge. The lap difference measures time taken, not the gap between cars on track.</p><p>Only laps with all six sector times qualify for the sector comparison. Each driver’s three sectors add up to the recorded lap time on both laps.</p>",
+        'Bahrain 2025 · <a href="https://www.fia.com/sites/default/files/2025_04_brn_f1_r0_timing_racesectoranalysis_v01.pdf#page=18">FIA sector analysis (pages 18–19)</a> · <a href="https://api.openf1.org/v1/laps?session_key=10014&amp;driver_number=81">Piastri (81)</a> · <a href="https://api.openf1.org/v1/laps?session_key=10014&amp;driver_number=63">Russell (63)</a>',
         10014, "PIA%2CRUS", lap,
       );
     },

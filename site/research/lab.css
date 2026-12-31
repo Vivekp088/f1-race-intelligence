@@ -481,14 +481,26 @@ body:has(#study) {
   font-size: 0.875rem;
 }
 #study .coverage strong { color: var(--ink); }
-#study .coverage div { display: flex; gap: 3px; margin: 0.6rem 0; }
-#study .coverage div > * {
-  flex: 1;
-  height: 0.75rem;
-  border-radius: 3px;
-  background: var(--edge);
+#study .lap-bars {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: 6rem;
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--edge);
 }
-#study .coverage div i { background: var(--accent); }
-#study #result:has(+ #chart .split-key) .stats div:first-child strong {
+#study .lap-bars span {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: var(--engineering);
+}
+#study .lap-bars .selected { background: var(--accent); }
+#study .lap-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+}
+#study #lap-summary { color: var(--ink); font-weight: 700; }
+#study #result:has(+ #chart .split-times) .stats div:first-child strong {
   color: var(--blueLine);
 }
