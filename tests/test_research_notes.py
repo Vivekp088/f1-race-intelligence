@@ -38,9 +38,14 @@ class ResearchNotesTests(unittest.TestCase):
         self.assertEqual(len(set(x.text for x in urls)), 8)
         self.assertEqual(len(ElementTree.parse(base/"feed.xml").findall(".//item")), 5)
         with zipfile.ZipFile(base/"media-kit.zip") as kit:
+            sources = kit.read("Sources.txt").decode()
+            self.assertIn("OpenF1", sources)
+            self.assertNotIn("Cite the", sources)
             for slug, *_ in NOTES:
                 html = (base/slug/"index.html").read_text(encoding="utf-8")
                 self.assertIn(HOST+"research/notes/"+slug+".png", html)
+                self.assertNotIn('"@type":"Person"', html)
+                self.assertNotIn("<small>By ", html)
                 self.assertIn("?study="+slug, html)
                 self.assertIn('application/ld+json', html)
                 with Image.open(kit.open(slug+".png")) as chart:

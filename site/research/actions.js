@@ -139,8 +139,7 @@
         last = Number.isFinite(v);
       });
     });
-    text(54,588,"OpenF1 timing   /   Vivek Patel");
-    text(1146,588,"vivekp088.github.io/f1-race-intelligence",22,"#c1cad7","end");
+    text(54,588,"Timing from OpenF1");
     return new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"});
   }
 
@@ -154,7 +153,7 @@
     const box = document.createElement("dialog");
     box.id = "share-box";
     box.setAttribute("aria-labelledby","share-title");
-    box.innerHTML = `<div><h2 id="share-title">Share this study</h2><button>Close</button></div>
+    box.innerHTML = `<div><h2 id="share-title">Links &amp; downloads</h2><button>Close</button></div>
       <img alt="Chart preview"><label>Link with your settings<input readonly></label>
       <div><button class="copy">Copy link</button><button class="summary">Copy summary</button></div>
       <output aria-live="polite"></output>`;

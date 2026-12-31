@@ -92,8 +92,7 @@ def card(path, note, points):
         if i in (0,len(points)-1) or (i%max(1,len(points)//5)==0 and i<len(points)-2):
             write(x,510,str(lap),19,muted,"ma")
     write(54,509,"± laps" if slug=="pits" else "Lap",19,muted)
-    write(54,575,"OpenF1 timing   /   Vivek Patel",20,muted)
-    write(1146,575,"vivekp088.github.io/f1-race-intelligence",20,muted,"ra")
+    write(54,575,"Timing from OpenF1",20,muted)
     image.save(path, optimize=True)
 
 
@@ -103,7 +102,7 @@ def install(out, private=False):
     directory.mkdir(exist_ok=True)
     points = series(out)
     routes = ["research/"]
-    feed = '<rss version="2.0"><channel><title>The Race, Decoded | Research Notes</title><link>'+HOST+'research/notes/</link><description>Independent race analysis by Vivek Patel</description>'
+    feed = '<rss version="2.0"><channel><title>The Race, Decoded | Research Notes</title><link>'+HOST+'research/notes/</link><description>Race questions explored through lap times and strategy.</description>'
     cards, downloads = [], []
     for note in NOTES:
         slug, race, title, stat, intro, insight, method, limit, label, color = note
@@ -116,7 +115,7 @@ def install(out, private=False):
     with zipfile.ZipFile(directory/"media-kit.zip","w",zipfile.ZIP_DEFLATED) as z:
         for n in NOTES:
             z.write(directory/(n[0]+".png"),n[0]+".png")
-        z.writestr("Credits.txt", "The Race, Decoded | Research Notes by Vivek Patel\nIndependent project. No team or championship affiliation.\nSource: OpenF1 timing. Cite the corresponding study and retain source labels.\n"+
+        z.writestr("Sources.txt", "The Race, Decoded | Research Notes\nIndependent project. No team or championship affiliation.\nTiming from OpenF1. Each study explains the calculations and limitations.\n"+
                    "\n".join(f"{n[0]}.png  {HOST}research/notes/{n[0]}/" for n in NOTES))
 
     def page(route, title, description, content, slug="bahrain", article=False):
@@ -125,8 +124,7 @@ def install(out, private=False):
         folder = out/route
         folder.mkdir(parents=True, exist_ok=True)
         schema = {"@context":"https://schema.org","@type":"Article" if article else "CollectionPage",
-                  "name":title, "url":HOST+route, "description":description, "image":HOST+"research/notes/"+slug+".png",
-                  "author":{"@type":"Person","name":"Vivek Patel"}}
+                  "name":title, "url":HOST+route, "description":description, "image":HOST+"research/notes/"+slug+".png"}
         if article:
             schema["headline"] = title
         metadata = "" if private else f"""<script type="application/ld+json">{json.dumps(schema)}</script>
@@ -138,7 +136,7 @@ def install(out, private=False):
 <link rel="alternate" type="application/rss+xml" title="Research Notes" href="{root}{FEED}">
 <link rel="stylesheet" href="{root}research/notes.css">{metadata}</head><body class="notebook">
 <main id="notes">{content}
-<footer><a href="{root}research/">Research Lab</a><a href="{root}research/notes/">Research Notes</a><a href="{root}research/media/">Media kit</a><a href="{root}{FEED}">RSS feed</a></footer></main>
+<footer><a href="{root}research/">Research Lab</a><a href="{root}research/notes/">Research Notes</a><a href="{root}research/media/">Race charts</a><a href="{root}{FEED}">RSS feed</a></footer></main>
 <script src="{root}research/actions.js"></script></body></html>""",encoding="utf-8")
 
     for i,note in enumerate(NOTES):
@@ -146,7 +144,7 @@ def install(out, private=False):
         nxt = NOTES[(i+1)%len(NOTES)]
         page("research/notes/"+slug+"/",title,intro,f"""
 <article style="--tint:{color}"><div class="lead"><div><a class="eyebrow" href="../">Research Notes</a> &nbsp; / &nbsp; {race}
-<h1>{title}</h1><p>{intro}</p><small>By Vivek Patel</small>
+<h1>{title}</h1><p>{intro}</p>
 <div class="buttons"><a class="primary" data-action="open_study" href="../../?study={slug}">Try the study →</a>
 <button type="button" data-copy>Copy link</button></div></div>
 <figure><img width="1200" height="630" src="../{slug}.png" alt="{escape(label)}. {escape(intro)}">
@@ -157,18 +155,18 @@ def install(out, private=False):
 <p class="source">Timing from <a href="https://openf1.org/docs/">OpenF1</a>. <a href="../../?study={slug}&amp;details=raw">Inspect the data</a> or <a href="../../?study={slug}&amp;details=method">review the calculation</a>.</p>
 <a class="next" href="../{nxt[0]}/">Next study &nbsp; → &nbsp; {nxt[2]}</a></article>""",slug,True)
     page("research/notes/","Research Notes","Five race questions answered with timing data, charts and interactive experiments.",f"""
-<div class="intro"><h1>Research Notes</h1><div class="buttons"><a href="../media/">Media kit</a><a href="feed.xml">RSS feed</a></div></div>
+<div class="intro"><h1>Research Notes</h1><div class="buttons"><a href="../media/">Race charts</a><a href="feed.xml">RSS feed</a></div></div>
 <div class="lead featured"><div><span class="eyebrow">Bahrain 2025</span><h2>{NOTES[0][2]}</h2><p>{NOTES[0][4]}</p><a class="primary" href="bahrain/">Read analysis →</a></div>
 <img width="1200" height="630" src="bahrain.png" alt="Piastri’s lap advantage grows to 1.601 seconds on lap 56"></div>
 <div class="collection">{''.join(cards[1:])}</div>""")
-    page("research/media/","Media kit","Download five race charts and find source credits, methodology and collaboration details.",f"""
-<div class="lead"><div><span class="eyebrow">The Race, Decoded</span><h1>Media kit</h1>
-<p>F1 Race Intelligence is an independent project by Vivek Patel. Explore race strategy, compare driver pace and test decisions using recorded Formula 1 timing.</p>
+    page("research/media/","Race charts","Five charts from the Research Lab, with timing sources and links to the calculations.",f"""
+<div class="lead"><div><span class="eyebrow">The Race, Decoded</span><h1>Race charts</h1>
+<p>These five charts explore pit stops, tyre wear and the gaps between drivers. Each comes with a study that explains how to read the numbers.</p>
 <a class="primary" data-action="media_kit" href="../notes/media-kit.zip" download>Download five charts · ZIP ↓</a></div>
 <img width="1200" height="630" src="../notes/ferrari.png" alt="Example race graphic showing Sainz’s deficit to Norris"></div>
 <div class="reading"><section><h2>Individual charts</h2>{''.join(downloads)}</section>
-<section><h2>Credit and sources</h2><p>Credit Vivek Patel, The Race, Decoded. Link to the <a href="../notes/">original study</a> and keep the timing source visible. Charts use OpenF1 data. Review the <a href="../../credits.html">source credits</a> before reuse.</p></section>
-<section><h2>Work together</h2><p>For interviews, corrections or a classroom demonstration, include the race and question you’re exploring.</p><a href="mailto:theracedecoded@gmail.com">Email Vivek</a>
+<section><h2>Where the numbers come from</h2><p>The charts use <a href="https://openf1.org/docs/">OpenF1</a> timing data. The <a href="../notes/">research notes</a> explain the calculations, assumptions and gaps in the data.</p><a href="../../credits.html">Data sources and licenses</a></section>
+<section><h2>Questions or corrections</h2><p>If something looks off, a race name and lap number help us check it.</p><a href="mailto:theracedecoded@gmail.com">Send a correction</a>
 <a href="{REPO}">View the code</a></section></div><p class="source">Independent project. No affiliation with Formula 1, the FIA or any team.</p>""")
     if not private:
         sitemap = out/"sitemap.xml"
@@ -186,7 +184,7 @@ def install(out, private=False):
                 "url":HOST+"research/notes/"+n[0]+"/"} for n in NOTES]})+'</script>'
     toolbar = """<div class="study-tools"><a href="notes/">Research Notes</a>
 <a id="analysis" href="notes/ferrari/">Read analysis</a>
-<button type="button" id="share-study">Share &amp; export</button></div>"""
+<button type="button" id="share-study">Links &amp; downloads</button></div>"""
     html = lab.read_text(encoding="utf-8").replace("</head>",head+"</head>",1)
     html = html.replace('<div class="experiment">',toolbar+'<div class="experiment">',1)
     lab.write_text(html.replace("</body>",'<script src="actions.js"></script></body>'),encoding="utf-8")
@@ -194,6 +192,6 @@ def install(out, private=False):
         html = file.read_text(encoding="utf-8")
         if file.name == "resources.html":
             html = html.replace("Data and credits</h2>",'Data and credits</h2><a href="research/notes/">Research Notes</a>',1)
-            html = html.replace("Run and build</h2>",'Run and build</h2><a href="research/media/">Media kit</a>',1)
+            html = html.replace("Run and build</h2>",'Run and build</h2><a href="research/media/">Race charts</a>',1)
         rss = f'<link rel="alternate" type="application/rss+xml" title="Research Notes" href="{prefix}feed.xml">'
         file.write_text(html.replace("</head>",rss+"</head>",1),encoding="utf-8")
