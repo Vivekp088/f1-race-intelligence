@@ -64,6 +64,7 @@ def build_lessons() -> None:
     directory = OUTPUT / "learn"
     course = json.loads((directory / "course.json").read_text(encoding="utf-8"))
     routes = {"": "F1 Explained", "glossary": "Race glossary", "watch-along": "Watch along"}
+    descriptions = {"watch-along": "Follow a Formula 1 race, try a pit call and check your reasoning against historical timing."}
     for lesson in course:
         slug = lesson["slug"]
         if not slug.replace("-", "").isalpha() or slug in routes:
@@ -73,6 +74,7 @@ def build_lessons() -> None:
         if not (OUTPUT / "assets/evolution/icons" / (lesson["icon"] + ".svg")).is_file():
             raise ValueError(f"Missing icon for {slug}")
         routes[slug] = lesson["title"]
+        descriptions[slug] = lesson["summary"]
     template = (directory / "index.html").read_text(encoding="utf-8")
     (directory / "index.html").unlink()
     sitemap = OUTPUT / "sitemap.xml"
@@ -87,6 +89,7 @@ def build_lessons() -> None:
         urls.append(f"  <url><loc>{url}</loc></url>")
         content = (template.replace("@@BASE@@", "../../" if practice else "../")
                    .replace("@@TITLE@@", escape(title)).replace("@@URL@@", url)
+                   .replace("@@DESCRIPTION@@", escape(descriptions[slug]))
                    .replace("@@SLUG@@", slug))
         (path / "index.html").write_text(content, encoding="utf-8")
     xml = sitemap.read_text(encoding="utf-8")
@@ -114,6 +117,7 @@ class PageHead(HTMLParser):
         self.canonical = None
         self.title = ""
         self.in_title = False
+        self.has_schema = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -123,6 +127,8 @@ class PageHead(HTMLParser):
                 self.meta[key.lower()] = attrs.get("content", "")
         elif tag == "link" and attrs.get("rel") == "canonical":
             self.canonical = attrs.get("href")
+        elif tag == "script" and attrs.get("type") == "application/ld+json":
+            self.has_schema = True
         elif tag == "title":
             self.in_title = True
 
@@ -176,6 +182,7 @@ def add_discovery_metadata(out: Path, *, private: bool) -> None:
             elif head.canonical != url:
                 raise ValueError(f"Canonical does not match sitemap: {path.name}")
             values = {
+                "og:site_name": "F1 Race Intelligence",
                 "og:type": "website",
                 "og:title": title,
                 "og:description": description,
@@ -183,6 +190,12 @@ def add_discovery_metadata(out: Path, *, private: bool) -> None:
                 "og:image": host + "assets/evolution/icon-512.png",
                 "twitter:card": "summary",
             }
+            if not head.has_schema and "content-security-policy" not in head.meta:
+                site = {"@type": "WebSite", "@id": host + "#website", "name": "F1 Race Intelligence", "url": host}
+                schema = {"@context": "https://schema.org", "@type": "WebPage", "name": title,
+                          "description": description, "url": url, "inLanguage": "en", "isPartOf": site}
+                payload = json.dumps(schema, ensure_ascii=False).replace("<", r"\u003c")
+                additions.append(f'<script type="application/ld+json">{payload}</script>')
             for key, value in values.items():
                 if key not in head.meta:
                     attribute = "property" if key.startswith("og:") else "name"
@@ -439,6 +452,11 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
         from .wayfinding import install
     else:
         from wayfinding import install
+    if __package__:
+        from . import research_notes
+    else:
+        import research_notes
+    research_notes.install(OUTPUT, private=private)
     install(OUTPUT, guide_preview=True)
     # Optional analytics on public pages only; retain restrictive CSP pages unchanged.
     consent = (ROOT / "scripts" / "site_privacy.js").read_text(encoding="utf-8")

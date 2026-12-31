@@ -18,6 +18,8 @@ def test_metadata_is_idempotent_and_respects_noindex(tmp_path: Path):
     head = PageHead()
     head.feed(first)
     assert head.canonical == host + "replay.html"
+    assert head.has_schema
+    assert head.meta["og:site_name"] == "F1 Race Intelligence"
     assert head.meta["og:title"] == "Race & replay"
     assert head.meta["og:description"] == head.meta["description"]
     assert head.meta["og:url"] == head.canonical
@@ -26,8 +28,10 @@ def test_metadata_is_idempotent_and_respects_noindex(tmp_path: Path):
     page.write_text('<html><head><meta name="robots" content="noindex,nofollow"><title>Private</title></head></html>', encoding="utf-8")
     add_discovery_metadata(tmp_path, private=True)
     assert "noindex,nofollow" in page.read_text(encoding="utf-8")
+    assert "application/ld+json" not in page.read_text(encoding="utf-8")
     assert "og:url" not in page.read_text(encoding="utf-8")
     add_discovery_metadata(tmp_path, private=False)
+    assert "application/ld+json" not in page.read_text(encoding="utf-8")
     assert "og:url" not in page.read_text(encoding="utf-8")
 
 

@@ -6,10 +6,9 @@
 
 ### The Race, Decoded.
 
-Explore Formula 1 through race data, interactive engineering, and clear explanations.
-Built for curious fans, students, analysts, and developers.
+Compare Formula 1 lap times, replay driver telemetry and test pit stop strategies in your browser. Explore tyre wear, circuit maps and a 3D F1 car, or run the Python dashboard locally with Streamlit, FastF1 and OpenF1.
 
-**[Explore the website](https://vivekp088.github.io/f1-race-intelligence/)** · **[Race Studio](https://vivekp088.github.io/f1-race-intelligence/studio.html)** · **[Learn F1](https://vivekp088.github.io/f1-race-intelligence/learn/)**
+**[Explore the website](https://vivekp088.github.io/f1-race-intelligence/)** · **[Race Studio](https://vivekp088.github.io/f1-race-intelligence/studio.html)** · **[Research Lab](https://vivekp088.github.io/f1-race-intelligence/research/)** · **[Learn F1](https://vivekp088.github.io/f1-race-intelligence/learn/)**
 
 [![Website checks](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/pages.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/pages.yml)
 [![Python checks](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Vivekp088/f1-race-intelligence/actions/workflows/tests.yml)
@@ -23,6 +22,23 @@ Built for curious fans, students, analysts, and developers.
 [![Race Studio historical review capture](docs/review/archive/experience/director-after-1440.jpg)](https://vivekp088.github.io/f1-race-intelligence/studio.html)
 
 *Development screenshot of the race experience. Open the live site for the latest interface.*
+
+## Try a race question
+
+**Where did Piastri gain 15.023 seconds on Russell?** At the 2025 Bahrain Grand Prix, Piastri was quicker on each of the final 22 laps. On lap 42 the difference was just 0.031 seconds. On lap 56 it was 1.601 seconds.
+
+[Read the Bahrain study](https://vivekp088.github.io/f1-race-intelligence/research/notes/bahrain/) · [Compare lap 56](https://vivekp088.github.io/f1-race-intelligence/research/?study=bahrain&bahrainLap=56) · [See the timing sources](https://vivekp088.github.io/f1-race-intelligence/credits.html)
+
+The 15.023 seconds measure time gained over those laps. The gap at the start of lap 36 is excluded. Both drivers have recorded sector times on laps 36 and 37 only.
+
+| Question | Read the analysis | Try it yourself |
+| --- | --- | --- |
+| Could Ferrari have won with an earlier stop? | [Abu Dhabi 2024](https://vivekp088.github.io/f1-race-intelligence/research/notes/ferrari/) | [Move Sainz’s stop](https://vivekp088.github.io/f1-race-intelligence/research/?study=ferrari) |
+| Did following another car cost Norris time? | [Japan 2025](https://vivekp088.github.io/f1-race-intelligence/research/notes/following/) | [Change the gap](https://vivekp088.github.io/f1-race-intelligence/research/?study=following) |
+| Could lap times warn of a loss of grip? | [Imola 2024](https://vivekp088.github.io/f1-race-intelligence/research/notes/tyres/) | [Set a warning threshold](https://vivekp088.github.io/f1-race-intelligence/research/?study=tyres) |
+| How often can we predict the first pit stop? | [2025 season](https://vivekp088.github.io/f1-race-intelligence/research/notes/pits/) | [Compare prediction methods](https://vivekp088.github.io/f1-race-intelligence/research/?study=pits) |
+
+[Research Notes](https://vivekp088.github.io/f1-race-intelligence/research/notes/) · [Race Charts and downloads](https://vivekp088.github.io/f1-race-intelligence/research/media/) · [RSS feed](https://vivekp088.github.io/f1-race-intelligence/research/notes/feed.xml)
 
 ## Start exploring
 
@@ -146,6 +162,17 @@ Open http://localhost:8000. The local default build is smaller than the full ver
 Before merging, we review the diff and relevant automated checks. Website changes are tested in private staging, across desktop and mobile viewports and browser engines. Contributions that change data or models must document sources, limitations and reproducible assumptions.
 
 [Community conduct](.github/CODE_OF_CONDUCT.md) · [Project governance](docs/community.md) · [Changelog](docs/CHANGELOG.md)
+
+## Sources and credits
+
+| What you see | Where it comes from |
+| --- | --- |
+| Lap times, stints and telemetry | [OpenF1](https://openf1.org/docs/) supplies saved timing samples. The local dashboard also supports [FastF1](https://github.com/theOehrly/Fast-F1). |
+| Results, starting grids and circuits | [F1DB contributors](https://github.com/f1db/f1db) and [Roy Jules’s circuit outlines](https://github.com/f1db/f1-circuits-svg), adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| Bahrain tyre comparison | [TracingInsights’ 2025 archive](https://github.com/TracingInsights-Archive/2025) and OpenF1. See the [reproduction steps](docs/learning.md#checking-the-bahrain-tire-study). |
+| 3D Garage | The MCL39 reconstruction by shunqi was adapted by LibreCorsa with a steering wheel by DeX. See [model changes](docs/atlas.md) and [asset licenses](site/assets/evolution/LICENSES.txt). |
+
+The [source register](docs/legal/THIRD_PARTY_NOTICES.md) lists providers, software and attribution details. The [website credits](https://vivekp088.github.io/f1-race-intelligence/credits.html) explain coverage and link to the original materials.
 
 ## Project and data boundaries
 
