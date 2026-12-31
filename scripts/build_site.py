@@ -114,6 +114,7 @@ class PageHead(HTMLParser):
         self.canonical = None
         self.title = ""
         self.in_title = False
+        self.has_schema = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -123,6 +124,8 @@ class PageHead(HTMLParser):
                 self.meta[key.lower()] = attrs.get("content", "")
         elif tag == "link" and attrs.get("rel") == "canonical":
             self.canonical = attrs.get("href")
+        elif tag == "script" and attrs.get("type") == "application/ld+json":
+            self.has_schema = True
         elif tag == "title":
             self.in_title = True
 
@@ -176,6 +179,7 @@ def add_discovery_metadata(out: Path, *, private: bool) -> None:
             elif head.canonical != url:
                 raise ValueError(f"Canonical does not match sitemap: {path.name}")
             values = {
+                "og:site_name": "F1 Race Intelligence",
                 "og:type": "website",
                 "og:title": title,
                 "og:description": description,
@@ -183,6 +187,12 @@ def add_discovery_metadata(out: Path, *, private: bool) -> None:
                 "og:image": host + "assets/evolution/icon-512.png",
                 "twitter:card": "summary",
             }
+            if not head.has_schema and "content-security-policy" not in head.meta:
+                site = {"@type": "WebSite", "@id": host + "#website", "name": "F1 Race Intelligence", "url": host}
+                schema = {"@context": "https://schema.org", "@type": "WebPage", "name": title,
+                          "description": description, "url": url, "inLanguage": "en", "isPartOf": site}
+                payload = json.dumps(schema, ensure_ascii=False).replace("<", r"\u003c")
+                additions.append(f'<script type="application/ld+json">{payload}</script>')
             for key, value in values.items():
                 if key not in head.meta:
                     attribute = "property" if key.startswith("og:") else "name"
