@@ -72,8 +72,8 @@ if (typeof module !== "undefined")
   module.exports = { score, restore, pace, swing, matches, rules, terms };
 else
   start().catch(() => {
-    document.querySelector("main").textContent =
-      "This chapter could not load. Check your connection and reload.";
+    document.getElementById("status").textContent =
+      "Interactive tools could not load. You can still read the lesson above.";
   });
 async function start() {
   const $ = (id) => document.getElementById(id);
@@ -213,7 +213,8 @@ async function start() {
     index = ids.indexOf(chapter);
   const box = div("bench"),
     out = status();
-  main.replaceChildren();
+  const check = main.querySelector(".lesson-check");
+  $("lesson-controls").hidden = false;
   const sources = {
     sport: [
       "Championship scoring",
@@ -250,18 +251,15 @@ async function start() {
       },
     );
     const [path, label] = lesson.relatedTools[0];
-    main.append(
+    main.prepend(
       div(
         "eyebrow",
         icon(lesson.icon),
         lesson.title + " / " + lesson.estimatedMinutes + " MIN",
       ),
-      el("h1", lesson.hook),
-      p(lesson.summary),
-      help,
-      box,
-      fold("Engineering notes", p(lesson.blocks[0])),
-      link(chapter + "/", "Read the article"),
+    );
+    check.before(help, box);
+    main.append(
       div(
         "controls",
         done,
@@ -278,15 +276,10 @@ async function start() {
         ...lesson.sources.map((k) => link(sources[k][1], sources[k][0])),
       ),
     );
-  } else
-    main.append(
-      div("eyebrow", icon("replay"), "2025 / GUIDED REPLAY"),
-      el("h1", "Watch along"),
-      p(
-        "Pick a pair. Pause at the first tire change and predict who will gain time. Change speed or jump a lap to check your call.",
-      ),
-      box,
-    );
+  } else {
+    main.prepend(div("eyebrow", icon("replay"), "2025 / GUIDED REPLAY"));
+    check.before(box);
+  }
   function controls(fn, ...inputs) {
     for (const x of inputs) x.oninput = fn;
     fn();

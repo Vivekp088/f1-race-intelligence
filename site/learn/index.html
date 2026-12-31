@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="lab.css" />
     <script src="../assets/theme.js"></script>
     <script defer src="../assets/evolution/context.js"></script>
-    <script defer src="lab.js"></script>
+    <script defer src="lab.js?v=@@LAB_VERSION@@"></script>
   </head>
   <body>
     <a class="skip" href="@@URL@@#content">Skip to lesson</a>
@@ -35,16 +35,10 @@
         ><a href="watch-along/">Watch along</a><a href="../app/">Analyze</a>
       </nav>
     </header>
-    <main id="content" tabindex="-1">
-      <h1>@@TITLE@@</h1>
-      <p id="loading">Opening F1 Explained…</p>
-      <noscript
-        >Interactive lessons require JavaScript.
-        <a href="../resources.html#getting-started">Read the guide</a></noscript
-      >
+    <main id="content" tabindex="-1">@@LESSON@@
     </main>
     <footer>
-      <div>
+      <div hidden id="lesson-controls">
         <button id="mode" aria-pressed="false">Beginner mode</button>
         <button id="print">Print</button>
         <button id="reset">Reset progress</button>
