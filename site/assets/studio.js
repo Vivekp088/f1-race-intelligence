@@ -1,8 +1,8 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id),
-    out = $("out"),
-    query = new URLSearchParams(location.search);
+    out = $("out");
+  let query = new URLSearchParams(location.search);
   const views = window.StudioViews;
   let changeLapUnits;
   window.addEventListener("unitschange", () => {
@@ -96,8 +96,8 @@
     INTERMEDIATE: "#43d091",
     WET: "#579bff",
   };
-  const pos = (r) => Ghost.keys.indexOf(r.key),
-    layouts = lapLayouts.concat(archiveLayouts);
+  const pos = (r) => Ghost.keys.indexOf(r.key);
+  let layouts;
   const shown = (r) => r.year + " · " + r.city + (r.sprint ? " · Sprint" : "");
   const tyre = (num, n) =>
     pack.stints.find(
@@ -300,8 +300,93 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  async function render() {
+  // Carry the globe's screen position forward while the scene prepares.
+  // Only the first painted circuit frame can release the overlay.
+  function flyFromGlobe(source) {
+    const overlay = document.createElement("dialog");
+    overlay.className = "approach descent";
+    overlay.setAttribute("aria-label", "Flying to circuit");
+    const earth = document.createElement("canvas");
+    earth.width = source.width;
+    earth.height = source.height;
+    earth.getContext("2d").drawImage(source, 0, 0);
+    const box = source.getBoundingClientRect();
+    const size = Math.min(box.width, box.height);
+    const dx = box.left + box.width / 2 - innerWidth / 2;
+    const dy = box.top + box.height / 2 - innerHeight / 2;
+    const visible = box.bottom > 0 && box.top < innerHeight;
+    earth.style.width = size + "px";
+    const skip = document.createElement("button");
+    skip.textContent = "Skip flight";
+    overlay.append(earth, skip);
+    document.body.append(overlay);
+    overlay.showModal();
+    skip.focus({preventScroll:true});
+    const start = performance.now();
+    const origin = visible ? "translate("+dx+"px,"+dy+"px)" : "translate(0,0)";
+    const zoom = Math.min(2.6,Math.max(1.8,1.05*Math.max(innerWidth,innerHeight)/Math.max(1,size)));
+    const motion = earth.animate([
+      {transform:origin+" scale(1)"},
+      {transform:"translate(0,0) scale("+zoom+")",offset:.57},
+      {transform:"translate(0,0) scale("+zoom*1.6+")"}
+    ], {duration:3150,easing:"cubic-bezier(.32,.02,.62,.98)",fill:"both"});
+    let timer, resume, waiting=true;
+    function close() {
+      clearTimeout(timer);
+      waiting=false;
+      motion.cancel();
+      overlay.close();
+      overlay.remove();
+    }
+    function bypass() {
+      close();
+      resume?.(true);
+      resume=null;
+    }
+    overlay.oncancel = skip.onclick = bypass;
+    return {
+      get waiting(){return waiting},
+      skip:bypass,
+      finish(enter){
+        if(!waiting)return;
+        resume=enter;
+        timer=setTimeout(()=>{
+          resume=null;
+          waiting=false;
+          enter(false);
+          const fade=overlay.animate([{opacity:1},{opacity:0}], {
+            duration:840,easing:"ease-in-out",fill:"forwards"
+          });
+          fade.onfinish=close;
+        }, Math.max(0, 950-(performance.now()-start)));
+      }
+    };
+  }
+  let flight, landingTime = 0;
+  function restoreView(globe) {
+    query = new URLSearchParams(location.search);
+    initial = true;
+    view = Object.hasOwn(views, query.get("view")) ? query.get("view") : "director";
+    race = Archive.races.find(r => r.id === +query.get("session")) || race;
+    render(globe);
+  }
+  window.addEventListener("popstate", () => restoreView());
+
+  async function render(originCanvas) {
+    flight?.skip();
+    flight = null;
+    landingTime = 0;
+    const approaching = initial && view === "map" && query.get("camera") === "fly" &&
+      query.get("approach") === "1" && /^(?:[0-9]|1[0-9]|2[0-3])$/.test(query.get("venue")) &&
+      !reduced && !navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType);
     const gen = ++generation;
+    if(!originCanvas || !approaching || pendingFlight?.i!==Number(query.get("venue")))discardFlight();
+    if (approaching && originCanvas) {
+      flight = flyFromGlobe(originCanvas);
+      // Give the compositor the globe before replacing the page below it.
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    }
+    if (gen !== generation) return;
     stop();
     const loading = document.createElement("div");
     loading.className = "box ri-loading";
@@ -326,14 +411,20 @@
     contextLabel.textContent="Loading race context…";
     try {
       ci = pos(race);
-      layout = layouts[ci];
+      const timingView = ["director", "heat", "strategy", "dna", "detective"].includes(view);
       const [records, timing] = await Promise.all([
         venueView ? {} : read("assets/notices.json"),
-        ["director", "heat", "strategy", "dna", "detective"].includes(view)
-          ? Archive.snapshot(race)
+        timingView ? Archive.snapshot(race) : null,
+        timingView ? import("./openings.js") : null,
+        view !== "globe" && !layouts
+          ? Promise.all([import("./layouts.js"), import("./reference.js")])
           : null,
       ]);
       if (gen !== generation) return;
+      if (view !== "globe") {
+        layouts ??= lapLayouts.concat(archiveLayouts);
+        layout = layouts[ci];
+      }
       [events, weather] = records[race.id] || [[],null];
       pack = timing;
       syncContext(lineup,chosenLap);
@@ -387,6 +478,11 @@
         passport: book,
       }[view](gen);
       if (gen !== generation) return;
+      if (approaching || originCanvas) {
+        const stage = $("stage");
+        stage?.scrollIntoView({block:"center",behavior:"instant"});
+        if (!$("three")) flight?.skip();
+      }
       if (initial) {
         initial = false;
         for (const id of filters[view] || []) {
@@ -413,6 +509,7 @@
       history.replaceState(null, "", url());
     } catch (e) {
       if (gen === generation) {
+        flight?.skip();
         context.hidden=true;
         stop();
         $("status").textContent = views[view] + " could not load.";
@@ -1580,14 +1677,9 @@
   }
 
   async function globe(gen) {
-    const [cal, places, flags, logs] = await Promise.all(
-      [
-        "data/calendar_2027.json",
-        "assets/places.json",
-        "assets/flags.json",
-        "assets/notices.json",
-      ].map(read),
-    );
+    const [cal, places] = await Promise.all([
+      read("data/calendar_2027.json"), read("assets/places.json"), import("./earth.js"),
+    ]);
     if (gen !== generation) return;
     const {
       geoDistance,
@@ -1633,6 +1725,12 @@
       tick,
       draw;
     const dial=RaceInstrument(canvas,proj);
+    const launch=document.createElement("button");
+    launch.id="launch-flight";
+    launch.type="button";
+    launch.hidden=true;
+    launch.onclick=()=>$("descend")?.click();
+    canvas.after(launch);
     const bar=out.querySelector(".tourbar");
     bar.setAttribute("role","group");
     bar.setAttribute("aria-label","Tour controls");
@@ -1740,7 +1838,6 @@
         i = r.i,
         pt = coords[n],
         last = coords[n - 1],
-        l = layouts[i],
         tz =
           cal.races[i]?.venue_timezone ||
           [
@@ -1750,7 +1847,7 @@
             "Asia/Kuala_Lumpur",
           ][i - 24],
         winner = r.drivers?.find((d) => String(d[2]) === "1"),
-        w = logs[r.id]?.[1];
+        weatherKey = r.id;
       if (r.id) race = Archive.races.find((a) => a.id === r.id);
       $("stopTour").value = n;
       history.replaceState(null, "", url());
@@ -1776,7 +1873,7 @@
         '</div><h2><img width=36 height=27 alt="' +
         esc(places[i][2].toUpperCase()) +
         '" src="' +
-        flags[places[i][2]] +
+        "assets/tour-" + places[i][2] + ".svg" +
         '"> ' +
         esc(name(i)) +
         "</h2><p>" +
@@ -1787,22 +1884,27 @@
         }).format(new Date(r.start)) +
         ' local start</p><a id=descend href="studio.html?view=map&camera=fly&venue=' +
         i +
+        (+$("seasonTour").value === 2027 && i >= 0 && i < 24 ? "&approach=1" : "") +
         (r.id ? "&session=" + r.id : "") +
         '"><svg viewBox="0 0 1000 620" aria-hidden="true">' +
-        l.s
-          .map(
-            (s, j) =>
-              '<path d="' +
-              s +
-              '" fill="none" stroke="' +
-              ["#ff4135", "white", "#ffbe46"][j] +
-              '" stroke-width="16" stroke-linecap="round"/>',
-          )
-          .join("") +
         "</svg>Fly into Circuit 3D ↗</a><div class=call id=when></div><p id=local></p><small id=weather></small>" +
         (r.id
           ? "<p>" + link("director", "Replay the race") + "</p>"
           : '<p><a href="https://open-meteo.com/">Weather by Open-Meteo</a></p>');
+      const diagram = $("descend").querySelector("svg");
+      Promise.all([import("./layouts.js"),import("./reference.js")]).then(() => {
+        const {s}=lapLayouts.concat(archiveLayouts)[i];
+        if (!diagram.isConnected) return;
+        s.forEach((d, j) => {
+          const path = document.createElementNS(diagram.namespaceURI, "path");
+          path.setAttribute("d", d);
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", ["#ff4135", "white", "#ffbe46"][j]);
+          path.setAttribute("stroke-width", "16");
+          path.setAttribute("stroke-linecap", "round");
+          diagram.append(path);
+        });
+      }).catch(() => diagram.remove());
       const geography = document.createElement("div");
       geography.className="venue-pin"; $("descend").before(geography);
       const venue=document.createElement("p");
@@ -1820,22 +1922,15 @@
       $("descend").after(board);
       window.raceBoard(board,i,null,true);
       setReplayTargets(r.id ? "session="+r.id : "");
+      launch.hidden=!$("descend").href.includes("approach=1");
+      if(!launch.hidden)prepareFlight(i,gen);else discardFlight();
+      launch.textContent="Fly to "+name(i)+" in 3D";
       $("descend").onclick = (e) => {
-        if (e.ctrlKey || e.metaKey || e.shiftKey || reduced) return;
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         pause();
-        const href = e.currentTarget.href;
-        canvas
-          .animate(
-            [
-              { transform: "scale(1)" },
-              { transform: "scale(4)", opacity: 0.1 },
-            ],
-            400,
-          )
-          .finished.then(() => {
-            if (gen === generation) location.href = href;
-          });
+        history.pushState(null, "", e.currentTarget.href);
+        restoreView(canvas);
       };
       const clockLocal = new Intl.DateTimeFormat("en", {
         timeZone: tz,
@@ -1853,14 +1948,16 @@
       };
       tick();
       const label = $("weather");
-      label.textContent = w
+      if (weatherKey) read("assets/tour-weather.json").then(records => {
+        const w = records[weatherKey];
+        if (label.isConnected) label.textContent = w
         ? "At the start · " +
           RaceUnits.temperature(w[0]) + " air · " +
           RaceUnits.temperature(w[1]) + " track" +
           (w[2] ? " · Rain" : "")
-        : r.id
-          ? "No archived weather"
-          : "Checking current weather…";
+        : "No archived weather";
+      }).catch(() => {});
+      label.textContent = weatherKey ? "No archived weather" : "Checking current weather…";
       if (!r.id) {
         const controller = (abort = new AbortController());
         const timeout = setTimeout(() => controller.abort(), 7000);
@@ -2052,13 +2149,22 @@
   // One batch for terrain and roofs, another for the street network.
 // Interpolate a continuous ground surface from the same elevation trace
   // used by the car. Drape all map polygons onto it via a single texture.
-  function landscape(T, add, features, curve, halfWidth, lowQuality) {
-    const width=1500, depth=1000, nx=lowQuality?150:250, nz=lowQuality?100:168;
-    const line=curve.getPoints(480);
+  async function landscape(T, add, features, curve, halfWidth, lowQuality, current, road) {
+    // The map stays interactive while we triangulate city blocks and sample terrain.
+    let deadline = performance.now()+7;
+    async function breathe() {
+      if (globalThis.scheduler?.yield) await scheduler.yield();
+      else await new Promise(resolve=>setTimeout(resolve,0));
+      deadline=performance.now()+7;
+      return current();
+    }
+    const width=1500, depth=1000, nx=lowQuality?90:250, nz=lowQuality?60:168;
+    const line=curve.getPoints(lowQuality?360:480);
     const ground=new T.PlaneGeometry(width,depth,nx,nz).rotateX(-Math.PI/2);
     const pos=ground.attributes.position, shade=[];
     const edgeRadius=halfWidth*1.22+Math.hypot(width/nx,depth/nz);
     for(let k=0;k<pos.count;k++){
+      if (!(k % 256) && performance.now()>deadline && !await breathe()) return null;
       const x=pos.getX(k),z=pos.getZ(k);
       let total=0,weight=0,cap=Infinity,nearest=Infinity;
       for(const p of line){
@@ -2071,7 +2177,7 @@
       // Carve through the lower branch at a crossing, leaving the bridge
       // separate. Taper to the datum outside the mapped area.
       const blend=Math.min(1,(width/2-Math.abs(x))/150,(depth/2-Math.abs(z))/140);
-      const h=Math.min(total/weight,cap);
+      const h=Math.min(total/weight,cap-(road ? .32 : 0));
       pos.setY(k,-5+(h+10.36)*blend);
       shade.push([Math.min(1,.73+Math.sqrt(nearest)/110),blend]);
     }
@@ -2094,44 +2200,111 @@
     const brush=atlas.getContext("2d");
     brush.scale(atlas.width/width,atlas.height/depth);
     brush.translate(width/2,depth/2);
-    brush.fillStyle="#b6c3b9";brush.fillRect(-width/2,-depth/2,width,depth);
-    const vertices=[],colors=[];
-    function tri(a,b,c,color) {
+    brush.fillStyle="#bac4b8";brush.fillRect(-width/2,-depth/2,width,depth);
+    // One repeating facade atlas for the entire city. Reserve the top strip
+    // for solid roofs, so a roof and its walls can share a single draw call.
+    const facade=document.createElement("canvas");
+    facade.width=256; facade.height=256;
+    const glass=facade.getContext("2d");
+    glass.fillStyle="#ffffff";glass.fillRect(0,0,256,256);
+    for(let floor=0;floor<15;floor++) {
+      const y=16+floor*16;
+      glass.fillStyle="#b7c2ca";glass.fillRect(0,y,256,2);
+      for(let bay=0;bay<16;bay++) {
+        const x=bay*16;
+        glass.fillStyle=["#6787a2","#99acb7","#57748a","#c8d5da","#7294ac"][(bay*7+floor*3+bay*floor)%5];
+        glass.fillRect(x+2,y+4,12,9);
+        glass.fillStyle="#2d415688";glass.fillRect(x+2,y+4,12,2);
+        glass.fillStyle="#ffffff80";glass.fillRect(x+8,y+5,1,8);
+      }
+    }
+    const skin=new T.CanvasTexture(facade);
+    skin.wrapS=T.RepeatWrapping; skin.colorSpace=T.SRGBColorSpace;
+    const vertices=[],colors=[],uv=[];
+    const flat=[0,.97,0,.97,0,.97];
+    function tri(a,b,c,color,tex=flat) {
       vertices.push(...a,...b,...c);
+      uv.push(...tex);
       for(let k=0;k<3;k++)colors.push(color.r,color.g,color.b);
     }
     for(const layer of [3,2,4,1])for(const [type,roof,...xy] of features){
       if(type!==layer||xy.length<4)continue;
+      if (performance.now()>deadline && !await breathe()) return null;
       const ring=[];
       for(let j=0;j<xy.length;j+=2)ring.push(new T.Vector2(xy[j]/10-500,xy[j+1]/10-310));
       brush.beginPath();
       for(const p of ring)brush.lineTo(p.x,p.y);
       if(type===4){
-        brush.strokeStyle="#88979c";brush.lineWidth=1.35;brush.stroke();continue;
+        brush.strokeStyle="#879294";brush.lineWidth=2.8;brush.stroke();
+        brush.strokeStyle="#e3e4dc";brush.lineWidth=1.8;brush.stroke();continue;
       }
       brush.closePath();
       if(type!==1){
-        brush.fillStyle=type===2?"#4686a1":"#71987b";brush.fill();continue;
+        if(type===2){
+          const sea=brush.createLinearGradient(-300,-250,200,350);
+          sea.addColorStop(0,"#55b9bb");sea.addColorStop(1,"#145177");
+          brush.fillStyle=sea;brush.fill();
+          brush.lineWidth=2;brush.strokeStyle="#a2dbd9";brush.stroke();
+        }else{brush.fillStyle="#629574";brush.fill();}
+        continue;
+      }
+      // Coarse footprints can straddle the driving surface at street venues.
+      if(road){
+        const box=new T.Box2().setFromPoints(ring).expandByScalar(halfWidth);
+        if(line.some(p=>p.x>=box.min.x && p.x<=box.max.x && p.z>=box.min.y && p.z<=box.max.y))continue;
       }
       const top=Math.max(...ring.map(p=>height(p.x,p.y)))+roof+8;
       const xyz=(v,y=top)=>[v.x,y,v.y];
-      const ink=new T.Color("#e8eaec");
-      for(const f of T.ShapeUtils.triangulateShape(ring,[]))
-        tri(...f.map(j=>xyz(ring[j])),ink);
-      const offset=Math.min(16,(roof+8)*.6);
+      const key=Math.abs(Math.round(ring[0].x*5+ring[0].y));
+      const ink=new T.Color([0xd5d4cc,0xe6e2d9,0xc5ced4,0xddd1c3,0xf0eeea][key%5]);
+      // Fit a small utility enclosure inside a roof triangle. The inscribed
+      // circle keeps the corners inside narrow or concave footprints.
+      let room=0, center;
+      for(const f of T.ShapeUtils.triangulateShape(ring,[])) {
+        const [a,b,c]=f.map(j=>ring[j]);
+        tri(xyz(a),xyz(b),xyz(c),ink);
+        const u=b.distanceTo(c),v=c.distanceTo(a),w=a.distanceTo(b),sum=u+v+w;
+        const radius=Math.abs((a.x-c.x)*(b.y-c.y)-(b.x-c.x)*(a.y-c.y))/sum;
+        if(radius>room) {
+          room=radius;
+          center=a.clone().multiplyScalar(u).addScaledVector(b,v).addScaledVector(c,w).divideScalar(sum);
+        }
+      }
+      if(room>1.4 && key%4) {
+        const size=Math.min(1.6,room*.52);
+        const cap=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([dx,dy])=>
+          new T.Vector2(center.x+size*dx,center.y+.76*size*dy));
+        const roofPoint=v=>xyz(v,top+size*.74);
+        const metal=ink.clone().multiplyScalar(.78);
+        tri(roofPoint(cap[0]),roofPoint(cap[1]),roofPoint(cap[2]),metal);
+        tri(roofPoint(cap[0]),roofPoint(cap[2]),roofPoint(cap[3]),metal);
+        cap.forEach((a,k)=>{
+          const b=cap[(k+1)%4],wall=metal.clone().multiplyScalar(k%2?.48:.32);
+          tri(xyz(a),xyz(b),roofPoint(a),wall);
+          tri(roofPoint(a),xyz(b),roofPoint(b),wall);
+        });
+      }
+      const offset=Math.min(21,(roof+8)*.72);
       brush.fillStyle="rgba(21,39,53,.19)";
       ring.forEach((a,j)=>{
         const b=ring[(j+1)%ring.length];
-        const c=new T.Color(Math.abs(b.x-a.x)>Math.abs(b.y-a.y)?0x99a7b5:0x738599);
+        const dx=b.x-a.x,dz=b.y-a.y;
+        const length=Math.hypot(dx,dz)||1;
+        const light=.59+.35*((dx*.8-dz*.6)/length);
+        const c=ink.clone().multiplyScalar(light);
+        const u=Math.max(1,Math.round(length/1.45))/16;
+        const h=Math.min(15,Math.max(1,Math.round((top+6)/1.9)))/16;
         brush.beginPath();brush.moveTo(a.x,a.y);brush.lineTo(b.x,b.y);
         brush.lineTo(b.x+offset,b.y+offset*.65);brush.lineTo(a.x+offset,a.y+offset*.65);brush.fill();
-        tri(xyz(a),xyz(b),xyz(a,-6),c);tri(xyz(b,-6),xyz(a,-6),xyz(b),c);
+        tri(xyz(a),xyz(b),xyz(a,-6),c,[0,h,u,h,0,0]);
+        tri(xyz(b,-6),xyz(a,-6),xyz(b),c,[u,0,0,0,u,h]);
       });
     }
     const surface=new T.BufferGeometry();
     surface.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
     surface.setAttribute("color",new T.Float32BufferAttribute(colors,3));
-    const blocks=add(new T.Mesh(surface,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+    surface.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+    const blocks=add(new T.Mesh(surface,new T.MeshBasicMaterial({map:skin,vertexColors:true,side:T.DoubleSide})));
     const texture=new T.CanvasTexture(atlas);
     texture.colorSpace=T.SRGBColorSpace;
     const bed=add(new T.Mesh(ground,new T.MeshBasicMaterial({map:texture,vertexColors:true})));
@@ -2143,8 +2316,8 @@
       blocks.material.color.set(night?0x52658a:0xffffff);
     }};
   }
-// One vertex-colored mesh. The car is enlarged on the map for readability.
-  function racer(T, add) {
+// The circuit and the car share a scale. A separate ring marks the car from above.
+  function racer(T, add, metric=false) {
     const vertices = [], colors = [];
     const carbon = 0x191f27, paint = 0xe32a21;
     function part(geometry, color, x, y, z, rx=0, ry=0, rz=0) {
@@ -2155,7 +2328,12 @@
       for (let k=0; k<(indices?.count ?? position.count); k++) {
         const i = indices ? indices.getX(k) : k;
         const light = .68 + .28 * normal.getY(i) - .1 * normal.getX(i);
-        vertices.push(position.getX(i),position.getY(i),position.getZ(i));
+        // Normalize to unit width and axle spacing. Keep tires circular.
+        const x0=position.getX(i),y0=position.getY(i),z0=position.getZ(i);
+        const z1=Math.abs(z)===3.22 ? z/6.44+(z0-z)*.108 :
+          Math.abs(z0)<=3.22 ? z0/6.44 : Math.sign(z0)*(.5+(Math.abs(z0)-3.22)*.13);
+        if(metric)vertices.push(x0/5.096,(y0-.01)*.39,z1);
+        else vertices.push(x0,y0,z0);
         colors.push(c.r*light,c.g*light,c.b*light);
       }
       geometry.dispose();
@@ -2235,256 +2413,67 @@
     }
     return output;
   }
-  async function map(gen) {
-    const cal = (await read("data/calendar_2027.json")).races;
-    if (gen !== generation) return;
-    out.innerHTML =
-      "<div class=box><div class=controls>" +
-      select(
-        "venue",
-        "Circuit reference",
-        layouts.map((l, i) => [
-          i,
-          (i === 18
-            ? "Austin, Texas"
-            : cal[i]?.venue ||
-              ["Imola", "Barcelona", "Zandvoort", "Sepang"][i - 24]) +
-            " · " +
-            l.year,
-        ]),
-        ci,
-      ) +
-      select("camera", "Camera", [
-        ["stationary", "Stationary"],
-        ["orbit", "Orbit"],
-        ["fly", "Flyover"],
-        ["on", "Onboard"],
-        ["chase", "Chase"],
-        ["above", "Overhead"],
-        ["trackside", "Trackside"],
-        ["grandstand", "Grandstand"],
-        ["pitwall", "Pit wall"],
-        ["2d", "2D guide"],
-      ]) +
-      select("quality3", "Graphics", [["auto","Auto"],["low","Low"],["medium","Medium"],["high","High"]]) +
-      select("layer", "Surface", [
-        ["sector", "Sectors"],
-        ["asphalt", "Asphalt"],
-        ["speed", "Speed"],
-        ["brake", "Braking"],
-      ]) +
-      select(
-        "rate",
-        "Speed",
-        [
-          [0.5, "0.5×"],
-          [1, "1×"],
-          [2, "2×"],
-          [4, "4×"],
-        ],
-        1,
-      ) +
-      button("rotate", reduced ? "Play" : "Pause") +
-      button("light", "Night") +
-      "</div><details id=pickLap><summary>Choose a race lap</summary><div class=controls>" +
-      select("sourceRace", "Recorded race", []) +
-      select("pilot3", "Driver", []) +
-      "<label>Lap<input id=lap3 type=number min=1 value=24></label>" +
-      button("loadTrace", "Load lap") +
-      button("reference", "Restore reference") +
-      '</div><small id=readout role=status></small></details><div id=stage class=screen></div><input aria-label="Lap position" type=range id=travel min=0 max=1000 value=0 class=wide><div id=lapGuide></div><div id=mapBests></div><div id=caption></div></div>';
-    if (initial)
-      for (const id of filters.map) {
-        const el = $(id),
-          v = query.get(id);
-        if (
-          v !== null &&
-          (id === "travel"
-            ? Number.isFinite(+v)
-            : Array.from(el.options).some((o) => o.value === v))
-        )
-          el.value = v;
-      }
-    // Sector links address the reference lap. Race bests may belong to three different drivers.
-    let entrySector = initial && /^[123]$/.test(query.get("sector")) ? +query.get("sector") : 0;
-    let cleanup = () => {},
-      serial = 0;
-    let custom,
-      worker,
-      request = 0;
-    function cancel() {
-      request++;
-      worker?.terminate();
-      worker = null;
-      $("loadTrace").disabled = false;
-      $("readout").textContent = "";
-    }
-    function driversFor() {
-      cancel();
-      const r = Archive.races.find((r) => r.id === +$("sourceRace").value);
-      $("pilot3").innerHTML = options(
-        r?.drivers.map(([c, num]) => [num, driver(c)]) || [],
-      );
-      $("lap3").max = r?.laps || 1;
-      $("lap3").value = Math.min(24, r?.laps || 1);
-    }
-    function sessions() {
-      const races = Archive.races
-        .filter((r) => pos(r) === +$("venue").value)
-        .reverse();
-      $("pickLap").hidden = !races.length;
-      $("sourceRace").innerHTML = options(
-        races.map((r) => [r.id, shown(r)]),
-        race.id,
-      );
-      driversFor();
-    }
-    sessions();
-    $("sourceRace").onchange = driversFor;
-    $("pilot3").onchange = $("lap3").oninput = cancel;
-    action("reference", () => {
-      cancel();
-      custom = null;
-      syncContext();
-      $("readout").textContent = "";
-      build();
+
+  // Only the selected venue gets a warmed renderer. Cancel on a venue change.
+  const sampledPaths=new WeakMap();
+  let pendingFlight, prepTimer;
+  function discardFlight() {
+    clearTimeout(prepTimer);
+    const job=pendingFlight;
+    pendingFlight=null;
+    if(!job)return;
+    job.cancelled=true;
+    job.scene?.traverse(o=>{
+      o.material?.map?.dispose();
+      o.geometry?.dispose();
+      o.material?.dispose();
     });
-    action("loadTrace", async () => {
-      cancel();
-      const id = request,
-        r = Archive.races.find((r) => r.id === +$("sourceRace").value),
-        lap = +$("lap3").value,
-        num = +$("pilot3").value,
-        code = r.drivers.find((d) => +d[1] === num)[0];
-      $("loadTrace").disabled = true;
-      $("readout").textContent = "Reading OpenF1…";
-      function failed() {
-        if (id !== request) return;
-        cancel();
-        $("readout").textContent =
-          "No complete trace for this lap. Current replay kept. Try another timed lap.";
-      }
+    job.renderer?.dispose();
+    job.renderer?.forceContextLoss();
+  }
+  function prepareFlight(i,gen) {
+    discardFlight();
+    if(reduced || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType))return;
+    prepTimer=setTimeout(async()=>{
+      if(gen!==generation || document.hidden)return;
+      let done;
+      const job=pendingFlight={i,finished:new Promise(resolve=>{done=resolve;})};
+      const current=()=>!job.cancelled;
       try {
-        const data = await Archive.snapshot(r);
-        if (id !== request) return;
-        const rec = data.laps.find(
-          (s) => +s.driver_number === num && +s.lap_number === lap,
-        );
-        const splits = [1, 2, 3].map((j) =>
-          Number(rec["duration_sector_" + j]),
-        );
-        if (
-          !splits.every((v) => v > 0) ||
-          Math.abs(splits.reduce((a, b) => a + b) - rec.lap_duration) > 0.12 ||
-          rec.is_pit_out_lap
-        )
-          throw Error();
-        const tire = RaceInstruments.tireAt(data.stints, num, lap);
-        worker = new Worker("telemetry.js");
-        worker.onerror = failed;
-        worker.onmessage = ({ data }) => {
-          if (id !== request || data.progress) return;
-          try {
-            const trace = fromCar(data.result[0].samples, splits, r.year);
-            custom = { trace, driver: code, year: r.year, lap, splits, tire };
-            cancel();
-            $("travel").value = 0;
-            $("readout").textContent = "";
-            $("pickLap").open = false;
-            setReplayTargets("session="+r.id+"&lap="+lap);
-            build();
-          } catch {
-            failed();
-          }
-        };
-        worker.postMessage({
-          session_key: r.id,
-          lap,
-          cars: [[code, num]],
-          laps: data.laps,
-          stints: data.stints,
-          skipLocations: true,
-        });
-      } catch {
-        failed();
-      }
-    });
-    async function build() {
-      const token = ++serial;
-      changeLapUnits=null;
-      history.replaceState(null, "", url());
-      cleanup();
-      cleanup = () => {};
-      const i = +$("venue").value,
-        l = layouts[i],
-        stage = $("stage"),
-        caption = $("caption");
-      stage.replaceChildren();
-      $("lapGuide").replaceChildren();
-      function showGuide() {
-        drawRacingLine(stage, l);
-        if(!entrySector) return;
-        for(const path of stage.querySelectorAll("[data-sector]")) {
-          if (+path.dataset.sector!==entrySector) path.setAttribute("opacity",".32");
-          else path.setAttribute("stroke-width","18");
-        }
-      }
-      showGuide();
-      if (entrySector) {
-        const startTime = l.splits.slice(0,entrySector-1).reduce((sum,v)=>sum+v,0);
-        $("travel").value = Math.ceil(1000*startTime/l.splits.reduce((sum,v)=>sum+v,0));
-        $("rotate").textContent="Play";
-      }
-      window.raceBoard($("mapBests"),i);
-      caption.textContent =
-        "Numbered guide · " +
-        l.year +
-        " layout · Red, white and gold sectors · Dashed pit trace." +
-        (entrySector ? " Sector "+entrySector+" highlighted." : "");
-      $("status").textContent =
-        "Circuit reference · " +
-        $("venue").selectedOptions[0].text +
-        " · Independent of the archive race" + (custom?" · Selected "+custom.year+" "+custom.driver+" lap "+custom.lap:" · Reference trace");
-      for (const id of ["layer", "light", "rotate", "travel"])
-        $(id).disabled = $("camera").value === "2d";
-      $("rate").disabled = $("camera").value === "2d";
-      if ($("camera").value === "2d") return;
-      try {
-        // Use the renderer's own canvas for detection. A failed context should
-        // cost no Three.js, archived lap or scenery requests.
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
-        if (!context) throw new Error("WebGL 2 unavailable");
-        cleanup = () => context.getExtension("WEBGL_lose_context")?.loseContext();
-        // The venue reference can be from a different year than the archive selector.
-        const source = !custom && Archive.races.find(r => pos(r) === i && r.year === l.year);
-        const [T, series, area, archive] = await Promise.all([
-          import("./three.module.min.js"),
-          unpack("laps3d"),
-          unpack("scenery-" + Math.floor(i / 4)).catch(() => null),
-          source ? Archive.snapshot(source).catch(() => null) : null,
+        const [T,ride,area]=await Promise.all([
+          import("./three.module.min.js"),read("assets/ride-"+i+".json"),
+          unpack("scenery-"+Math.floor(i/4)),import("./layouts.js"),import("./reference.js")
         ]);
-        if (gen !== generation || token !== serial) return;
-        const renderer = new T.WebGLRenderer({ canvas, context, antialias: true }),
-          scene = new T.Scene(),
-          camera = new T.PerspectiveCamera(48, 1, 0.15, 4500);
-        cleanup = () => {
-          renderer.dispose();
-          renderer.forceContextLoss?.();
-        };
-        canvas.id = "three";
-        const quality=$("quality3").value;
-        renderer.setPixelRatio(Math.min(devicePixelRatio,quality==="low"?.75:quality==="high"?2:quality==="medium"?1:1.25));
-        stage.append(canvas);
-        canvas.setAttribute("aria-label","Circuit reference in 3D");
-        canvas.addEventListener("webglcontextlost", event=>{
-          event.preventDefault();
-          if(gen!==generation||token!==serial)return;
-          $("camera").value="2d";
-          build().then(()=>{if(gen===generation&&$("camera").value==="2d")caption.textContent="Graphics context lost. Numbered 2D guide active. Choose Orbit to retry."});
-        },{once:true});
+        if(!current())return;
+        layouts ??= lapLayouts.concat(archiveLayouts);
+        const scene=job.scene=new T.Scene();
+        const built=await circuitBase(T,scene,i,layouts[i],ride,area,null,"sector","fly",true,current);
+        if(!current() || !built)return;
+        const canvas=document.createElement("canvas");
+        const context=canvas.getContext("webgl2",{alpha:true,antialias:false});
+        if(!context)return;
+        const renderer=job.renderer=new T.WebGLRenderer({canvas,context});
+        renderer.setSize(96,72,false);
+        built.lamps.forEach(lamp=>lamp.visible=false);
+        const lens=new T.PerspectiveCamera(50,4/3,.15,4500);
+        lens.position.set(0,1300,20);
+        lens.lookAt(0,0,0);
+        scene.fog=new T.Fog(0xbde2f8,500,2400);
+        await renderer.compileAsync(scene,lens);
+        if(!current())return;
+        renderer.render(scene,lens);
+        job.ready={canvas,context,renderer,scene,built};
+      } catch {
+        if(current())discardFlight();
+      } finally {
+        done();
+      }
+    },140);
+  }
+  async function circuitBase(T,scene,i,l,ride,area,custom,mode,cameraMode,compactTerrain,current) {
+        const overview=["stationary","orbit"].includes(cameraMode);
         const meta = custom || l,
-          reference = series[i],
+          reference = ride.trace,
           trace = custom?.trace || reference,
           splits = meta.splits,
           duration = splits.reduce((a, b) => a + b, 0),
@@ -2493,7 +2482,7 @@
           high = Math.max(...z),
           distance =
             (venues[i]?.[2] || [4.909, 4.657, 4.259, 5.543][i - 24]) * 1000;
-        const pts = l.s.map(points),
+        const pts = sampledPaths.get(l) || l.s.map(points),
           scale =
             pts.reduce(
               (s, p) =>
@@ -2508,23 +2497,55 @@
             ) / distance;
         // A zero in the venue table can mask real, small changes in the
         // reference lap. Z samples use decimeters. Keep a positive range.
-        const publishedRange=venues[i]?.[4];
+        sampledPaths.set(l,pts);
+        const road=i>=0 && i<24 ?
+          await import("./geometry/profile.js").then(m=>m.profile(i,pts,scale,distance)) : null;
+        const publishedRange=road?.relief || venues[i]?.[4];
         const relief=publishedRange>0 ? publishedRange : (high-low)/10;
         const height = v => (v-low)/Math.max(1, high-low)*relief*scale;
         const line = [],
           speeds = [],
           brakes = [],
           sec = [];
-        for (let k = 0; k < 240; k++) {
-          const j = Math.floor(k / 80),
-            [x, y] = at(pts[j], (k % 80) / 80),
-            q = k * 125;
-          const row = trace.find((d) => d[5] >= q) || trace.at(-1),
-            ref = reference.find((d) => d[5] >= q) || reference.at(-1);
-          line.push(new T.Vector3(x - 500, height(ref[6]), y - 310));
+        const perSector=road?(compactTerrain?200:240):80;
+        const samplesPerLap=perSector*3;
+        const crestAt=road && i===14 ? road.at(1771) : 0;
+        const lowAt=road && i===14 ? road.at(499) : 0;
+        const minQ=reference.find(r=>r[6]===low)[5]/30000;
+        const maxQ=reference.find(r=>r[6]===high)[5]/30000;
+        function level(q){
+          if(road?.elevation)return road.elevation(road.metres(q))*scale;
+          if(i===14){
+            q=q<lowAt?q*minQ/lowAt:q<crestAt?minQ+(maxQ-minQ)*(q-lowAt)/(crestAt-lowAt):maxQ+(1-maxQ)*(q-crestAt)/(1-crestAt);
+          }
+          let lo=0,hi=reference.length-1;
+          while(lo<hi){const mid=(lo+hi)>>1;if(reference[mid][5]<30000*q)lo=mid+1;else hi=mid}
+          const k=lo;
+          if(k<=0)return height(reference[0][6]);
+          const a=reference[k-1],b=reference[k];
+          return height(a[6]+(b[6]-a[6])*(30000*q-a[5])/Math.max(1,b[5]-a[5]));
+        }
+        let ti=0,ri=0;
+        for (let k = 0; k < samplesPerLap; k++) {
+          const targetQ=k*30000/samplesPerLap;
+          while(ti<trace.length-1 && trace[ti][5]<targetQ)ti++;
+          while(ri<reference.length-1 && reference[ri][5]<targetQ)ri++;
+          const j = Math.floor(k/perSector),
+            [x, y] = at(pts[j], (k%perSector)/perSector),
+            q = k*30000/samplesPerLap;
+          const row = trace[ti],
+            ref = reference[ri];
+          line.push(new T.Vector3(x - 500, road?level(k/samplesPerLap):height(ref[6]), y - 310));
           speeds.push(row[1]);
           brakes.push(row[2]);
           sec.push(j);
+        }
+        if(road){
+          // Suppress GPS jitter before deriving pitch from the centerline.
+          for(let pass=0;pass<3;pass++){
+            const before=line.map(v=>v.clone());
+            line.forEach((v,j)=>v.multiplyScalar(.5).addScaledVector(before[(j+line.length-1)%line.length],.25).addScaledVector(before[(j+1)%line.length],.25));
+          }
         }
         const curve = new T.CatmullRomCurve3(line, true);
         function add(obj) {
@@ -2535,32 +2556,41 @@
         const tube = (path, w, c) =>
           add(
             new T.Mesh(
-              new T.TubeGeometry(path, 960, w, 6, path.closed),
+              new T.TubeGeometry(path, Math.min(300, Math.max(48, path.points.length * 4)), w, 6, path.closed),
               mat(c),
             ),
           );
 // Everything follows the same sampled centerline and reference height.
         // Each cross section shares an edge with its neighbor, even through turns.
-        const mode = $("layer").value;
+
         const sectorColors = [0xff625d,0xf2f4f7,0xffb547];
         // Make narrow circuit bands legible when the full lap fits a phone.
-        const overview = ["stationary", "orbit"].includes($("camera").value);
-        const halfWidth = Math.max(overview ? 6 : 4,6*scale);
-        const terrain=landscape(T,add,area?.[i]||[],curve,halfWidth,quality==="low");
+
+        const halfWidth = road ? road.width(0)*scale/2 : Math.max(overview ? 6 : 4,6*scale);
+        const terrain = await landscape(T, add, area?.[i] || [], curve, halfWidth, compactTerrain,
+          current, road);
+        if (!terrain || !current()) return;
         function pavement(path, half, pitLane=false) {
           const vertices=[], colors=[];
-          const count=pitLane ? 160 : 960;
+          const count=pitLane ? 160 : road ? (compactTerrain?1200:1440) : compactTerrain ? 480 : 960;
           const section = j => {
             const tangent=path.getTangent(j/count);
             const point=path.getPoint(j/count);
             point.y += pitLane ? .7 : 5.8;
             const side = new T.Vector3(-tangent.z,0,tangent.x).normalize();
+            if(road && !pitLane){
+              const d=road.metres(j/count),slope=road.bank(d);
+              side.y=-slope;
+              side.normalize();
+              const ratio=scale*road.width(d)/(2*half);
+              return {side,at:offset=>point.clone().addScaledVector(side,ratio*offset)};
+            }
             return {side,at:offset=>point.clone().addScaledVector(side,offset)};
           };
           let a=section(0);
           for(let i=0;i<count;i++) {
             const b=section(i+1);
-            const j=Math.floor(i*240/count);
+            const j=Math.floor(i*samplesPerLap/count);
             function band(left,right,color) {
               const p=a.at(left), q=a.at(right), r=b.at(left), s=b.at(right);
               const ink=new T.Color(color);
@@ -2579,9 +2609,9 @@
                 vertices.push(t.x,t.y,t.z);colors.push(.082,.097,.12);
               }
             }
-            const edge=half*.91;
-            const lane=half*(overview ? .61 : .43);
-            const asphalt=0x343c46;
+            const edge=half*(road ? .974 : .91);
+            const lane=half*(overview ? .61 : road ? .085 : .21);
+            const asphalt=0x3a404b;
             if (pitLane || mode==="asphalt") band(-edge,edge,pitLane?0x556271:asphalt);
             else {
               const ink=mode==="sector" ? sectorColors[sec[j]]
@@ -2593,16 +2623,35 @@
             }
             const bend = a.side.x*b.side.z - a.side.z*b.side.x;
             for(const sign of [-1,1]) {
+              if(!pitLane && !overview){
+                band(sign*half,sign*half*1.25,sign*bend>.015*960/count ? (i%2?0xe53e37:0xffffff) : 0x727e88);
+                // Narrow outer barriers with a sunlit lip, batched into the road mesh.
+                const rail=sign*half*1.29;
+                const foot=a.at(rail),next=b.at(rail);
+                const top=foot.clone(),end=next.clone();
+                top.y+=road?scale*.92:.8;end.y+=road?scale*.92:.8;
+                for(const pt of [foot,next,top,next,end,top]){
+                  vertices.push(pt.x,pt.y,pt.z);
+                  const c=(pt===top || pt===end) ? .61 : .14;
+                  colors.push(c,c*1.04,c*1.1);
+                }
+              }
               band(sign*edge,sign*half,pitLane?0x9aeddd:0xf3f5f7);
-              if(!pitLane && sign*bend>.022)
+              if(!pitLane && sign*bend>.022*960/count && overview)
                 band(sign*half,sign*half*1.21,i%2?0xdb3a33:0xe6e9ef);
             }
             a=b;
+            // A close camera sees only a few hundred metres. Bound each strip
+            // separately so Three can skip the rest without changing detail.
+            if(i+1===count || (road && !pitLane && !overview && (i+1)%60===0)){
+              const g=new T.BufferGeometry();
+              g.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+              g.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+              g.computeBoundingSphere();
+              add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+              vertices.length=colors.length=0;
+            }
           }
-          const g=new T.BufferGeometry();
-          g.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
-          g.setAttribute("color",new T.Float32BufferAttribute(colors,3));
-          add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
         }
         pavement(curve,halfWidth);
         function nearest(x, y) {
@@ -2620,20 +2669,38 @@
           );
         if(pit.length>1){
           const path=new T.CatmullRomCurve3(pit);
-          pavement(path,3.25,true);
-          const wall=pit.map((v,j)=>{const t=path.getTangent(j/(pit.length-1));return v.clone().addScaledVector(new T.Vector3(-t.z,0,t.x).normalize(),3.6).add(new T.Vector3(0,1.5,0));});
-          tube(new T.CatmullRomCurve3(wall),.65,0xb6b7bc);
+          // The pit polyline and the reference lap are independent traces.
+          // Keep the wall and garage doors on the side facing away from the lap.
+          const unit=road?scale:1;
+          const mid=path.getPoint(.5), forward=path.getTangent(.5);
+          const near=nearest(mid.x+500,mid.z+310);
+          const outward=new T.Vector3(-forward.z,0,forward.x).normalize();
+          const sign=outward.dot(mid.clone().sub(near))>=0?1:-1;
+          pavement(path,3.25*unit,true);
+          const clearance=v=>!road || !line.some((p,k)=>{
+            const d2=(p.x-v.x)**2+(p.z-v.z)**2;
+            return d2<(26*unit)**2 && d2<((road.width(road.metres(k/line.length))/2+9)*unit)**2;
+          });
+          const wall=pit.map((v,j)=>{
+            const t=path.getTangent(j/(pit.length-1));
+            return v.clone().addScaledVector(new T.Vector3(-t.z,0,t.x).normalize(),3.6*unit*sign)
+              .add(new T.Vector3(0,.7+.5*unit,0));
+          });
+          if(wall.slice(6,-6).every(clearance))tube(new T.CatmullRomCurve3(wall),.45*unit,0xb6b7bc);
           for(let j=1;j<9;j++){
-            const u=.15+j*.07,v=path.getPoint(u),t=path.getTangent(u),s=new T.Vector3(-t.z,0,t.x).normalize();
-            const garage=add(new T.Mesh(new T.BoxGeometry(8,9,10),mat(0x777b84)));
-            garage.position.copy(v).addScaledVector(s,-10);garage.position.y+=1.5;garage.rotation.y=Math.atan2(t.x,t.z);
-            const door=add(new T.Mesh(new T.BoxGeometry(.2,4,7),mat(0x252932)));
-            door.position.copy(garage.position).addScaledVector(s,4.1);door.position.y+=.8;door.rotation.y=garage.rotation.y;
+            const u=.15+j*.07,v=path.getPoint(u),t=path.getTangent(u);
+            const s=new T.Vector3(-t.z,0,t.x).normalize().multiplyScalar(sign);
+            const center=v.clone().addScaledVector(s,10*unit);
+            if(!clearance(center))continue;
+            const garage=add(new T.Mesh(new T.BoxGeometry(8*unit,7*unit,10*unit),mat(0x777b84)));
+            garage.position.copy(center);garage.position.y+=.7+3.4*unit;garage.rotation.y=Math.atan2(t.x,t.z);
+            const door=add(new T.Mesh(new T.BoxGeometry(.2*unit,4*unit,7*unit),mat(0x252932)));
+            door.position.copy(garage.position).addScaledVector(s,-4.1*unit);door.position.y-=1.4*unit;door.rotation.y=garage.rotation.y;
           }
         }
         const badges = [];
         function badge(text, v, c) {
-          if (!["stationary", "orbit", "above"].includes($("camera").value)) return;
+          if (!["stationary", "orbit", "above"].includes(cameraMode)) return;
 
           const img = document.createElement("canvas");
           img.width = 192;
@@ -2692,7 +2759,7 @@
           stand.position.y=base+stand.scale.y*2.5-.4;
           stand.rotation.y = Math.atan2(-tan.z, tan.x);
         }
-        const marker = racer(T, add);
+        const marker = racer(T, add, !!road);
         const halo = add(
           new T.Mesh(
             new T.RingGeometry(9, 12, 30),
@@ -2701,17 +2768,379 @@
         );
         halo.rotation.x = -Math.PI / 2;
         const lamps = [];
-        for (let j = 0; j < 240; j += 6) {
+        const bulb = new T.SphereGeometry(1.4, 8, 6);
+        const warmWhite = mat(0xffdf94);
+        for (let j = 0; j < samplesPerLap; j += samplesPerLap/40) {
           const lamp = add(
-            new T.Mesh(new T.SphereGeometry(1.4), mat(0xffdf94)),
+            new T.Mesh(bulb, warmWhite),
           );
-          lamp.position.copy(line[j]);
-          const dir = curve.getTangent(j / 240);
+          lamp.position.copy(line[Math.floor(j)]);
+          const dir = curve.getTangent(j / samplesPerLap);
           lamp.position.addScaledVector(new T.Vector3(dir.z, 0, -dir.x), 10);
           lamp.position.y += 14;
           lamps.push(lamp);
         }
         const target = new T.Box3().setFromPoints(line).getCenter(new T.Vector3());
+        // Pit garages, stands and grid markings share a single static draw call.
+        const boxes=scene.children.filter(o=>o.geometry?.type==="BoxGeometry" && o!==marker);
+        if(boxes.length){
+          const position=[],color=[],point=new T.Vector3();
+          for(const box of boxes){
+            box.updateMatrix();
+            const g=box.geometry,c=box.material.color;
+            for(const n of g.index.array){
+              point.fromBufferAttribute(g.attributes.position,n).applyMatrix4(box.matrix);
+              position.push(point.x,point.y,point.z);
+              color.push(c.r,c.g,c.b);
+            }
+            scene.remove(box);
+            g.dispose();
+            box.material.dispose();
+          }
+          const batch=new T.BufferGeometry();
+          batch.setAttribute("position",new T.Float32BufferAttribute(position,3));
+          batch.setAttribute("color",new T.Float32BufferAttribute(color,3));
+          add(new T.Mesh(batch,new T.MeshBasicMaterial({vertexColors:true})));
+        }
+        for(const obj of scene.children){
+          if(obj===marker || obj===halo || obj.isSprite)continue;
+          obj.updateMatrix();
+          obj.matrixAutoUpdate=false;
+        }
+        return {road,meta,trace,splits,duration,low,high,scale,publishedRange,relief,line,curve,terrain,badges,start,tan,side,lamps,marker,halo,target};
+  }
+  async function map(gen) {
+    const cal = (await read("data/calendar_2027.json")).races;
+    if (gen !== generation) return;
+    out.innerHTML =
+      "<div class=box><div class=controls>" +
+      select(
+        "venue",
+        "Circuit reference",
+        layouts.map((l, i) => [
+          i,
+          (i === 18
+            ? "Austin, Texas"
+            : cal[i]?.venue ||
+              ["Imola", "Barcelona", "Zandvoort", "Sepang"][i - 24]) +
+            " · " +
+            l.year,
+        ]),
+        ci,
+      ) +
+      select("camera", "Camera", [
+        ["stationary", "Stationary"],
+        ["orbit", "Orbit"],
+        ["fly", "Flyover"],
+        ["on", "Onboard"],
+        ["chase", "Chase"],
+        ["above", "Overhead"],
+        ["trackside", "Trackside"],
+        ["grandstand", "Grandstand"],
+        ["pitwall", "Pit wall"],
+        ["2d", "2D guide"],
+      ]) +
+      select("quality3", "Graphics", [["auto","Auto"],["low","Low"],["medium","Medium"],["high","High"]]) +
+      select("layer", "Surface", [
+        ["sector", "Sectors"],
+        ["asphalt", "Asphalt"],
+        ["speed", "Speed"],
+        ["brake", "Braking"],
+      ]) +
+      select(
+        "rate",
+        "Speed",
+        [
+          [0.5, "0.5×"],
+          [1, "1×"],
+          [2, "2×"],
+          [4, "4×"],
+        ],
+        1,
+      ) +
+      button("rotate", reduced ? "Play" : "Pause") +
+      button("light", "Night") +
+      "</div><details id=pickLap><summary>Driver and lap</summary><div class=controls>" +
+      select("sourceRace", "Recorded race", []) +
+      select("pilot3", "Driver", []) +
+      select("lap3","Timed lap",[]) +
+      button("loadTrace", "Load car telemetry") +
+      button("reference", "Restore reference") +
+      '</div><small id=readout role=status></small></details><div id=stage class=screen></div><input aria-label="Lap position" type=range id=travel min=0 max=1000 value=0 class=wide><section id=lapDesk aria-label="Lap analysis"><div id=lapGuide></div><div id=caption></div><div id=mapBests></div></section></div>';
+    if (initial)
+      for (const id of filters.map) {
+        const el = $(id),
+          v = query.get(id);
+        if (
+          v !== null &&
+          (id === "travel"
+            ? Number.isFinite(+v)
+            : Array.from(el.options).some((o) => o.value === v))
+        )
+          el.value = v;
+      }
+    // Sector links address the reference lap. Race bests may belong to three different drivers.
+    let entrySector = initial && /^[123]$/.test(query.get("sector")) ? +query.get("sector") : 0;
+    let cleanup = () => {},
+      serial = 0;
+    let custom,
+      worker,
+      request = 0;
+    function cancel() {
+      request++;
+      worker?.terminate();
+      worker = null;
+      $("loadTrace").disabled = false;
+      $("readout").textContent = "";
+    }
+    let archive, session, timed=[];
+    const selector=$("pickLap");
+    const title=selector.querySelector("summary");
+    const ref=()=>layouts[+$("venue").value];
+    function describe(m) {
+      title.textContent="Driver and lap · "+driver(m.driver)+" · "+m.year+" · Lap "+m.lap;
+    }
+    function enableLayers(timingOnly) {
+      for(const o of $("layer").options)
+        if(["speed","brake"].includes(o.value))o.disabled=timingOnly;
+      if($("layer").selectedOptions[0]?.disabled)$("layer").value="sector";
+    }
+    function sessions() {
+      const races=Archive.races.filter(r=>pos(r)===+$("venue").value).reverse();
+      const l=ref();
+      describe(l);
+      enableLayers(false);
+      selector.open=false;
+      selector.querySelector(".controls").hidden=!races.length;
+      $("sourceRace").innerHTML=options(races.map(r=>[r.id,shown(r)]),races.find(r=>r.year===l.year)?.id);
+      archive=session=null;
+      if(!races.length){
+        title.textContent+=" · Reference only";
+        $("readout").textContent="Only the reference lap is available for this circuit.";
+      }
+    }
+    // Only offer laps with all three sectors and a matching race lap time.
+    async function driversFor(apply) {
+      cancel();
+      const id=request;
+      session=Archive.races.find(r=>r.id===+$("sourceRace").value);
+      archive=null;
+      $("pilot3").replaceChildren();
+      $("lap3").replaceChildren();
+      $("loadTrace").disabled=true;
+      if(!session)return;
+      $("readout").textContent="Reading saved laps…";
+      const saved=await Archive.snapshot(session);
+      if(id!==request)return;
+      timed=(saved?.laps || []).filter(row=>{
+        const split=[row.duration_sector_1,row.duration_sector_2,row.duration_sector_3];
+        return !row.is_pit_out_lap && split.every(x=>x>0) &&
+          Math.abs(split[0]+split[1]+split[2]-row.lap_duration)<=.12;
+      });
+      const available=session.drivers.filter(([,n])=>timed.some(row=>+row.driver_number===+n));
+      if(!available.length){
+        $("readout").textContent="Race timing unavailable. The current replay is unchanged.";
+        return;
+      }
+      archive=saved;
+      const m=custom||ref();
+      $("pilot3").innerHTML=options(available.map(([c,n])=>[n,driver(c)]),available.find(([c])=>c===m.driver)?.[1]);
+      chooseLap(m.lap);
+      if(apply)selectLap();
+      else $("readout").textContent="Choose a driver or lap to replay it. Only complete timed laps are listed.";
+    }
+    function chooseLap(preferred) {
+      const rows=timed.filter(row=>+row.driver_number===+$("pilot3").value).sort((a,b)=>a.lap_number-b.lap_number);
+      const nearest=rows.reduce((best,r)=>Math.abs(r.lap_number-preferred)<Math.abs(best.lap_number-preferred)?r:best);
+      $("lap3").innerHTML=options(rows.map(r=>[r.lap_number,"Lap "+r.lap_number+" · "+fmt(r.lap_duration)]),nearest.lap_number);
+      $("loadTrace").disabled=false;
+    }
+    function selectLap(full=false) {
+      if(!archive)return;
+      cancel();
+      const id=request, r=session, num=+$("pilot3").value, lap=+$("lap3").value;
+      const code=r.drivers.find(d=>+d[1]===num)[0];
+      const rec=timed.find(row=>+row.driver_number===num && +row.lap_number===lap);
+      if(!rec)return;
+      const splits=[1,2,3].map(k=>rec["duration_sector_"+k]);
+      const tire=RaceInstruments.tireAt(archive.stints,num,lap);
+      const l=ref();
+      if(!full && l.year===r.year && l.driver===code && l.lap===lap){
+        custom=null;
+        describe(l);
+        enableLayers(false);
+        $("travel").value=0;
+        $("readout").textContent="Saved reference telemetry.";
+        build();
+        return;
+      }
+      function show(trace,timingOnly){
+        if(id!==request)return;
+        custom={trace,driver:code,year:r.year,lap,splits,tire,timingOnly};
+        describe(custom);
+        enableLayers(timingOnly);
+        $("travel").value=0;
+        if($("camera").value==="2d")$("camera").value="fly";
+        setReplayTargets("session="+r.id+"&lap="+lap);
+        $("readout").textContent=timingOnly?"Recorded sector times · Position between splits is estimated.":"Recorded car telemetry · OpenF1";
+        build();
+      }
+      // Sector boundaries are recorded. Never borrow the reference driver's
+      // throttle, speed, braking or gear data for another driver.
+      if(!full || !custom || custom.driver!==code || custom.year!==r.year || custom.lap!==lap){
+        let time=0;
+        const trace=[[0,null,null,null,null,0,null]];
+        splits.forEach((seconds,j)=>{
+          time+=seconds;
+          trace.push([time*1000,null,null,null,null,(j+1)*10000,null]);
+        });
+        show(trace,true);
+      }
+      if(!full)return;
+      $("loadTrace").disabled=true;
+      $("readout").textContent="Loading car telemetry from OpenF1…";
+      function failed(){
+        if(id!==request)return;
+        cancel();
+        $("readout").textContent="Car telemetry unavailable. "+(custom?.timingOnly?"Replaying recorded sector times.":"Keeping the current replay.");
+      }
+      try{
+        worker=new Worker("telemetry.js");
+        worker.onerror=failed;
+        worker.onmessage=({data})=>{
+          if(id!==request || data.progress)return;
+          try{
+            const trace=fromCar(data.result[0].samples,splits,r.year);
+            worker.terminate();
+            worker=null;
+            $("loadTrace").disabled=false;
+            show(trace,false);
+          }catch{failed()}
+        };
+        worker.postMessage({session_key:r.id,lap,cars:[[code,num]],laps:[rec],stints:archive.stints,skipLocations:true});
+      }catch{failed()}
+    }
+    function restore(){
+      cancel();
+      custom=null;
+      $("travel").value=0;
+      sessions();
+      syncContext();
+      build();
+    }
+    sessions();
+    selector.ontoggle=()=>{if(selector.open && !archive && $("sourceRace").value)driversFor(false)};
+    $("sourceRace").onchange=()=>driversFor(true);
+    $("pilot3").onchange=()=>{chooseLap(+$("lap3").value);selectLap()};
+    $("lap3").onchange=()=>selectLap();
+    action("reference",restore);
+    action("loadTrace",()=>selectLap(true));
+    // Geometry depends on the venue and display mode. Switching drivers on
+    // the sector or asphalt view only changes the lap clock and samples.
+    let activeScene;
+    async function build() {
+      const token = ++serial;
+      if(landingTime)landingTime=0;
+      const timingOnly=!!custom?.timingOnly;
+      changeLapUnits=null;
+      history.replaceState(null, "", url());
+      const sceneKey=["venue","camera","quality3","layer"].map(k=>$(k).value).join("/");
+      const reuse=activeScene?.key===sceneKey && ["sector","asphalt"].includes($("layer").value)
+        && !activeScene.context.isContextLost() ? activeScene : null;
+      activeScene=null;
+      cleanup(!!reuse);
+      cleanup=()=>{};
+      const i = +$("venue").value,
+        l = layouts[i],
+        stage = $("stage"),
+        caption = $("caption");
+      if(!reuse)stage.replaceChildren();
+      $("lapGuide").replaceChildren();
+      function showGuide() {
+        drawRacingLine(stage, l);
+        if(!entrySector) return;
+        for(const path of stage.querySelectorAll("[data-sector]")) {
+          if (+path.dataset.sector!==entrySector) path.setAttribute("opacity",".32");
+          else path.setAttribute("stroke-width","18");
+        }
+      }
+      if($("camera").value==="2d")showGuide();
+      if (entrySector) {
+        const startTime = l.splits.slice(0,entrySector-1).reduce((sum,v)=>sum+v,0);
+        $("travel").value = Math.ceil(1000*startTime/l.splits.reduce((sum,v)=>sum+v,0));
+        $("rotate").textContent="Play";
+      }
+      if($("camera").value==="2d")window.raceBoard($("mapBests"),i);
+      caption.textContent =
+        "Numbered guide · " +
+        l.year +
+        " layout · Red, white and gold sectors · Dashed pit trace." +
+        (entrySector ? " Sector "+entrySector+" highlighted." : "");
+      $("status").textContent =
+        "Circuit reference · " +
+        $("venue").selectedOptions[0].text +
+        " · Independent of the archive race" + (custom?" · Selected "+custom.year+" "+custom.driver+" lap "+custom.lap:" · Reference trace");
+      for (const id of ["layer", "light", "rotate", "travel"])
+        $(id).disabled = $("camera").value === "2d";
+      $("rate").disabled = $("camera").value === "2d";
+      if ($("camera").value === "2d") return;
+      try {
+        // Use the renderer's own canvas for detection. A failed context should
+        // cost no Three.js, archived lap or scenery requests.
+        const autoFlight = flight?.waiting && $("quality3").value === "auto";
+        // A tap during preparation should adopt the same scene, not build a second one.
+        if(autoFlight && pendingFlight?.i===i && !pendingFlight.ready){
+          await pendingFlight.finished;
+          if(gen!==generation || token!==serial)return;
+        }
+        const warm=reuse || (autoFlight && !custom && $("camera").value==="fly" && $("layer").value==="sector"
+          && pendingFlight?.i===i && !pendingFlight.ready?.context.isContextLost() ? pendingFlight.ready : null);
+        if(warm)pendingFlight=null;
+        else discardFlight();
+        const canvas=warm?.canvas || document.createElement("canvas");
+        const context = warm?.context || canvas.getContext("webgl2", { antialias: ["high","medium"].includes($("quality3").value), alpha: true });
+        if (!context) throw new Error("WebGL 2 unavailable");
+        cleanup = () => context.getExtension("WEBGL_lose_context")?.loseContext();
+        // The venue reference can be from a different year than the archive selector.
+        const source = !custom && Archive.races.find(r => pos(r) === i && r.year === l.year);
+        const [T, ride, area] = await Promise.all([
+          import("./three.module.min.js"),
+          read("assets/ride-" + i + ".json"),
+          unpack("scenery-" + Math.floor(i / 4)).catch(() => null),
+        ]);
+        if (gen !== generation || token !== serial) return;
+        const renderer = warm?.renderer || new T.WebGLRenderer({ canvas, context, antialias: true }),
+          scene = warm?.scene || new T.Scene(),
+          camera = new T.PerspectiveCamera(48, 1, 0.15, 4500);
+        cleanup = () => {
+          renderer.dispose();
+          renderer.forceContextLoss?.();
+        };
+        canvas.id = "three";
+        const quality=$("quality3").value;
+        // Cap the number of pixels shaded during motion, especially on high-DPI phones.
+        const flightRatio=Math.max(.55,Math.min(1,Math.sqrt(240000/Math.max(1,stage.clientWidth*stage.clientHeight))));
+        const ratios={low:.75,medium:1,high:2};
+        const autoRatio=autoFlight ? Math.min(flightRatio,stage.clientWidth<600 ? .95 : .72) : 1.25;
+        const ratio=reuse ? renderer.getPixelRatio() : Math.min(devicePixelRatio,ratios[quality] ?? autoRatio);
+        if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+        if(!reuse)stage.append(canvas);
+        canvas.setAttribute("aria-label","Circuit reference in 3D");
+        const lost=event=>{
+          event.preventDefault();
+          if(gen!==generation||token!==serial)return;
+          $("camera").value="2d";
+          build().then(()=>{if(gen===generation&&$("camera").value==="2d")caption.textContent="Graphics context lost. Numbered 2D guide active. Choose Orbit to retry."});
+        };
+        canvas.addEventListener("webglcontextlost",lost,{once:true});
+        const overview=["stationary","orbit"].includes($("camera").value);
+        const compactTerrain=quality==="low" || (quality==="auto" && (autoFlight || stage.clientWidth<600));
+        const built=warm?.built || await circuitBase(T,scene,i,l,ride,area,custom,$("layer").value,$("camera").value,compactTerrain,
+          ()=>gen===generation && token===serial);
+        if(!built || gen!==generation || token!==serial)return;
+        const {road,low,high,scale,publishedRange,relief,line,curve,terrain,badges,start,tan,side,lamps,marker,halo,target}=built;
+        const meta=custom || l, trace=custom?.trace || ride.trace, splits=meta.splits;
+        const duration=splits.reduce((a,b)=>a+b,0);
         const slope = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
         let lastPose;
         function setOverview() {
@@ -2763,11 +3192,15 @@
           terrain.light(night);
           scene.fog = new T.Fog(
             scene.background,
-            overview ? 2600 : 450,
+            overview ? 2600 : 630,
             4100,
           );
         };
         controls();
+        if(!overview)canvas.style.touchAction="pan-y";
+        const carWidth=meta.year>=2026?1.90:2;
+        const wheelbase=meta.year>=2026?3.40:3.60;
+        if(road)marker.scale.set(carWidth*scale,scale,wheelbase*scale);
         const hud=document.createElement("div");
         hud.className="ride-hud";
         const hudValue=document.createElement("span");
@@ -2775,15 +3208,21 @@
         rideButton.type="button";
         rideButton.onclick=()=>$("rotate").click();
         hud.append(hudValue,rideButton);
-        stage.replaceChildren(canvas,hud);
+        const gauge=document.createElement("div");
+        if(road){
+          gauge.className="track-scale";
+          stage.replaceChildren(canvas,hud,gauge);
+        }else stage.replaceChildren(canvas,hud);
         const playLabel=()=>{
           rideButton.textContent=playing?"Pause":"Play";
           rideButton.setAttribute("aria-label",rideButton.textContent+" circuit lap");
         };
         playLabel();
+        // Wait for shader compilation before starting the camera clock.
+        let warming = Boolean(!warm && flight?.waiting && renderer.compileAsync);
         // While paused, schedule one frame only when a control or size changes.
         function requestDraw() {
-          if (raf == null && gen === generation && token === serial)
+          if (!warming && raf == null && gen === generation && token === serial)
             raf = requestAnimationFrame(animate);
         }
         const sizeScene = () => {
@@ -2792,7 +3231,7 @@
           if (!width || !h) return;
           camera.aspect = width / h;
           camera.updateProjectionMatrix();
-          renderer.setSize(width, h, false);
+          if(canvas.width!==Math.floor(width*renderer.getPixelRatio()) || canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(width,h,false);
           requestDraw();
         };
         sizeScene();
@@ -2804,6 +3243,7 @@
           playLabel();
         };
         canvas.onpointerdown = (e) => {
+          if(!overview)return;
           drag = [e.clientX, e.clientY];
           canvas.setPointerCapture(e.pointerId);
           pause();
@@ -2821,6 +3261,7 @@
         };
         canvas.onlostpointercapture = () => (drag = null);
         canvas.onwheel = (e) => {
+          if(!overview)return;
           e.preventDefault();
           radius = Math.max(35, Math.min(1800, radius + e.deltaY));
           requestDraw();
@@ -2829,8 +3270,7 @@
           pause();
           p = Math.min(1,Math.max(0, seconds/duration));
           $("travel").value = Math.round(p*1000);
-          smoothPosition=null;
-          smoothTarget=null;
+          smoothPosition=smoothTarget=null;
           requestDraw();
         }
         $("travel").oninput = (e) => seek(+e.target.value*duration/1000);
@@ -2850,7 +3290,7 @@
         caption.innerHTML =
           "<div id=lapInstruments></div><b id=timer3></b><small>Recorded lap · Longitudinal G estimates acceleration (+) and deceleration (−) from speed changes. No lateral or crash load is inferred. <a href=learn/engineering/loads/>G-force method</a> · Stint lap counts laps on this run. On* flags simultaneous braking and full throttle in the feed. Modeled position on the " +
           l.year +
-          " reference line. Car size, curbs, road width, barriers and stands are illustrative. " +
+          (road ? " reference line. See Scale and sources for dimensions. Curbs, barriers and stands are illustrative. " : " reference line. Car size, curbs, road width, barriers and stands are illustrative. ") +
           (area
             ? 'Map data <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
             : "Surroundings unavailable.") +
@@ -2858,13 +3298,13 @@
         const readHeight=h=>RaceUnits.speedLabel()==="mph"?(h*3.28084).toFixed(1)+" ft":h.toFixed(1)+" m";
         const profile=document.createElement("div");
         profile.id="heightTrace";
-        const ridge=[...line,line[0]].map((p,k)=>k*3+","+(68-p.y*60/Math.max(.01,scale*relief))).join(" ");
-        profile.innerHTML='<div><b>Lap elevation</b> · <span id="heightNow"></span> above low point · <span id=heightRange>'+readHeight(relief)+'</span> range</div>'+
+        const ridge=[...line,line[0]].map((p,k)=>k*720/line.length+","+(68-p.y*60/Math.max(.01,scale*relief))).join(" ");
+        profile.innerHTML='<div><b>Lap elevation</b> · <span id="heightNow"></span> above minimum · <span id=heightRange>'+readHeight(relief)+'</span> range</div>'+
           '<svg viewBox="0 0 720 74" preserveAspectRatio="none" role="img" aria-label="Elevation profile around the reference lap">'+
           '<polygon points="0,74 '+ridge+' 720,74" fill="#50b9d4" opacity=".19"/>'+
           '<polyline points="'+ridge+'" fill="none" stroke="#50b9d4" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
           '<path id="heightCursor" d="M0 0V74" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+
-          '<small>Reference lap height samples'+(publishedRange>0?' scaled to the published circuit range':' · range estimated from the lap itself')+'. Nearby terrain is interpolated. Buildings and pit lane heights are modeled.</small>';
+          '<small>'+(road?'Heights are approximate and measured from the low point':'Reference lap height samples'+(publishedRange>0?' scaled to the published circuit range':' · range estimated from the lap itself'))+'. Nearby terrain is interpolated. Buildings and pit lane heights are modeled.</small>';
         const readSpeed=v=>Math.round(RaceUnits.speed(v))+" "+RaceUnits.speedLabel();
         const readings=[];
         const moments=document.createElement("div");
@@ -2885,8 +3325,9 @@
           control.onclick=()=>seek(seconds);
           moments.append(control);
         }
+        if(timingOnly)splits.forEach((sec,i)=>moment("Sector "+(i+1),()=>sec.toFixed(3)+" s",splits.slice(0,i).reduce((a,b)=>a+b,0)));
         const fastest=trace.reduce((a,b)=>b[1]>a[1]?b:a);
-        moment("Peak speed",()=>readSpeed(fastest[1]),fastest[0]/1000);
+        if(!timingOnly)moment("Peak speed",()=>readSpeed(fastest[1]),fastest[0]/1000);
         // Trace column 5 runs from 0 to 10,000 per sector. Convert a position
         // on the displayed profile to elapsed seconds on this particular lap.
         function secondsAt(x) {
@@ -2900,12 +3341,12 @@
           const f=b[5]>a[5]?(x-a[5])/(b[5]-a[5]):0;
           return (a[0]+(b[0]-a[0])*f)/1000;
         }
-        if (relief>0 && high>low) {
+        if (!timingOnly && relief>0 && high>low) {
           const crest=line.reduce((a,b,k)=>b.y>line[a].y?k:a,0);
-          moment("High point",()=>readHeight(line[crest].y/scale),secondsAt(crest*125));
+          moment("High point",()=>readHeight(line[crest].y/scale),secondsAt(crest*30000/line.length));
         }
         const slowest=trace.reduce((a,b)=>b[1]<a[1]?b:a);
-        moment("Lowest speed",()=>readSpeed(slowest[1]),slowest[0]/1000);
+        if(!timingOnly)moment("Lowest speed",()=>readSpeed(slowest[1]),slowest[0]/1000);
         const scrub=document.createElement("input");
         scrub.type="range";
         scrub.min=0;
@@ -2926,21 +3367,65 @@
         guide.className="ride-lead";
         const name=document.createElement("strong");
         name.textContent=meta.year+" · "+driver(meta.driver)+" · Lap "+meta.lap;
-        guide.append(name,"Pick a moment or drag along the elevation chart. Press Play to ride from there.");
+        guide.append(name,"Tap a highlight or drag the chart to jump to that point.");
         profile.querySelector("small").prepend("Each third of the chart represents one sector. ");
         $("lapGuide").append(guide,moments,profile);
+        if(road){
+          const tools=document.createElement("div");
+          tools.className="road-tools";
+          const jump=document.createElement("div");
+          jump.className="road-jumps";
+          const stops=road.jumps.length ? road.jumps : [0,1,2].map(k=>["Sector "+(k+1),road.metres(k/3)]);
+          for(const [title,d] of stops){
+            const b=document.createElement("button");
+            b.type="button";
+            b.textContent=title;
+            b.onclick=()=>{seek(secondsAt(road.at(d)*30000));stage.scrollIntoView({block:"center",behavior:"instant"})};
+            jump.append(b);
+          }
+          const details=document.createElement("details");
+          details.innerHTML='<summary>Scale and sources · '+carWidth.toFixed(2)+' m wide · '+wheelbase.toFixed(2)+' m wheelbase</summary><p>'+road.description+'</p><p>Illustrative car sized to <a href="https://www.fia.com/news/new-era-competition-fia-showcases-future-focused-formula-1-regulations-2026-and-beyond">FIA width and wheelbase limits</a> for this era. The car follows the reference line. Road positions are approximate.</p>';
+          tools.append(jump,details);
+          jump.setAttribute("role","group");
+          jump.setAttribute("aria-label","Jump to a point on the lap");
+          $("lapGuide").prepend(tools);
+        }
         function seekSector(k) {
           seek(splits.slice(0,k).reduce((sum,time)=>sum+time,0));
         }
         window.raceBoard($("mapBests"),i,seekSector);
+        const notes=document.createElement("details");
+        notes.innerHTML="<summary>How to read the lap</summary>";
+        const info=caption.querySelector("small");
+        const text=info.firstChild;
+        notes.append(profile.querySelector("small"),text,info.querySelector("a"));
+        notes.append(info.firstChild);
+        info.prepend(area?"Map data · ":"Surroundings unavailable · ");
+        caption.append(notes,info);
+        const note=$("mapBests").querySelector(":scope > small");
+        if(note)note.firstChild.textContent="Tap a sector to jump there on the replay. Best times can come from different laps. ";
+        if(road){
+          notes.querySelector("small").textContent="Each third represents a sector. Track height is relative to the lowest point. Surroundings are illustrative.";
+          notes.lastChild.textContent=" · The pit lane, stands, barriers and surrounding buildings are modeled.";
+        }
         const cursor=profile.querySelector("path"), readingHeight=profile.querySelector("#heightNow");
         const samples = trace.map(row => ({ t: row[0] / 1000, speed: row[1] }));
         const number = source && source.drivers.find(([code]) => code === meta.driver)?.[1];
         const updateDash = RaceInstruments.create($("lapInstruments"), {
-          tire: custom ? meta.tire : RaceInstruments.tireAt(archive?.stints, number, meta.lap),
+          tire: custom ? meta.tire : RaceInstruments.tireAt(ride.stints, number, meta.lap),
           driver: driver(meta.driver) + " · " + meta.year + " L" + meta.lap,
-          year: meta.year, splits, rpm: !!custom,
+          year: meta.year, splits, rpm: !!custom && !timingOnly,
         });
+        $("lapInstruments").append($("timer3"));
+        const head=caption.querySelector(".ri-dash-head b");
+        if(head)head.textContent=timingOnly?"Recorded sector times":"Lap telemetry";
+        if(timingOnly){
+          const card=$("lapInstruments");
+          card.classList.add("timed-only");
+          const note=document.createElement("p");
+          note.textContent="Position between timing lines is estimated. Load car telemetry for speed, throttle and braking.";
+          head.parentElement.after(note);
+        }
         $("status").textContent =
           $("venue").selectedOptions[0].text +
           " reference · " +
@@ -2962,22 +3447,52 @@
           previousFrame=null;
           requestDraw();
         };
+        // Keep the lap at the line until a real WebGL frame is ready.
+        let entering = flight?.waiting ? flight : null;
+        let descentMs = 0;
+        let approachPose, envelope;
+        const flightDuration=3100;
+        // Avoid queuing stale views when the GPU is still drawing the last one.
+        let fence=null;
+        function busy(){
+          if(!fence)return false;
+          if(context.clientWaitSync(fence,0,0)===context.TIMEOUT_EXPIRED)return true;
+          context.deleteSync(fence);
+          fence=null;
+          return false;
+        }
+        function revealStage(){
+          const bounds = stage.getBoundingClientRect();
+          const factor = Math.min(1.85,Math.max(innerWidth/bounds.width,innerHeight/bounds.height)*1.02);
+          const x = innerWidth/2 - bounds.x - bounds.width/2;
+          const y = innerHeight/2 - bounds.y - bounds.height/2;
+          envelope=stage.animate([
+            {transform:"translate("+x+"px,"+y+"px) scale("+factor+")",zIndex:1000},
+            {transform:"translate(0,0) scale(1)",zIndex:1000}
+          ],{duration:flightDuration,easing:"cubic-bezier(.45,0,.65,1)"});
+          document.documentElement.classList.add("in-flight");
+          const release=()=>document.documentElement.classList.remove("in-flight");
+          envelope.onfinish=envelope.oncancel=release;
+          hud.animate([{opacity:0,offset:0},{opacity:0,offset:.65},{opacity:1}],flightDuration);
+        }
         function animate(now) {
           raf = null;
           if (gen !== generation || token !== serial) return;
           if (document.hidden) {
             prev = now;
-            if (playing) requestDraw();
+            if (playing || landingTime) requestDraw();
             return;
           }
-          const dt = Math.min(.15, (now - prev) / 1000);
+          if((landingTime || playing) && !flight?.waiting && busy()){requestDraw();return}
+          const dt = Math.max(0, Math.min(landingTime ? .075 : .15, (now - prev) / 1000));
           prev = now;
-          if (playing && !document.hidden) {
-            p = (p + (dt * +$("rate").value) / duration) % 1;
+          if (!flight?.waiting && playing && !document.hidden) {
+            const ramp = landingTime ? Math.min(1,descentMs/2000) : 1;
+            p = (p + (dt * ramp * +$("rate").value) / duration) % 1;
             if ($("camera").value === "orbit") angle += dt * 0.11;
-            $("travel").value = Math.round(p * 1000);
+            if(!landingTime || descentMs>flightDuration*.58)$("travel").value = Math.round(p * 1000);
           }
-          const frame = [
+          const frame = playing && !flight?.waiting ? null : [
             angle,
             tilt,
             radius,
@@ -2986,7 +3501,8 @@
             canvas.width,
             canvas.height,
           ].join("/");
-          if (!playing && frame === previousFrame) return;
+          if (flight?.waiting && !entering && frame === previousFrame) return;
+          if (!playing && !landingTime && frame === previousFrame) return;
           previousFrame = frame;
           const t = p * duration,
             ms = t * 1000;
@@ -3009,15 +3525,22 @@
             ahead = curve.getPoint((q + 0.012) % 1),
             cam = $("camera").value;
           marker.position.copy(v);
-          marker.position.y += 5.86;
+          marker.position.y += road ? 5.8+.015*scale : 5.86;
           const front = curve.getPoint((q + 0.002) % 1);
           front.y += 5.86;
-          marker.lookAt(front);
+          if(road){
+            const fwd=curve.getTangent(q);
+            const left=new T.Vector3(fwd.z,0,-fwd.x).normalize();
+            left.y=road.bank(road.metres(q));
+            const up=fwd.clone().cross(left).normalize();
+            left.crossVectors(up,fwd).normalize();
+            marker.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(left,up,fwd));
+          }else marker.lookAt(front);
           marker.visible = cam !== "on";
           halo.visible = overview || cam === "above";
           halo.position.copy(marker.position);
           halo.position.y += 2;
-          marker.scale.setScalar(halo.visible ? 1.8 : 1);
+          if(!road)marker.scale.setScalar(halo.visible ? 1.8 : 1);
           if (overview) {
             setOverview();
           } else if (cam === "above") {
@@ -3037,6 +3560,18 @@
               .addScaledVector(new T.Vector3(tan.z, 0, -tan.x), 31);
             camera.position.y += 24;
             camera.lookAt(marker.position);
+          } else if(road){
+            // Use a short chord for the chase rig so GPS noise and tiny
+            // changes in the reference line do not shake the horizon.
+            const span=(cam==="fly"?8:4)/road.metres(1);
+            const tangent=curve.getPoint((q+span)%1).sub(curve.getPoint((q+1-span)%1)).normalize();
+            const back=cam==="fly"?24:cam==="chase"?8.5:0;
+            const rise=cam==="fly"?18:cam==="chase"?3.2:1.05;
+            camera.position.copy(marker.position).addScaledVector(tangent,-back*scale);
+            camera.position.y+=rise*scale;
+            ahead.copy(marker.position).addScaledVector(tangent,(cam==="fly"?7:12)*scale);
+            ahead.y+=.65*scale;
+            camera.lookAt(cam==="chase"?marker.position:ahead);
           } else {
             camera.position.copy(
               cam === "fly"
@@ -3049,7 +3584,7 @@
             ahead.y += 8;
             camera.lookAt(cam === "chase" ? marker.position : ahead);
           }
-          if (!playing || now - lastUpdate > 100) {
+          if (!playing || (now-lastUpdate>100 && (!landingTime || descentMs>flightDuration*.58))) {
             lastUpdate = now;
             const sector =
               t + 1e-7 < splits[0] ? 0 : t + 1e-7 < splits[0] + splits[1] ? 1 : 2;
@@ -3061,38 +3596,91 @@
             const reading = custom ? row[6] : {
               speed:row[1], brake:row[2], throttle:row[3], n_gear:row[4],
             };
-            updateDash(ms < row[0] || ms - row[0] > 1000 ? null : reading, sector,
-              undefined, RaceInstruments.longitudinalG(samples, row === b ? hi : lo));
+            updateDash(timingOnly || ms < row[0] || ms - row[0] > 1000 ? null : reading, sector,
+              undefined, timingOnly ? null : RaceInstruments.longitudinalG(samples, row === b ? hi : lo));
             cursor.setAttribute("transform","translate("+720*q+" 0)");
             readingHeight.textContent=readHeight(Math.max(0,Math.min(relief,v.y/scale)));
             scrub.value=Math.round(q*30000);
             scrub.setAttribute("aria-valuetext","Sector "+(sector+1)+", "+fmt(t)+", "+readingHeight.textContent+" above low point");
-            hudValue.textContent="S"+(sector+1)+"  ·  "+(ms<row[0]||ms-row[0]>1000?"—":readSpeed(row[1]))+"  ·  "+(t>0?fmt(t):"0:00.000");
+            if(road){
+              const d=road.metres(q),bank=100*Math.abs(road.bank(d));
+              const w=road.width(d);
+              const label=road.estimated ? "≈ "+(RaceUnits.speedLabel()==="mph"?(w*3.28084).toFixed(1)+" ft":w.toFixed(2)+" m")+" wide  ·  " : "";
+              gauge.textContent=label+"Elevation +"+readHeight(Math.max(0,v.y/scale))+(i===14?"  ·  "+bank.toFixed(1)+"% bank":"");
+            }
+            hudValue.textContent="S"+(sector+1)+" · "+meta.driver+"  ·  "+(timingOnly?"Est.":ms<row[0]||ms-row[0]>1000?"—":readSpeed(row[1]))+"  ·  "+(t>0?fmt(t):"0:00.000");
             $("timer3").textContent = (t > 0 ? fmt(t) : "0:00.000") + " / " + fmt(duration);
           }
           if (["fly","chase","on"].includes(cam) && !reduced && playing) {
             const desired=camera.position.clone();
             if(!smoothPosition) smoothPosition=desired.clone();
-            smoothPosition.lerp(desired,1-Math.exp(-dt*12));
+            smoothPosition.lerp(desired,1-Math.exp(-dt*(road && cam!=="fly"?38:12)));
             camera.position.copy(smoothPosition);
+            if (cam==="fly") {
+              if (!smoothTarget) smoothTarget=ahead.clone();
+              smoothTarget.lerp(ahead,1-Math.exp(-dt*10));
+              ahead.copy(smoothTarget);
+            }
             camera.lookAt(cam==="chase"?marker.position:ahead);
-          } else smoothPosition=null;
+          } else smoothPosition=smoothTarget=null;
+          if ((flight?.waiting || landingTime) && cam==="fly") {
+            if (!approachPose) {
+              const front=ahead.clone().sub(camera.position);
+              front.y=0;
+              front.normalize();
+              // Center the first straight on narrow screens, where the circuit
+              // midpoint can be hundreds of metres away from visible pavement.
+              const focus=ahead.clone().lerp(target,camera.aspect<1 ? .22 : .55);
+              const offset=focus.clone().addScaledVector(front,-85);
+              offset.y+=Math.min(1420,820/Math.min(1,camera.aspect));
+              approachPose={position:offset,focus};
+            }
+            if(landingTime)descentMs=Math.max(0,now-landingTime);
+            const progress=Math.min(1,descentMs/flightDuration);
+            const blend=progress*progress*(3-2*progress);
+            // Exponential altitude keeps apparent ground speed even at low height.
+            const high=approachPose.position;
+            const low=camera.position.y;
+            const height=low*Math.pow(high.y/Math.max(1,low),1-blend);
+            // Pan and aim by the same altitude fraction. Interpolating the
+            // rotation separately can sweep the camera away from the circuit.
+            const remaining=(height-low)/Math.max(1,high.y-low);
+            camera.position.lerp(high,remaining);
+            camera.lookAt(ahead.lerp(approachPose.focus,remaining*remaining));
+            if(progress===1)landingTime=0;
+          }
           renderer.render(scene, camera);
-          if(quality==="auto" && playing){
+          if((landingTime || playing) && !flight?.waiting && !fence && !context.isContextLost())fence=context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE,0);
+          if (entering) {
+            entering.finish((skip) => {
+              if (gen !== generation || token !== serial) return;
+              prev = performance.now();
+              if (!skip) { landingTime = prev; revealStage(); }
+              previousFrame = "";
+              requestDraw();
+            });
+            entering = null;
+          }
+          if(quality==="auto" && playing && !flight?.waiting && !landingTime){
             perfFrames++;
             const elapsed=now-perfStart;
-            if(elapsed>=2500){
+            if(elapsed>=4000){
               const fps=perfFrames*1000/elapsed;
-              const next=Math.max(.65,Math.min(1.25,devicePixelRatio,adaptiveRatio+(fps<28?-.15:fps>52?.1:0)));
+              const next=Math.max(.55,Math.min(1.25,devicePixelRatio,adaptiveRatio+(fps<25?-.08:fps>53?.08:0)));
               if(Math.abs(next-adaptiveRatio)>.04){adaptiveRatio=next;renderer.setPixelRatio(next);}
               perfStart=now;perfFrames=0;
             }
           }else{perfStart=now;perfFrames=0;}
-          if (playing) requestDraw();
+          if ((playing || landingTime) && !flight?.waiting) requestDraw();
         }
-        cleanup = () => {
+        activeScene={key:sceneKey,context,canvas,renderer,scene,built};
+        cleanup = (keep=false) => {
+          canvas.removeEventListener("webglcontextlost",lost);
+          if(fence)context.deleteSync(fence);
+          envelope?.cancel();
           cancelAnimationFrame(raf);
           resize.disconnect();
+          if(keep)return;
           scene.traverse((o) => {
             o.geometry?.dispose();
             o.material?.map?.dispose();
@@ -3103,9 +3691,15 @@
           if ($("travel")) $("travel").oninput = null;
           for (const id of ["rotate", "light"]) if ($(id)) $(id).onclick = null;
         };
+        if (warming) {
+          await renderer.compileAsync(scene, camera);
+          if (gen !== generation || token !== serial) return;
+          warming = false;
+        }
         requestDraw();
       } catch (e) {
         if (gen !== generation || token !== serial) return;
+        activeScene=null;
         cleanup();
         cleanup=()=>{};
         $("camera").value="2d";
@@ -3127,7 +3721,6 @@
       entrySector=0;
       sessions();
       $("travel").value = 0;
-      $("readout").textContent = "";
       build();
     };
     for (const id of ["camera", "layer", "quality3"]) $(id).onchange = build;
