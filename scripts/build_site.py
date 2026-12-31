@@ -60,6 +60,40 @@ def build_grid_previews(grid: Path) -> None:
         )
 
 
+def lesson_html(lesson: dict | None) -> str:
+    """Render the reading material before the interactive controls load."""
+    if lesson is None:
+        return """
+      <h1>Watch along</h1>
+      <p>Pick two drivers in a race replay. Pause before the first tire change
+      and write down the gap. Which driver would you bring in first?</p>
+      <details class="lesson-check">
+        <summary>How can an earlier pit stop change the order?</summary>
+        <p>Imagine the chasing driver starts 1.2 seconds behind and pits first.
+        On fresh tires they gain 1.5 seconds before the leader stops.
+        With equal time lost in the pits, the chasing driver comes out
+        0.3 seconds ahead. That move is called an undercut.</p>
+        <p>Resume the replay and compare the gap after both drivers have stopped.
+        Check for traffic on the out-lap and differences in pit time before
+        you credit the tires for the change.</p>
+      </details>
+      <a href="strategy/">Read about pit strategy</a>"""
+    question = escape(lesson["objectives"][0])
+    answer, explanation = map(escape, lesson["check"])
+    return f"""
+      <h1>{escape(lesson["hook"])}</h1>
+      <p>{escape(lesson["summary"])}</p>
+      <details class="lesson-check">
+        <summary>{question}</summary>
+        <p><strong>{answer}.</strong> {explanation}</p>
+      </details>
+      <details>
+        <summary>Engineering notes</summary>
+        <p>{escape(lesson["blocks"][0])}</p>
+      </details>
+      <a href="{escape(lesson["slug"])}/">Read the article</a>"""
+
+
 def build_lessons() -> None:
     directory = OUTPUT / "learn"
     course = json.loads((directory / "course.json").read_text(encoding="utf-8"))
@@ -75,7 +109,9 @@ def build_lessons() -> None:
             raise ValueError(f"Missing icon for {slug}")
         routes[slug] = lesson["title"]
         descriptions[slug] = lesson["summary"]
+    lessons = {lesson["slug"]: lesson for lesson in course}
     template = (directory / "index.html").read_text(encoding="utf-8")
+    template = template.replace("@@LAB_VERSION@@", hashlib.sha256((directory / "lab.js").read_bytes()).hexdigest()[:12])
     (directory / "index.html").unlink()
     sitemap = OUTPUT / "sitemap.xml"
     urls = []
@@ -90,7 +126,8 @@ def build_lessons() -> None:
         content = (template.replace("@@BASE@@", "../../" if practice else "../")
                    .replace("@@TITLE@@", escape(title)).replace("@@URL@@", url)
                    .replace("@@DESCRIPTION@@", escape(descriptions[slug]))
-                   .replace("@@SLUG@@", slug))
+                   .replace("@@SLUG@@", slug)
+                   .replace("@@LESSON@@", lesson_html(lessons.get(slug))))
         (path / "index.html").write_text(content, encoding="utf-8")
     xml = sitemap.read_text(encoding="utf-8")
     sitemap.write_text(xml.replace("</urlset>", "\n".join(urls) + "\n</urlset>"), encoding="utf-8")

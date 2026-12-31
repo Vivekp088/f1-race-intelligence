@@ -31,6 +31,16 @@ const course = require("../site/learn/course.json");
       assert.equal(await reader.locator("article .lesson-plate svg[aria-label]").count(),1,slug);
       assert.equal(await reader.locator('article a[href*="view=director"]').count(),1,slug);
     }
+    for (const route of [...course.map(l => "practice/" + l.slug), "watch-along"]) {
+      const file = path.join(root, "learn", route, "index.html");
+      await reader.goto(require("node:url").pathToFileURL(file).href);
+      assert.equal(await reader.locator("main h1").count(), 1, route);
+      assert.ok((await reader.locator("main > p").innerText()).length > 50, route);
+      await reader.locator(".lesson-check summary").click();
+      assert.ok(await reader.locator(".lesson-check p").first().isVisible(), route);
+      assert.ok(await reader.locator("#lesson-controls").isHidden(), route);
+      assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
+    }
     await reader.close();
     for (const width of [320, 390, 768, 1024, 1170, 1440]) {
       const page = await browser.newPage({
@@ -60,6 +70,14 @@ const course = require("../site/learn/course.json");
         }
         await r.fulfill({ path: asset });
       });
+      if (width === 320) {
+        const data = base + "learn/course.json";
+        await page.route(data, r => r.abort());
+        await page.goto(base + "learn/practice/strategy/");
+        await page.locator("#status").filter({ hasText: "Interactive tools could not load" }).waitFor();
+        assert.equal(await page.locator("main h1").innerText(), course.find(l => l.slug === "strategy").hook);
+        await page.unroute(data);
+      }
       async function fit(name) {
         await page.evaluate(() => document.fonts.ready);
         const extra = await page.evaluate(
@@ -186,6 +204,8 @@ const course = require("../site/learn/course.json");
         if (slug === "glossary") await page.waitForSelector(".catalogue");
         else {
           await page.waitForSelector(".bench select,.bench input");
+          assert.equal(await page.locator("main h1").count(), 1, slug);
+          assert.equal(await page.locator("main .lesson-check").count(), 1, slug);
           assert.equal(
             await page.getAttribute("#mode", "aria-pressed"),
             "true",
