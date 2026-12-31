@@ -2451,13 +2451,18 @@
     pendingFlight=null;
     if(!job)return;
     job.cancelled=true;
-    job.scene?.traverse(o=>{
+    // Three.js polls shader programs until compilation finishes. Disposing a
+    // material during that poll removes the program the next callback reads.
+    job.finished.then(() => releaseScene(job.scene, job.renderer));
+  }
+  function releaseScene(scene, renderer) {
+    scene?.traverse(o=>{
       o.material?.map?.dispose();
       o.geometry?.dispose();
       o.material?.dispose();
     });
-    job.renderer?.dispose();
-    job.renderer?.forceContextLoss();
+    renderer?.dispose();
+    renderer?.forceContextLoss?.();
   }
   function prepareFlight(i,gen) {
     discardFlight();
@@ -3265,7 +3270,22 @@
         const rideButton=document.createElement("button");
         rideButton.type="button";
         rideButton.onclick=()=>$("rotate").click();
-        hud.append(hudValue,rideButton);
+        const hudReadings=document.createElement("div");
+        hudReadings.className="ride-readings";
+        hudReadings.append(hudValue);
+        hud.append(hudReadings,rideButton);
+        // Only reference laps use the saved RPM channel. Other drivers have
+        // their own telemetry or just sector times.
+        const savedRevs=!custom && ride.rpm?.length===trace.length ? ride.rpm : null;
+        const hasRPM=!!savedRevs || (!!custom && !timingOnly);
+        let updateRevs;
+        if(hasRPM){
+          const revs=document.createElement("div");
+          revs.className="ride-revs";
+          revs.innerHTML='<div class="ri-strip" aria-hidden="true"></div><span></span>';
+          hudReadings.append(revs);
+          updateRevs=RaceInstruments.tachometer(revs);
+        }
         const gauge=document.createElement("div");
         if(road){
           gauge.className="track-scale";
@@ -3466,13 +3486,24 @@
           notes.querySelector("small").textContent="Each third represents a sector. Track height is relative to the lowest point. Surroundings are illustrative.";
           notes.lastChild.textContent=" · The pit lane, stands, barriers and surrounding buildings are modeled.";
         }
+        if(hasRPM){
+          const help=document.createElement("p");
+          help.textContent="RPM means engine revolutions per minute. The lights show engine speed on a 0–15,000 scale. They don’t tell the driver when to shift. ";
+          if(savedRevs && ride.rpmSource?.startsWith("https://github.com/TracingInsights/")){
+            const credit=document.createElement("a");
+            credit.href=ride.rpmSource;
+            credit.textContent="Lap data from TracingInsights";
+            help.append(credit);
+          }else help.append("Data from OpenF1.");
+          notes.append(help);
+        }
         const cursor=profile.querySelector("path"), readingHeight=profile.querySelector("#heightNow");
         const samples = trace.map(row => ({ t: row[0] / 1000, speed: row[1] }));
         const number = source && source.drivers.find(([code]) => code === meta.driver)?.[1];
         const updateDash = RaceInstruments.create($("lapInstruments"), {
           tire: custom ? meta.tire : RaceInstruments.tireAt(ride.stints, number, meta.lap),
           driver: driver(meta.driver) + " · " + meta.year + " L" + meta.lap,
-          year: meta.year, splits, rpm: !!custom && !timingOnly,
+          year: meta.year, splits, rpm: hasRPM,
         });
         $("lapInstruments").append($("timer3"));
         const head=caption.querySelector(".ri-dash-head b");
@@ -3670,9 +3701,11 @@
             }
             // The seventh reference field is elevation. Only custom laps carry the raw sample.
             const reading = custom ? row[6] : {
-              speed:row[1], brake:row[2], throttle:row[3], n_gear:row[4],
+              speed:row[1], brake:row[2], throttle:row[3], n_gear:row[4], rpm:savedRevs?.[row===b?hi:lo],
             };
-            updateDash(timingOnly || ms < row[0] || ms - row[0] > 1000 ? null : reading, sector,
+            const currentReading=timingOnly || ms < row[0] || ms - row[0] > 1000 ? null : reading;
+            updateRevs?.(currentReading?.rpm);
+            updateDash(currentReading, sector,
               undefined, timingOnly ? null : RaceInstruments.longitudinalG(samples, row === b ? hi : lo));
             cursor.setAttribute("transform","translate("+720*q+" 0)");
             readingHeight.textContent=readHeight(Math.max(0,Math.min(relief,v.y/scale)));
@@ -3757,7 +3790,7 @@
           }
           if ((playing || landingTime) && !flight?.waiting) requestDraw();
         }
-        activeScene={key:sceneKey,context,canvas,renderer,scene,built};
+        let compilation;
         cleanup = (keep=false) => {
           canvas.removeEventListener("webglcontextlost",lost);
           if(fence)context.deleteSync(fence);
@@ -3765,21 +3798,20 @@
           cancelAnimationFrame(raf);
           resize.disconnect();
           if(keep)return;
-          scene.traverse((o) => {
-            o.geometry?.dispose();
-            o.material?.map?.dispose();
-            o.material?.dispose();
-          });
-          renderer.dispose();
-          renderer.forceContextLoss?.();
+          const release = () => releaseScene(scene, renderer);
+          if (compilation) compilation.then(release, release);
+          else release();
           if ($("travel")) $("travel").oninput = null;
           for (const id of ["rotate", "light"]) if ($(id)) $(id).onclick = null;
         };
         if (warming) {
-          await renderer.compileAsync(scene, camera);
+          compilation = renderer.compileAsync(scene, camera);
+          await compilation;
+          compilation = null;
           if (gen !== generation || token !== serial) return;
           warming = false;
         }
+        activeScene={key:sceneKey,context,canvas,renderer,scene,built};
         requestDraw();
       } catch (e) {
         if (gen !== generation || token !== serial) return;

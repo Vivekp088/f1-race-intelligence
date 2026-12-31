@@ -75,6 +75,23 @@
         {duration:95,easing:"ease-out"});
     }
   }
+  // Use a fixed scale across drivers. Updating the number as one text node
+  // avoids restarting a separate animation for each digit at every sample.
+  const revFormat = new Intl.NumberFormat("en-US", {maximumFractionDigits: 0});
+  function tachometer(host) {
+    const strip = host.querySelector(".ri-strip");
+    const number = host.querySelector("span");
+    let previous;
+    return raw => {
+      const value = valid(raw, 15000);
+      const rpm = value == null ? null : Math.round(value);
+      if (previous === rpm) return;
+      previous = rpm;
+      number.textContent = (rpm == null ? "—" : revFormat.format(rpm)) + " RPM";
+      strip.style.setProperty("--fill", (rpm || 0) / 150 + "%");
+    };
+  }
+
   function create(host, {driver, year, splits, rpm = true, tire = null}) {
     const card = document.createElement("section");
     card.className = "ri-dash";
@@ -94,7 +111,7 @@
       '<div class="ri-actuator"><span></span><b></b></div><div class="ri-sectors"></div>';
     const get = selector => card.querySelector(selector);
     get(".ri-dash-head b").textContent = driver;
-    const rev = get(".ri-rpm"), tach = get(".ri-rpm .ri-strip"), revs = get(".ri-rpm span");
+    const rev = get(".ri-rpm"), updateRPM = tachometer(rev);
     rev.hidden = !rpm;
     const speed = get(".ri-speed strong"), arc = get(".ri-needle"), gear = get(".ri-gear strong");
     const [throttle, brake] = card.querySelectorAll(".ri-inputs b");
@@ -139,10 +156,7 @@
         Math.round(root.RaceUnits?.speed(v.speed) ?? v.speed),!motion?.matches);
       arc.setAttribute("stroke-dasharray", (v.speed || 0) / 4.5 + " 100");
       gear.textContent = v.gear === 0 ? "N" : v.gear ?? "—";
-      if (rpm) {
-        dialReading(revs,(v.rpm ?? "—") + " rpm",!motion?.matches);
-        tach.style.setProperty("--fill", (v.rpm || 0) / 150 + "%");
-      }
+      if (rpm) updateRPM(v.rpm);
       throttle.textContent = v.throttle == null ? "—" : v.throttle + "%";
       gas.style.setProperty("--fill", (v.throttle || 0) + "%");
       const conflict = v.brake === "On" && v.throttle === 100;
@@ -206,7 +220,7 @@
     if (t === previous.t) return previous;
     return next && next.t - previous.t <= 1 ? previous : null;
   }
-  const api = {sensorAt,sensorTrace,longitudinalG, tireAt, create, reading, channelValue, drs};
+  const api = {tachometer, sensorAt,sensorTrace,longitudinalG, tireAt, create, reading, channelValue, drs};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.RaceInstruments = api;
 })(globalThis);
