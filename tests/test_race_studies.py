@@ -123,6 +123,11 @@ class RaceStudies(unittest.TestCase):
             self.assertEqual(len(times), 3)
             self.assertTrue(all(t > 0 for t in times))
             self.assertEqual(sum(times), totals[lap])
+        recorded = {r[0] for r in json.loads(js.split("const bahrainRows = ", 1)[1].split(";", 1)[0])
+                    if all(t is not None for t in r[6:9])}
+        self.assertEqual(recorded, {36, 37})
+        self.assertTrue(recorded.isdisjoint(map(int, data["rows"])))
+        self.assertEqual(set(data["validation"]), {entry[0] for entry in data["rows"].values()})
         for score in data["validation"].values():
             self.assertEqual(len(score["errors"]), 2)
             for errors in score["errors"]:
