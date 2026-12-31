@@ -12,6 +12,8 @@ Choose a guide based on what you want to do. The live website is the place to ex
 | [Platform support](platforms.md) | Windows, macOS, Linux and Docker |
 | [Features](features.md) | Race analysis capabilities and provider coverage |
 | [Project website](website.md) | Browser experience and local preview |
+| [Research Notes](https://vivekp088.github.io/f1-race-intelligence/research/notes/) | Five race studies with methods, limitations and interactive comparisons |
+| [Race Charts](https://vivekp088.github.io/f1-race-intelligence/research/media/) | Individual graphics and a ZIP with timing sources |
 | [Historical demo](historical-demo.md) | Saved-race exploration and separate Streamlit demo |
 | [FAQ](faq.md) | Accounts, timing, radio and troubleshooting |
 
@@ -25,6 +27,7 @@ Choose a guide based on what you want to do. The live website is the place to ex
 | [Circuit passports](circuit-passports.md) | Track data and shareable circuit references |
 | [Season browser](season-browser.md) | Race replay, instruments and season comparison |
 | [Race weekend timeline](session-timeline.md) | Session flow from practice to race |
+| [Research publishing](research-growth.md) | Build the articles, feed, chart downloads and social previews |
 | [Third-party notices](legal/THIRD_PARTY_NOTICES.md) | Data, code and asset attribution |
 
 ## Develop and contribute
