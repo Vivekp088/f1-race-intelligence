@@ -64,6 +64,7 @@ def build_lessons() -> None:
     directory = OUTPUT / "learn"
     course = json.loads((directory / "course.json").read_text(encoding="utf-8"))
     routes = {"": "F1 Explained", "glossary": "Race glossary", "watch-along": "Watch along"}
+    descriptions = {"watch-along": "Follow a Formula 1 race, try a pit call and check your reasoning against historical timing."}
     for lesson in course:
         slug = lesson["slug"]
         if not slug.replace("-", "").isalpha() or slug in routes:
@@ -73,6 +74,7 @@ def build_lessons() -> None:
         if not (OUTPUT / "assets/evolution/icons" / (lesson["icon"] + ".svg")).is_file():
             raise ValueError(f"Missing icon for {slug}")
         routes[slug] = lesson["title"]
+        descriptions[slug] = lesson["summary"]
     template = (directory / "index.html").read_text(encoding="utf-8")
     (directory / "index.html").unlink()
     sitemap = OUTPUT / "sitemap.xml"
@@ -87,6 +89,7 @@ def build_lessons() -> None:
         urls.append(f"  <url><loc>{url}</loc></url>")
         content = (template.replace("@@BASE@@", "../../" if practice else "../")
                    .replace("@@TITLE@@", escape(title)).replace("@@URL@@", url)
+                   .replace("@@DESCRIPTION@@", escape(descriptions[slug]))
                    .replace("@@SLUG@@", slug))
         (path / "index.html").write_text(content, encoding="utf-8")
     xml = sitemap.read_text(encoding="utf-8")
