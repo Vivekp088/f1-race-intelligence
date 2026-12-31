@@ -74,3 +74,26 @@
 .ri-tire[data-compound=MEDIUM]::before {border-color:#ffce56}
 .ri-tire[data-compound=INTERMEDIATE]::before {border-color:#34c98a}
 .ri-tire[data-compound=WET]::before {border-color:#72b2ff}
+
+/* Keep the light bar still across the jump from 9,999 to 10,000 RPM. */
+.ri-dash .ri-rpm {min-width:0;gap:12px}
+.ri-dash .ri-rpm span, .ride-revs span {
+  color:#f5f8fc;font:600 13px/1.35 Plex,ui-monospace,monospace;
+  text-align:right;font-variant-numeric:tabular-nums;letter-spacing:0;
+  min-width:10ch;white-space:nowrap
+}
+.ri-dash .ri-rpm .ri-strip,.ride-revs .ri-strip {
+  position:relative;overflow:hidden;border-radius:2px;
+  height:9px;flex:1 1 auto;max-width:260px;background:#394656;
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(6.6667% - 2px),transparent 0 6.6667%);
+  mask:repeating-linear-gradient(90deg,#000 0 calc(6.6667% - 2px),transparent 0 6.6667%)
+}
+.ri-dash .ri-rpm .ri-strip::before,.ride-revs .ri-strip::before {
+  content:"";position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--fill,0%)) 0 0);
+  background:linear-gradient(90deg,#36dda3 0 46.67%,#ff665d 46.67% 73.33%,#b39aff 73.33%)
+}
+@container (max-width:410px) {
+  .ri-dash .ri-dash-head {flex-wrap:wrap;gap:7px}
+  .ri-dash .ri-rpm {flex-basis:100%}
+  .ri-dash .ri-rpm .ri-strip {max-width:none}
+}

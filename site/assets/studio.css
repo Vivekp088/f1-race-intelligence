@@ -1080,3 +1080,14 @@ html.in-flight {overflow-x:clip}
   #stage .track-scale {font-size:clamp(9px,2.5vw,11px);white-space:normal}
   #lapGuide .road-jumps button {font-size:13px}
 }
+
+#stage .ride-readings {display:grid;gap:4px;min-width:0}
+#stage .ride-revs {display:flex;align-items:center;gap:10px;min-width:0}
+#stage .ride-revs span {font-size:clamp(10px,1vw,13px)}
+#stage .ride-revs .ri-strip {height:7px}
+#stage .ride-hud:has(.ride-revs) {padding-block:6px}
+#stage .ride-hud button {flex:none}
+@media(max-width:540px){
+  #stage .ride-hud:has(.ride-revs) {gap:8px;padding:4px 4px 4px 9px}
+  #stage .ride-revs {gap:6px}
+}
