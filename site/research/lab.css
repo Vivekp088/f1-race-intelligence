@@ -105,6 +105,7 @@ body:has(#study) {
   font-weight: 700;
 }
 #study nav small {
+  white-space: nowrap;
   margin-right: 10px;
   color: var(--dim);
 }
@@ -416,4 +417,78 @@ body:has(#study) {
   #study .stats strong {
     font-size: 19px;
   }
+}
+
+/* Keep the fifth choice centered below two pairs on narrow screens. */
+@media (max-width: 61.99rem) {
+  #study nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #study nav a {
+    justify-content: start;
+  }
+  #study nav a:last-child {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+#study .split-key, #study .split-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+}
+#study .split-key b:first-child { color: var(--blueLine); }
+#study .split-key b:last-child { color: var(--accent); }
+#study .split-line { margin-top: 1rem; }
+#study .split-track {
+  position: relative;
+  background: var(--paper);
+  height: 0.75rem;
+  border-radius: 1rem;
+  margin-top: 0.35rem;
+}
+#study .split-track::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  inset-block: -0.15rem;
+  border-left: 1px solid var(--dim);
+}
+#study .split-track i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: inherit;
+}
+#study .split-track .pia { right: 50%; background: var(--blueLine); }
+#study .split-track .rus { left: 50%; background: var(--accent); }
+#study .split-times caption {
+  text-align: left;
+  margin: 1.25rem 0 0.5rem;
+  font: 700 0.875rem/1.5 Manrope, sans-serif;
+  white-space: normal;
+}
+#study .split-times th, #study .split-times td {
+  position: static;
+  padding-inline: clamp(0.2rem, 1vw, 0.65rem);
+}
+#study .split-times th:first-child { text-align: left; }
+#study .coverage {
+  grid-column: 1 / -1;
+  color: var(--dim);
+  font-size: 0.875rem;
+}
+#study .coverage strong { color: var(--ink); }
+#study .coverage div { display: flex; gap: 3px; margin: 0.6rem 0; }
+#study .coverage div > * {
+  flex: 1;
+  height: 0.75rem;
+  border-radius: 3px;
+  background: var(--edge);
+}
+#study .coverage div i { background: var(--accent); }
+#study #result:has(+ #chart .split-key) .stats div:first-child strong {
+  color: var(--blueLine);
 }
