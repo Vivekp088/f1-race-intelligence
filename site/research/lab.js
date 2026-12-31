@@ -123,7 +123,7 @@ function context(a, b, c, d, method, sources, session, drivers, lap) {
     root = "../";
   set(
     "#sources",
-    '<p>Analysis by Vivek Patel for The Race Decoded. Timing and tyre records from the project’s saved <a href="https://openf1.org/docs/">OpenF1</a> laps and stints. Race catalogue adapted from <a href="https://github.com/f1db/f1db">F1DB</a> v2026.23.0 under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Calculations and charts are our own. Source records may change.</p>' +
+    '<p>Timing and tyre records from the project’s saved <a href="https://openf1.org/docs/">OpenF1</a> laps and stints. Race catalogue adapted from <a href="https://github.com/f1db/f1db">F1DB</a> v2026.23.0 under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Calculations and charts are our own. Source records may change.</p>' +
       (session
         ? "<p>Session " +
           session +

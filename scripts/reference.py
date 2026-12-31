@@ -313,6 +313,18 @@ def build(out, data, *, private=False):
         return original[original.index(begin) : original.index(end, original.index(begin))].strip()
 
     def publish(route, title, body, *, legacy=False, scripts=(), desc="", payload="", attrs=""):
+        desc = desc or {
+            "analyze.html": "Compare Formula 1 race results and explore the timing data behind driver performances and finishing positions.",
+            "calendar.html": "Browse the Formula 1 race calendar, check Grand Prix weekend times and find each circuit.",
+            "car/eras/index.html": "Explore how Formula 1 car design changed across eras, from aerodynamics to engines and safety.",
+            "credits.html": "Find the data sources, coverage, licenses and limitations behind F1 Race Intelligence charts and replays.",
+            "explore.html": "Explore Formula 1 circuits around the world and see where each Grand Prix takes place.",
+            "learn/glossary/index.html": "Look up Formula 1 terms used in race commentary, from tyre strategy and pit stops to timing and flags.",
+            "learn/index.html": "Learn how Formula 1 works with guides to race weekends, car design, strategy, tyres and the rules.",
+            "learn/practice/index.html": "Try hands-on Formula 1 investigations with saved race data and interactive illustrations.",
+            "resources.html": "Find Formula 1 research notes, race charts, historical replays, downloadable data and guides to the project.",
+            "walkthrough.html": "Follow a Formula 1 race lap by lap and learn how to interpret timing, driver gaps and pit strategy.",
+        }.get(route, title)
         root = "../" * route.count("/")
         if "evolution/assembly.webp" in body:
             poster = sha256((assets / "assembly.webp").read_bytes()).hexdigest()[:12]
@@ -504,7 +516,7 @@ def build(out, data, *, private=False):
         home,
         scripts=["season-utils", "circuits", "layouts", "guide", "evolution/gallery"],
         payload=blob("stops", compact) + blob("bookmarks", fragments),
-        desc="Explore historical race data, follow the next Grand Prix and learn how Formula 1 works.",
+        desc="Explore Formula 1 race replays, driver telemetry, pit strategy and circuit maps. Follow the next Grand Prix or test a strategy in the Research Lab.",
     )
     timings = part('<script id="calendar-data"', "</script>") + "</script>"
     for route, title, widgets in [
