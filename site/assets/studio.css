@@ -820,3 +820,263 @@ select:disabled {
   #lapGuide .ride-moments button {display:flex;justify-content:space-between;align-items:center;gap:6px;padding-inline:12px}
   #lapGuide .ride-moments b {margin:0}
 }
+
+body #ri-top .ri-word {font-family:Manrope,sans-serif}
+body .race-bests .race-bests-row :is(b,small), #stage .ride-hud {font-family:ui-monospace,monospace}
+
+/* Keep the entire line in frame on both portrait and wide displays. */
+dialog.approach {
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:radial-gradient(ellipse at 70% 50%,#1b3040,#080f19 68%);
+  color:white;--gutter:clamp(20px,5vw,88px);font-family:Manrope,system-ui,sans-serif;
+}
+.approach::backdrop {background:transparent}
+.approach .flight-art {
+  position:absolute;left:68%;top:50%;width:min(88vw,118vh);aspect-ratio:1;
+  transform:translate(-50%,-50%);
+}
+.flight-zoom {width:100%;height:100%;animation:approach-in 2.8s cubic-bezier(.22,.65,.28,1) both}
+.flight-zoom svg {position:relative;display:block;width:100%;height:100%;overflow:visible}
+.flight-zoom image {filter:brightness(.81) saturate(.82) contrast(1.09)}
+.flight-zoom path {fill:none;stroke-linejoin:round;stroke-linecap:round}
+.route-shadow {stroke:#090e19;stroke-width:6;opacity:.68}
+.route-line {stroke:#fff;stroke-width:3;}
+.approach > canvas {pointer-events:none;position:absolute;z-index:1;top:50%;left:50%;width:100vmin;height:100vmin;animation:leave-orbit 1.05s cubic-bezier(.42,0,.54,1) both}
+.flight-header,.approach footer {position:absolute;z-index:2;left:var(--gutter);right:var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.flight-header {top:5%}
+.flight-header span,.flight-name small,.approach footer span {font:600 clamp(11px,1vw,14px) ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em}
+.flight-header span::before {content:"";display:inline-block;background:#ff5144;width:22px;height:10px;transform:skew(-25deg);margin-right:12px}
+.approach button {background:#0b1424c9;border:1px solid #ffffff66;border-radius:32px;min-height:44px;padding:0 18px;color:white;font-size:14px}
+.flight-name {position:absolute;left:var(--gutter);top:50%;transform:translateY(-50%);text-shadow:0 2px 15px #0009}
+.flight-name small {color:#ff8b79}
+.flight-name strong {display:block;font:700 min(6.3vw,12vh,145px)/1 Barlow,sans-serif;letter-spacing:-.03em;text-transform:uppercase;margin:14px 0 6px}
+.flight-name span {display:flex;align-items:center;gap:14px;font-size:clamp(15px,1.5vw,24px)}
+.flight-name i {width:5px;height:5px;border-radius:50%;background:#ff5945}
+.approach footer {bottom:5%;background:transparent;padding:0;border:none}
+.approach footer a {font-size:12px;color:#d3dfef}
+.approach footer span {border-bottom:2px solid #ff5945;padding-bottom:8px}
+.approach.landing {animation:touchdown .8s ease-in-out forwards}
+@media(max-aspect-ratio:1/1) {
+  .approach .flight-art {left:50%;top:51%;width:min(155vw,86vh)}
+  .flight-name {top:13%;transform:none}
+  .flight-name strong {font-size:clamp(34px,min(11vw,7vh),96px);margin:4px 0 6px}
+  .approach footer {flex-direction:column;align-items:flex-start;bottom:4%}
+}
+@keyframes leave-orbit {from{transform:translate(-50%,-50%);opacity:1}to{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+@keyframes approach-in {from{opacity:0;transform:scale(.9)}25%{opacity:1}to{transform:scale(1)}}
+
+@keyframes touchdown {to{opacity:0;transform:scale(1.035)}}
+.approach::before {content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(0deg,#070e18aa,transparent 20% 80%,#070e1899);pointer-events:none}
+/* Ease the edges into the colors of the selected map, including the four
+   corners. The same cached tile supplies the ambient light. */
+.approach::after {
+  content:""; position:absolute; left:37.5%;top:37.5%;width:25%;height:25%;z-index:-2;pointer-events:none;
+  background:linear-gradient(90deg,#08101a 4%,#0b1421ee 23%,#101d2a66 60%,#0d182633),
+    linear-gradient(#080f19cc,transparent 32% 68%,#080f19ee),var(--tile) center / cover;
+  filter:blur(8px);transform:scale(4.35);
+}
+.approach .flight-art {
+  --fade:transparent 0%,#0000000d 5%,#0004 11%,#000a 19%,#000e 24%,#000 28% 72%,#000e 76%,#000a 81%,#0004 89%,#0000000d 95%,transparent 100%;
+  mask-image:linear-gradient(to right,var(--fade)),linear-gradient(var(--fade));
+  mask-composite:intersect;
+}
+@media(min-aspect-ratio:1/1) {
+  .approach .flight-art {mask-image:linear-gradient(to right,transparent 1%,#0001 7%,#0005 15%,#000b 22%,#000f 28% 75%,#000a 84%,#0002 96%,transparent 100%),linear-gradient(var(--fade))}
+}
+@media(max-aspect-ratio:1/1) {
+  .approach::after {background:linear-gradient(#080f19 3%,#080f19ed 20%,#080f1938 52%,#080f19f5 84%),var(--tile) center / cover}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .from-globe .flight-zoom {animation-delay:.32s}
+  .from-globe::after {animation:flight-label 1s .25s both}
+  .approach.landing :is(.flight-name,.flight-header,footer) {transition:opacity .24s;opacity:0}
+  .approach.landing .flight-art {transition:transform .78s cubic-bezier(.45,0,.48,1);transform:translate(-50%,-50%) scale(1.08)}
+  .from-globe :is(.flight-name,.imagery-credit) {animation:flight-label .55s .65s both}
+  .landing .flight-zoom {animation:push-in .82s ease-in-out forwards}
+}
+@keyframes flight-label {from{opacity:0}to{opacity:1}}
+@keyframes push-in {from{transform:scale(1)}to{transform:scale(1.3)}}
+.approach footer a {text-shadow:0 1px 6px #000}
+
+.approach .imagery-credit {font:12px/1.5 Manrope,sans-serif;text-align:right;text-shadow:0 1px 6px #000}
+.approach .imagery-credit a {color:white;text-underline-offset:2px}
+.flight-name small {color:#f0f3f9;letter-spacing:.05em}
+.flight-name b {color:#ff6654;margin-inline:4px}
+.flight-name em {display:inline-block;border:1px solid #ff796080;border-radius:5px;background:#441d1b;color:#ffb9a8;padding:4px 7px;font:inherit;font-size:.9em;margin-left:4px}
+.flight-region {font-size:clamp(14px,1.6vw,26px);color:#c5d0de}
+.flight-name span {margin-top:clamp(10px,3vh,32px);font-weight:600;font-variant-numeric:tabular-nums}
+.approach .flight-header span::before {width:6px;box-shadow:9px 0 #ff5144,18px 0 #ff5144;margin-right:30px}
+@media(prefers-reduced-motion:reduce){
+  .approach .flight-zoom,.approach .route-line,.approach.landing {animation:none}
+  .approach > canvas {display:none}
+}
+.approach footer {background:linear-gradient(transparent,#070e18dd);padding:16px var(--gutter) max(14px,env(safe-area-inset-bottom));bottom:0;left:0;right:0}
+@media(max-aspect-ratio:1/1){
+ .approach .imagery-credit {text-align:left}
+ .approach footer {gap:6px}
+ .flight-header {top:max(12px,env(safe-area-inset-top))}
+ .approach footer span {padding-bottom:3px}
+}
+@media(max-height:700px){
+ .approach footer span {display:none}
+ .approach footer {align-items:flex-start}
+ .flight-name em {max-width:195px}
+ .flight-header {top:10px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .approach .flight-art {width:110vh;left:72%;top:47%}
+ .flight-name {top:45%}
+ .flight-name strong {font-size:5vw}
+ .approach footer {padding-bottom:5px}
+ .approach .imagery-credit {text-align:left;line-height:1.25}
+}
+@media(max-width:420px) and (max-height:700px){
+  .approach .flight-art {top:52%;width:69vh}
+  .flight-name strong {margin:0;font-size:32px}
+  .flight-name small {font-size:10px}
+  .flight-name span {font-size:13px}
+}
+@media(max-aspect-ratio:1/1){
+  .approach .flight-name strong {font-size:min(11vw,6vh);margin:7px 0 3px}
+  .approach .flight-name span {font-size:14px;margin-top:6px}
+  .approach .flight-art {width:min(141vw,70vh);top:52%}
+}
+@media(max-height:600px) {
+  .approach .flight-name span {margin-top:4px}
+  .approach .flight-name strong {margin:4px 0 2px}
+  .flight-region {font-size:12px}
+}
+@media(max-aspect-ratio:1/1) {
+  .approach::before {background:linear-gradient(#080f19 10%,#080f19bd 25%,transparent 35% 70%,#080f19e8 87%)}
+  .approach .flight-art {z-index:-1}
+}
+
+/* Project the street illustration and the racing line as one layer. */
+.city .flight-art {transform:translate(-50%,-50%) scaleY(.83)}
+.city .flight-zoom image {filter:none}
+.city .route-shadow {stroke:white;stroke-width:8;opacity:1}
+.city .route-line {stroke:#dc3029;stroke-width:4.4}
+
+.city .flight-name {text-shadow:0 2px 12px #050a10}
+@media(min-aspect-ratio:1.1) {
+ .city .flight-art {width:min(88vw,124vh)}
+}
+@media(max-aspect-ratio:1/1) {
+ .city .flight-art {width:min(154vw,76vh)}
+}
+
+@media(max-width:600px) and (orientation:portrait) {
+  #stage #three {height:clamp(300px,54svh,520px)}
+}
+dialog.approach.descent {display:grid;place-items:center;background:#080f19;isolation:isolate}
+dialog.descent::before,dialog.descent::after {display:none}
+dialog.descent > canvas {
+  position:static;animation:none;aspect-ratio:1;height:auto;
+  max-width:none;max-height:none;will-change:transform;
+}
+dialog.descent > button {position:absolute;top:max(18px,env(safe-area-inset-top));right:5%;z-index:3}
+
+html.in-flight {overflow-x:clip}
+#launch-flight {
+  display:none;
+  min-height:46px;
+  margin:6px 14px 14px;
+  padding:10px 16px;
+  font:700 1rem/1.3 system-ui,sans-serif;
+  color:#0a1321 !important; -webkit-text-fill-color:#0a1321;
+  background:#eaf2ff;
+  border:0;
+  border-radius:30px;
+}
+@media(max-width:900px) {
+  #launch-flight:not([hidden]) {display:block;justify-self:center}
+}
+
+/* Keep the replay and its race benchmarks in one instrument panel. */
+#lapDesk:has(#lapInstruments) {
+  display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+  grid-template-areas:"profile gauges" "records records" "help help" "credits credits";
+  margin:16px 0; background:linear-gradient(135deg,#142233,#0c141f 75%);
+  color:#edf4ff; border:1px solid #334258; border-radius:18px;
+  padding:clamp(14px,2vw,28px);gap:18px 26px; text-align:left;
+}
+#lapDesk:has(#lapInstruments) #caption {display:contents}
+#lapDesk:has(#lapInstruments) #lapGuide,#lapDesk #caption .ri-dash,
+#lapDesk:has(#lapInstruments) #mapBests {
+  width:100%;min-width:0;max-width:none;background:none;border:0;margin:0;padding:0;box-shadow:none;
+}
+#lapDesk:has(#lapInstruments) #lapGuide {grid-area:profile;grid-template-columns:1fr;gap:14px}
+#lapDesk #lapInstruments {grid-area:gauges;min-width:0;align-self:center}
+#lapDesk #timer3 {display:block;margin:12px 0 0;text-align:center;font:600 .9rem ui-monospace,monospace;color:#b7cee4}
+#lapDesk:has(#lapInstruments) #mapBests {grid-area:records;border-top:1px solid #344559;padding-top:17px;border-radius:0}
+#lapDesk #caption details {grid-area:help;text-align:left;color:#c1cfde;line-height:1.55;font-size:.88rem}
+#lapDesk #caption summary {cursor:pointer;font-weight:700;color:#a7dbff}
+#lapDesk #caption details small {display:block;margin-block:10px;text-align:left;font-size:inherit}
+#lapDesk #caption>small {grid-area:credits;text-align:left;line-height:1.55;color:#bdcbda;margin:0}
+#lapDesk .ride-lead strong::before,#lapDesk #mapBests>strong::before {
+  content:"REPLAY";display:block;letter-spacing:.14em;color:#71d7ee;font:700 11px/1.7 ui-monospace,monospace;margin-bottom:4px
+}
+#lapDesk #mapBests>strong::before {content:"RACE ARCHIVE"; color:#ffac83}
+#lapDesk #mapBests>small {display:block;line-height:1.6;margin-top:10px;color:#becdde}
+#lapDesk #mapBests .race-bests-row {margin-top:12px}
+#lapDesk .race-bests-row button {min-height:64px}
+#lapDesk .ride-moments button {border:1px solid #354860;border-radius:10px}
+#lapDesk .ride-moments button:hover {border-color:#71d7ee}
+@media(max-width:940px) {
+  #lapDesk:has(#lapInstruments) {grid-template-columns:minmax(0,1fr);grid-template-areas:"profile" "gauges" "records" "help" "credits"}
+  #lapDesk #lapInstruments {border-top:1px solid #344559;padding-top:16px}
+}
+@media(max-width:560px) {
+  #lapDesk #lapGuide .ride-moments {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #lapDesk #lapGuide .ride-moments button {display:block;padding:9px 5px;text-align:center;font-size:12px}
+  #lapDesk #lapGuide .ride-moments b {margin-top:5px;font-size:13px}
+  #lapDesk #mapBests .race-bests-row {display:grid;grid-template-columns:1fr;gap:6px}
+  #lapDesk .race-bests-row button {display:flex;justify-content:space-between;align-items:center;border-top:0;border-left:3px solid #7dc9ef;min-height:46px;padding:9px 12px}
+  #lapDesk #heightTrace {font-size:13px}
+}
+
+#pickLap .controls[hidden],#lapInstruments.timed-only :is(.ri-dash-body,.ri-actuator,.ri-motion>div:last-child,.ri-rpm){display:none}
+#pickLap summary {padding:9px 0;line-height:1.5;overflow-wrap:anywhere}
+#pickLap[open] .controls {display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+#pickLap[open] .controls[hidden] {display:none}
+#pickLap .controls label,#pickLap select {min-width:0;max-width:100%}
+#pickLap #readout {display:block;line-height:1.5;padding:5px 0}
+#lapInstruments.timed-only p {margin:8px 0;line-height:1.5;color:#bccbdd}
+@media(max-width:600px){
+ #pickLap[open] .controls:not([hidden]) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #pickLap[open] .controls label:first-child {grid-column:1/-1}
+ #pickLap select {width:100%;font-size:16px}
+ #pickLap .controls button {font-size:14px;white-space:normal;min-height:48px}
+}
+#stage .track-scale{position:absolute;inset:12px auto auto 12px;max-width:calc(100% - 24px);pointer-events:none;white-space:pre-wrap;background:#081220e8;color:#f1f8ff;padding:8px 12px;border:1px solid #ffffff30;border-radius:8px;font:600 12px/1.5 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#lapGuide .road-tools{grid-column:1/-1;min-width:0;order:3}
+.road-jumps{display:flex;gap:6px;flex-wrap:wrap}
+.road-jumps button{min-height:44px;flex:1 1 auto;border-radius:10px;background:#1d3044;color:#f3f9ff;border:1px solid #48667d;white-space:normal;font:600 14px/1.35 system-ui}
+.road-jumps button:hover{background:#294860}
+.road-tools summary{padding:12px 0 0;color:#a7dbff;cursor:pointer}
+.road-tools p{line-height:1.6}
+@media(max-width:540px){#stage .track-scale{inset:6px auto auto 6px;max-width:calc(100% - 12px);font-size:10px;padding:6px 8px;white-space:normal}}
+
+/* Keep the moving HUD independent of the longer lap notes and the dashboard. */
+#stage:has(#three) {isolation:isolate;contain:layout paint;overflow:hidden;background:#080f19}
+#stage .ride-hud,#stage .track-scale {
+  font-variant-numeric:tabular-nums;border-radius:12px;
+  background:#081220ed;border:1px solid #d0e6ff38;box-shadow:0 3px 12px #040c1b24;
+}
+#stage .ride-hud span {white-space:nowrap}
+#stage .ride-hud button {min-height:44px;border-radius:9px}
+#stage .track-scale {line-height:1.5;letter-spacing:0}
+#lapGuide .road-tools {display:grid;gap:10px;margin-top:2px}
+#lapGuide .road-jumps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lapGuide .road-jumps button {padding:9px 6px;min-width:0;overflow-wrap:anywhere}
+#lapGuide .road-tools summary {padding:10px 0;line-height:1.55}
+#lapGuide .road-tools p {margin:4px 0 12px;max-width:70ch}
+#lapGuide .road-tools a {color:#a7dbff;text-underline-offset:.18em}
+#lapDesk .ride-lead strong {margin-bottom:6px}
+#lapDesk #heightTrace .ridge {border-radius:6px}
+#stage .ride-hud button:focus-visible,#lapGuide .road-tools :focus-visible {outline:2px solid #80daf6;outline-offset:2px}
+@media(max-width:480px){
+  #stage .ride-hud {font-size:clamp(9px,2.7vw,12px);padding:3px 3px 3px 8px;gap:4px}
+  #stage .track-scale {font-size:clamp(9px,2.5vw,11px);white-space:normal}
+  #lapGuide .road-jumps button {font-size:13px}
+}
