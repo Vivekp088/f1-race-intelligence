@@ -60,7 +60,60 @@ def build_grid_previews(grid: Path) -> None:
         )
 
 
-def lesson_html(lesson: dict | None) -> str:
+# Give each practice page a specific search title and a description of its activity.
+LESSON_METADATA = {
+    "first-race": (
+        "How F1 points work",
+        "Try the Formula 1 points calculator for a Grand Prix or Sprint and see how finishing positions affect driver and constructor scores.",
+    ),
+    "weekend": (
+        "F1 qualifying and Sprint weekends",
+        "Follow an F1 race weekend from practice to pole position. Try different qualifying results to see who advances through Q1, Q2 and Q3.",
+    ),
+    "car": (
+        "F1 aerodynamics, downforce and drag",
+        "Explore Formula 1 car parts and see why a wing that adds grip in corners can cost speed on the straights.",
+    ),
+    "track": (
+        "How to read an F1 circuit map",
+        "Trace the racing line through a hairpin and a chicane. Find the braking point, apex and exit for each corner on an F1 circuit.",
+    ),
+    "flags": (
+        "F1 flags and safety car rules",
+        "Practice reading Formula 1 flags and compare how drivers respond to a yellow flag, a safety car and a virtual safety car.",
+    ),
+    "tyres": (
+        "F1 tyre compounds and degradation",
+        "Compare soft, medium and hard tires over a stint. See how tire wear can change lap times and when a harder compound becomes quicker.",
+    ),
+    "strategy": (
+        "Undercut vs overcut in F1 pit strategy",
+        "Test an undercut against an overcut in Formula 1. Change the gap and see how much time a driver needs to gain during a pit stop cycle.",
+    ),
+    "timing": (
+        "How to read the F1 timing tower",
+        "Learn the difference between gap and interval on the Formula 1 timing tower. Change the time between cars and track the gap to the leader.",
+    ),
+    "telemetry": (
+        "How to read F1 telemetry",
+        "Compare speed, throttle and brake traces from a Formula 1 lap. Spot where the driver lifts off the accelerator and where braking begins.",
+    ),
+    "history": (
+        "F1 race winners and results by season",
+        "Browse Formula 1 race results by year. Compare winning margins and see why a Grand Prix win alone cannot decide the drivers’ championship.",
+    ),
+    "engineer": (
+        "F1 race engineer pit stop challenge",
+        "Make a pit stop call as a Formula 1 race engineer. Study lap times and track position, record your prediction and check the actual result.",
+    ),
+    "watch-along": (
+        "F1 race replay and pit stop analysis",
+        "Watch a guided Formula 1 timing replay. Compare two drivers before and after their first pit stops to see whether an undercut worked.",
+    ),
+}
+
+
+def lesson_html(lesson: dict | None, topic: str) -> str:
     """Render the reading material before the interactive controls load."""
     if lesson is None:
         return """
@@ -91,14 +144,13 @@ def lesson_html(lesson: dict | None) -> str:
         <summary>Engineering notes</summary>
         <p>{escape(lesson["blocks"][0])}</p>
       </details>
-      <a href="{escape(lesson["slug"])}/">Read the article</a>"""
+      <a href="{escape(lesson["slug"])}/">Related guide · {escape(topic)}</a>"""
 
 
 def build_lessons() -> None:
     directory = OUTPUT / "learn"
     course = json.loads((directory / "course.json").read_text(encoding="utf-8"))
     routes = {"": "F1 Explained", "glossary": "Race glossary", "watch-along": "Watch along"}
-    descriptions = {"watch-along": "Follow a Formula 1 race, try a pit call and check your reasoning against historical timing."}
     for lesson in course:
         slug = lesson["slug"]
         if not slug.replace("-", "").isalpha() or slug in routes:
@@ -108,16 +160,16 @@ def build_lessons() -> None:
         if not (OUTPUT / "assets/evolution/icons" / (lesson["icon"] + ".svg")).is_file():
             raise ValueError(f"Missing icon for {slug}")
         routes[slug] = lesson["title"]
-        descriptions[slug] = lesson["summary"]
     lessons = {lesson["slug"]: lesson for lesson in course}
     template = (directory / "index.html").read_text(encoding="utf-8")
     template = template.replace("@@LAB_VERSION@@", hashlib.sha256((directory / "lab.js").read_bytes()).hexdigest()[:12])
     (directory / "index.html").unlink()
     sitemap = OUTPUT / "sitemap.xml"
     urls = []
-    for slug, title in routes.items():
+    for slug in routes:
         if slug in ("", "glossary"):
             continue
+        title, description = LESSON_METADATA[slug]
         practice = slug != "watch-along"
         path = directory / ("practice" if practice else "") / slug
         path.mkdir(parents=True,exist_ok=True)
@@ -125,9 +177,9 @@ def build_lessons() -> None:
         urls.append(f"  <url><loc>{url}</loc></url>")
         content = (template.replace("@@BASE@@", "../../" if practice else "../")
                    .replace("@@TITLE@@", escape(title)).replace("@@URL@@", url)
-                   .replace("@@DESCRIPTION@@", escape(descriptions[slug]))
+                   .replace("@@DESCRIPTION@@", escape(description))
                    .replace("@@SLUG@@", slug)
-                   .replace("@@LESSON@@", lesson_html(lessons.get(slug))))
+                   .replace("@@LESSON@@", lesson_html(lessons.get(slug), title)))
         (path / "index.html").write_text(content, encoding="utf-8")
     xml = sitemap.read_text(encoding="utf-8")
     sitemap.write_text(xml.replace("</urlset>", "\n".join(urls) + "\n</urlset>"), encoding="utf-8")
