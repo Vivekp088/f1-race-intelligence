@@ -92,3 +92,17 @@ class RaceStudies(unittest.TestCase):
             errors = [abs(x[index] - x[6]) for x in test]
             self.assertEqual(sum(e <= 3 for e in errors), hits)
             self.assertEqual(round(sum(errors) / len(errors), 2), error)
+
+    def test_bahrain_sector_coverage(self):
+        js = (SITE / "research/lab.js").read_text(encoding="utf-8")
+        rows = json.loads(js.split("const bahrainRows = ", 1)[1].split(";", 1)[0])
+        laps, stints = weekend(SITE, 10014)
+        timing = {(r[0], r[1]): r[2:6] for r in laps}
+        self.assertEqual(rows, [[n] + timing[81, n] + timing[63, n] for n in range(36, 58)])
+        self.assertEqual({s[0]: s[4:6] for s in stints if s[0] in (81, 63) and s[2] == 33},
+                         {81: ["MEDIUM", 0], 63: ["SOFT", 3]})
+        self.assertTrue(all(r[6:] == [None] * 3 for r in rows[2:]))
+        for row, expected in zip(rows[:2], [(204, 290, -116, 378), (118, 329, 20, 467)]):
+            self.assertEqual(sum(row[2:5]), row[1])
+            self.assertEqual(sum(row[6:9]), row[5])
+            self.assertEqual(tuple(row[i + 4] - row[i] for i in (2, 3, 4, 1)), expected)
