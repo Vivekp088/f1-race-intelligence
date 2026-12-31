@@ -5,13 +5,15 @@ const names = [
     "Following a car",
     "Tyre wear",
     "Pit windows",
+    "Bahrain sectors",
   ],
-  ids = ["ferrari", "following", "tyres", "pits"];
+  ids = ["ferrari", "following", "tyres", "pits", "bahrain"];
 const colors = [
   "var(--redLine)",
   "var(--greenLine)",
   "var(--blueLine)",
   "var(--yellowLine)",
+  "var(--strategy)",
 ];
 const med = (xs) => {
   const a = xs.slice().sort((a, b) => a - b);
@@ -777,6 +779,97 @@ function rawPits(sample) {
       '">All 1,097 training and test rows ↓</a>',
   );
 }
+// OpenF1 session 10014. Each driver has a lap total and three sectors in ms.
+const bahrainRows = [
+  [36, 95140, 30548, 41215, 23377, 95518, 30752, 41505, 23261],
+  [37, 95375, 30644, 41272, 23459, 95842, 30762, 41601, 23479],
+  [38, 95997, 30732, 41780, 23485, 96207, null, null, null],
+  [39, 96174, 30738, 41913, 23523, 96398, null, null, null],
+  [40, 96360, 30889, 41986, 23485, 96471, null, null, null],
+  [41, 96326, 30912, 41839, 23575, 96391, null, null, null],
+  [42, 96249, 30950, 41813, 23486, 96280, null, null, null],
+  [43, 96118, 30841, 41710, 23567, 96665, null, null, null],
+  [44, 96289, 30843, 41882, 23564, 96885, null, null, null],
+  [45, 96035, 30853, 41629, 23553, 96746, null, null, null],
+  [46, 95898, 30839, 41526, 23533, 96456, null, null, null],
+  [47, 96090, 30847, 41685, 23558, 96708, null, null, null],
+  [48, 96357, 30826, 41850, 23681, 96746, null, null, null],
+  [49, 96815, 31036, 42078, 23701, 97315, null, null, null],
+  [50, 96263, 30885, 41878, 23500, 96973, null, null, null],
+  [51, 96105, 30851, 41653, 23601, 97377, null, null, null],
+  [52, 95961, 30858, 41503, 23600, 97281, null, null, null],
+  [53, 96333, 30865, 41789, 23679, 97412, null, null, null],
+  [54, 96229, 30936, 41680, 23613, 97369, null, null, null],
+  [55, 96259, 30814, 41864, 23581, 97387, null, null, null],
+  [56, 96243, 30915, 41772, 23556, 97844, null, null, null],
+  [57, 96588, 31162, 41763, 23663, 97956, null, null, null]
+];
+
+function bahrain() {
+  chartState = null;
+  const complete = bahrainRows.filter((row) => row.every(Number.isInteger));
+  const replay = (lap) =>
+    '<a href="../replay.html?session=10014&amp;drivers=PIA%2CRUS&amp;lap=' +
+    lap + '">Replay lap ' + lap + ' →</a>';
+  story(
+    "05 / Bahrain · 2025",
+    "Where did Russell gain time on Piastri?",
+    "On lap 36, George Russell was quicker through the final sector at Sakhir. Was it enough to win the lap? Compare the two laps with complete sector times after the Safety Car.",
+    select("bahrainLap", "Compare sectors", complete.map(([lap]) => [lap, "Lap " + lap]), 36) +
+      '<div class="coverage"><strong>Complete timing · ' + complete.length + ' of ' +
+      bahrainRows.length + ' laps</strong><div aria-hidden="true">' +
+      bahrainRows.map((row) => row.every(Number.isInteger) ? "<i></i>" : "<span></span>").join("") +
+      '</div>Russell’s sector times are missing from lap 38 through lap 57.</div>',
+    () => {
+      const lap = Number(get("bahrainLap"));
+      const row = complete.find(([n]) => n === lap);
+      const delta = [2, 3, 4].map((i) => row[i + 4] - row[i]);
+      const gap = row[5] - row[1];
+      const margin = (ms) => (ms > 0 ? "Piastri" : "Russell") + " by " + sec(Math.abs(ms)) + " s";
+      result(
+        "Lap " + lap + " · " + margin(gap),
+        [
+          ["Piastri", sec(row[1]) + " s"],
+          ["Russell", sec(row[5]) + " s"],
+          ["Sector 3 winner", delta[2] < 0 ? "Russell" : "Piastri"],
+        ],
+        lap === 36
+          ? "Piastri gained 0.494 s in the first two sectors. Russell took back 0.116 s in the third, less than a quarter of what he lost."
+          : "Piastri was faster in every sector. Sector two alone accounted for 0.329 s of his 0.467 s advantage.",
+      );
+      set("#chart",
+        '<div class="split-key"><b>← Piastri</b><b>Russell →</b></div>' +
+        delta.map((ms, i) =>
+          '<div class="split-line"><span>Sector ' + (i + 1) + '</span><strong>' +
+          margin(ms) + '</strong></div><div class="split-track" aria-hidden="true"><i class="' +
+          (ms > 0 ? "pia" : "rus") + '" style="width:' +
+          (50 * Math.abs(ms) / 350) + '%"></i></div>'
+        ).join("") +
+        '<table class="split-times"><caption>Sector times in seconds</caption>' +
+        '<thead><tr><th scope="col">Sector</th><th scope="col">Piastri</th><th scope="col">Russell</th></tr></thead><tbody>' +
+        delta.map((_, i) => '<tr><th scope="row">' + (i + 1) + '</th><td>' +
+          sec(row[i + 2]) + '</td><td>' + sec(row[i + 6]) + '</td></tr>').join("") +
+        '</tbody></table>');
+      set("#inspect", replay(lap));
+      context(
+        "Did the advantage last?",
+        "On lap 37, Piastri was 0.020 s faster in sector three. The remaining lap totals tell us who was quicker over a full lap, but we can’t tell whether Russell regained his edge in sector three.",
+        "What about the tyres?",
+        'Both final stints began on lap 33. Piastri had fresh mediums. Russell’s softs already had three laps on them. Two complete laps cannot separate tyre effects from traffic or restart pace. <a href="../learn/tyres/#stint-lab">Compare tyres →</a>',
+        "<p>Subtract Piastri’s time from Russell’s in milliseconds. A positive difference favours Piastri. Each bar starts at zero and extends toward the faster driver, with 0.350 s at each edge. The lap difference measures time taken, not the gap between cars on track.</p><p>Only laps with all six sector times qualify. Each driver’s three sectors add up to the recorded lap time on both laps.</p>",
+        'Bahrain 2025 · <a href="https://api.openf1.org/v1/laps?session_key=10014&amp;driver_number=81">Piastri (81)</a> · <a href="https://api.openf1.org/v1/laps?session_key=10014&amp;driver_number=63">Russell (63)</a>',
+        10014, "PIA%2CRUS", lap,
+      );
+    },
+  );
+  raw(
+    ["lap", "PIA_lap_ms", "PIA_s1_ms", "PIA_s2_ms", "PIA_s3_ms",
+      "RUS_lap_ms", "RUS_s1_ms", "RUS_s2_ms", "RUS_s3_ms"],
+    bahrainRows.map((row) => row.map((v) => v ?? "")),
+    "Laps 36–57 in milliseconds. Blank cells indicate missing sector times.",
+  );
+}
+
 function route() {
   ix = Math.max(0, ids.indexOf(location.hash.slice(1)));
   document.title = names[ix] + " | The Race Decoded Research Lab";
@@ -799,12 +892,12 @@ function route() {
       .join(""),
   );
   document.querySelectorAll("#study details").forEach((d) => (d.open = false));
-  [ferrari, following, tyres, pits][ix]();
+  [ferrari, following, tyres, pits, bahrain][ix]();
   $("#mail").href =
     "mailto:theracedecoded@gmail.com?subject=" +
     encodeURIComponent("Research Lab · " + names[ix]);
-  $("#next").href = "#" + ids[(ix + 1) % 4];
-  $("#next").textContent = names[(ix + 1) % 4] + " →";
+  $("#next").href = "#" + ids[(ix + 1) % ids.length];
+  $("#next").textContent = names[(ix + 1) % ids.length] + " →";
   window.scrollTo(0, 0);
 }
 $("#controls").oninput = refresh;
