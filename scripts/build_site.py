@@ -76,7 +76,7 @@ LESSON_METADATA = {
     ),
     "track": (
         "How to read an F1 circuit map",
-        "Trace the racing line through a hairpin and a chicane. Find the braking point, apex and exit for each corner on an F1 circuit.",
+        "Explore the Bahrain circuit map. Follow the main straight, find the pit lane and see how corner exits affect speed on the next straight.",
     ),
     "flags": (
         "F1 flags and safety car rules",
@@ -88,7 +88,7 @@ LESSON_METADATA = {
     ),
     "strategy": (
         "Undercut vs overcut in F1 pit strategy",
-        "Test an undercut against an overcut in Formula 1. Change the gap and see how much time a driver needs to gain during a pit stop cycle.",
+        "Try an F1 undercut from 1.5 seconds behind. Adjust tire pace, traffic and pit timing to see whether stopping first wins track position.",
     ),
     "timing": (
         "How to read the F1 timing tower",
