@@ -2451,13 +2451,18 @@
     pendingFlight=null;
     if(!job)return;
     job.cancelled=true;
-    job.scene?.traverse(o=>{
+    // Three.js polls shader programs until compilation finishes. Disposing a
+    // material during that poll removes the program the next callback reads.
+    job.finished.then(() => releaseScene(job.scene, job.renderer));
+  }
+  function releaseScene(scene, renderer) {
+    scene?.traverse(o=>{
       o.material?.map?.dispose();
       o.geometry?.dispose();
       o.material?.dispose();
     });
-    job.renderer?.dispose();
-    job.renderer?.forceContextLoss();
+    renderer?.dispose();
+    renderer?.forceContextLoss?.();
   }
   function prepareFlight(i,gen) {
     discardFlight();
@@ -3785,7 +3790,7 @@
           }
           if ((playing || landingTime) && !flight?.waiting) requestDraw();
         }
-        activeScene={key:sceneKey,context,canvas,renderer,scene,built};
+        let compilation;
         cleanup = (keep=false) => {
           canvas.removeEventListener("webglcontextlost",lost);
           if(fence)context.deleteSync(fence);
@@ -3793,21 +3798,20 @@
           cancelAnimationFrame(raf);
           resize.disconnect();
           if(keep)return;
-          scene.traverse((o) => {
-            o.geometry?.dispose();
-            o.material?.map?.dispose();
-            o.material?.dispose();
-          });
-          renderer.dispose();
-          renderer.forceContextLoss?.();
+          const release = () => releaseScene(scene, renderer);
+          if (compilation) compilation.then(release, release);
+          else release();
           if ($("travel")) $("travel").oninput = null;
           for (const id of ["rotate", "light"]) if ($(id)) $(id).onclick = null;
         };
         if (warming) {
-          await renderer.compileAsync(scene, camera);
+          compilation = renderer.compileAsync(scene, camera);
+          await compilation;
+          compilation = null;
           if (gen !== generation || token !== serial) return;
           warming = false;
         }
+        activeScene={key:sceneKey,context,canvas,renderer,scene,built};
         requestDraw();
       } catch (e) {
         if (gen !== generation || token !== serial) return;
