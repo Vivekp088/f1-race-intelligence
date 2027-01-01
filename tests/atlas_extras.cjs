@@ -77,14 +77,26 @@ exports.direct = async function(page) {
     assert.equal(requests.filter(u=>u.includes("/geometry/") && u.endsWith(".js")).length,1);
     assert(!requests.some(u=>/approach|city-\d+|pit-times/.test(u)));
     if (page.viewportSize().width === 390) {
-      // A transient error on a prefetched lap should not strand visitors in 2D.
-      requests.length = 0;
-      await page.route("**/ride-11.json*", route => route.fulfill({status:503}), {times:1});
-      await page.goto("about:blank");
-      await page.goto(flight);
-      await page.waitForSelector("#three");
-      await page.waitForSelector(".tv-id");
-      assert.equal(requests.filter(u=>u.endsWith("/ride-11.json")).length,2);
+      // A registered Studio service worker can handle the lap before a
+      // page route sees it. Isolate only this fault injection from the worker.
+      const retry = await page.context().browser().newPage({
+        viewport:page.viewportSize(), reducedMotion:"reduce", serviceWorkers:"block"
+      });
+      try {
+        const responses = [];
+        retry.on("response", r=>{
+          if (new URL(r.url()).pathname.endsWith("/ride-11.json")) responses.push(r.status());
+        });
+        const origin = new URL(".",flight).href;
+        await retry.route("**/*", r=>require("./staged_files.cjs")(r,origin));
+        await retry.route(/\/ride-11\.json(?:\?.*)?$/, r=>r.fulfill({status:503}), {times:1});
+        await retry.goto(flight);
+        await retry.waitForSelector("#three");
+        await retry.waitForSelector(".tv-id");
+        assert.deepEqual(responses,[503,200]);
+      } finally {
+        await retry.close();
+      }
     }
   } finally {
     page.off("request",record);
