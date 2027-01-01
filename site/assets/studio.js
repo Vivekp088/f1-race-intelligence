@@ -1723,6 +1723,13 @@
     bar.setAttribute("aria-label","Tour controls");
     dial.controls.append(bar);
     dial.controls.after($("miles"));
+    const last=window.LapResume?.read();
+    if(last){
+      const resume=document.createElement("a");
+      resume.href=LapResume.href(last);
+      resume.textContent="Resume "+last.name+" · "+last.driver+" · Lap "+last.lap;
+      $("miles").after(resume);
+    }
     let free=false, progress=0, pointer, dragged=false;
     function orbit(origin,dx,dy){
       pause();follow=false;cancelAnimationFrame(raf);
@@ -3129,6 +3136,8 @@
   async function map(gen, direct = false, departingGlobe = null) {
     // Team colours are optional. Start the lookup with the calendar and let
     // both the numbered guide and WebGL start even on a stalled connection.
+    const resuming=initial && query.get("resume")==="1" && !query.has("pit");
+    const savedLap=resuming ? window.LapResume?.read() : null;
     const recordedTeams=read("assets/circuit-teams.json").catch(()=>null);
     const cal = (await read("data/calendar_2027.json")).races;
     if (gen !== generation) return;
@@ -3192,6 +3201,7 @@
     $("layer").value="mini";
     $("camera").value="fly";
     if(initial && query.get("night")==="1")$("light").textContent="Day";
+    if(resuming)$("rotate").textContent="Play";
     if (initial)
       for (const id of filters.map) {
         const el = $(id),
@@ -3256,8 +3266,27 @@
       link.dataset.surface=surface;
       flyovers.append(link);
     }
-    prefs.lastChild.append(copyPoint,manualLink,flyovers);
+    const remember=document.createElement("button");
+    remember.type="button";
+    remember.id="rememberLap";
+    remember.title="Remember the last replay on this device. Turn off to delete it.";
+    function refreshMemory(){
+      const on=window.LapResume?.enabled();
+      remember.hidden=!window.LapResume;
+      remember.setAttribute("aria-pressed",String(!!on));
+      remember.textContent=on?"Forget my lap":"Remember my lap";
+    }
+    refreshMemory();
+    let checkpoint=null;
+    remember.onclick=()=>{
+      const on=!LapResume.enabled();
+      const ok=LapResume.enable(on) && (!on || !checkpoint || checkpoint());
+      refreshMemory();
+      if(!ok)remember.textContent="Storage unavailable";
+    };
+    prefs.lastChild.append(remember,copyPoint,manualLink,flyovers);
     prefs.ontoggle=()=>{
+      refreshMemory();
       manualLink.hidden=true;
       copyPoint.textContent="Copy this moment";
     };
@@ -3447,7 +3476,7 @@
       $("lap3").innerHTML=options(rows.map(r=>[r.lap_number,"Lap "+r.lap_number+" · "+fmt(r.lap_duration)]),nearest.lap_number);
       $("loadTrace").disabled=false;
     }
-    function selectLap(full=false) {
+    function selectLap(full=false, restore=false) {
       if(!archive)return;
       cancel();
       const id=request, r=session, num=+$("pilot3").value, lap=+$("lap3").value;
@@ -3457,7 +3486,7 @@
       const splits=[1,2,3].map(k=>rec["duration_sector_"+k]);
       const tire=RaceInstruments.tireAt(archive.stints,num,lap);
       const l=ref();
-      if(!full && l.year===r.year && l.driver===code && l.lap===lap){
+      if(!full && !restore && l.year===r.year && l.driver===code && l.lap===lap){
         custom=null;
         describe(l);
         enableLayers(false);
@@ -3467,15 +3496,16 @@
         return;
       }
       function show(trace,timingOnly){
-        if(id!==request)return;
-        custom={trace,driver:code,year:r.year,lap,splits,tire,timingOnly};
+        if(id!==request || (restore && $("camera").value==="2d"))return;
+        custom={trace,driver:code,year:r.year,lap,splits,tire,timingOnly,session:r.id};
         describe(custom);
         enableLayers(timingOnly);
-        $("travel").value=0;
+        if(!restore)$("travel").value=0;
+        if(restore && full && ["speed","brake"].includes(savedLap.layer))$("layer").value=savedLap.layer;
         if($("camera").value==="2d")$("camera").value="fly";
         setReplayTargets("session="+r.id+"&lap="+lap);
         $("readout").textContent=timingOnly?"Recorded sector times · Position between splits is estimated.":"Recorded car telemetry · OpenF1";
-        build();
+        return build();
       }
       // Sector boundaries are recorded. Never borrow the reference driver's
       // throttle, speed, braking or gear data for another driver.
@@ -3486,9 +3516,8 @@
           time+=seconds;
           trace.push([time*1000,null,null,null,null,(j+1)*10000,null]);
         });
-        show(trace,true);
+        return show(trace,true);
       }
-      if(!full)return;
       $("loadTrace").disabled=true;
       $("readout").textContent="Loading car telemetry from OpenF1…";
       function failed(){
@@ -3529,7 +3558,10 @@
     action("loadTrace",()=>selectLap(true));
     // Camera rigs share a scene. A data layer only recolors the road mesh.
     let activeScene;
+    let resumeAt=null;
     async function build() {
+      if($("camera").value==="2d")checkpoint?.();
+      checkpoint=null;
       const token = ++serial;
       copyPoint.hidden=true;
       copyPoint.onclick=null;
@@ -3929,6 +3961,7 @@
           leaveStop();
           if(landingTime){landingTime=0;envelope?.cancel();}
           if(enter){
+            checkpoint?.();
             if(worker)cancel();
             pitSession={...selection,progress:p,playing,camera:$("camera").value};
             p=0;
@@ -4376,6 +4409,7 @@
           pressure+=(Number(limited)-pressure)*(1-Math.exp(-dt*(limited?7:1.8)));
         }
         function resumeClock(){
+          if(document.hidden)checkpoint?.();
           frameSpan=frameCount=slowWindows=misses=healthy=carry=0;
           prev=null;
           smoothPosition=smoothTarget=null;
@@ -4708,7 +4742,10 @@
           redraw:()=>{previousFrame=null;lastUpdate=-Infinity;requestDraw()},
           positionAt,read,icon,state,elapsed:()=>p*duration,loads});
         syncLink();
-        if(initial && !flight?.waiting && query.get("pit")==="1" && pitRoute && !pitSession){
+        if(resumeAt!==null){
+          seek(resumeAt);
+          resumeAt=null;
+        } else if(initial && !flight?.waiting && query.get("pit")==="1" && pitRoute && !pitSession){
           await togglePit(true);
           if(gen!==generation || token!==serial || !pitSession)return;
           // A shared pit timestamp is separate from the saved lap position.
@@ -4726,10 +4763,24 @@
           const target=query.get("spot")==="tunnel"?built.exitView:built.sight;
           if(target)visit(target);
         }
+        // Snapshot on explicit actions and exits, never from the frame loop.
+        // The displayed lap owns the session, even if a different race is
+        // being read into the driver picker.
+        const replay=custom;
+        checkpoint=()=>{
+          if(pitSession || token!==serial || !window.LapResume?.enabled())return true;
+          return LapResume.save({
+            venue:i, name:$("tourName").textContent, season:season.value,
+            session:replay?.session ?? source?.id ?? null, custom:!!replay, full:!timingOnly,
+            driver:meta.driver, year:meta.year, lap:meta.lap,
+            camera:viewMode, layer:$("layer").value, night, at:+(p*duration).toFixed(3)
+          });
+        };
         requestDraw();
       } catch (e) {
         if (gen !== generation || token !== serial) return;
         activeScene=null;
+        resumeAt=null;
         cleanup();
         cleanup=()=>{};
         $("camera").value="2d";
@@ -4758,7 +4809,15 @@
       build();
     };
     for (const id of ["camera","quality3"]) $(id).onchange = build;
+    const persist=()=>checkpoint?.();
+    dock.addEventListener("change",persist);
+    dock.addEventListener("click",e=>{
+      if(e.target.closest("button:not(#rememberLap)"))persist();
+    });
+    window.addEventListener("pagehide",persist);
     dispose = () => {
+      persist();
+      window.removeEventListener("pagehide",persist);
       display.destroy();
       document.removeEventListener("pointerdown",closeSettings);
       originalParent.insertBefore(unitPicker,afterUnits);
@@ -4768,7 +4827,50 @@
       changeLapUnits=null;
       cleanup();
     };
-    await build();
+    if(!resuming)return build();
+
+    // Resolve the exact race and lap first. An old bookmark must never play
+    // the nearest lap, or briefly show the reference driver in its place.
+    async function resume(){
+      const id=+$("venue").value;
+      if(!savedLap || id!==savedLap.venue || $("camera").value!==savedLap.camera)return false;
+      const layout=ref();
+      if(savedLap.custom){
+        $("sourceRace").value=savedLap.session;
+        if(+$("sourceRace").value!==savedLap.session)return false;
+        await driversFor(false);
+        if(gen!==generation || !archive || session.year!==savedLap.year)return false;
+        const num=session.drivers.find(([code])=>code===savedLap.driver)?.[1];
+        $("pilot3").value=num;
+        if(!$("pilot3").value)return false;
+        chooseLap(savedLap.lap);
+        if(+$("lap3").value!==savedLap.lap)return false;
+        const rec=timed.find(row=>+row.driver_number===+num && row.lap_number===savedLap.lap);
+        if(!rec || savedLap.at>rec.duration_sector_1+rec.duration_sector_2+rec.duration_sector_3+.0005)return false;
+      } else if(savedLap.year!==layout.year || savedLap.driver!==layout.driver ||
+        savedLap.lap!==layout.lap || savedLap.at>layout.splits.reduce((a,b)=>a+b,0)+.0005)return false;
+      resumeAt=savedLap.at;
+      dock.hidden=false;
+      if(!savedLap.custom)return build();
+      // Restore from the archive immediately. Only an explicitly resumed
+      // full trace may request car data, and its absence leaves splits intact.
+      const pending=selectLap(false,true);
+      const restored=custom;
+      await pending;
+      if(gen===generation && custom===restored && savedLap.full &&
+        !navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType) &&
+        !$("rotate").disabled && custom?.timingOnly && !pitSession)selectLap(true,true);
+    }
+    dock.hidden=true;
+    const ok=await resume();
+    if(gen===generation && ok===false){
+      releaseEntry();
+      discardFlight();
+      stop();
+      $("status").textContent="Saved lap unavailable.";
+      out.innerHTML='<div class="box" role="status">This lap could not be restored on this device. '+
+        '<a href="explore.html#atlas">Return to the globe</a></div>';
+    }
   }
   if ("serviceWorker" in navigator)
     navigator.serviceWorker.register("studio-worker.js").catch(() => {});

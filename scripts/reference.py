@@ -376,6 +376,8 @@ def build(out, data, *, private=False):
             css.append("evolution/launch.css")
         if route == "walkthrough.html":
             css.append("quick.css")
+        if route == "explore.html":
+            css.append("atlas.css")
         if route == "season/reports/index.html":
             css.append("evolution/report.css")
         if route in ("season/guide/index.html", "season/tracks/index.html"):
@@ -524,7 +526,7 @@ def build(out, data, *, private=False):
         (
             "explore.html",
             "Circuits",
-            ["season-utils", "circuits", "layouts", "guide", "track-zoom", "earth", "bearing", "atlas"],
+            ["season-utils", "circuits", "layouts", "guide", "track-zoom", "earth", "bearing", "resume", "atlas"],
         ),
         (
             "analyze.html",
@@ -583,7 +585,7 @@ def build(out, data, *, private=False):
             )
             intro = (
                 '<div class="circuit-head"><h1>World <span>Tour</span></h1>'
-                '<p>Follow the 2027 calendar around the globe. Pick a circuit, then choose a sector to ride along in 3D.</p></div>'
+                '<p>Pick a stop on the 2027 calendar to fly a lap in 3D.</p></div>'
                 f'<nav class="circuit-rail" aria-label="Circuit tools">{stops}</nav>'
                 + blob("locations", locations[: len(compact)])
             )

@@ -293,6 +293,25 @@ def add_discovery_metadata(out: Path, *, private: bool) -> None:
             path.write_text(html.replace("</head>", "\n".join(additions) + "\n</head>", 1), encoding="utf-8")
 
 
+def build_atlas(pages: Path) -> None:
+    """Keep circuit previews and controls in the globe's own two asset requests."""
+    if __package__:
+        from .atlas_profile import inject_atlas_profiles
+    else:
+        from atlas_profile import inject_atlas_profiles
+    inject_atlas_profiles(pages)
+    assets = pages / "assets"
+    for target, modules in (
+        ("atlas.js", ("nearby.js", "atlas-profile.js", "atlas-saves.js", "atlas.js")),
+        ("atlas.css", ("nearby.css", "atlas-profile.css", "atlas.css")),
+    ):
+        parts = [(assets / name).read_text(encoding="utf-8") for name in modules]
+        separator = "\n;\n" if target.endswith(".js") else "\n"
+        (assets / target).write_text(separator.join(parts), encoding="utf-8")
+        for name in modules[:-1]:
+            (assets / name).unlink()
+
+
 def asset_version(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
 
@@ -548,9 +567,10 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
     studio.write_text(studio.read_text(encoding="utf-8").replace(
         'new Worker("telemetry.js")', f'new Worker("telemetry.js?v={worker_version}")'
     ), encoding="utf-8")
+    build_atlas(OUTPUT)
     fingerprint_studio(OUTPUT / "assets")
     page_assets = (
-        "instruments.js", "instruments.css", "bearing.js", "circuit-entry.js", "studio.js", "replay-clock.js", "studio.css",
+        "instruments.js", "instruments.css", "bearing.js", "circuit-entry.js", "resume.js", "studio.js", "replay-clock.js", "studio.css",
         "tools.js", "tour.css", "lap-room.css", "lap-channels.js", "tour-display.js", "circuit-list.js",
         "corner-analysis.js", "loads.js", "lap-room.js", "quick.css", "quick.js", "replay.css", "ghost.js",
         "openings.js", "reference.js", "layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css",

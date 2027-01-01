@@ -1,3 +1,4 @@
+const extras = require("./atlas_extras.cjs");
 const { chromium } = require("playwright"),
   assert = require("node:assert/strict");
 const base = "http://127.0.0.1:8927/";
@@ -298,6 +299,8 @@ const base = "http://127.0.0.1:8927/";
         await fit();
       }
       if (width === 390 || width === 1280) {
+        await extras.globe(p,base);
+        await extras.resume(p,base);
         await p.goto(base + "explore.html?round=12#atlas");
         assert.equal(await p.inputValue("#stop"), "11");
         const circuit = new URL(await p.getAttribute("#orbitLink","href"), base);

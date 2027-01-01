@@ -446,3 +446,8 @@ body #out #tour.box.is-watch .tour-row:has(#pickLap[open]){
   #tour #stage .direct-entry canvas {animation:approach-globe .58s ease-out both}
   @keyframes approach-globe {from{transform:scale(.92)}to{transform:scale(1.1)}}
 }
+#tour .tour-settings #rememberLap {
+  min-height:44px;border-radius:12px;padding:8px 12px;background:var(--wash);
+  border:1px solid var(--line);color:var(--tour-ink);font-size:14px
+}
+#tour .tour-settings #rememberLap[aria-pressed=true] {background:var(--pale);color:var(--blue)}

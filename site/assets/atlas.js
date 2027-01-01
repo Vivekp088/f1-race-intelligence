@@ -152,20 +152,22 @@
   picks.setAttribute("role","group");
   picks.setAttribute("aria-label","Explore circuit characteristics");
   for (const [key,sign,title,unit] of [[2,-1,"Shortest lap"," km"],[3,1,"Most turns"," turns"],[4,1,"Elevation range"," m"]]) {
-    const order = races.map((_,id)=>id).filter(id=>Number.isFinite(venues[id][key]));
-    const winner = order.sort((a,b)=>sign*(venues[b][key]-venues[a][key]))[0];
+    const value = id => key === 4 ? window.atlasProfile.range(id) : venues[id][key];
+    const order = races.map((_,id)=>id).filter(id=>Number.isFinite(value(id)));
+    const winner = order.sort((a,b)=>sign*(value(b)-value(a)))[0];
     if (winner === undefined) continue;
     const button=document.createElement("button");
     button.type="button";
     button.dataset.index=winner;
     const name=document.createElement("strong"), label=document.createElement("span");
     label.textContent=title;
-    name.textContent=(races[winner].venue==="Spa-Francorchamps"?"Spa":races[winner].venue)+" · "+venues[winner][key]+unit;
+    const metric = key === 4 ? window.atlasProfile.format(value(winner)) : value(winner)+unit;
+    name.textContent=(races[winner].venue==="Spa-Francorchamps"?"Spa":races[winner].venue)+" · "+metric;
     button.append(label,name);
     button.onclick=()=>manual(winner);
     picks.append(button);
   }
-  rail?.after(picks);
+  document.querySelector("#atlas .planet")?.after(picks);
   const outline = document.createElementNS("http://www.w3.org/2000/svg","svg");
   outline.setAttribute("viewBox","0 0 1000 620");
   outline.setAttribute("aria-hidden","true");
@@ -193,6 +195,7 @@
     const r = races[index],
       [, , km, turns, height, first] = venues[index];
     pick.value = index;
+    bookmarks.syncSelection();
     $("roundNow").textContent = "Round " + String(r.round).padStart(2,"0") + " / " + races.length;
     for (const b of picks.children) b.setAttribute("aria-pressed",String(+b.dataset.index===index));
     if (rail) {
@@ -254,9 +257,10 @@
     if (!$("atlasBests")) {
       const sheet=document.createElement("div");
       sheet.id="atlasBests";
-      $("atlasMap").after(sheet);
+      $("atlasProfile").after(sheet);
     }
     trackPicture(index);
+    window.atlasProfile(index);
     window.raceBoard($("atlasBests"),index,null,true);
     $("atlasMap").dataset.round = r.round;
     $("atlasMap").dataset.trackName = r.venue;
@@ -294,12 +298,27 @@
   deck.setAttribute("role", "group");
   deck.setAttribute("aria-label", "Globe controls");
   deck.append($("focusEarth").parentElement, pick.parentElement, playback);
-  function manual(i) {
+  // Keep the primary action next to the circuit selector on narrow screens.
+  const actions = document.querySelector("#atlas .atlas-actions");
+  const narrow = matchMedia("(max-width:960px)");
+  function placeActions() {
+    if (narrow.matches) playback.before(actions);
+    else $("atlasMap").before(actions);
+  }
+  narrow.addEventListener("change", placeActions);
+  placeActions();
+  const controls = {races, selected:()=>index, choose:manual, pause:pauseTour};
+  const nearby = window.AtlasNearby({canvas, places, ...controls});
+  const bookmarks = window.AtlasSaves(controls);
+  function pauseTour() {
     follow = false;
     clearInterval(timer);
     timer = null;
     $("tour").textContent = "Play tour";
     $("sync").textContent = "Follow season";
+  }
+  function manual(i) {
+    pauseTour();
     show(i);
   }
   pick.onchange = () => manual(+pick.value);
@@ -384,7 +403,7 @@
   canvas.onclick = e => {
     if(dragged)return;
     const hit=markerAt(e,e.pointerType==="touch" || matchMedia("(pointer: coarse)").matches?22:15);
-    if(!hit)return;
+    if(!hit || nearby.openCluster(e, visible, hit.i))return;
     const selected=hit.i===index;
     manual(hit.i);
     if(selected && hit.d<8 && geoDistance(center,places[index])<.001)$("atlasMap").click();
