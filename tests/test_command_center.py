@@ -82,10 +82,17 @@ class TimingModelTests(unittest.TestCase):
         self.assertEqual(len(result['errors']),9)
 
 
+def australian_gp_app():
+    # The Melbourne fixture stays in 2025 as the app's default season rolls forward.
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=20)
+    app.session_state["season_choice"] = 2025
+    return app
+
+
 class CommandCenterViews(unittest.TestCase):
     def test_historical_cockpit_and_driver_radio(self):
         with patch('views.command_center.load_bundle',return_value=BUNDLE), patch('views.command_center.map_window',return_value=[]):
-            app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20)
+            app=australian_gp_app()
             app.session_state['open_sessions']=(2025,[SESSION])
             app.run()
             self.assertEqual(len(app.exception),0,[e.message for e in app.exception])
@@ -99,7 +106,7 @@ class CommandCenterViews(unittest.TestCase):
         track=pd.DataFrame({'X':[0,100,0],'Y':[0,100,0]})
         corners=pd.DataFrame({'Number':[1,2],'Letter':['',''],'X':[0,100],'Y':[0,100],'Distance':[100.,200.]})
         with patch('views.command_center.load_bundle',return_value=BUNDLE),patch('views.command_center.map_window',return_value=[]):
-            app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20)
+            app=australian_gp_app()
             app.session_state['open_sessions']=(2025,[SESSION])
             app.session_state['command_geometry_9693']=(track,corners)
             app.run()
@@ -109,7 +116,7 @@ class CommandCenterViews(unittest.TestCase):
 
     def test_one_click_historical_session(self):
         with patch('views.command_center.historical',return_value=[SESSION]),patch('views.command_center.load_bundle',return_value=BUNDLE),patch('views.command_center.map_window',return_value=[]):
-            app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20).run()
+            app=australian_gp_app().run()
             next(b for b in app.button if b.label=='Explore 2025 Australian Grand Prix').click().run()
             self.assertEqual(app.session_state['open_sessions'][1][0]['session_key'],9693)
             self.assertEqual(len(app.exception),0)
@@ -119,7 +126,7 @@ class CommandCenterViews(unittest.TestCase):
         now=pd.Timestamp.now(tz='UTC')
         session={**SESSION,'date_start':(now-pd.Timedelta(minutes=30)).isoformat(),'date_end':(now+pd.Timedelta(minutes=30)).isoformat()}
         with patch('views.command_center.load_bundle',return_value=BUNDLE) as loader,patch('views.command_center.map_window',return_value=[]):
-            app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20)
+            app=australian_gp_app()
             app.session_state['_openf1_access'] = SessionAccess('test-only-token')
             app.session_state['open_sessions']=(2025,[session])
             app.run()
@@ -131,7 +138,7 @@ class CommandCenterViews(unittest.TestCase):
 
     def test_live_mode_without_token_makes_no_feed_requests(self):
         with patch.dict(os.environ,{'OPENF1_ACCESS_TOKEN':''}),patch('views.command_center.load_bundle') as loader:
-            app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20)
+            app=australian_gp_app()
             app.session_state['open_sessions']=(2025,[SESSION])
             app.session_state['command_bundle_9693_False']=BUNDLE
             app.run()
