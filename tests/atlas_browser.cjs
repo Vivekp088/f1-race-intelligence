@@ -233,9 +233,12 @@ const base = "http://127.0.0.1:8927/";
         await fit();
       }
       if (width === 390 || width === 1280) {
-        await p.goto(base + "studio.html?view=map&venue=23&camera=stationary");
+        await p.goto(base + "studio.html?view=map&venue=23&camera=stationary&tool=unknown");
         await p.waitForSelector("#three");
         assert.equal(await p.inputValue("#camera"), "stationary");
+        await p.waitForSelector("#lr-loads");
+        assert.equal(await p.locator("#lapRoom [data-tool][aria-expanded=true]").count(), 0,
+          "Unknown tools must leave the replay usable with the panel closed");
         assert.match(await p.innerText("#lapInstruments .ri-tire"), /Hard · stint lap 16/);
         await p.waitForSelector("#heightTrace");
         await p.locator("#travel").fill("420");

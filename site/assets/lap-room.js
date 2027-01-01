@@ -335,7 +335,14 @@ window.LapRoom=(()=>{
       write(head,"");
       if(mode){
         panel.setAttribute("aria-labelledby","lr-"+mode);
-        ({coach,ghost:compare,precision,engineer,loads:meter})[mode]();
+        // A shared link can choose a tool, but never a property to invoke.
+        switch (mode) {
+          case "coach": coach(); break;
+          case "ghost": compare(); break;
+          case "loads": meter(); break;
+          case "precision": precision(); break;
+          case "engineer": engineer(); break;
+        }
         refresh();
       }
       redraw();
