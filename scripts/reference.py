@@ -863,7 +863,7 @@ def library(out, articles, topics, terms, sources, publish):
         "Differential": "engineering/differential", "Lockup": "engineering/balance",
         "Understeer": "engineering/balance", "Oversteer": "engineering/balance",
         "Halo": "engineering/safety", "Clutch": "engineering/controls",
-        "Active aero": "engineering/active-aero", "FIA": "flags",
+        "FIA": "flags",
         "Constructor": "teams", "Compound": "tyres", "Downforce": "car",
         "Drag": "car", "Diffuser": "car", "Torque": "power",
         "Telemetry": "telemetry", "Throttle": "telemetry",
