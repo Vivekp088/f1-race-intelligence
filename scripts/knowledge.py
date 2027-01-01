@@ -256,6 +256,7 @@ def search(r):
                 {
                     "das": "DAS mercedes toe",
                     "f-duct": "f-duct f duct fduct f-duck f duck fduck mclaren mp4-25 mp425 stall rear wing",
+                    "active-aero": "active aerodynamics",
                     "rb22": "rb22 red bull active wing",
                     "mini-drs": "mini drs mini-drs wing flex",
                     "blown-floor": "blown diffuser off throttle",

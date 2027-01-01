@@ -457,8 +457,7 @@
   },
   "terms": {
     "ABS": "Anti-lock braking system. It prevents wheel lockup; F1 cars are not allowed to use it.",
-    "Active aero": "Wing parts that move under rules to change air resistance and downforce.",
-    "Active aerodynamics": "Moveable aerodynamic parts that change airflow under the applicable rules.",
+    "Active aerodynamics": "With active aero, wing flaps move to reduce drag on designated straights and restore downforce for corners.",
     "Aero balance": "How downforce is shared between the front and rear of the car.",
     "Aero rake": "A set of sensors fitted to a car to measure airflow during testing or practice.",
     "Apex": "The point where a driver’s path comes closest to the inside of a corner.",

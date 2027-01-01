@@ -1,6 +1,5 @@
 {
   "ABS": "M5 4Q-1 12 5 20M19 4Q25 12 19 20M6 12a6 6 0 1 0 12 0a6 6 0 1 0-12 0M12 9v3m0 3h.1",
-  "Active aero": "M2 16l13-4 7 1-14 6zM8 11V3m-3 3 3-3 3 3",
   "Active aerodynamics": "M2 15l8-4v4l-8 3zM14 11l8-4v4l-8 3zM6 3v5m-2-2 2 2 2-2M18 21v-5m-2 2 2-2 2 2",
   "Aero balance": "M3 12h18M12 12l-4 8h8zM5 3v6L2 6m3 3 3-3M19 3v6l-3-3m3 3 3-3",
   "Aero rake": "M4 20V4h15v16M4 9h15M4 14h15M9 4v16M14 4v16M19 11h3",
