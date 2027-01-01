@@ -1,0 +1,42 @@
+/* The globe's instrument panel uses the same dark surface in both themes. */
+#atlasProfile:empty, #atlasProfile[hidden] { display:none }
+#atlasProfile {
+  color:#87def3;
+  padding:2px 4px 0;
+  min-width:0;
+}
+#atlasProfile .ridge-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:2px 10px;
+  font:650 .84rem/1.4 Manrope,system-ui;
+}
+#atlasProfile .ridge-heading strong { font-weight:700; color:#f5f7fb }
+#atlasProfile .ridge-plot {
+  position:relative;
+  height:40px;
+  margin:5px 0 3px;
+  border-bottom:1px solid #8391a74a;
+}
+#atlasProfile svg { display:block; width:100%; height:100% }
+#atlasProfile .ridge-plot i {
+  position:absolute;
+  left:var(--peak-x);
+  top:var(--peak-y);
+  transform:translate(-50%,-50%);
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 0 2px #155773,0 0 9px #72d8f5;
+}
+#atlasProfile .ridge-sectors {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  color:#bdcadc;
+  text-align:center;
+  font:500 .76rem/1.3 Plex,monospace;
+  letter-spacing:.05em;
+}

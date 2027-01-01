@@ -184,9 +184,14 @@
 <div class="maptools"><button id="zoomOut" aria-label="Zoom globe out">−</button><button id="focusEarth">Recenter</button><button id="zoomIn" aria-label="Zoom globe in">+</button></div><div class="switches"><button id="backStop" aria-label="Previous circuit">←</button><select id="stop" aria-label="Choose circuit"></select><button aria-label="Next circuit" id="nextStop">→</button></div></div>
 <div class="brief"><div class="atlas-round"><strong id="roundNow"></strong><a id="worldTour" href="studio.html?view=globe">Other seasons ↗</a></div>
 <div aria-live="polite"><h2 id="place"></h2><strong id="country"></strong></div>
+<div class="atlas-actions">
+<a id="orbitLink" href="studio.html?view=map">Fly the circuit →</a>
+<button id="saveCircuit" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg><span>Save</span></button>
+</div>
 <button class="track-zoom-launch" id="atlasMap"><img src="assets/tracks/bahrain-1.svg" alt="" width="160" height="140"><span>Enlarge circuit ↗</span></button>
+<div id="atlasProfile"></div>
 <dl><div><dt>Lap length</dt><dd id="distance"></dd></div><div><dt>Turns</dt><dd id="bends"></dd></div><div><dt>Elevation change</dt><dd id="relief"></dd></div><div><dt>First GP at venue</dt><dd id="debut"></dd></div></dl>
-<div class="switches"><button id="tour">Play tour</button><button id="sync">Follow season</button><a id="orbitLink" href="studio.html?view=map">Fly the circuit →</a><a id="profileLink" href="labs/?lab=SIM-04">Circuit profile</a><a id="passportLink" href="circuits/">Weekend times</a></div>
+<div class="switches"><button id="tour">Play tour</button><button id="sync">Follow season</button><a id="profileLink" href="labs/?lab=SIM-04">Circuit profile</a><a id="passportLink" href="circuits/">Weekend times</a></div>
 <details class="atlas-notes"><summary>Route, history and sources</summary>
 <div id="flight"></div><div id="heritage"></div>
 <p>Follow season advances at the OpenF1 session end, or about three hours after lights out if the end time is missing. <a href="https://f1-circuits.com/f1-track-stats">Circuit data ↗</a></p></details></div>
