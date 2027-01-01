@@ -887,11 +887,8 @@ dialog.approach {
   .approach::after {background:linear-gradient(#080f19 3%,#080f19ed 20%,#080f1938 52%,#080f19f5 84%),var(--tile) center / cover}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .from-globe .flight-zoom {animation-delay:.32s}
-  .from-globe::after {animation:flight-label 1s .25s both}
   .approach.landing :is(.flight-name,.flight-header,footer) {transition:opacity .24s;opacity:0}
   .approach.landing .flight-art {transition:transform .78s cubic-bezier(.45,0,.48,1);transform:translate(-50%,-50%) scale(1.08)}
-  .from-globe :is(.flight-name,.imagery-credit) {animation:flight-label .55s .65s both}
   .landing .flight-zoom {animation:push-in .82s ease-in-out forwards}
 }
 @keyframes flight-label {from{opacity:0}to{opacity:1}}
@@ -968,14 +965,6 @@ dialog.approach {
 @media(max-width:600px) and (orientation:portrait) {
   #stage #three {height:clamp(300px,54svh,520px)}
 }
-dialog.approach.descent {display:grid;place-items:center;background:#080f19;isolation:isolate}
-dialog.descent::before,dialog.descent::after {display:none}
-dialog.descent > canvas {
-  position:static;animation:none;aspect-ratio:1;height:auto;
-  max-width:none;max-height:none;will-change:transform;
-}
-dialog.descent > button {position:absolute;top:max(18px,env(safe-area-inset-top));right:5%;z-index:3}
-
 html.in-flight {overflow-x:clip}
 #launch-flight {
   display:none;

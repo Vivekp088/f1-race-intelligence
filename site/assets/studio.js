@@ -315,95 +315,31 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  // Carry the globe's screen position forward while the scene prepares.
-  // Only the first painted circuit frame can release the overlay.
-  function flyFromGlobe(source) {
-    const overlay = document.createElement("dialog");
-    overlay.className = "approach descent";
-    overlay.setAttribute("aria-label", "Flying to circuit");
-    const earth = document.createElement("canvas");
-    earth.width = source.width;
-    earth.height = source.height;
-    earth.getContext("2d").drawImage(source, 0, 0);
-    const box = source.getBoundingClientRect();
-    const size = Math.min(box.width, box.height);
-    const dx = box.left + box.width / 2 - innerWidth / 2;
-    const dy = box.top + box.height / 2 - innerHeight / 2;
-    const visible = box.bottom > 0 && box.top < innerHeight;
-    earth.style.width = size + "px";
-    const skip = document.createElement("button");
-    skip.textContent = "Skip flight";
-    overlay.append(earth, skip);
-    document.body.append(overlay);
-    overlay.showModal();
-    skip.focus({preventScroll:true});
-    const start = performance.now();
-    const origin = visible ? "translate("+dx+"px,"+dy+"px)" : "translate(0,0)";
-    const zoom = Math.min(2.6,Math.max(1.8,1.05*Math.max(innerWidth,innerHeight)/Math.max(1,size)));
-    const motion = earth.animate([
-      {transform:origin+" scale(1)"},
-      {transform:"translate(0,0) scale("+zoom+")",offset:.57},
-      {transform:"translate(0,0) scale("+zoom*1.6+")"}
-    ], {duration:3150,easing:"cubic-bezier(.32,.02,.62,.98)",fill:"both"});
-    let timer, resume, waiting=true;
-    function close() {
-      clearTimeout(timer);
-      waiting=false;
-      motion.cancel();
-      overlay.close();
-      overlay.remove();
-    }
-    function bypass() {
-      close();
-      resume?.(true);
-      resume=null;
-    }
-    overlay.oncancel = skip.onclick = bypass;
-    return {
-      get waiting(){return waiting},
-      skip:bypass,
-      finish(enter){
-        if(!waiting)return;
-        resume=enter;
-        timer=setTimeout(()=>{
-          resume=null;
-          waiting=false;
-          enter(false);
-          const fade=overlay.animate([{opacity:1},{opacity:0}], {
-            duration:840,easing:"ease-in-out",fill:"forwards"
-          });
-          fade.onfinish=close;
-        }, Math.max(0, 950-(performance.now()-start)));
-      }
-    };
-  }
   let flight, landingTime = 0;
-  function restoreView(globe) {
+  function restoreView(fromGlobe = false) {
     query = new URLSearchParams(location.search);
     initial = true;
     view = Object.hasOwn(views, query.get("view")) ? query.get("view") : "director";
     race = Archive.races.find(r => r.id === +query.get("session")) || race;
-    render(globe);
+    render(fromGlobe);
   }
   window.addEventListener("popstate", () => restoreView());
 
-  async function render(originCanvas) {
+  async function render(fromGlobe = false) {
     // The sector card is created asynchronously, after the browser tries
     // to follow the fragment and the replay writes its camera settings.
     const showSplits=initial && view==="map" && location.hash==="#mapBests";
     flight?.skip();
     flight = null;
     landingTime = 0;
-    const approaching = initial && view === "map" && query.get("camera") === "fly" &&
+    // Only the Map menu requests an aerial intro. Globe links go directly to the player.
+    const direct = fromGlobe || (initial && view === "map" && location.hash === "#tour");
+    const approaching = !direct && initial && view === "map" && query.get("camera") === "fly" &&
       query.get("approach") === "1" && /^(?:[0-9]|1[0-9]|2[0-3])$/.test(query.get("venue")) &&
       !reduced && !navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType);
     const gen = ++generation;
-    if(!originCanvas || !approaching || pendingFlight?.i!==Number(query.get("venue")))discardFlight();
-    if (approaching && originCanvas) {
-      flight = flyFromGlobe(originCanvas);
-      // Give the compositor the globe before replacing the page below it.
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    } else if (approaching) {
+    if (!fromGlobe || pendingFlight?.i !== Number(query.get("venue"))) discardFlight();
+    if (approaching) {
       try {
         const index = +query.get("venue");
         const [{openApproach}, route, calendar] = await Promise.all([
@@ -412,7 +348,7 @@
           read("data/calendar_2027.json"),
         ]);
         if (gen !== generation) return;
-        flight = openApproach(index, originCanvas, route, calendar.races[index], query.get("surface")==="satellite");
+        flight = openApproach(index, route, calendar.races[index], query.get("surface")==="satellite");
       } catch { /* The optional transition must never block the circuit. */ }
     }
     if (gen !== generation) return;
@@ -441,6 +377,11 @@
     try {
       ci = pos(race);
       const timingView = ["director", "heat", "strategy", "dna", "detective"].includes(view);
+      // Reuse the cached calendar and lineups in map() while the layout modules load.
+      if (direct) {
+        read("data/calendar_2027.json").catch(()=>{});
+        read("assets/circuit-teams.json").catch(()=>{});
+      }
       const [records, timing] = await Promise.all([
         venueView ? {} : read("assets/notices.json"),
         timingView ? Archive.snapshot(race) : null,
@@ -505,9 +446,9 @@
         globe,
         detective,
         passport: book,
-      }[view](gen);
+      }[view](gen, direct);
       if (gen !== generation) return;
-      if (approaching || originCanvas) {
+      if (approaching || (direct && !$("three"))) {
         const stage = $("stage");
         stage?.scrollIntoView({block:"center",behavior:"instant"});
         if (!$("three")) flight?.skip();
@@ -1915,9 +1856,8 @@
         }).format(new Date(r.start)) +
         ' local start</p><a id=descend href="studio.html?view=map&camera=fly&venue=' +
         i +
-        (+$("seasonTour").value === 2027 && i >= 0 && i < 24 ? "&approach=1" : "") +
         (r.id ? "&session=" + r.id : "") +
-        '"><svg viewBox="0 0 1000 620" aria-hidden="true">' +
+        '#tour"><svg viewBox="0 0 1000 620" aria-hidden="true">' +
         "</svg>Fly into Circuit 3D ↗</a><div class=call id=when></div><p id=local></p><small id=weather></small>" +
         (r.id
           ? "<p>" + link("director", "Replay the race") + "</p>"
@@ -1953,7 +1893,7 @@
       $("descend").after(board);
       window.raceBoard(board,i,null,true);
       setReplayTargets(r.id ? "session="+r.id : "");
-      launch.hidden=!$("descend").href.includes("approach=1");
+      launch.hidden=!(+$("seasonTour").value === 2027 && i >= 0 && i < 24);
       if(!launch.hidden)prepareFlight(i,gen);else discardFlight();
       launch.textContent="Fly to "+name(i)+" in 3D";
       $("descend").onclick = (e) => {
@@ -1961,7 +1901,7 @@
         e.preventDefault();
         pause();
         history.pushState(null, "", e.currentTarget.href);
-        restoreView(canvas);
+        restoreView(true);
       };
       const clockLocal = new Intl.DateTimeFormat("en", {
         timeZone: tz,
@@ -3149,7 +3089,7 @@
         }
         return {surfaceMode:mode,cull,fitCar,pitRoute,setSurface,sight,exitView,road,meta,trace,splits,duration,low,high,scale,publishedRange,relief,line,curve,terrain,badges,start,tan,side,lamps,marker,halo,target};
   }
-  async function map(gen) {
+  async function map(gen, direct = false) {
     // Team colours are optional. Start the lookup with the calendar and let
     // both the numbered guide and WebGL start even on a stalled connection.
     const recordedTeams=read("assets/circuit-teams.json").catch(()=>null);
@@ -3597,7 +3537,15 @@
           outline.append(path);
         }
         loading.append(outline,"Preparing "+$("tourName").textContent+" in 3D…");
+        if (direct) {
+          loading.classList.add("direct-entry");
+          outline.remove();
+        }
         stage.replaceChildren(loading);
+        if (direct) {
+          stage.scrollIntoView({block:"center",behavior:"instant"});
+          direct = false;
+        }
       }
       $("lapGuide").replaceChildren();
       function showGuide() {
@@ -3631,7 +3579,7 @@
       try {
         // Use the renderer's own canvas for detection. A failed context should
         // cost no Three.js, archived lap or scenery requests.
-        const autoFlight = flight?.waiting && $("quality3").value === "auto";
+        const autoFlight = (flight?.waiting || pendingFlight?.i===i) && $("quality3").value === "auto";
         // A tap during preparation should adopt the same scene, not build a second one.
         if(autoFlight && pendingFlight?.i===i && !pendingFlight.ready){
           await pendingFlight.finished;
@@ -4615,7 +4563,17 @@
           }
           if(road && !overview)built.cull(camera);
           renderer.render(scene, camera);
-          if(loading){loading.remove();loading=null;}
+          if (loading) {
+            // The first painted frame drives the fade. Never hold playback on a timer.
+            const cover=loading;
+            loading=null;
+            if (cover.classList.contains("direct-entry") && !reduced && cover.animate) {
+              const fade=cover.animate([{opacity:1},{opacity:0}], {
+                duration:220, easing:"cubic-bezier(.22,.61,.36,1)",fill:"forwards"
+              });
+              fade.onfinish=fade.oncancel=()=>cover.remove();
+            } else cover.remove();
+          }
           if(!playing)settle();
           if((landingTime || playing) && !flight?.waiting && !context.isContextLost()){
             const sync=context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE,0);

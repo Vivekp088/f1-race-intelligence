@@ -404,3 +404,10 @@ body #out #tour.box.is-watch .tour-row:has(#pickLap[open]){
 #tour .tour-settings input{min-width:0;width:100%;font-size:16px}
 #tour .tour-settings :is(.copy-moment,input)[hidden],#tour #stage .track-scale b[hidden]{display:none}
 #tour #stage .track-scale b{color:inherit;font-weight:750;font-size:1.1em}
+
+/* Blend the live canvas through the globe's navy backdrop on the first frame. */
+#out #tour #stage .scene-loading.direct-entry {
+  background:radial-gradient(ellipse at 45% 33%,#213755,#101725 52%,#0d1119);
+  color:#e9eff5;
+  font-weight:600;
+}
