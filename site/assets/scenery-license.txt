@@ -4,9 +4,24 @@ The scenery-*.b64 files are a derived database under the Open Database License 1
 © OpenStreetMap contributors https://www.openstreetmap.org/copyright
 License https://opendatacommons.org/licenses/odbl/1-0/
 Tiles from OpenFreeMap https://openfreemap.org/ using OpenMapTiles https://openmaptiles.org/
-The source database used in this viewer is distributed alongside it. Decode each base64 file, decompress gzip and read JSON keyed by zero-based circuit index. Rows contain feature kind, height or class, then pairs of coordinates in tenths of a drawing unit. Kinds 1–4 are buildings, water, vegetation and transport. Shapes were simplified, clipped, aligned to the reference path and filtered near the racing line. Coverage and building heights vary. No satellite imagery is used.
+The source database used in this viewer is distributed alongside it. Decode each base64 file, decompress gzip and read JSON keyed by zero-based circuit index. Rows contain feature kind, height or class, then pairs of coordinates in tenths of a drawing unit. Kinds 1–4 are buildings, water, vegetation and transport. Shapes were simplified, clipped, aligned to the reference path and filtered near the racing line. Coverage and building heights vary. The optional satellite fly-in uses modified Copernicus Sentinel-2 imagery. See approach-license.txt for dates and imagery credits.
 
 Venue locations and alignment reference https://github.com/bacinger/f1-circuits
 Flags https://github.com/lipis/flag-icons (MIT, see flags-license.txt).
 Lap data and sector reference from TracingInsights, corner metadata via FastF1 and MultiViewer. See docs/circuit-passports.md in the project repository. Additional race samples from OpenF1 https://openf1.org/
 Weather for upcoming venues from Open-Meteo https://open-meteo.com/ (CC BY 4.0).
+
+Circuit replays and comparisons
+
+Team lineups in circuit-teams.json pair archived session IDs with driver and constructor records adapted from © F1DB contributors, v2026.23.0. The records are grouped by race and duplicate lineups are stored once.
+https://github.com/f1db/f1db/releases/tag/v2026.23.0
+https://creativecommons.org/licenses/by/4.0/
+
+The comparison car follows the reference line. Its position is estimated from OpenF1 lap and sector times. For Portimão and Istanbul, only whole-lap times from the 2021 Formula 1 results are used.
+https://openf1.org/docs/#laps
+https://www.formula1.com/en/results/2021/races/1066/portugal/fastest-laps
+https://www.formula1.com/en/results/2021/races/1078/turkey/fastest-laps
+
+The G-force display estimates acceleration and braking from changes in recorded speed. The linked Brembo race previews provide separate corner examples, including simulations where marked. They describe different conditions and may come from another season.
+
+Landmarks, grandstands, cars, spectators and pit structures are original illustrations. Track geometry sources and assumptions appear in the circuit viewer.

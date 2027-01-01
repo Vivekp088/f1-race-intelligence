@@ -30,6 +30,12 @@ const base = "http://127.0.0.1:8927/";
           0,
           width + " " + p.url(),
         );
+      const mapSettings = async (open) => {
+        const settings = p.locator("#tour .tour-settings");
+        if (await settings.evaluate(el => el.open) !== open)
+          await settings.locator("summary").click();
+        assert.equal(await p.isVisible("#layer"), open);
+      };
       const shot = async (name, selector) => {
         if (process.env.SHOTS && [390, 1280].includes(width))
           await p.locator(selector).screenshot({
@@ -239,15 +245,53 @@ const base = "http://127.0.0.1:8927/";
         await p.click("#rotate");
         await p.waitForFunction(() => document.querySelector("#travel").valueAsNumber > 420);
         await p.click("#rotate");
-        await p.selectOption("#layer","asphalt");
+        await mapSettings(true);
+        await p.selectOption("#layer", "asphalt");
+        assert.equal(await p.inputValue("#layer"), "asphalt");
+        await mapSettings(false);
         await p.waitForSelector("#three");
         await p.selectOption("#camera", "orbit");
         await p.waitForSelector("#three");
         await p.selectOption("#camera", "stationary");
         await p.waitForSelector("#three");
-        await p.selectOption("#venue","5");
-        await p.waitForSelector("#heightTrace");
+        await p.selectOption("#venue", "5");
+        await p.waitForSelector("#lr-loads");
         assert.match(await p.innerText("#heightTrace"), /3.6 m range/);
+        // Miami's recorded lap has distinct acceleration and braking peaks.
+        // Both instruments must seek to the same signed reading and lap time.
+        await p.click("#lr-loads");
+        assert.match(await p.innerText("#lrIdentity"), /VER · 2025 L10/);
+        for (const [button, value, direction, seconds] of [
+          ["#lrAccel", "+1.6 g", "Speeding up", 64.275],
+          ["#lrDecel", "−3.7 g", "Slowing down", 79.6],
+        ]) {
+          await p.click(button);
+          await p.waitForFunction(g => document.querySelector("#lrG")?.textContent === g, value);
+          assert.equal(await p.textContent("#lapInstruments .ri-force"), value.replace("−", "-"));
+          assert.equal(await p.innerText("#lrLoadState"), direction);
+          assert(Math.abs(Number(await p.inputValue("#lrLoadSeek")) - seconds) < 0.01);
+          assert.equal(await p.innerText("#rotate"), "Play");
+        }
+        await fit();
+        // The jump in Madrid's speed trace at 4.6 s cannot support a G estimate.
+        await p.selectOption("#venue", "14");
+        await p.waitForSelector("#lrLoadSeek");
+        await p.fill("#lrLoadSeek", "4.6");
+        await p.waitForFunction(() => document.querySelector("#lrLoadSeek")
+          ?.getAttribute("aria-valuetext")?.includes("0:04.600"));
+        assert.equal(await p.innerText("#lrLoadState"), "No reading");
+        assert.equal(await p.innerText("#lrG"), "—");
+        assert.equal(await p.textContent("#lapInstruments .ri-force"), "—");
+        await p.click("#lr-loads");
+        assert(await p.isHidden("#lrPanel"));
+        if (width === 390) {
+          await p.tap("#tool-switch");
+          assert.equal(await p.getAttribute("#tool-switch", "aria-expanded"), "true");
+        }
+        await p.click("#tab-director");
+        await p.waitForSelector("#tower");
+        assert.equal(await p.locator("#units").count(), 1);
+        assert(await p.isVisible(".bar #units"));
         await fit();
       }
       if (width === 390 || width === 1280) {
@@ -261,18 +305,24 @@ const base = "http://127.0.0.1:8927/";
         await p.click("#passportBests .race-bests-row a:nth-child(2)");
         await p.waitForSelector("#heightNow:not(:empty)");
         assert.equal(await p.inputValue("#venue"), "11");
-        assert.match(await p.innerText(".ride-hud"), /^S2/);
+        assert.match(await p.innerText(".ride-hud .tv-mode"), /^S2\b/);
         assert.equal(await p.innerText("#rotate"), "Play");
         await p.fill(".ridge-pick","20000");
-        await p.waitForFunction(()=>document.querySelector(".ride-hud").textContent.startsWith("S3"));
+        await p.waitForFunction(() => document.querySelector(".ride-hud .tv-mode").textContent.startsWith("S3"));
         const where = await p.inputValue("#travel");
+        await mapSettings(true);
         await p.selectOption("#units", "us");
-        await p.waitForFunction(()=>document.querySelector(".ride-hud").textContent.includes("mph"));
+        await p.waitForFunction(() => document.querySelector(".tv-speed small").textContent === "mph");
         assert.equal(await p.inputValue("#travel"),where);
         await p.selectOption("#units", "metric");
+        await p.waitForFunction(() => document.querySelector(".tv-speed small").textContent === "km/h");
+        await mapSettings(false);
         await p.locator(".ride-moments button").first().click();
-        await p.waitForFunction(()=>document.querySelector(".ride-hud").textContent.includes(
-          document.querySelector(".ride-moments b").textContent));
+        await p.waitForFunction(() => {
+          const speed = document.querySelector(".tv-speed strong").textContent;
+          const unit = document.querySelector(".tv-speed small").textContent;
+          return speed + " " + unit === document.querySelector(".ride-moments b").textContent;
+        });
         await fit();
         await p.evaluate(()=>localStorage.setItem("f1-race-intelligence-theme","light"));
         await p.reload();

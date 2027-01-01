@@ -12,7 +12,7 @@ self.addEventListener("fetch", (e) => {
     new URL(self.registration.scope).pathname.length,
   );
   if (
-    !/^(studio\.html|studio\.webmanifest|grid\/seasons.json|data\/calendar_2027.json|assets\/(?:[\w.-]+\.(?:js|json|b64|css|svg|woff2)))$/.test(
+    !/^(studio\.html|studio\.webmanifest|telemetry\.js|assets\/geometry\/(?:(?:kit|profile|stands|icons|racer|pit-route|tunnel|landmarks)\.js|widths\.json)|grid\/seasons.json|data\/calendar_2027.json|assets\/(?:[\w.-]+\.(?:js|json|b64|css|svg|woff2)))$/.test(
       path,
     )
   )
@@ -21,7 +21,10 @@ self.addEventListener("fetch", (e) => {
     path !== "studio.html" &&
     !(
       e.request.referrer.split("?")[0].endsWith("/studio.html") ||
-      e.request.referrer.includes("/assets/three.")
+      e.request.referrer.includes("/assets/three.") ||
+      /^(?:assets\/(?:geometry\/)?[\w.-]+\.js|telemetry\.js)$/.test(
+        e.request.referrer.split("?")[0].slice(self.registration.scope.length)
+      ) && e.request.referrer.startsWith(self.registration.scope)
     )
   )
     return;
