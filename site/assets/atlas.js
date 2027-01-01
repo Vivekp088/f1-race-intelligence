@@ -22,6 +22,20 @@
   canvas.width = canvas.height = Math.round(540 * ratio);
   ctx.scale(canvas.width / 540, canvas.height / 540);
   const instrument=RaceInstrument(canvas,globe);
+  // Keep the current globe in view until the browser commits the real player.
+  // Never hold navigation for an animation or intercept modified link clicks.
+  let departure;
+  window.addEventListener("pageshow", () => departure?.cancel());
+  $("orbitLink")?.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || !canvas.animate ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    departure?.cancel();
+    departure = canvas.animate([
+      { transform: "scale(1)", opacity: 1 },
+      { transform: "scale(1.04)", opacity: .76 }
+    ], { duration: 220, easing: "ease-out", fill: "forwards" });
+  });
   const route = { type: "LineString", coordinates: places };
   let center = places[0],
     index = -1,
@@ -227,7 +241,7 @@
     $("atlasMap").dataset.trackName = r.venue;
     if (!window.lapLayouts?.[index]) $("atlasMap").querySelector("img").src =
       "assets/tracks/" + encodeURIComponent(r.track_id) + ".svg";
-    if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&camera=fly&venue=" + index + "&approach=1";
+    if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&camera=fly&venue=" + index + "#tour";
     if ($("profileLink")) $("profileLink").href = "labs/?lab=SIM-04&round=" + Number(r.round);
     $("passportLink").href = "circuits/?round=" + Number(r.round);
     cancelAnimationFrame(frame);

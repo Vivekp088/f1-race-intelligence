@@ -300,6 +300,12 @@ const base = "http://127.0.0.1:8927/";
       if (width === 390 || width === 1280) {
         await p.goto(base + "explore.html?round=12#atlas");
         assert.equal(await p.inputValue("#stop"), "11");
+        const circuit = new URL(await p.getAttribute("#orbitLink","href"), base);
+        assert.equal(circuit.searchParams.get("venue"), "11");
+        assert.equal(circuit.searchParams.get("view"), "map");
+        assert.equal(circuit.searchParams.get("camera"), "fly");
+        assert.equal(circuit.searchParams.has("approach"), false);
+        assert.equal(circuit.hash, "#tour");
         assert.equal(await p.locator("#atlasMap svg path").count(), 3);
         await p.getByRole("checkbox", {name:"Daylight now"}).check();
         await p.click(".circuit-rail a:nth-child(2)");

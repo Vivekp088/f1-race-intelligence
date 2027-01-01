@@ -307,7 +307,7 @@ def fingerprint_studio(assets: Path) -> None:
         ),
         "lap-room.js": ("assets/ghost-rivals.json",),
         "studio.js": (
-            "./geometry/kit.js", "assets/circuit-teams.json",
+            "./geometry/kit.js", "./approach.js", "assets/circuit-teams.json",
             "./openings.js", "./layouts.js", "./reference.js", "./earth.js",
         ),
     }

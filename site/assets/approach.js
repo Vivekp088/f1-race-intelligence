@@ -1,7 +1,7 @@
 // Each selected track has its own north-up outline in the same Web Mercator
 // crop as the photograph. Never fetch a season-wide geometry bundle.
 const captures = ["20261224", "20261126", "20261222", "20261222", "20261130", "20260926", "20261120", "20261204", "20261209", "20261129", "20261006", "20261127", "20261114", "20261206", "20261213", "20261011", "20261217", "20261031", "20261204", "20261218", "20261103", "20261210", "20261104", "20261206"];
-export function openApproach(index, globe, [title, region, line], race, satellite = false) {
+export function openApproach(index, [title, region, line], race, satellite = false) {
   const capture = captures[index];
   const captured = new Date(Date.UTC(2026,+capture.slice(4,6)-1,+capture.slice(6))).toLocaleDateString("en-GB", {
     day:"numeric", month:"short", year:"numeric", timeZone:"UTC"
@@ -49,18 +49,6 @@ export function openApproach(index, globe, [title, region, line], race, satellit
   const marker = dialog.querySelector("circle");
   marker.setAttribute("cx", x);
   marker.setAttribute("cy", y);
-  if (globe) {
-    const snapshot = document.createElement("canvas");
-    snapshot.width = globe.width;
-    snapshot.height = globe.height;
-    snapshot.getContext("2d").drawImage(globe, 0, 0);
-    const bounds=globe.getBoundingClientRect();
-    snapshot.style.width=Math.min(bounds.width,bounds.height)+"px";
-    snapshot.style.left=(bounds.left+bounds.width/2)+"px";
-    snapshot.style.top=(bounds.top+bounds.height/2)+"px";
-    dialog.prepend(snapshot);
-    dialog.classList.add("from-globe");
-  }
   dialog.showModal();
   const start = performance.now();
   let skipped = false, timer, wake, waiting = true;
