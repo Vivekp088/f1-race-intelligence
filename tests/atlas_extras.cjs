@@ -61,6 +61,7 @@ exports.direct = async function(page) {
   const record = req => requests.push(new URL(req.url()).pathname);
   page.on("request",record);
   try {
+    const flight = await page.locator("#orbitLink").evaluate(a=>a.href);
     await page.click("#orbitLink");
     await page.waitForSelector("#three");
     await page.waitForSelector(".tv-id");
@@ -75,6 +76,16 @@ exports.direct = async function(page) {
     }
     assert.equal(requests.filter(u=>u.includes("/geometry/") && u.endsWith(".js")).length,1);
     assert(!requests.some(u=>/approach|city-\d+|pit-times/.test(u)));
+    if (page.viewportSize().width === 390) {
+      // A transient error on a prefetched lap should not strand visitors in 2D.
+      requests.length = 0;
+      await page.route("**/ride-11.json*", route => route.fulfill({status:503}), {times:1});
+      await page.goto("about:blank");
+      await page.goto(flight);
+      await page.waitForSelector("#three");
+      await page.waitForSelector(".tv-id");
+      assert.equal(requests.filter(u=>u.endsWith("/ride-11.json")).length,2);
+    }
   } finally {
     page.off("request",record);
   }

@@ -139,7 +139,9 @@
     const pending = startupRequests?.get(url);
     if (!pending) return fetch(url);
     startupRequests.delete(url);
-    return pending;
+    // A speculative request can fail before Studio takes over. Give the
+    // normal load one try and leave further recovery to the 2D fallback.
+    return pending.then(response => response.ok ? response : fetch(url), () => fetch(url));
   }
   function read(url) {
     if (!cache.has(url))
