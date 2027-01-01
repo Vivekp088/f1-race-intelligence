@@ -1,6 +1,7 @@
 """Create the public build from an append-only release list. Nothing unlocks in a browser."""
-from datetime import date, datetime, timedelta, timezone
-from html import unescape
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+from html import escape, unescape
 import json
 import os
 from pathlib import Path
@@ -13,8 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 LOG = ROOT / "data/lab-releases.json"
 PIN = "8727746570da18ff0798b3cfe5970e06893c8bfa"
 TREE = "56ef80c5ddd5feb7f7f7a07d0685d33ef9eba93b"
-START = date(2027, 1, 5)
-OPEN_HOUR = 8  # New York local time
 # One release per directory card. Garage shortcuts are not release IDs.
 GROUPS = (
     ("Aerodynamics", ("AERO-01", "AERO-02", "AERO-03")),
@@ -31,46 +30,72 @@ GROUPS = (
     ("Race Data & Predictions", ("DS-01", "DS-02", "DS-03", "DS-05")),
 )
 ORDER = tuple(key for _, keys in GROUPS for key in keys)
-INTERVAL = timedelta(days=3)
+# Wall times on the New York campaign calendar. Tests can start in a PR
+# before the release window. A main build always requires the public time.
+POSTS = tuple(datetime.fromisoformat(stamp) for stamp in (
+    "2027-01-06T16:00",
+    "2027-01-08T15:00",
+    "2027-01-11T09:00",
+    "2027-01-14T16:00",
+    "2027-01-19T16:00",
+    "2027-01-22T15:00",
+    "2027-01-25T09:00",
+    "2027-01-28T16:00",
+    "2027-02-01T09:00",
+    "2027-02-03T16:00",
+    "2027-02-05T15:00",
+    "2027-02-09T16:00",
+))
+if len(POSTS) != len(GROUPS) or any(a.date() >= b.date() for a, b in zip(POSTS, POSTS[1:])):
+    raise ValueError("Each round needs a distinct, ordered launch date")
+TARGETS = tuple(post - timedelta(minutes=15) for post in POSTS)
+PR_LEAD = timedelta(minutes=15)
 
 
 def next_group(ids):
     return next(((name, keys) for name, keys in GROUPS if keys[0] not in ids), None)
 
 
-def eastern():
+def eastern_zone():
     try:
         zone = ZoneInfo("America/New_York")
     except ZoneInfoNotFoundError:
         # Windows without tzdata. The conservative winter offset never opens early.
         zone = timezone(timedelta(hours=-5))
-    return datetime.now(zone)
+    return zone
 
 
-def validate(rows, now, previous=None):
+def eastern():
+    return datetime.now(eastern_zone())
+
+
+def wall_time(now):
+    return now.astimezone(eastern_zone()).replace(tzinfo=None) if now.tzinfo else now
+
+
+def validate(rows, now, previous=None, *, preflight=False):
     if type(rows) is not list or len(rows) > len(ORDER):
         raise ValueError("Invalid release list")
-    due = START
+    now = wall_time(now)
     offset = 0
-    for _, keys in GROUPS:
+    for (_, keys), target in zip(GROUPS, TARGETS, strict=True):
         if offset == len(rows):
             break
         batch = rows[offset:offset + len(keys)]
         if len(batch) != len(keys) or not isinstance(batch[0], dict):
-            raise ValueError("Each release must contain a complete group")
+            raise ValueError("Each release must contain a complete round")
         stamp = batch[0].get("date")
         if not isinstance(stamp, str) or batch != [{"id": key, "date": stamp} for key in keys]:
-            raise ValueError("Keep the approved order and use one date per group")
-        day = date.fromisoformat(stamp)
-        if day.isoformat() != stamp or day < due or day > now.date() or (day == now.date() and now.hour < OPEN_HOUR):
+            raise ValueError("Keep the approved order and use one date per round")
+        due = target - PR_LEAD if preflight else target
+        if stamp != target.date().isoformat() or now < due:
             raise ValueError("Release outside the approved window")
-        due = day + INTERVAL
         offset += len(keys)
     if previous is not None and rows != previous:
         released = validate(previous, now)
         group = next_group(released)
         if not group or rows != previous + _entries(group[1], now):
-            raise ValueError("Append only the next complete group on its release date")
+            raise ValueError("Append only the next complete round on its release date")
     return ORDER[:offset]
 
 
@@ -78,12 +103,15 @@ def _entries(keys, now):
     return [{"id": key, "date": now.date().isoformat()} for key in keys]
 
 
-def advance(rows, now):
+def advance(rows, now, *, preflight=False):
+    now = wall_time(now)
     group = next_group(validate(rows, now))
     if not group:
         raise ValueError("Series complete")
+    if now >= POSTS[GROUPS.index(group)]:
+        raise ValueError("Announcement time reached. The missed round needs review.")
     result = rows + _entries(group[1], now)
-    validate(result, now, rows)
+    validate(result, now, rows, preflight=preflight)
     return result
 
 
@@ -116,11 +144,25 @@ def parent_list():
     return json.loads(git("show", base+":data/lab-releases.json"))
 
 
+def reviewing_pr():
+    # The Pages workflow only deploys main. Never grant the lead time to a
+    # push, workflow dispatch, or scheduled rebuild.
+    return os.environ.get("GITHUB_EVENT_NAME") == "pull_request" and os.environ.get(
+        "GITHUB_REF", ""
+    ).startswith("refs/pull/")
+
+
+def private_preview():
+    # Only the analytics-free local preview command may use the check window.
+    return (not os.environ.get("GITHUB_EVENT_NAME") and Path(sys.argv[0]).name == "build_site.py"
+            and "--private" in sys.argv[1:] and "--release" not in sys.argv[1:])
+
+
 def verify_change():
-    validate(json.loads(LOG.read_bytes()), eastern(), parent_list())
+    validate(json.loads(LOG.read_bytes()), eastern(), parent_list(), preflight=reviewing_pr())
 
 
-RELEASED = validate(json.loads(LOG.read_bytes()), eastern())
+RELEASED = validate(json.loads(LOG.read_bytes()), eastern(), preflight=reviewing_pr() or private_preview())
 
 
 def permitted(link, ids=RELEASED):
@@ -192,6 +234,16 @@ def catalog(text, ids):
     text = re.sub(r'^    "([A-Z]+-\d+)": "[^"]*",\n', lambda m: m[0] if m[1] in ids else "", text, flags=re.M)
     if len(ids) < len(ORDER):
         text = re.sub(r'<details class="readingKey"><summary>Student notebooks.*?</details>', "", text)
+    # Keep the experiment index restricted to published IDs. The waiting
+    # cards link to games only through their Coming soon badges.
+    hooks = {
+        'section.className = "task";': 'section.id = "round-" + String(collection.childElementCount + 1).padStart(2, "0");',
+        'shelf.replaceChildren(home);': 'document.dispatchEvent(new Event("labs:grouped"));',
+    }
+    for anchor, extra in hooks.items():
+        if text.count(anchor) != 1:
+            raise ValueError("Missing Labs directory hook")
+        text = text.replace(anchor, anchor + '\n      ' + extra)
     # Some shared panels add links to related modules after a computation.
     if "TEL-01" not in ids:
         text = text.replace("Change a car setup and compare the results, or use recorded laps to see where a driver gained time.",
@@ -242,9 +294,6 @@ def materialize(out, ids, read):
     if not ids:
         return
     names = "bench.html bench.css investigate.css directory.js aero.mjs".split()
-    # Directory covers travel with the first published activity in each group.
-    covers = {"TEL-01": "pace", "TEL-04": "stints", "SIM-01": "corner",
-              "SIM-03": "traffic", "STR-01": "panel", "DS-01": "duel"}
     # Aero upgrades uses shared lap math before the Lap Simulation card opens.
     if "AERO-03" in ids:
         names += "adapter.mjs vehicle.js vehicle-art.mjs vehicle-models.mjs".split()
@@ -267,14 +316,15 @@ def materialize(out, ids, read):
     if "DS-05" in ids:
         names += [name+".ipynb" for name in ("circuit","project","instruments","podium","science","signals","vehicle")]
     target.mkdir()
-    for first, key in covers.items():
-        if first in ids:
-            artwork = ROOT / "data/lab-art" / f"{key}.webp"
-            (target / f"cover-{key}.webp").write_bytes(artwork.read_bytes())
+    # Only these six directory covers join the shared Garage images.
+    # Never export artwork or experiments from outside the allowlist.
+    for name in ("pace", "stints", "corner", "traffic", "panel", "duel"):
+        cover = ROOT / "data/lab-art" / f"{name}.webp"
+        (target / f"cover-{name}.webp").write_bytes(cover.read_bytes())
     for name in names:
         raw = read("site/labs/"+name)
         if name == "directory.js":
-            # Version both directory thumbnails and the six dedicated round covers.
+            # Use the same version for both sources in the pinned directory.
             catalog_js = catalog(raw.decode(), ids).replace(".webp?v=2", ".webp?v=4")
             raw = catalog_js.replace('"cover-" + key + ".webp"', '"cover-" + key + ".webp?v=4"').encode()
         if name == "bench.html":
@@ -309,12 +359,107 @@ def prepare(out):
         text = text.replace("Engineering Labs · all experiments", "Engineering Labs · Coming soon")
     shell.write_text(text.replace("@@OPEN_IDS@@", ",".join(ids)), encoding="utf-8")
 
+
+# The pit wall gives a different reply in Mini games. Neither line grants access.
+RADIO = {
+    "Aerodynamics": ("We asked for less drag. The paperwork is still slowing us down.",
+                     "Good news. Your reaction time is exempt from the wind tunnel limit."),
+    "Lap Analysis": ("We lost two tenths in Turn 3. Has anyone checked under the seat?",
+                     "Found one tenth. You can win the other one back at lights out."),
+    "Vehicle Dynamics": ("The front wants to turn. The rear has requested a second opinion.",
+                         "Both ends of the car have agreed to try a straight line first."),
+    "Brakes & Cooling": ("The brakes are glowing. The engineer says that’s their happy color.",
+                         "The pit crew would appreciate it if you stopped on the yellow line this time."),
+    "Carbon Composites": ("We saved 40 grams. Then someone added a sticker.",
+                          "The sticker stays. We’ve taken the weight out of your virtual car instead."),
+    "Lap Simulation": ("The fastest line through the corner goes straight through the café.",
+                       "The stewards have deleted that lap. The barista gave it five stars."),
+    "Hybrid Energy": ("The battery is at 99%. The last percent is on a cool-down lap.",
+                      "We’ve diverted the remaining charge to the five red lights."),
+    "Engines & Gearing": ("We found eighth gear. The neighbors found our phone number.",
+                          "The neighbors have requested a silent start. Your reflexes are cleared to race."),
+    "Tires & Stint Pace": ("The driver says the tires are gone. All four are still on the car.",
+                           "Update from the garage. Those same tires just set the fastest lap."),
+    "Race Strategy": ("Plan A was perfect until another car joined the race.",
+                      "Plan B is a pit stop. Plan C depends on where you stop."),
+    "Sensors & Diagnostics": ("One sensor says we’re doing 320 km/h. We’re in the garage.",
+                              "We checked the wiring. That was the fan. You’re clear to start."),
+    "Race Data & Predictions": ("Our model picked three winners. We only ordered one trophy.",
+                                "The model predicts you’ll press Try again. Please don’t tell it we told you."),
+}
+
+
+def waiting_grid(cards, opened):
+    """Render only display copy, covers and fixed game links for future rounds."""
+    waiting, replies = [], {}
+    for i, (title, topic, art, _) in enumerate(cards[opened:], opened + 1):
+        number = f"{i:02}"
+        joke, reply = RADIO[title]
+        replies[number] = [title, reply]
+        waiting.append(f"""
+<section class="task standby" id="round-{number}">
+  <div class="tileArt">
+    <img width="480" height="270" alt="" loading="lazy" decoding="async" src="../{escape(art)}">
+    <span class="round-number">Round {number}
+    <a class="round-lock" href="../learn/play/?radio={number}"
+       aria-label="Round {number} · Coming soon · {escape(title)} · Open Mini games"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
+      <rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2m-4 4v2"/>
+    </svg>Coming soon</a></span>
+  </div>
+  <div><h3>{escape(title)}</h3><p>{escape(topic)}</p></div>
+  <div class="team-radio"><span><svg aria-hidden="true" width="20" height="18" viewBox="0 0 20 18">
+    <path d="M2 7v4m4-7v10m4-12v14m4-11v8m4-6v4"/></svg>Team radio</span>
+    <p>{escape(joke)}</p></div>
+</section>""")
+    return "".join(waiting), replies
+
+
+def announcement(out):
+    """Use only the latest receipt for the homepage and badge. Hide both before launch."""
+    assets = out / "assets/evolution"
+    names = ("lights-out.css", "lights-out.js")
+    if not RELEASED:
+        for file in names:
+            (assets / file).unlink()
+        return
+    index = next(i for i, (_, keys) in enumerate(GROUPS) if keys[-1] == RELEASED[-1])
+    title, keys = GROUPS[index]
+    cards = card_groups(snapshot()("site/labs/directory.js").decode(), ORDER)
+    for card in cards:
+        art = card[2]
+        cover = f"labs/cover-{art}.webp"
+        if not (out / cover).is_file():
+            cover = f"assets/evolution/studies/cards/{art}.webp"
+        if not (out / cover).is_file():
+            raise ValueError(f"Missing launch art for {card[0]}")
+        card[2] = cover + "?v=4"
+    _, topic, cover, _ = cards[index]
+    waiting, replies = waiting_grid(cards, index + 1)
+    start = int(TARGETS[index].replace(tzinfo=eastern_zone()).timestamp()) * 1000
+    revision = sha256(b"".join((assets / name).read_bytes() for name in names)).hexdigest()[:12]
+    common = f'data-round="{index + 1:02}" data-key="{keys[0]}" data-start="{start}"'
+    detail = (f'data-title="{escape(title)}" data-topic="{escape(topic)}" data-count="{len(keys)}" '
+              f'data-cover="{escape(cover)}" data-destination="labs/#round-{index + 1:02}"')
+    pages = [("index.html", "", common + " " + detail), ("labs/index.html", "../", common)]
+    if replies:
+        data = escape(json.dumps(replies, ensure_ascii=False), quote=True)
+        pages.append(("learn/play/index.html", "../../", f'data-radio="{data}"'))
+    for route, prefix, attrs in pages:
+        doc = out / route
+        stem = prefix + "assets/evolution/lights-out"
+        tags = (f'<link rel="stylesheet" href="{stem}.css?v={revision}">'
+                f'<script defer src="{stem}.js?v={revision}" {attrs}></script>')
+        html = doc.read_text(encoding="utf-8")
+        if route == "labs/index.html" and waiting:
+            html = html.replace("</main>", f'<template id="waiting-grid">{waiting}</template></main>', 1)
+        doc.write_text(html.replace("</head>", tags + "</head>", 1), encoding="utf-8")
+
+
 def preview(out, hidden=False):
     if __package__:
         from .wayfinding import QUEUE
     else:
         from wayfinding import QUEUE
-    from html import escape
     titles = json.dumps({key: name for key, name in QUEUE.items() if key not in RELEASED})
     next_title = escape(next_group(RELEASED)[0])
     destination = "./" if hidden else "../car/"
@@ -338,9 +483,9 @@ def preview(out, hidden=False):
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--advance"]:
-        updated = advance(json.loads(LOG.read_bytes()), eastern())
+        updated = advance(json.loads(LOG.read_bytes()), eastern(), preflight=True)
         LOG.write_text(json.dumps(updated, indent=2)+"\n", encoding="utf-8")
-        print("Candidate group", *[r["id"] for r in updated[len(RELEASED):]], "requires a verified pull request")
+        print("Candidate round", *[r["id"] for r in updated[len(RELEASED):]], "requires a verified pull request")
     else:
         verify_change()
         print(len(RELEASED), "published modules")

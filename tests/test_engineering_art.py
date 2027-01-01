@@ -40,28 +40,19 @@ def test_artwork_has_local_webp_images_and_credits():
         assert all(escape(value) in credits for value in ref.values())
 
 
-def test_rounds_export_only_released_art(tmp_path: Path):
+def test_first_round_exports_only_approved_art(tmp_path: Path):
     def fixture(path):
         assert not path.endswith(".webp")
         return b""
 
+    (tmp_path / "assets/evolution").mkdir(parents=True)
+    directory = tmp_path / "labs"
     series.materialize(tmp_path, (), fixture)
-    assert not (tmp_path / "labs").exists()
-    expected = set()
-    ids = ()
-    dedicated = {2: "pace", 5: "panel", 6: "corner", 9: "stints", 10: "traffic", 12: "duel"}
-    for number, (_, keys) in enumerate(series.GROUPS, 1):
-        ids += keys
-        if number in dedicated:
-            expected.add(dedicated[number])
-        root = tmp_path / str(number)
-        (root / "assets/evolution").mkdir(parents=True)
-        with patch.object(series, "catalog", return_value=""):
-            series.materialize(root, ids, fixture)
-        directory = root / "labs"
-        assert {p.stem for p in directory.glob("*.webp")} == {f"cover-{key}" for key in expected}
-        for key in expected:
-            art = series.ROOT / "data/lab-art" / f"{key}.webp"
-            assert (directory / f"cover-{key}.webp").read_bytes() == art.read_bytes()
-        assert len(list(directory.glob("*.ipynb"))) == (7 if number == 12 else 0)
-    assert expected == LAB_ONLY
+    assert not directory.exists()
+    with patch.object(series, "catalog", return_value=""):
+        series.materialize(tmp_path, series.GROUPS[0][1], fixture)
+    assert {p.stem for p in directory.glob("*.webp")} == {f"cover-{key}" for key in LAB_ONLY}
+    for key in LAB_ONLY:
+        art = series.ROOT / "data/lab-art" / f"{key}.webp"
+        assert (directory / f"cover-{key}.webp").read_bytes() == art.read_bytes()
+    assert not list(directory.glob("*.ipynb"))

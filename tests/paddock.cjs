@@ -84,13 +84,19 @@ assert(process.env.STAGED_FILES);
     const state = id => q("#"+id+"-game [role=status]").textContent();
     await q(start).focus();
     await p.keyboard.press("Space");
-    await p.clock.runFor(900);
+    await p.clock.runFor(999);
+    assert.equal(await q(".lit").count(),1);
+    await p.clock.runFor(1);
     assert.equal(await q(".lit").count(),2);
     await p.keyboard.press("Space");
     assert.match(await state("start"),/Jump start/);
     await tap(start);
-    await p.clock.runFor(2800);
-    assert.equal(await q(".lit").count(),5);
+    for (let n=1;n<=5;n++) {
+      assert.equal(await q(".lit").count(),n);
+      await p.clock.runFor(999);
+      assert.equal(await q(".lit").count(),n);
+      if (n<5) await p.clock.runFor(1);
+    }
     for(let n=0; n<35 && await q(".lit").count(); n++) await p.clock.runFor(100);
     await p.clock.runFor(180);
     await tap(start);
