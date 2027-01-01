@@ -134,11 +134,18 @@
     passport,
     ci;
   const cache = new Map();
+  const startupRequests = window.circuitEntry?.requests;
+  function fetchOnce(url) {
+    const pending = startupRequests?.get(url);
+    if (!pending) return fetch(url);
+    startupRequests.delete(url);
+    return pending;
+  }
   function read(url) {
     if (!cache.has(url))
       cache.set(
         url,
-        fetch(url)
+        fetchOnce(url)
           .then((r) => {
             if (!r.ok) throw Error("Data unavailable");
             return r.json();
@@ -2125,7 +2132,7 @@
       buffers.set(
         file,
         (async () => {
-          const response = await fetch("assets/" + file + ".b64");
+          const response = await fetchOnce("assets/" + file + ".b64");
           if (!response.ok) throw Error("Missing " + file);
           const bytes = Uint8Array.from(atob(await response.text()), (c) =>
             c.charCodeAt(0),
@@ -2157,33 +2164,46 @@
     const width=1500, depth=1000, nx=lowQuality?90:250, nz=lowQuality?60:168;
     const line=curve.getPoints(lowQuality?360:480);
     const ground=new T.PlaneGeometry(width,depth,nx,nz).rotateX(-Math.PI/2);
-    const pos=ground.attributes.position, shade=[];
+    const pos=ground.attributes.position, shade=new Float64Array(pos.count*2);
     const edgeRadius=halfWidth*1.22+Math.hypot(width/nx,depth/nz);
+    const edgeSquared=edgeRadius*edgeRadius;
+    // PlaneGeometry has a fixed X per column and Z per row. Reuse those
+    // distances without changing the lap sample order or interpolation precision.
+    const samples=line.length;
+    const heights=Float64Array.from(line,p=>p.y);
+    const dx2=new Float64Array((nx+1)*samples),dz2=new Float64Array(samples);
+    for(let col=0;col<=nx;col++){
+      const x=pos.getX(col);
+      for(let j=0;j<samples;j++)dx2[col*samples+j]=(line[j].x-x)**2;
+    }
     for(let k=0;k<pos.count;k++){
       if (!(k % 256) && performance.now()>deadline && !await breathe()) return null;
       const x=pos.getX(k),z=pos.getZ(k);
+      const column=k%(nx+1),offset=column*samples;
+      if(column===0)for(let j=0;j<samples;j++)dz2[j]=(line[j].z-z)**2;
       let total=0,weight=0,cap=Infinity,nearest=Infinity;
-      for(const p of line){
-        const d=(p.x-x)**2+(p.z-z)**2;
-        const w=1/((d+65)**2);
-        total+=p.y*w;weight+=w;
+      for(let j=0;j<samples;j++){
+        const d=dx2[offset+j]+dz2[j];
+        const w=1/((d+65)*(d+65));
+        total+=heights[j]*w;weight+=w;
         nearest=Math.min(nearest,d);
-        if(d<edgeRadius*edgeRadius)cap=Math.min(cap,p.y);
+        if(d<edgeSquared)cap=Math.min(cap,heights[j]);
       }
       // Carve through the lower branch at a crossing, leaving the bridge
       // separate. Taper to the datum outside the mapped area.
       const blend=Math.min(1,(width/2-Math.abs(x))/150,(depth/2-Math.abs(z))/140);
       const h=Math.min(total/weight,cap-(road ? .32 : 0));
       pos.setY(k,-5+(h+10.36)*blend);
-      shade.push([Math.min(1,.73+Math.sqrt(nearest)/110),blend]);
+      shade[2*k]=Math.min(1,.73+Math.sqrt(nearest)/110);
+      shade[2*k+1]=blend;
     }
     ground.computeVertexNormals();
-    const normal=ground.attributes.normal, tones=[];
+    const normal=ground.attributes.normal, tones=new Float32Array(pos.count*3);
     for(let i=0;i<pos.count;i++){
-      const v=shade[i][0]*Math.max(.42,Math.min(1.3,.96+shade[i][1]**6*(normal.getX(i)*.76+normal.getZ(i)*.63)));
-      tones.push(v,v,v);
+      const v=shade[2*i]*Math.max(.42,Math.min(1.3,.96+shade[2*i+1]**6*(normal.getX(i)*.76+normal.getZ(i)*.63)));
+      tones[3*i]=tones[3*i+1]=tones[3*i+2]=v;
     }
-    ground.setAttribute("color",new T.Float32BufferAttribute(tones,3));
+    ground.setAttribute("color",new T.BufferAttribute(tones,3));
     function height(x,z) {
       const u=Math.min(nx-.001,Math.max(0,(x/width+.5)*nx));
       const v=Math.min(nz-.001,Math.max(0,(z/depth+.5)*nz));
@@ -2238,11 +2258,12 @@
       uv.push(...tex);
       for(let k=0;k<3;k++)colors.push(color.r,color.g,color.b);
     }
-    for(const layer of [3,2,4,1])for(const [type,roof,...xy] of features){
-      if(type!==layer||xy.length<4)continue;
+    for(const layer of [3,2,4,1])for(const feature of features){
+      const type=feature[0],roof=feature[1];
+      if(type!==layer||feature.length<6)continue;
       if (performance.now()>deadline && !await breathe()) return null;
       const ring=[];
-      for(let j=0;j<xy.length;j+=2)ring.push(new T.Vector2(xy[j]/10-500,xy[j+1]/10-310));
+      for(let j=2;j<feature.length;j+=2)ring.push(new T.Vector2(feature[j]/10-500,feature[j+1]/10-310));
       brush.beginPath();
       for(const p of ring)brush.lineTo(p.x,p.y);
       if(type===4){
@@ -2719,7 +2740,8 @@
           }
           return base;
         }
-        let paintedLayer,paintedTrace;
+        // Pavement builds the miniature's exact base color, including bridge shadows.
+        let paintedLayer="mini",paintedTrace=null;
         function setSurface(layer,rows){
           const data=layer==="speed" || layer==="brake" ? rows : null;
           if(layer===paintedLayer && data===paintedTrace)return;
@@ -2746,6 +2768,8 @@
         }
         function pavement(path, half, pitLane=false) {
           const vertices=[], colors=[];
+          const ink=new T.Color(),green=new T.Color(palette.shadow);
+          const corners=Array.from({length:4},()=>new T.Vector3());
           let strips=[];
           const count=pitLane ? 160 : road ? (compactTerrain && !road.bridge?960:1440) : compactTerrain ? 480 : 960;
           const section = j => {
@@ -2758,9 +2782,9 @@
               side.y=-slope;
               side.normalize();
               const ratio=scale*road.width(d)/(2*half);
-              return {side,at:offset=>point.clone().addScaledVector(side,ratio*offset)};
+              return {side,at:(offset,v=new T.Vector3())=>v.copy(point).addScaledVector(side,ratio*offset)};
             }
-            return {side,at:offset=>point.clone().addScaledVector(side,offset)};
+            return {side,at:(offset,v=new T.Vector3())=>v.copy(point).addScaledVector(side,offset)};
           };
           let a=section(0);
           for(let i=0;i<count;i++) {
@@ -2769,8 +2793,9 @@
             const shade=road?.bridge && !pitLane
               ? .38+.62*Math.min(1,Math.max(0,(Math.abs(road.metres(q)-2538)-6)/6)) : 1;
             function band(left,right,color) {
-              const p=a.at(left), q=a.at(right), r=b.at(left), s=b.at(right);
-              const ink=new T.Color(color).multiplyScalar(shade);
+              const p=a.at(left,corners[0]), q=a.at(right,corners[1]);
+              const r=b.at(left,corners[2]), s=b.at(right,corners[3]);
+              ink.set(color).multiplyScalar(shade);
               for(const v of [p,q,r,q,s,r]) {
                 vertices.push(v.x,v.y,v.z);
                 colors.push(ink.r,ink.g,ink.b);
@@ -2824,7 +2849,6 @@
                   const foot=a.at(sign*half*1.28),next=b.at(sign*half*1.28);
                   const toe=a.at(sign*half*2.12),end=b.at(sign*half*2.12);
                   for(const v of [toe,end])v.y=terrain.height(v.x,v.z)-.2;
-                  const green=new T.Color(palette.shadow);
                   for(const v of [foot,next,toe,next,end,toe]){
                     vertices.push(v.x,v.y,v.z);
                     colors.push(green.r,green.g,green.b);
@@ -2913,8 +2937,6 @@
         }
         const badges = [];
         function badge(text, v) {
-          if (!["stationary", "orbit", "above"].includes(cameraMode)) return;
-
           const img = document.createElement("canvas");
           img.width = 192;
           img.height = 96;
@@ -2941,9 +2963,11 @@
           s.position.y += 26;
           badges.push({ sprite: s, text });
         }
-        l.turns.forEach(([n, x, y]) => badge(String(n), nearest(x, y)));
-        if(pit.length){badge("IN", pitRoute?.entry ?? pit[0]);badge("OUT", pitRoute?.exit ?? pit.at(-1));}
-        badge("S / F", line[0]);
+        if(overview || cameraMode==="above"){
+          l.turns.forEach(([n, x, y]) => badge(String(n), nearest(x, y)));
+          if(pit.length){badge("IN", pitRoute?.entry ?? pit[0]);badge("OUT", pitRoute?.exit ?? pit.at(-1));}
+          badge("S / F", line[0]);
+        }
         const start = line[0],
           tan = curve.getTangent(0),
           side = new T.Vector3(-tan.z, 0, tan.x).normalize();
@@ -3110,19 +3134,23 @@
           // Lights and the distant sky plane have separate visibility rules.
           if(!road || overview || !obj.isMesh || lamps.includes(obj) || obj===terrain.base)continue;
           const g=obj.geometry;
-          if(!g.boundingBox)g.computeBoundingBox();
-          const bounds=g.boundingBox.clone().applyMatrix4(obj.matrix);
           let chunks;
           if(!g.index && g.attributes.position.count>480){
             chunks=[];
             const pos=g.attributes.position,point=new T.Vector3();
+            // Combine the local chunk bounds before applying the object transform.
+            const combined=g.boundingBox ? null : new T.Box3();
             const stride=obj.renderOrder===-1 ? 288 : 432;
             for(let start=0;start<pos.count;start+=stride){
               const end=Math.min(start+stride,pos.count),box=new T.Box3();
               for(let j=start;j<end;j++)box.expandByPoint(point.fromBufferAttribute(pos,j));
+              combined?.union(box);
               chunks.push({start,end,box:box.applyMatrix4(obj.matrix)});
             }
+            if(combined)g.boundingBox=combined;
           }
+          if(!g.boundingBox)g.computeBoundingBox();
+          const bounds=g.boundingBox.clone().applyMatrix4(obj.matrix);
           let ranges;
           if(chunks?.length>=32 && !g.groups.length && obj.material.isMeshBasicMaterial && !obj.material.map && !obj.material.transparent){
             ranges=Array.from({length:3},()=>({start:0,count:0,materialIndex:0}));
@@ -4024,8 +4052,11 @@
           previousFrame=null;
           requestDraw();
         };
-        // Wait for shader compilation before starting the camera clock.
-        let warming = Boolean((!warm || warm.compiled===false) && renderer.compileAsync);
+        // The direct fly camera culls the scene before render. Let that draw
+        // compile just its visible materials instead of walking the full track.
+        // Other cameras and the in-page globe keep their precompiled scenes.
+        const directFly = earlyContext && viewMode === "fly" && !custom;
+        let warming = Boolean(!directFly && (!warm || warm.compiled===false) && renderer.compileAsync);
         // While paused, schedule one frame only when a control or size changes.
         function requestDraw() {
           if (!warming && raf == null && gen === generation && token === serial)
@@ -4049,11 +4080,14 @@
           sharp=false;
           sizeScene();
         }
+        let measuredWidth, measuredHeight;
         const sizeScene = (resizeBuffer=true) => {
           if(gen!==generation || token!==serial)return;
           const width = canvas.clientWidth,
             h = canvas.clientHeight;
           if (!width || !h) return;
+          measuredWidth = width;
+          measuredHeight = h;
           camera.aspect = width / h;
           // Keep the car and apex above the timing stack on narrow screens.
           // Offset the frustum instead of pitching the camera through the road.
@@ -4083,6 +4117,9 @@
         // Keep the camera in proportion during a drag. Reallocate the GPU
         // buffer once the viewport has stopped changing, even while paused.
         const resize = new ResizeObserver(()=>{
+          // The observer reports its initial size even though sizeScene just
+          // measured it. Avoid drawing the same paused frame twice on entry.
+          if (canvas.clientWidth === measuredWidth && canvas.clientHeight === measuredHeight) return;
           if(resizeFrame==null)resizeFrame=requestAnimationFrame(()=>{
             resizeFrame=null;
             sizeScene(false);
@@ -4293,6 +4330,7 @@
         let panelInView=true;
         const panelWatcher=typeof IntersectionObserver==="undefined"?null:new IntersectionObserver(entries=>{
           if(token!==serial || gen!==generation)return;
+          if (entries[0].isIntersecting === panelInView) return;
           panelInView=entries[0].isIntersecting;
           if(panelInView){previousFrame=null;lastUpdate=-Infinity;requestDraw();}
         });

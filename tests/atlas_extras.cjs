@@ -56,6 +56,30 @@ exports.globe = async function (page, base) {
   page.off("request",capture);
 };
 
+exports.direct = async function(page) {
+  const requests = [];
+  const record = req => requests.push(new URL(req.url()).pathname);
+  page.on("request",record);
+  try {
+    await page.click("#orbitLink");
+    await page.waitForSelector("#three");
+    await page.waitForSelector(".tv-id");
+    await page.waitForSelector(".scene-loading",{state:"detached"});
+    assert.equal(await page.inputValue("#venue"),"11");
+    assert.equal(await page.inputValue("#camera"),"fly");
+    assert.equal(await page.innerText("#rotate"),await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches) ? "Play" : "Pause");
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+    for (const path of ["/geometry/kit.js", "/geometry/widths.json", "/ride-11.json", "/scenery-2.b64",
+                        "/three.module.min.js", "/three.core.min.js", "/layouts.js", "/reference.js"]) {
+      assert.equal(requests.filter(u=>u.endsWith(path)).length,1,path);
+    }
+    assert.equal(requests.filter(u=>u.includes("/geometry/") && u.endsWith(".js")).length,1);
+    assert(!requests.some(u=>/approach|city-\d+|pit-times/.test(u)));
+  } finally {
+    page.off("request",record);
+  }
+};
+
 exports.resume = async function(page,base) {
   await page.goto(base+"studio.html?view=map&venue=5&camera=chase&layer=asphalt&at=33.123");
   await page.waitForSelector("#three");
