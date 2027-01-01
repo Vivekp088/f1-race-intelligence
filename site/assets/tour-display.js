@@ -189,13 +189,13 @@ window.TourDisplay = (() => {
       write(unit,RaceUnits.speedLabel());
       needle.style.strokeDasharray = String(Math.min(100,(v||0)/4.5))+" 100";
     }
-    function drive(channels,sector,t,simulation) {
+    function drive(channels,sector,t,simulation,visit) {
       if (simulation) {
         write(id,"PIT");
-        write(source,"Simulation");
-        write(mode,simulation.underground?"Tunnel":"Illustrated route");
+        write(source,meta.driver+" · "+(visit?"L"+visit[0]:"Sim"));
+        write(mode,simulation.underground?"Tunnel":visit?.[1]!=null?"Timed stop":"Example stop");
         write(routeLabel,simulation.phase);
-        write(routeTime,clock(t));
+        write(routeTime,"Stop "+simulation.stopped.toFixed(2)+" s");
         dial(simulation.speed);
         return;
       }
@@ -232,5 +232,49 @@ window.TourDisplay = (() => {
       el.innerHTML=keys.map(([color,title])=>'<span><i style="background:'+color+'"></i>'+title+'</span>').join("");
     }
   }
-  return {mount,instruments,legend};
+  // A stop is attached to its race and driver. Season round numbers alone
+  // cannot identify a circuit when the calendar changes.
+  function selectVisit(data,venue,session,meta,target,requested){
+    const id=meta.year===2021?({8:"2021-3",16:"2021-16"})[venue]:session;
+    const event=data?.events?.[id];
+    const valid=event && event[0]===meta.year && event[2]===venue;
+    const visits=valid ? data.sessions[id]?.[meta.driver] || [] : [];
+    const visit=visits.find(row=>row[0]===requested) ||
+      visits.find(row=>row[0]>=target) || visits.at(-1);
+    return {visits,visit};
+  }
+  function showVisit(notes,meta,team,visits,visit,route,change,showPlan){
+    const selecting=notes.contains(document.activeElement) && document.activeElement.id==="pitVisit";
+    notes.innerHTML='<div class="pit-header"><b class="pit-driver"></b><span></span></div>'+
+      '<dl><div><dt>Stopped</dt><dd></dd></div><div><dt>In pit lane</dt><dd></dd></div>'+
+      '<div><dt>Full simulation</dt><dd></dd></div></dl>'+
+      '<span class="pit-context"></span><div class="pit-links"><button type="button">Pit entry and exit map</button></div>';
+    notes.querySelector(".pit-driver").textContent=[team,meta.driver].filter(Boolean).join(" · ");
+    const line=notes.querySelector(".pit-header span");
+    if(visits.length>1){
+      const select=document.createElement("select");
+      select.id="pitVisit";
+      select.setAttribute("aria-label","Pit visit in "+meta.year);
+      for(const row of visits)select.add(new Option(meta.year+" · Lap "+row[0],String(row[0]),false,row===visit));
+      select.onchange=()=>change(visits[select.selectedIndex]);
+      line.append(select);
+      if(selecting)select.focus({preventScroll:true});
+    }else line.textContent=visit?meta.year+" · Lap "+visit[0]:"Pit lane simulation";
+    const [service,lane,full]=notes.querySelectorAll("dd");
+    service.textContent=route.dwell.toFixed(2)+" s"+(visit?.[1]==null?" example":"");
+    lane.textContent=visit?.[2]!=null?visit[2].toFixed(3)+" s":"Unavailable";
+    full.textContent=route.duration.toFixed(2)+" s";
+    notes.querySelector(".pit-context").textContent=(visit?.[1]==null?
+      "Stationary time unavailable. The stop is an example. ":"")+
+      "Pit lane time includes the stop. The simulation also shows the approach and rejoin. Garage positions and driving speeds are illustrated.";
+    notes.querySelector("button").onclick=showPlan;
+    const links=notes.querySelector(".pit-links");
+    for(const [label,url] of [["OpenF1","https://openf1.org/docs/#pit"],["F1DB","https://github.com/f1db/f1db"]]){
+      const link=document.createElement("a");
+      link.href=url;
+      link.textContent=label;
+      links.append(link);
+    }
+  }
+  return {mount,instruments,legend,clock,selectVisit,showVisit};
 })();
