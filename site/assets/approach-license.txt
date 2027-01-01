@@ -1,0 +1,54 @@
+Copyright (c) 2019-2025 Tomislav Bacinger
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Circuit traces adapted to Web Mercator pixels from https://github.com/bacinger/f1-circuits
+Street maps: © OpenStreetMap contributors, https://www.openstreetmap.org/copyright (ODbL)
+OpenFreeMap, https://openfreemap.org/ · OpenMapTiles, https://openmaptiles.org/
+Source tiles dated 2026-12-27. Building heights are illustrative where missing.
+Oblique illustrations use projected footprints and simplified shading, not photogrammetry.
+
+Satellite: Contains modified Copernicus Sentinel data 2026.
+Sentinel-2 Level 2A, visible bands at 10 m, via Earth Search and AWS Open Data.
+Reprojected and cropped to each circuit. Route outlines are approximate.
+Source scenes by zero-based venue index:
+00 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/R/VJ/2026/12/S2B_39RVJ_20261224_0_L2A/TCI.tif
+01 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/Q/ED/2026/11/S2B_37QED_20261126_0_L2A/TCI.tif
+02 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/55/H/CU/2026/12/S2B_55HCU_20261222_0_L2A/TCI.tif
+03 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/53/S/PU/2026/12/S2A_53SPU_20261222_0_L2A/TCI.tif
+04 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/R/UQ/2026/11/S2A_51RUQ_20261130_1_L2A/TCI.tif
+05 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/R/NJ/2026/9/S2C_17RNJ_20260926_0_L2A/TCI.tif
+06 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/XR/2026/11/S2B_18TXR_20261120_0_L2A/TCI.tif
+07 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/LP/2026/12/S2B_32TLP_20261204_0_L2A/TCI.tif
+08 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/S/NB/2026/12/S2B_29SNB_20261209_0_L2A/TCI.tif
+09 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/30/U/XC/2026/11/S2B_30UXC_20261129_0_L2A/TCI.tif
+10 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/33/T/VN/2026/10/S2B_33TVN_20261006_0_L2A/TCI.tif
+11 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/31/U/GR/2026/11/S2B_31UGR_20261127_0_L2A/TCI.tif
+12 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/CT/2026/11/S2C_34TCT_20261114_0_L2A/TCI.tif
+13 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/NR/2026/12/S2C_32TNR_20261206_0_L2A/TCI.tif
+14 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/30/T/VK/2026/12/S2B_30TVK_20261213_0_L2A/TCI.tif
+15 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/T/UE/2026/10/S2B_39TUE_20261011_0_L2A/TCI.tif
+16 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/35/T/QF/2026/12/S2B_35TQF_20261217_0_L2A/TCI.tif
+17 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/48/N/UG/2026/10/S2C_48NUG_20261031_0_L2A/TCI.tif
+18 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/14/R/PU/2026/12/S2B_14RPU_20261204_0_L2A/TCI.tif
+19 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/14/Q/MG/2026/12/S2A_14QMG_20261218_0_L2A/TCI.tif
+20 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/23/K/LP/2026/11/S2A_23KLP_20261103_0_L2A/TCI.tif
+21 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/PA/2026/12/S2C_11SPA_20261210_0_L2A/TCI.tif
+22 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/R/WJ/2026/11/S2B_39RWJ_20261104_0_L2A/TCI.tif
+23 https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/R/ZH/2026/12/S2C_39RZH_20261206_0_L2A/TCI.tif

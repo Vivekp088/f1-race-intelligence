@@ -293,6 +293,44 @@ def add_discovery_metadata(out: Path, *, private: bool) -> None:
             path.write_text(html.replace("</head>", "\n".join(additions) + "\n</head>", 1), encoding="utf-8")
 
 
+def asset_version(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+
+def fingerprint_studio(assets: Path) -> None:
+    """Version the copied modules from the leaves up, before hashing the HTML entry points."""
+    dependencies = {
+        "geometry/profile.js": ("./widths.json",),
+        "geometry/pit-route.js": ("./tunnel.js",),
+        "geometry/kit.js": (
+            "./stands.js", "./icons.js", "./racer.js", "./pit-route.js", "./landmarks.js", "./profile.js",
+        ),
+        "lap-room.js": ("assets/ghost-rivals.json",),
+        "studio.js": (
+            "./geometry/kit.js", "assets/circuit-teams.json",
+            "./openings.js", "./layouts.js", "./reference.js", "./earth.js",
+        ),
+    }
+    for name, children in dependencies.items():
+        path = assets / name
+        code = path.read_text(encoding="utf-8")
+        for url in children:
+            # Module imports are file-relative. Data fetches are relative to studio.html.
+            base = path.parent if url.startswith("./") else assets.parent
+            literal = f'"{url}"'
+            if literal not in code:
+                raise ValueError(f"Missing dependency {url} in {name}")
+            code = code.replace(literal, f'"{url}?v={asset_version(base / url)}"')
+        if name == "studio.js":
+            # Preloading and normal playback must request the same per-circuit URL.
+            ride = '"assets/ride-" + i + ".json"'
+            if code.count(ride) != 1:
+                raise ValueError("Expected one shared ride URL in studio.js")
+            versions = [asset_version(assets / f"ride-{i}.json") for i in range(28)]
+            code = code.replace(ride, f'{ride} + "?v=" + {json.dumps(versions)}[i]')
+        path.write_text(code, encoding="utf-8")
+
+
 def build(history_csv: Path | None = None, *, private=False, context_layouts=None) -> Path:
     data = json.loads(CALENDAR.read_text(encoding="utf-8"))
     races = data.get("races", [])
@@ -509,6 +547,16 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
     studio.write_text(studio.read_text(encoding="utf-8").replace(
         'new Worker("telemetry.js")', f'new Worker("telemetry.js?v={worker_version}")'
     ), encoding="utf-8")
+    fingerprint_studio(OUTPUT / "assets")
+    page_assets = (
+        "instruments.js", "instruments.css", "bearing.js", "studio.js", "replay-clock.js", "studio.css",
+        "tools.js", "tour.css", "lap-room.css", "lap-channels.js", "tour-display.js", "circuit-list.js",
+        "corner-analysis.js", "loads.js", "lap-room.js", "quick.css", "quick.js", "replay.css", "ghost.js",
+        "openings.js", "reference.js", "layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css",
+        "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js",
+        "evolution/base.css", "evolution/context.js",
+    )
+    versions = {name: asset_version(OUTPUT / "assets" / name) for name in page_assets}
     replay_version = hashlib.sha256(replay.read_bytes()).hexdigest()[:12]
     for document in OUTPUT.rglob("*.html"):
         content = document.read_text(encoding="utf-8")
@@ -517,8 +565,7 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
             for asset in ("passports.css", "passports.js"):
                 version = hashlib.sha256((document.parent / asset).read_bytes()).hexdigest()[:12]
                 content = content.replace(f'"{asset}"', f'"{asset}?v={version}"')
-        for name in ("instruments.js", "instruments.css", "bearing.js", "studio.js", "replay-clock.js", "studio.css", "quick.css", "quick.js", "replay.css", "ghost.js", "openings.js", "reference.js", "layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css", "archive.js", "catalogue.js", "snapshots.js", "circuits.js", "guide.js", "earth.js", "atlas.js", "evolution/base.css", "evolution/context.js"):
-            digest = hashlib.sha256((OUTPUT / "assets" / name).read_bytes()).hexdigest()[:12]
+        for name, digest in versions.items():
             content = content.replace(f'assets/{name}"', f'assets/{name}?v={digest}"')
         document.write_text(content, encoding="utf-8")
     build_lessons()

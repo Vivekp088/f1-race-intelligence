@@ -92,7 +92,7 @@
     };
   }
 
-  function create(host, {driver, year, splits, rpm = true, tire = null}) {
+  function create(host, {driver, year, splits, rpm = true, tire = null, rollSpeed = true}) {
     const card = document.createElement("section");
     card.className = "ri-dash";
     card.setAttribute("aria-label", driver + " telemetry");
@@ -145,15 +145,16 @@
         lastSector = sector;
       }
       const labelUnit = root.RaceUnits?.speedLabel() || "km/h";
+      const measuredG = sample && Number.isFinite(g)
+        ? (g >= 0.05 ? "+" : "") + (Math.abs(g) < 0.05 ? 0 : g).toFixed(1) + " g" : "—";
+      if(gLabel.textContent!==measuredG)gLabel.textContent=measuredG;
       if (sample === previous && previous != null && unit.textContent === labelUnit) return;
       previous = sample;
-      gLabel.textContent = sample && Number.isFinite(g)
-        ? (g >= 0.05 ? "+" : "") + (Math.abs(g) < 0.05 ? 0 : g).toFixed(1) + " g" : "—";
       const v = reading(sample, year);
       if (unit.textContent!==labelUnit) delete speed.dataset.value;
       unit.textContent = labelUnit;
       dialReading(speed,v.speed == null ? (state === "Finish" ? "FIN" : "—") :
-        Math.round(root.RaceUnits?.speed(v.speed) ?? v.speed),!motion?.matches);
+        Math.round(root.RaceUnits?.speed(v.speed) ?? v.speed),rollSpeed && !motion?.matches);
       arc.setAttribute("stroke-dasharray", (v.speed || 0) / 4.5 + " 100");
       gear.textContent = v.gear === 0 ? "N" : v.gear ?? "—";
       if (rpm) updateRPM(v.rpm);

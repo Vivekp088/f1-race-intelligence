@@ -227,7 +227,7 @@
     $("atlasMap").dataset.trackName = r.venue;
     if (!window.lapLayouts?.[index]) $("atlasMap").querySelector("img").src =
       "assets/tracks/" + encodeURIComponent(r.track_id) + ".svg";
-    if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&camera=fly&venue=" + index;
+    if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&camera=fly&venue=" + index + "&approach=1";
     if ($("profileLink")) $("profileLink").href = "labs/?lab=SIM-04&round=" + Number(r.round);
     $("passportLink").href = "circuits/?round=" + Number(r.round);
     cancelAnimationFrame(frame);
