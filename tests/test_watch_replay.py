@@ -23,7 +23,7 @@ class ArchiveTests(unittest.TestCase):
             app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=20).run()
             app.sidebar.selectbox[0].set_value('Watch & follow').run()
             app.sidebar.radio[0].set_value('Watch & Replay').run()
-            app.selectbox(key='archive_year').set_value(2025).run()
+            next(s for s in app.selectbox if s.label == 'Archive season').set_value(2025).run()
             next(b for b in app.button if b.label=='Find previous races').click().run()
             next(b for b in app.button if b.label=='Load this race’s data').click().run()
             replay.assert_called()

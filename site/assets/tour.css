@@ -1,0 +1,406 @@
+/* Isolate the moving picture and instruments from the surrounding page. */
+#tour #lapDesk,#tour #lapInstruments,#tour .tour-playback{contain:layout paint}
+#tour #stage #three{will-change:transform}
+#tour #stage .tour-outline,#tour #stage .track-scale,#tour #stage .ride-hud{contain:layout paint}
+#tour #stage .tour-reading,#tour .tour-playback{font-variant-numeric:tabular-nums}
+/* Circuit tour. The active circuit, driver and replay stay together on narrow screens. */
+body:has(#tour) #status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+body:has(#tour) :is(#out,#tour){display:block;border:0;margin:0;padding:0;background:none;box-shadow:none;overflow:visible}
+#tour :is(button,select,summary){cursor:pointer;touch-action:manipulation}
+#tour :is(button,select){font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;min-height:44px;background:var(--tile);color:var(--tour-ink);border:1px solid var(--line);border-radius:13px;box-shadow:none;padding:8px 14px;letter-spacing:0}
+#tour :is(button,select):disabled{opacity:.55;cursor:default}
+#tour :is(button,select,summary):focus-visible,#tour .tour-ident:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+#tour .tour-head,#tour .tour-top,#tour .tour-driver,#tour .tour-settings summary,#tour .tour-places,#tour .tour-places button{display:flex;align-items:center;gap:10px}
+#tour .tour-head {justify-content:space-between;position:relative;z-index:6;padding:2px 0 14px}
+#tour .tour-ident{position:relative;min-width:0;display:grid;align-items:center;grid-template-columns:auto 22px;gap:2px 8px}
+#tour #roundName{color:var(--sub);font-size:11px;font-weight:750;letter-spacing:.11em;text-transform:uppercase;grid-column:1/-1}
+#tour #tourName{font:750 clamp(25px,3.1vw,41px)/1.14 -apple-system,BlinkMacSystemFont,Manrope,sans-serif;letter-spacing:-.045em;color:var(--tour-ink);margin:0;padding:0;text-transform:none}
+#tour .tour-ident svg{color:var(--blue);background:var(--pale);border-radius:50%;padding:3px}
+#tour .tour-venue,#tour .tour-venue select{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;display:block}
+#tour .tour-camera{display:flex;align-items:center;gap:8px;position:relative;color:var(--sub);font-size:0}
+#tour .tour-camera svg{position:absolute;left:13px;pointer-events:none;z-index:1;color:var(--blue)}
+#tour #camera{padding-left:42px;min-width:155px}
+#tour .tour-settings{position:relative}
+#tour .tour-settings summary{list-style:none;min-width:44px;justify-content:center;padding:0 14px;height:44px;color:var(--tour-ink);background:var(--tile);border-radius:13px;border:1px solid var(--line);font-size:14px;font-weight:650}
+#tour .tour-settings[open] summary{background:var(--pale);color:var(--blue)}
+#tour summary::-webkit-details-marker{display:none}
+#tour .tour-settings>div{position:absolute;top:52px;right:0;width:min(258px,90vw);background:var(--tile);z-index:8;box-shadow:0 12px 40px #11234236;padding:16px;border:1px solid var(--line);border-radius:18px;display:grid;gap:12px}
+#tour .tour-settings label,#tour .controls label{display:grid;gap:5px;color:var(--sub);font-size:13px;font-weight:650}
+#tour #pickLap{border:none;margin:0 0 12px;background:none;padding:0;color:var(--tour-ink)}
+#tour #pickLap[open]{border-radius:18px;background:var(--tile);padding:12px 16px}
+#tour #pickLap summary{list-style:none;padding:0;display:block}
+#tour .tour-driver{line-height:1.35;gap:11px}
+#tour .tour-driver b{font-size:16px;letter-spacing:-.025em}
+#tour #numberBadge{font:italic 800 20px/1 Manrope,system-ui;letter-spacing:-.055em;display:grid;place-items:center;color:var(--tour-ink);background:var(--tile);border:1px solid var(--line);border-radius:14px;width:48px;min-width:48px;height:44px;box-shadow:inset 0 -4px var(--team)}
+#tour #teamLap{display:block;color:var(--sub);font-size:13px;font-weight:500}
+#tour #changeDriver,#tour .tour-driver svg{color:var(--blue);font-size:13px;white-space:nowrap}
+#tour #changeDriver{margin-left:12px}
+#tour .tour-driver svg{width:15px;margin-left:-5px}
+#tour #pickLap[open] .tour-driver svg{transform:rotate(180deg)}
+#tour #pickLap[open] .controls:not([hidden]){margin:12px 0 6px;padding:14px 0 4px;border-top:1px solid var(--line);gap:10px}
+#tour #pickLap select,#tour .tour-settings select{width:100%;max-width:100%;background-color:var(--wash);font-size:16px}
+#tour #readout{color:var(--sub);font-size:13px}
+#tour #loadTrace,#tour #rotate{background:#0766de;color:white;border:none}
+#tour .tour-frame{border-radius:24px;overflow:hidden;box-shadow:0 2px 4px #233b5910,0 8px 28px #233b590a;background:var(--tile);position:relative}
+#tour #stage {position:relative;width:100%;max-width:none;border:0;box-shadow:none;margin:0;padding:0;overflow:hidden;border-radius:0}
+#tour #stage #three,#tour #stage .scene-loading{display:block;max-width:none;width:100%;height:clamp(355px,55svh,730px);max-height:none;object-fit:fill}
+#tour #stage .scene-loading{display:grid;place-content:center;justify-items:center;gap:14px;color:var(--tour-ink);background:var(--wash);font:650 15px/1.4 Manrope,sans-serif;pointer-events:none}
+#tour #stage #three~.scene-loading{position:absolute;inset:0;z-index:5;height:100%}
+#tour #stage .scene-loading svg{width:min(220px,53vw);height:auto;max-height:22svh;stroke-width:15;fill:none;stroke:var(--blue);stroke-linecap:round;stroke-linejoin:round}
+#tour #stage .scene-loading path:nth-child(2){stroke:var(--sub)}
+#tour #stage .scene-loading path:last-child{stroke:#ec5144}
+#tour #stage .tour-outline,#tour #stage .track-scale,#tour #stage .ride-hud{
+ background:var(--glass);color:var(--tour-ink);box-shadow:0 3px 14px #10243d21;border:1px solid #ffffff40;border-radius:16px
+}
+#tour #stage .tour-outline{position:absolute;right:14px;top:14px;padding:6px;width:118px}
+#tour #stage .tour-outline svg{display:block;aspect-ratio:120/72;width:100%;height:auto}
+#tour #stage .track-scale{top:14px;left:14px;max-width:calc(100% - 160px);padding:9px 14px;font:600 12px/1.4 Manrope,sans-serif;white-space:normal}
+#tour #stage .ride-hud{padding:12px 16px;bottom:14px;left:14px;font:650 14px/1.38 Plex,monospace}
+#tour #stage .tour-reading{white-space:pre}
+#tour #stage .ride-revs span{color:var(--tour-ink)}
+#tour #stage .ride-hud button{display:none}
+#tour .tour-playback{display:flex;align-items:center;gap:16px;padding:12px 18px;background:var(--tile);font:650 14px/1.2 Plex,monospace;color:var(--sub)}
+#tour #rotate{min-width:78px;border-radius:23px}
+#tour .tour-playback label{display:block}
+#tour #rate{font-size:14px;min-width:72px;background-color:var(--wash)}
+#tour #travel{margin:0;padding:0;flex:1;width:20%;min-width:40px;appearance:none;background:transparent;height:40px;cursor:pointer;accent-color:#1975ed;border:0}
+#tour #travel::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(to right,#1975ed var(--lap),var(--line) var(--lap))}
+#tour #travel::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:white;border:1px solid #aec3de;box-shadow:0 2px 6px #062c6440}
+#tour #travel::-moz-range-track{height:6px;background:var(--line)}
+#tour #travel::-moz-range-progress{height:6px;background:#1975ed}
+#tour.guide-mode .tour-playback,#tour .tour-places:empty{display:none}
+#tour .tour-places{padding-top:14px;flex-wrap:wrap;gap:8px}
+#tour .tour-places button{color:var(--blue);border-radius:24px;font-size:14px;padding-inline:16px;gap:7px}
+#tour .tour-places span{color:var(--sub);font-size:12px;margin-left:4px}
+#tour .tour-places button[aria-pressed=true]{background:var(--pale);border-color:var(--blue)}
+#tour #lapDesk:has(#lapInstruments){background:var(--tile);color:var(--tour-ink);border:0;gap:18px 36px;border-radius:22px;padding:clamp(16px,2vw,28px);grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"gauges profile" "records records" "help help" "credits credits"}
+#tour #lapDesk #lapInstruments{border:0;padding:0;align-self:start}
+#tour #lapDesk #lapGuide{gap:14px;align-content:start}
+#tour #lapDesk :is(.ride-lead,.ride-moments button,#heightTrace,details,details p,small,#timer3,#mapBests small,.road-jumps button,.timed-only p){color:var(--sub)}
+#tour #lapDesk :is(strong,b,.ri-rpm span,.ri-gear strong,.ri-current,.race-bests-row button){color:var(--tour-ink)}
+#tour #lapDesk #lapGuide .ride-moments button,#tour #lapDesk .road-jumps button,#tour #lapDesk .race-bests-row button{background:var(--wash);border:0;min-height:46px;border-radius:12px}
+#tour #lapDesk .race-bests-row button[aria-current]{background:var(--pale);box-shadow:inset 0 0 0 1px var(--blue)}
+#tour #lapDesk #lapGuide button:is(:hover,:focus-visible),#tour #lapDesk #mapBests button:hover{background:var(--pale)}
+#tour #lapDesk .ri-dash{--ri-dial:#2984f4;--ri-ink:var(--tour-ink);--ri-muted:var(--sub);--ri-rule:var(--line);margin:0}
+#tour #lapDesk .ri-dash-head>b{font-size:17px;border-color:var(--team)}
+#tour #lapDesk .ri-gear strong{background:var(--wash)}
+#tour #lapDesk summary{color:var(--blue);font-size:14px}
+#tour #lapDesk .ride-lead strong:before,#tour #lapDesk #mapBests>strong:before{display:none}
+/* The numbered guide has no instrument panel. Give its static splits
+   the same contrast as the seek buttons in the replay. */
+#tour #lapDesk #mapBests{max-width:none;background:var(--tile);color:var(--tour-ink);border-color:var(--line)}
+#tour #lapDesk #mapBests .race-bests-row>span{background:var(--wash);color:var(--tour-ink);padding:10px 8px;border-radius:9px}
+#tour #lapDesk #mapBests .race-bests-row>:first-child{border-top-color:#ed5750}
+#tour #lapDesk #mapBests .race-bests-row>:nth-child(2){border-top-color:var(--sub)}
+#tour #lapDesk #mapBests .race-bests-row>:nth-child(3){border-top-color:#e6a02c}
+#tour #lapDesk #mapBests .race-bests-row :is(b,small){font-size:clamp(.875rem,1.1vw,1rem);line-height:1.5}
+#tour #lapDesk #mapBests>small{font-size:.875rem}
+@media(max-width:680px){
+ #tour #lapDesk #mapBests .race-bests-row{grid-template-columns:1fr;gap:7px}
+ #tour #lapDesk #mapBests .race-bests-row>:is(span,button){display:flex;flex-direction:row;justify-content:space-between;gap:8px;text-align:left;padding:10px 12px}
+ #tour #lapDesk #mapBests .race-bests-row small{white-space:nowrap}
+}
+#tour #lapDesk #mapBests strong{font-size:17px}
+#tour #lapDesk #caption>small{font-size:13px}
+#tour #lapDesk #heightTrace .ridge{background:var(--wash);border-color:var(--line)}
+#tour #lapDesk .road-tools details{margin:0;padding:0;background:none;border:none}
+@media(max-width:940px){
+ #tour #lapDesk:has(#lapInstruments){grid-template-columns:minmax(0,1fr);grid-template-areas:"gauges" "profile" "records" "help" "credits"}
+ #tour #lapDesk #lapGuide{border-top:1px solid var(--line);padding-top:18px}
+}
+@media(max-width:680px){
+ #tour .tour-head{flex-wrap:wrap;gap:12px;padding:2px 0 10px}
+ #tour .tour-top{width:100%;gap:6px}
+ #tour .tour-camera{flex:1;min-width:0}
+ #tour #camera{min-width:0;width:100%}
+ #tour .tour-settings summary{padding-inline:10px;gap:6px}
+ #tour #changeDriver{margin-left:auto;font-size:12px}
+ #tour #pickLap[open]{padding:10px}
+ #tour .tour-driver{gap:7px}
+ #tour .tour-driver b{font-size:14px}
+ #tour #teamLap{font-size:12px}
+ #tour #stage #three,#tour #stage .scene-loading{height:clamp(290px,50svh,550px)}
+ #tour #stage .tour-outline{width:77px;top:9px;right:9px;padding:3px}
+ #tour #stage .track-scale{left:9px;top:9px;font-size:11px;max-width:calc(100% - 106px);padding:7px 10px}
+ #tour #stage .ride-hud{bottom:9px;left:9px;padding:7px 11px;font-size:12px}
+ #tour .tour-frame{border-radius:18px}
+ #tour .tour-playback{padding:8px;gap:8px;font-size:12px}
+ #tour #rate{min-width:58px;padding:5px;font-size:14px}
+ #tour #rotate{min-width:62px;padding:5px}
+ #tour .tour-places button{font-size:13px;padding:7px 10px}
+ #tour .tour-places span{font-size:11px}
+ #tour #pickLap[open] .controls:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tour #pickLap .controls label:first-child,#tour #reference{grid-column:1/-1}
+ #tour #lapDesk:has(#lapInstruments){padding:14px 12px}
+ #tour #lapDesk #lapGuide .ride-moments button{padding:8px 4px}
+}
+@media(max-width:370px){
+ #tour .tour-settings summary span{display:none}
+ #tour #changeDriver{font-size:0}
+ #tour #changeDriver:after{content:"Driver";font-size:12px}
+ #tour .tour-playback{gap:5px}
+}
+body:has(#tour) #out:not(:fullscreen),body:has(#tour) #out #tour.box{background:none;color:var(--tour-ink);padding:0;border:0;box-shadow:none;--accent:var(--blue);--ink:var(--tour-ink)}
+body:has(#tour) #out #tour a{color:var(--blue)}
+body:has(#tour) #out #tour #driverName, body:has(#tour) #out #tour #tourName{color:var(--tour-ink)}
+body:has(#tour) #out #tour #pickLap summary{color:var(--tour-ink)}
+#tour .ride-hud .ri-strip{background:#788696}
+#tour .tour-places button:hover,#tour .tour-settings summary:hover,#tour button:hover:not(#rotate,#loadTrace){background:var(--pale)}
+#tour .tour-places button[aria-pressed=true]::after{content:"×";font-size:18px;padding-left:4px}
+#tour .tour-driver,#tour .tour-top{min-width:0}
+#tour .tour-head{margin-top:0}
+#tour .tour-settings select{min-width:100%}
+/* The Studio shell sets the native control palette for its dark director view. */
+body #out #tour :is(select,button,input){color:var(--tour-ink);color-scheme:inherit}
+body #out #tour :is(#rotate,#loadTrace){color:white}
+body #out #tour .tour-places button{color:var(--blue);border-radius:24px}
+body #out #tour select option{background:var(--tile);color:var(--tour-ink)}
+body #out #tour #stage:has(.tour-stop:not([hidden])) :is(.ride-hud,.track-scale){display:none}
+body #out #tour #stage .tour-stop:not([hidden]){display:flex;align-items:center;position:absolute;bottom:12px;left:12px;right:auto;max-width:calc(100% - 24px);gap:10px;padding:10px 14px;background:var(--glass);box-shadow:0 2px 16px #10243d24;border-radius:17px;border:1px solid #ffffff30;color:var(--tour-ink);text-align:left;line-height:1.24}
+#tour .tour-stop svg{color:var(--blue);width:22px;height:22px}
+#tour .tour-stop small{display:block;color:var(--sub);font-weight:550;font-size:12px;margin-top:3px}
+#tour .tour-stop b{font-size:15px}
+#tour .tour-stop span:last-child{margin-left:5px;font-size:22px;font-weight:450;color:var(--sub)}
+#tour #lapDesk #heightTrace b,#tour #lapDesk #heightTrace strong{color:var(--blue)}
+#tour .tour-camera select,#tour #rate{font-variant-numeric:tabular-nums}
+#tour #lapDesk #mapBests .race-bests-row button{border-top:3px solid var(--team,var(--line))}
+#tour .tour-driver>div {min-width:0;overflow-wrap:anywhere}
+@media(max-width:540px){
+ #tour #pickLap .controls label{grid-column:1/-1}
+ #tour #pickLap .controls button{padding-inline:6px;font-size:13px}
+}
+html.in-flight:has(#tour) #tour .tour-frame{overflow:visible}
+
+/* The player shares the Race Reports display face and red timing accents. */
+#tour {--red:#ea382c;--tv:#0b101aef;--tv-secondary:#bbc6d5;--tv-rule:#ffffff2b;--gutter:14px}
+#tour .tour-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding-bottom:12px}
+#tour .tour-row #pickLap{margin:0;min-width:0;flex:auto}
+#tour .tour-row:has([open]){flex-wrap:wrap;justify-content:flex-end}
+#tour .tour-row #pickLap[open]{flex-basis:100%}
+#tour .tour-tools,#tour .tour-tools button{display:flex;align-items:center;gap:8px;justify-content:center;flex:none}
+#tour .tour-tools button{padding:8px 15px;border-radius:12px;white-space:nowrap}
+body #out #tour #watch,body #out #tour #rotate{background:#d72820;color:white;border:0}
+body #out #tour :is(#watch,#rotate):hover{background:#b31d19}
+#tour .tour-tools #pits[aria-pressed=true]{background:#123e40;border-color:#397874;color:#a7fff3}
+#tour #tourName{font:700 clamp(33px,3.5vw,56px)/1 Barlow,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.014em}
+#tour #roundName:before{display:inline-block;content:"";height:9px;width:20px;background:repeating-linear-gradient(90deg,var(--red) 0 5px,transparent 5px 7px);transform:skew(-23deg);margin:0 10px 0 3px}
+#tour .tour-driver b{font-weight:800}
+#tour #rotate{display:flex;align-items:center;justify-content:center;gap:6px}
+#tour #rotate:before{content:"";border-left:9px solid white;border-block:6px solid transparent}
+#tour #rotate[data-playing=true]:before{width:4px;border-inline:3px solid white;border-block:none;height:12px;box-sizing:content-box}
+#tour #travel::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--red) var(--lap),var(--line) var(--lap))}
+#tour #travel::-moz-range-progress{background:var(--red)}
+#tour .tour-frame{border-radius:18px}
+#tour #stage .track-scale{border-radius:10px;display:grid;gap:4px}
+#tour #stage .track-scale:has(span:empty):has([hidden]){display:none}
+#tour .tv-legend,#tour .tv-legend span{display:flex;align-items:center;gap:7px}
+#tour .tv-legend span{gap:4px}
+#tour .tv-legend i{width:9px;height:9px;box-shadow:0 0 0 1px #8888;border-radius:2px}
+#tour .tv-legend i.tv-range{display:block;width:85px;height:6px;background:linear-gradient(90deg,#3899ff,#42d6ed 28.57%,#39e39b 57.14%,#ffcf4c 85.71%,#ff544f)}
+#tour #stage .ride-hud.broadcast,#tour #stage .tv-timing{
+  position:absolute;bottom:var(--gutter);display:grid;gap:7px;box-sizing:border-box;
+  color:#f8fbff;background:var(--tv);border:1px solid #ffffff38;border-radius:13px;
+  padding:10px 14px;font:700 12px/1.2 Manrope,sans-serif;contain:layout paint;
+  font-variant-numeric:tabular-nums;letter-spacing:0;box-shadow:0 4px 15px #08162725
+}
+#tour #stage .ride-hud.broadcast{width:354px;left:var(--gutter);max-width:calc(100% - 2 * var(--gutter))}
+#tour .tv-head,#tour .tv-timing>div,#tour .tv-body{display:flex;align-items:center;gap:10px}
+#tour .tv-head,#tour .tv-timing>div:first-child{min-height:21px}
+#tour .tv-head{border-bottom:1px solid var(--tv-rule);padding:0 0 6px}
+#tour .tv-id{font:700 19px/1 Barlow,sans-serif;border-left:4px solid var(--team);padding-left:8px}
+#tour .tv-source,#tour .tv-lap,#tour .tv-mode,#tour .tv-tire{font-size:11px;color:var(--tv-secondary);letter-spacing:.04em}
+#tour .tv-source,#tour .tv-lap{text-transform:uppercase}
+#tour .tv-mode{margin-left:auto;color:#fff}
+#tour .tv-speed{display:grid;position:relative;place-items:center;align-content:end;width:78px;aspect-ratio:100/76;padding:0 0 1px;flex:none}
+#tour .tv-speed svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#435069;stroke-width:6;stroke-linecap:round}
+#tour .tv-speed .tv-needle{stroke:#ff6358;stroke-dasharray:0 100}
+#tour #stage .tv-speed strong,#tour #stage .tv-gear b{color:white;font:700 34px/1 Barlow,sans-serif;letter-spacing:0}
+#tour #stage .broadcast small{font:750 10px/1.3 Manrope,sans-serif;color:var(--tv-secondary);padding:0;margin:0}
+#tour .tv-gear{text-align:center;display:grid;gap:2px}
+#tour #stage .tv-gear b{min-width:34px;background:#2e394d;border-radius:7px;font-size:29px;padding:3px}
+#tour .tv-inputs{display:grid;gap:5px;flex:auto;min-width:0}
+#tour #stage .tv-inputs .ride-revs span{color:white;font:500 11px/1.2 Plex,monospace}
+#tour .tv-pedal{display:grid;grid-template-columns:53px 1fr 35px;align-items:center;gap:6px;color:var(--tv-secondary);font-size:11px}
+#tour .tv-pedal b{color:#fff;text-align:right}
+#tour .tv-pedal i{height:6px;border-radius:2px;background:linear-gradient(90deg,var(--signal,#30d7a3) var(--pedal,0%),#344057 0)}
+#tour .tv-brake{--signal:#ff524f}
+#tour #stage .tv-timing{right:var(--gutter);min-width:295px;gap:9px}
+#tour .tv-timing>div{justify-content:space-between;gap:6px}
+#tour #stage .tv-time{font:500 16px/1.2 Plex,monospace;color:#fff}
+#tour .tv-tire:empty{display:none}
+#tour .tv-tire:before{content:"";display:inline-block;border:2px solid var(--sidewall,#fff);width:7px;height:7px;margin-right:4px;vertical-align:-1px;border-radius:100%}
+#tour [data-compound=SOFT]{--sidewall:#ff6265}
+#tour [data-compound=MEDIUM]{--sidewall:#ffd55a}
+#tour [data-compound=INTERMEDIATE]{--sidewall:#45de9c}
+#tour [data-compound=WET]{--sidewall:#5eabff}
+body #out #tour #stage .tv-splits button,body #out #tour #stage .tv-pit-keys button{
+  display:grid;align-items:center;flex:1;padding:5px 8px;min-width:0;
+  color:#f1f6ff;background:#ffffff10;gap:4px;border:0;border-top:3px solid #556073;
+  border-radius:5px;text-align:left;font:500 13px/1.2 Plex,monospace
+}
+#tour #stage .tv-splits button span{font:800 11px/1 Manrope;color:var(--tv-secondary)}
+#tour #stage .tv-splits button b{color:#fff;font-weight:500;min-width:6ch}
+body #out #tour #stage .tv-splits button[aria-current]{background:#b8292744;border-color:#ff5b54}
+body #out #tour #stage .tv-splits button:hover,body #out #tour #stage .tv-pit-keys button:hover{background:#415069}
+#tour .tv-route,#tour:not(.in-pits) .splits-only .tv-body,#tour.in-pits #stage :is(.tv-inputs,.tv-gear,.tv-timing),#tour.in-pits #lapDesk,
+#tour.in-pits #places,body #out #tour #stage:has(.tour-stop:not([hidden])) .tv-timing,#tour.guide-mode .tour-tools,#tour [hidden]{display:none!important}
+#tour.in-pits .tv-route{display:grid!important;flex:auto;gap:4px;grid-template-columns:1fr auto;font:600 13px Manrope;pointer-events:auto}
+#tour .tv-route span{font:500 12px Plex,monospace}
+#tour .tv-pit-keys{display:flex;grid-column:1/-1;gap:4px}
+body #out #tour #stage .tv-pit-keys button{padding:5px;white-space:nowrap;border:0;background:#28444d;text-align:center;font:750 12px Manrope}
+#tour #pitNotes{display:grid;gap:5px;padding:16px;margin:14px 0;border:1px solid var(--line);border-radius:16px;font-size:14px;color:var(--sub)}
+#tour #pitNotes b{color:var(--tour-ink)}
+#tour #lapDesk .ri-speed .ri-needle{stroke:var(--red)}
+#tour #lapDesk .ri-gear strong{border-radius:8px;clip-path:none}
+#tour #lapDesk .ri-dash-head>b{font-weight:800}
+#tour #lapDesk .ri-sectors .ri-current{border-color:var(--red)}
+/* Browser fullscreen is optional. The same layout fills the visual viewport on phones. */
+html.watching-lap,html.watching-lap body{overflow:hidden;overscroll-behavior:none}
+body:has(#tour) #out #tour.box.is-watch{
+  position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;
+  z-index:9999;isolation:isolate;display:flex;flex-direction:column;
+  --tile:#121823;--line:#384351;--tour-ink:#fff;--sub:#bdc8d8;--blue:#a8d2ff;--pale:#283848;--wash:#1c2738;--glass:#121a27ec;
+  background:#0a1019;color-scheme:dark;overflow:hidden;box-sizing:border-box;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+#tour.is-watch .tour-head{padding:10px 16px;flex:none;margin:0;gap:10px}
+#tour.is-watch #tourName{font-size:29px}
+#tour.is-watch #roundName{font-size:10px}
+#tour.is-watch :is(.tour-row,#places,#lapDesk,#pitNotes){display:none!important}
+#tour.is-watch .tour-frame{flex:1;display:flex;flex-direction:column;min-height:0;border-radius:0}
+#tour.is-watch #stage{flex:1;min-height:0;height:auto;max-height:none}
+#tour.is-watch #stage :is(#three,.scene-loading){height:100%;position:absolute;inset:0;width:100%}
+#tour.is-watch .tour-playback{flex:none;padding-block:8px}
+#tour.is-watch .tour-top{width:auto;gap:7px}
+#tour.is-watch :is(.tour-tools button,#light,.tour-settings summary,#camera){border-radius:10px}
+#tour.is-watch .tour-settings>div{max-height:62dvh;overflow:auto;right:-65px}
+#tour.is-watch .tour-tools #pits span{display:none}
+@media(max-width:920px){
+ #tour.is-watch .tour-head{flex-wrap:wrap}
+ #tour.is-watch .tour-settings summary span{display:none}
+ #tour.is-watch #camera{min-width:120px}
+ #tour.is-watch .tour-tools #watch span{display:none}
+ #tour.is-watch .tour-tools button{padding:8px;width:44px}
+ #tour.is-watch .tour-top,#tour .tour-tools{gap:5px}
+}
+@media(max-width:750px){
+ #tour{--gutter:9px}
+ #tour .tour-tools{gap:5px}
+ #tour .tour-tools button{font-size:12px;padding:6px 10px;gap:4px}
+ #tour .tour-tools #pits{min-width:44px}
+ #tour .tour-tools #pits svg{width:16px;height:16px}
+ #tour:not(.is-watch) .tour-tools #watch{padding:6px;width:44px}
+ #tour:not(.is-watch) .tour-tools #watch span{display:none}
+ #tour .tour-row{gap:6px}
+ #tour .tour-driver{flex-wrap:wrap;gap:4px 7px}
+ #tour #changeDriver{margin:0}
+ #tour .tour-driver svg{display:none}
+ #tour #stage .tv-timing{min-width:0;left:var(--gutter);padding:7px 10px;gap:5px}
+ #tour #stage .ride-hud.broadcast{padding:8px 10px;gap:5px;left:var(--gutter);width:calc(100% - 2 * var(--gutter))}
+ #tour .tv-head{min-height:17px;padding-bottom:4px}
+ #tour .tv-speed{width:66px}
+ #tour #stage .tv-speed strong{font-size:28px}
+ #tour .tv-body{gap:8px}
+ #tour .tv-pedal{font-size:10px;grid-template-columns:46px 1fr 30px;gap:4px}
+ #tour #stage .tv-inputs .ride-revs span{font-size:10px}
+ #tour:not(.is-watch) #stage .tv-timing{display:none}
+ #tour.is-watch:not(.in-pits) #stage .broadcast{bottom:112px}
+ #tour.is-watch .tour-top{width:100%;gap:5px}
+ #tour.is-watch .tour-head{padding:6px 10px 9px;gap:6px}
+ #tour.is-watch .tour-camera{min-width:0;flex:1}
+ #tour.is-watch #camera{min-width:0;padding-inline:29px 4px;width:100%;font-size:13px}
+ #tour.is-watch .tour-camera svg{left:7px;width:16px}
+ #tour.is-watch .tour-settings summary{padding:0}
+ #tour.is-watch #light{padding-inline:8px}
+ #tour.is-watch .tour-settings>div{right:-94px}
+ #tour.is-watch #roundName{display:none}
+ #tour.is-watch #tourName{font-size:24px}
+}
+@media(max-width:470px){
+ #tour .tour-row:not(:has([open])) #changeDriver{display:none}
+ #tour .tour-row:not(:has([open])) .tour-driver svg{display:block;margin:0;flex:none}
+ #tour .tour-row .tour-driver>div{flex:1;min-width:0}
+ #tour .tour-tools #pits svg{display:none}
+ #tour.is-watch .tour-tools #pits svg{display:block}
+ #tour .tour-tools #pits{padding-inline:8px}
+ #tour .tour-row #teamLap{font-size:11px}
+ #tour .tv-route .tv-pit-keys button{font-size:11px}
+}
+@media(max-width:365px){
+ #tour .tour-row .tour-tools #pits span{display:none}
+ #tour .tour-row .tour-tools #pits svg{display:block}
+ #tour .tv-body{gap:5px}
+ #tour .tv-speed{width:56px}
+ #tour .tv-speed strong{font-size:23px}
+ #tour .tv-pit-keys{gap:2px}
+ body #out #tour #stage .tv-pit-keys button{padding:2px;font-size:10px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #tour.is-watch{--gutter:6px}
+ #tour.is-watch .tour-head{flex-wrap:nowrap;padding:3px 8px}
+ #tour.is-watch .tour-top{width:auto;flex:none}
+ #tour.is-watch #camera{width:clamp(116px,23vw,162px);padding-left:29px}
+ #tour.is-watch .tour-camera svg{left:7px;width:16px}
+ #tour.is-watch #roundName,#tour.is-watch #light,#tour.is-watch .track-scale{display:none}
+ #tour.is-watch #tourName{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #tour.is-watch .tour-playback{padding-block:1px}
+ #tour.is-watch:not(.in-pits) #stage .broadcast{bottom:6px;width:min(49%,310px);gap:2px;padding:4px 7px}
+ #tour.is-watch #stage .tv-timing{left:auto;right:6px;max-width:46%;min-width:0;gap:4px;padding:5px}
+ #tour.is-watch .tv-timing .tv-tire{display:none}
+ #tour.is-watch .tv-speed{width:52px}
+ #tour.is-watch #stage .tv-speed strong{font-size:22px}
+ #tour.is-watch .tv-head{padding:0;border:0}
+ #tour.is-watch .tv-id{font-size:15px}
+ #tour.is-watch .tv-inputs{gap:2px}
+ #tour.is-watch .tv-body{gap:5px}
+ #tour.is-watch #stage .tour-outline{top:5px;right:6px;width:74px}
+ #tour.is-watch .tour-settings>div{right:-94px}
+}
+/* Keep the driver picker within reach even when the native player owns the screen. */
+#tour #stage .broadcast .tv-driver{display:none}
+body #out #tour.is-watch:not(.in-pits) #stage .broadcast .tv-driver{
+  display:inline-block;pointer-events:auto;color:#fff;text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:#8590a0;background:none;border:0;min-height:28px;min-width:0;
+  margin:-4px 0;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:750 11px Manrope;flex:1;text-align:left
+}
+#tour.is-watch .tv-head{gap:7px}
+#tour.is-watch .tv-mode{flex:none}
+#tour #pitNotes button{justify-self:start;margin-top:6px}
+body #out #tour.box.is-watch .tour-row:has(#pickLap[open]){
+  display:block!important;position:absolute;top:12%;left:50%;width:min(720px,94%);transform:translateX(-50%);
+  padding:0;border:1px solid var(--line);box-shadow:0 8px 45px #0006;overflow:auto;
+  max-height:73dvh;z-index:9;border-radius:18px;overscroll-behavior:contain
+}
+#tour #stage .tv-head .tv-id{border-left-color:color-mix(in srgb,var(--team) 76%,white)}
+#tour #stage .tv-source{font-size:10px}
+#tour #lapDesk #heightNow{color:var(--blue)}
+#tour #stage .tv-legend span{font-variant-numeric:tabular-nums}
+#tour .tour-camera svg{pointer-events:none}
+#tour .tour-top .tour-camera{margin:0}
+#tour.is-watch #stage .tv-route .tv-pit-keys button[aria-pressed=true]{color:#10252b;background:#76ecdc}
+#tour .tour-playback #rotate{min-width:87px}
+@media(max-width:680px){
+ #tour .tour-playback #rotate{min-width:67px}
+ #tour #stage .tv-legend{font-size:10px}
+ #tour .tour-tools button{border-radius:10px}
+ #tour .tour-driver svg{color:var(--blue)}
+}
+@media (max-height:550px) and (orientation:landscape){
+ #tour.is-watch .tv-mode{font-size:10px}
+ #tour.is-watch #stage .tv-driver{max-width:90px}
+ #tour.is-watch .tv-timing .tv-splits button{font-size:11px;padding:2px 5px}
+ #tour.is-watch .tv-timing .tv-splits span{font-size:10px}
+}
+/* On very small phones keep the camera name readable beside the four controls. */
+@media(max-width:375px){
+ #tour.is-watch .tour-camera svg{display:none}
+ #tour.is-watch #camera{padding-left:7px;font-size:13px}
+ #tour.is-watch #light{padding-inline:5px;font-size:12px}
+}
+
+#tour .tour-settings>div{max-height:min(65svh,440px);overflow:auto;overscroll-behavior:contain}
+#tour .tour-settings .copy-moment{color:var(--blue);background:var(--pale);min-height:44px;border-radius:12px;padding:9px 12px;font-size:14px}
+#tour .tour-settings input{min-width:0;width:100%;font-size:16px}
+#tour .tour-settings :is(.copy-moment,input)[hidden],#tour #stage .track-scale b[hidden]{display:none}
+#tour #stage .track-scale b{color:inherit;font-weight:750;font-size:1.1em}

@@ -1,0 +1,426 @@
+/* Lap tools stay in the replay's normal flow, below the seek bar. */
+#tour #lapRoom {
+  --lr-gain:#08754d;
+  --lr-loss:#b52e2b;
+  margin:14px 0 0;
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:var(--tile);
+  color:var(--tour-ink);
+  font-size:14px;
+  line-height:1.45;
+  font-variant-numeric:tabular-nums;
+}
+#tour:is([data-night=true],.is-watch) #lapRoom {--lr-gain:#75e8b6;--lr-loss:#ff9793}
+#tour:is(.in-pits,.guide-mode) #lapRoom,#tour #lapRoom [hidden] {display:none}
+#tour #lapRoom .lr-head {
+  display:grid;
+  grid-template-columns:auto repeat(5,minmax(0,1fr)) minmax(100px,1.2fr);
+  gap:5px;
+  align-items:center;
+  padding:7px;
+}
+#tour #lapRoom .lr-head>span {
+  display:flex;
+  align-items:center;
+  margin:0 13px 0 10px;
+  font-size:15px;
+  font-weight:750;
+  letter-spacing:-.02em;
+}
+#tour #lapRoom .lr-head i {
+  width:4px;
+  height:12px;
+  transform:skew(-21deg);
+  margin-right:21px;
+  background:#ed4843;
+  box-shadow:6px 0 #ed4843,12px 0 #ed4843;
+}
+#tour #lapRoom .lr-head small {
+  text-align:right;
+  margin-right:8px;
+  font:600 12px/1.3 Plex,monospace;
+}
+#tour #lapRoom :is(button,select) {
+  min-height:44px;
+  min-width:0;
+  margin:0;
+  padding:8px 10px;
+  border-radius:11px;
+  font-weight:650;
+  color:var(--tour-ink);
+}
+#tour #lapRoom .lr-head button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:6px 3px;
+  background:transparent;
+  border:1px solid transparent;
+  white-space:nowrap;
+}
+#tour #lapRoom .lr-head svg {width:19px;height:19px;flex:none;color:var(--sub)}
+#tour #lapRoom .lr-head [aria-expanded=true] svg {color:inherit}
+#tour #lapRoom button:is([aria-pressed=true],[aria-expanded=true]) {
+  color:var(--blue);
+  background:var(--pale);
+  border-color:var(--blue);
+  font-weight:750;
+}
+#tour #lapRoom button.lr-primary {color:white;background:#d72820;border-color:transparent}
+#tour #lapRoom select {display:block;width:100%;font-size:16px;background-color:var(--wash)}
+@media (hover:hover) {
+  #tour #lapRoom :is(button,select):enabled:hover {border-color:var(--blue)}
+  #tour #lapRoom button:not(.lr-primary,[aria-expanded=true],[aria-pressed=true]):enabled:hover {background:var(--wash)}
+  #tour #lapRoom button.lr-primary:enabled:hover {background:#b31d19}
+}
+#tour #lapRoom :is(button,select,summary,a):focus-visible {outline:3px solid var(--blue);outline-offset:2px}
+#tour #lapRoom .lr-head button:focus-visible {outline-offset:-3px}
+
+#tour #lrPanel:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.12fr);
+  padding:clamp(14px,1.4vw,22px) 0;
+  border-top:1px solid var(--line);
+}
+#tour #lrPanel .lr-block {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  min-width:0;
+  padding:0 clamp(14px,1.45vw,24px);
+  overflow-wrap:anywhere;
+}
+#tour #lrPanel .lr-block+.lr-block {border-inline-start:1px solid var(--line)}
+#tour #lrPanel:not(:has(.lr-block)) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+  padding-inline:16px;
+}
+#tour #lrPanel :is(h3,p,details) {margin:0;padding:0;max-width:none;color:inherit}
+#tour #lrPanel h3 {font:750 clamp(17px,1.4vw,21px)/1.25 Manrope,system-ui;letter-spacing:-.025em}
+#tour #lrPanel p {font:inherit}
+#tour #lrPanel #lrAnswer {min-height:5.8em}
+#tour #lapRoom small,#tour #lrPanel #lrRef {display:block;color:var(--sub);font-size:13px;line-height:1.48}
+#tour #lrPanel .lr-cap {
+  font:750 11px/1.35 Manrope,system-ui;
+  color:var(--sub);
+  text-transform:uppercase;
+  letter-spacing:.09em;
+}
+#tour #lrPanel :is(#lrGear,#lrTime,.lr-live) {color:var(--sub);font-size:13px;font-weight:600}
+#tour #lrPanel .lr-live {color:var(--blue)}
+#tour #lrPanel summary {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  color:var(--blue);
+  font-weight:650;
+  list-style:none;
+}
+#tour #lrPanel summary::before {
+  content:"";
+  width:6px;
+  height:6px;
+  margin-left:2px;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(-45deg);
+}
+#tour #lrPanel [open] summary::before {transform:rotate(45deg)}
+#tour #lrPanel a {color:var(--blue);text-decoration:underline;text-underline-offset:.18em}
+#tour #lrPanel :is(.lr-actions,.lr-skip,.lr-questions) {display:grid;gap:8px}
+#tour #lrPanel .lr-skip {grid-template-columns:44px minmax(0,1fr) 44px}
+#tour #lrPanel .lr-skip button {font:500 26px/1 system-ui;padding:0 0 4px}
+#tour #lrPanel .lr-actions {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+#tour #lrPanel .lr-questions {grid-template-columns:repeat(2,minmax(0,1fr))}
+#tour #lrPanel .lr-questions button:first-child {grid-column:1/-1}
+#tour #lrPanel .lr-values {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  background:var(--wash);
+  border-radius:12px;
+  padding:10px 0;
+}
+#tour #lrPanel .lr-values>div {min-width:0;display:grid;gap:4px;text-align:center}
+#tour #lrPanel .lr-values>div+div {border-inline-start:1px solid var(--line)}
+#tour #lrPanel .lr-values span {font-size:12px;font-weight:650;color:var(--sub)}
+#tour #lrPanel .lr-values b {font:600 clamp(14px,1.17vw,17px)/1.32 Plex,monospace;color:var(--tour-ink)}
+#tour #lrPanel .lr-values [data-gain=yes] {color:var(--lr-gain)}
+#tour #lrPanel .lr-values [data-gain=no] {color:var(--lr-loss)}
+
+@media(max-width:980px) {
+  #tour #lapRoom .lr-head {grid-template-columns:auto repeat(5,minmax(0,1fr))}
+  #tour #lapRoom .lr-head small {display:none}
+  #tour #lrPanel:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tour #lrPanel .lr-block:nth-child(3) {
+    grid-column:1/-1;
+    border-inline-start:0;
+    border-top:1px solid var(--line);
+    padding-top:14px;
+    margin-top:14px;
+  }
+}
+@media(max-width:750px) {
+  #tour #lapRoom {margin-top:10px;border-radius:14px}
+  #tour #lapRoom .lr-head {grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:5px}
+  #tour #lapRoom .lr-head>span {grid-column:1/4;font-size:14px;margin:5px 0 5px 7px}
+  #tour #lapRoom .lr-head small {display:block;grid-column:4/-1;grid-row:1;font-size:11px;margin-right:6px}
+  #tour #lapRoom .lr-head button {
+    flex-direction:column;
+    gap:4px;
+    padding:6px 0;
+    font-size:clamp(11px,3.1vw,13px);
+    line-height:1.18;
+  }
+  #tour #lrPanel:not([hidden]) {grid-template-columns:minmax(0,1fr)}
+  #tour #lrPanel .lr-block+.lr-block {border-inline-start:0;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+  #tour #lrPanel .lr-values b {font-size:clamp(13px,4vw,16px)}
+}
+@media(max-width:370px) {
+  #tour #lapRoom .lr-head {padding:4px;gap:1px}
+  #tour #lapRoom .lr-head button {white-space:normal;overflow-wrap:anywhere;letter-spacing:-.025em}
+}
+@media(max-width:300px) {
+  #tour #lapRoom .lr-head {grid-template-columns:repeat(5,60px);overflow-x:auto}
+}
+
+/* Keep the canvas and playback controls in view. Only a tool's contents
+   scroll in Watch, so switching or closing tools never needs a scroll back. */
+#tour.is-watch #lapRoom {flex:none;margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
+#tour.is-watch #lapRoom .lr-head {padding:4px 8px}
+#tour.is-watch #lrPanel:not([hidden]) {
+  max-height:min(31vh,250px);
+  max-height:min(31dvh,250px);
+  box-sizing:border-box;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scroll-padding-block:12px;
+  scrollbar-color:var(--sub) var(--tile);
+}
+@media(max-width:750px) {
+  #tour.is-watch #lapRoom .lr-head>span,#tour.is-watch #lapRoom .lr-head small {display:none}
+}
+@media(max-height:690px) {
+  #tour.is-watch #lrPanel:not([hidden]) {max-height:22vh;max-height:clamp(90px,100dvh - 510px,22dvh);padding-block:10px}
+}
+@media(max-height:550px) and (orientation:landscape) {
+  #tour.is-watch #lapRoom .lr-head {grid-template-columns:repeat(5,minmax(0,1fr));padding:2px 6px}
+  #tour.is-watch #lapRoom .lr-head>span,#tour.is-watch #lapRoom .lr-head small {display:none}
+  #tour.is-watch #lapRoom .lr-head button {flex-direction:row;gap:5px;font-size:12px;padding:2px}
+  #tour.is-watch #lrPanel:not([hidden]) {max-height:25vh;max-height:clamp(66px,100dvh - 270px,27dvh);padding-block:8px}
+  #tour.is-watch #lrPanel .lr-block {gap:6px}
+}
+@media(max-width:540px) and (max-height:550px) and (orientation:landscape) {
+  #tour.is-watch #lapRoom .lr-head button {flex-direction:column;gap:2px;font-size:11px}
+}
+@media(forced-colors:active) {
+  #tour #lapRoom button:is([aria-pressed=true],[aria-expanded=true]) {border:2px solid Highlight;text-decoration:underline}
+}
+#tour #lapRoom .lr-force {--sense:var(--lr-gain)}
+#tour #lapRoom .lr-force[data-sense=minus] {--sense:var(--lr-loss)}
+#tour #lapRoom .lr-force[data-sense=missing] {--sense:var(--sub)}
+#tour #lapRoom .lr-read {display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#tour #lapRoom #lrG {font:800 clamp(32px,3vw,45px)/1.1 Manrope,system-ui;color:var(--sense);letter-spacing:-.045em;white-space:nowrap}
+#tour #lapRoom #lrLoadState {font-size:14px}
+#tour #lapRoom .lr-meter {position:relative;height:13px;margin:7px 0 0;background:var(--line);border-radius:4px}
+#tour #lapRoom .lr-meter span {position:absolute;inset-block:0;left:calc(50% + min(0%,var(--load)));width:max(var(--load),calc(-1 * var(--load)));background:var(--sense);border-radius:3px}
+#tour #lapRoom .lr-meter::before,#tour #lapRoom .lr-meter i {content:"";position:absolute;top:-4px;height:21px;left:50%;width:2px;transform:translateX(-50%);background:var(--tour-ink)}
+#tour #lapRoom .lr-meter i {left:calc(50% + var(--load));background:var(--sense);width:5px;border-radius:3px;box-shadow:0 0 0 2px var(--tile)}
+#tour #lapRoom [data-sense=missing] .lr-meter i {display:none}
+#tour #lapRoom .lr-scale {display:grid;grid-template-columns:1fr auto 1fr;align-items:start;font-size:12px;font-weight:600;color:var(--sub)}
+#tour #lapRoom .lr-scale span:last-child {text-align:right}
+#tour #lapRoom #lrFeel {min-height:4.35em}
+#tour #lapRoom .lr-trace {position:relative;background:var(--wash);border-radius:9px;padding:4px 0;overflow:hidden;min-height:52px}
+#tour #lapRoom .lr-trace svg {display:block;width:100%;height:55px;fill:none}
+#tour #lapRoom .lr-trace path {stroke-width:1.65;stroke:var(--blue);vector-effect:non-scaling-stroke}
+#tour #lapRoom .lr-trace .lr-zero {stroke:var(--sub);stroke-width:1;stroke-dasharray:3 3}
+#tour #lapRoom .lr-trace .lr-needle {stroke:var(--tour-ink)}
+#tour #lapRoom #lrLoadSeek {margin:0;padding:0;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+#tour #lapRoom .lr-trace:focus-within {outline:3px solid var(--blue);outline-offset:2px}
+#tour #lapRoom .lr-peaks {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tour #lapRoom .lr-peaks button {display:grid;gap:3px;text-align:left;background:var(--wash);border:1px solid var(--line);padding:9px 10px;font-size:12px}
+#tour #lapRoom .lr-peaks button:hover {border-color:var(--blue)}
+#tour #lapRoom .lr-peaks b {font:700 19px/1.3 Plex,monospace;color:var(--lr-gain)}
+#tour #lapRoom #lrDecel b {color:var(--lr-loss)}
+#tour #lapRoom .lr-peaks small {font-size:12px;color:var(--blue);font-weight:700}
+#tour #tourQualityStatus {display:block;color:var(--sub);font-size:13px}
+#tour #tourQualityStatus:empty {display:none}
+#tour #tourQualityStatus,#tour #lrPanel details small {padding:6px 0}
+#tour #lapRoom #lrSpan {font-variant-numeric:tabular-nums}
+
+/* Capture the site palette before Studio sets its fixed chart colors on #out.
+   Night changes the lighting on the circuit. Only the site switch changes the UI. */
+:root:has(#tour) {
+  --tour-paper:var(--paper);
+  --tour-tile:var(--panel);
+  --tour-main:var(--ink);
+  --tour-secondary:var(--dim);
+  --tour-edge:var(--edge);
+  --tour-action:var(--action);
+  --tour-on-action:var(--on-action);
+  --tour-link:var(--learning);
+  --tour-focus:var(--ring);
+  --tour-scheme:dark;
+}
+:root[data-theme=light]:has(#tour) {--tour-scheme:light}
+
+/* Keep inactive studio tabs and the gallery's globe on their own surfaces. */
+#out #tour.box:not(.is-watch) {
+  --paper:var(--tour-paper);
+  --tile:var(--tour-tile);
+  --tour-ink:var(--tour-main);
+  --sub:var(--tour-secondary);
+  --line:var(--tour-edge);
+  --blue:var(--tour-link);
+  --red:var(--tour-action);
+  --pale:color-mix(in srgb,var(--blue) 13%,var(--tile));
+  --wash:color-mix(in srgb,var(--tour-ink) 6%,var(--tile));
+  --glass:color-mix(in srgb,var(--tile) 95%,transparent);
+  color-scheme:var(--tour-scheme);
+  color:var(--tour-ink);
+  font-family:Manrope,system-ui,sans-serif;
+  min-width:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  overflow:visible;
+}
+#tour:not(.is-watch) #lapRoom {--lr-gain:var(--success);--lr-loss:var(--tour-action)}
+#tour:not(.is-watch) .tour-head {padding-block:6px 12px}
+#tour:not(.is-watch) #tourName {
+  margin:0;
+  color:var(--tour-ink);
+  font:700 clamp(34px,3.8vw,58px)/1 Barlow,Impact,sans-serif;
+  letter-spacing:-.015em;
+  overflow-wrap:anywhere;
+  text-transform:uppercase;
+}
+#tour:not(.is-watch) #roundName {font:500 12px/1.45 Plex,monospace;letter-spacing:.075em}
+#tour:not(.is-watch) .tour-row {padding-bottom:14px}
+#tour:not(.is-watch) .tour-ident {gap:4px 10px;border-radius:8px}
+#tour:not(.is-watch) .tour-driver>div {min-width:0;overflow-wrap:anywhere}
+#tour:not(.is-watch) :is(.tour-settings summary,#camera,#light,#pits) {
+  border:1px solid var(--line);
+  border-radius:12px;
+  min-height:44px;
+}
+#tour:not(.is-watch) .tour-settings>div {
+  border:1px solid var(--line);
+  box-shadow:var(--ri-float);
+}
+#tour:not(.is-watch) :is(.tour-frame,#lapRoom,#lapDesk:has(#lapInstruments),#pickLap[open]) {
+  box-shadow:var(--ri-surface);
+  border-radius:var(--ri-card-radius);
+}
+#tour:not(.is-watch) .tour-frame {border-radius:var(--ri-display-radius)}
+#tour:not(.is-watch) #lapRoom .lr-head {
+  background:linear-gradient(125deg,var(--ri-glint),transparent 68%);
+  border-radius:inherit;
+}
+#tour:not(.is-watch) .tour-playback {border-top:1px solid var(--line)}
+#tour:not(.is-watch) #lapRoom .lr-head i {background:var(--tour-action);box-shadow:6px 0 var(--tour-action),12px 0 var(--tour-action)}
+body #out #tour:not(.is-watch) :is(#watch,#rotate,#loadTrace),
+#tour:not(.is-watch) #lapRoom button.lr-primary {
+  background:var(--tour-action);
+  color:var(--tour-on-action);
+  border-color:transparent;
+  font-weight:800;
+}
+#tour:not(.is-watch) #lapDesk .ri-open {color:var(--success)}
+#tour:not(.is-watch) #lapDesk .ri-speed .ri-needle {stroke:var(--tour-action)}
+#tour:not(.is-watch) #lapDesk #mapBests .race-bests-row :is(b,small) {color:var(--tour-ink)}
+#tour:not(.is-watch) #lapDesk #mapBests>small {color:var(--sub)}
+#tour:not(.is-watch) #lapDesk #mapBests .race-bests-row>button[aria-current] {
+  background:var(--pale);
+  box-shadow:inset 0 0 0 1px var(--blue);
+}
+#tour:not(.is-watch) :is(#lapDesk,#pitNotes,#lapRoom) a {
+  text-underline-offset:.18em;
+  text-decoration-thickness:1px;
+}
+#tour:not(.is-watch) :is(a,button,summary,select,input):focus-visible {outline-color:var(--tour-focus)}
+#tour:not(.is-watch) #stage .tour-outline:focus-visible {outline-offset:-4px}
+@media(hover:hover) {
+  body #out #tour:not(.is-watch) :is(#watch,#rotate,#loadTrace):hover,
+  #tour:not(.is-watch) #lapRoom button.lr-primary:hover {
+    background:color-mix(in srgb,var(--tour-action) 84%,var(--tour-ink));
+    color:var(--tour-on-action);
+  }
+}
+
+/* Watch keeps its high-contrast timing screen even over a light page. */
+#tour.is-watch {font-family:Manrope,system-ui,sans-serif}
+#tour.is-watch #tourName {color:var(--tour-ink);margin:0}
+#tour.is-watch .tour-top {min-width:0}
+#tour.is-watch #lapRoom {--lr-gain:#75e8b6;--lr-loss:#ff9793}
+#tour .tour-settings>div {max-width:calc(100vw - 36px)}
+#tour .tour-playback #travel {min-width:0}
+#tour .tour-playback label {flex:none}
+#tour .tour-playback :is(#elapsed,#totalTime) {white-space:nowrap}
+@media(max-width:750px) {
+  #tour:not(.is-watch) .tour-head {flex-wrap:wrap;gap:10px;padding-block:4px 10px}
+  #tour:not(.is-watch) .tour-top {width:100%;gap:6px}
+  #tour:not(.is-watch) .tour-camera {flex:1;min-width:0}
+  #tour:not(.is-watch) #camera {width:100%;min-width:0}
+  #tour:not(.is-watch) .tour-row {padding-bottom:10px}
+  #tour:not(.is-watch) :is(.tour-frame,#lapRoom,#lapDesk:has(#lapInstruments),#pickLap[open]) {border-radius:15px}
+  #tour:not(.is-watch) #tourName {font-size:clamp(31px,8.6vw,42px)}
+  #tour:not(.is-watch) #roundName {font-size:11px}
+  #tour .tour-playback #rate {min-width:64px}
+}
+@media(max-width:420px) {
+  #tour.is-watch .tour-camera svg {display:none}
+  #tour.is-watch #camera {padding-inline-start:8px}
+  #tour .tour-playback {gap:5px}
+}
+@media(max-width:360px) {
+  #tour:not(.is-watch) .tour-camera svg {display:none}
+  #tour:not(.is-watch) #camera {padding-inline-start:8px}
+  #tour .tour-playback {font-size:11px;padding-inline:6px}
+}
+/* Match the shell chevrons without reserving 2.4 rem on a short rate label. */
+@media(max-width:750px) and (forced-colors:none) {
+  #tour :is(#camera,#rate) {
+    padding-inline-end:24px!important;
+    background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%!important;
+  }
+}
+
+#tour .tour-flights:not([hidden]) {display:flex;gap:10px;align-items:center;font-size:14px}
+#tour .tour-flights a {padding-block:8px;text-decoration:underline}
+
+/* The studio's other charts have a permanent dark backdrop. This player
+   follows the page palette until Watch takes over the viewport. */
+body:has(#tabs) #out:has(>#tour):not(:fullscreen) {
+  background:linear-gradient(135deg,var(--ri-glint),transparent 54%),var(--tour-tile);
+  border:1px solid var(--tour-edge);
+  box-shadow:var(--ri-surface);
+  padding:clamp(10px,1.45vw,22px);
+}
+#tour .tour-flights a {min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:768px) {
+  body:has(#tabs):has(#tour) main .bar:has(#race) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    gap:6px;
+    align-items:center;
+  }
+  body:has(#tabs):has(#tour) main .bar:has(#race) :is(#share,#pdf) {
+    width:auto;min-width:0;padding-inline:10px;font-size:14px;
+  }
+  body:has(#tabs):has(#tour) main .bar:has(#race) h1 {
+    grid-column:auto;
+    margin:0;
+    font-size:clamp(24px,7.4vw,40px);
+  }
+  body:has(#tabs) #out:has(>#tour):not(:fullscreen) {
+    background:transparent;box-shadow:none;padding:0;border:0;
+  }
+}
