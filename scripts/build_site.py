@@ -306,8 +306,9 @@ def fingerprint_studio(assets: Path) -> None:
             "./stands.js", "./icons.js", "./racer.js", "./pit-route.js", "./landmarks.js", "./profile.js",
         ),
         "lap-room.js": ("assets/ghost-rivals.json",),
+        "circuit-entry.js": ("./geometry/kit.js", "./layouts.js", "./reference.js"),
         "studio.js": (
-            "./geometry/kit.js", "./approach.js", "assets/circuit-teams.json",
+            "./geometry/kit.js", "./approach.js", "assets/circuit-teams.json", "assets/pit-times.json",
             "./openings.js", "./layouts.js", "./reference.js", "./earth.js",
         ),
     }
@@ -549,7 +550,7 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
     ), encoding="utf-8")
     fingerprint_studio(OUTPUT / "assets")
     page_assets = (
-        "instruments.js", "instruments.css", "bearing.js", "studio.js", "replay-clock.js", "studio.css",
+        "instruments.js", "instruments.css", "bearing.js", "circuit-entry.js", "studio.js", "replay-clock.js", "studio.css",
         "tools.js", "tour.css", "lap-room.css", "lap-channels.js", "tour-display.js", "circuit-list.js",
         "corner-analysis.js", "loads.js", "lap-room.js", "quick.css", "quick.js", "replay.css", "ghost.js",
         "openings.js", "reference.js", "layouts.js", "track-zoom.js", "grid.css", "fonts.css", "race.css",

@@ -181,7 +181,14 @@
           ctx.font="600 "+(13*unit)+"px system-ui";
           const w=ctx.measureText(name).width+20*unit,h=24*unit;
           const px=Math.max(4,Math.min(side-w-4,x-w/2)),py=y<58*unit?y+18*unit:y-43*unit;
-          ctx.fillStyle="#0b0d10ef";ctx.fillRect(px,py,w,h);
+          ctx.beginPath();
+          if(ctx.roundRect)ctx.roundRect(px,py,w,h,8*unit);
+          else ctx.rect(px,py,w,h);
+          ctx.fillStyle="#0b1322f2";
+          ctx.fill();
+          ctx.lineWidth=unit;
+          ctx.strokeStyle="#ffffff55";
+          ctx.stroke();
           ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";
           ctx.fillText(name,px+w/2,py+h/2);
         }

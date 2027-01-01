@@ -61,7 +61,7 @@ function trackAtlas(T,accent,random){
   return map;
 }
 
-export function stands(T,add,curve,line,road,scale,id,terrain,compact,pit){
+export function stands(T,add,curve,line,road,scale,id,terrain,compact,pit,bays=[]){
   const length=road.metres(1);
   let seed=id+163;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -180,20 +180,11 @@ export function stands(T,add,curve,line,road,scale,id,terrain,compact,pit){
       return;
     }
   }
-  if(pit.length>1){
-    const path=new T.CatmullRomCurve3(pit);
-    const mid=path.getPoint(.5),t=path.getTangent(.5);
-    const closest=line.reduce((a,b)=>a.distanceToSquared(mid)<b.distanceToSquared(mid)?a:b);
-    const sign=mid.clone().sub(closest).dot(new T.Vector3(-t.z,0,t.x))>=0?1:-1;
-    const n=Math.min(10,Math.floor(path.getLength()/(20*scale)));
-    for(let k=0;k<n;k++){
-      const u=.5+((k+.5)/n-.5)*.45;
-      const p=path.getPointAt(u);
-      p.y+=.7;
-      const at=frame(p,path.getTangentAt(u),sign);
+  if(bays.length){
+    for(const {p,f,side,half} of bays){
+      const at=frame(p,f,side);
       const center=at(11,0,0);
       if(near(line,center,18))continue;
-      const half=Math.min(11,path.getLength()*.21/n/scale);
       const base=Math.min(-1,(terrain.height(center.x,center.z)-p.y)/scale-1);
       reserve(center,half+5);
       panel(at(6,8,-half),at(6,8,half),at(6,0,half),at(6,0,-half),0xffffff,386,498,.75);

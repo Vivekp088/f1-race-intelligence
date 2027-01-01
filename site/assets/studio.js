@@ -219,6 +219,7 @@
       }
       if($("tour").classList.contains("in-pits")){
         q.set("pit","1");
+        if($("tour").dataset.pitLap)q.set("pitLap",$("tour").dataset.pitLap);
         q.set("travel",$("tour").dataset.lapOrigin || "0");
       }
       if($("tour").dataset.night==="true")q.set("night","1");
@@ -338,6 +339,8 @@
       query.get("approach") === "1" && /^(?:[0-9]|1[0-9]|2[0-3])$/.test(query.get("venue")) &&
       !reduced && !navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType);
     const gen = ++generation;
+    out.inert=false;
+    if(!direct)releaseEntry();
     if (!fromGlobe || pendingFlight?.i !== Number(query.get("venue"))) discardFlight();
     if (approaching) {
       try {
@@ -357,7 +360,11 @@
     loading.className = "box ri-loading";
     loading.textContent = "Loading " + views[view] + "…";
     out.setAttribute("aria-busy", "true");
-    out.replaceChildren(loading);
+    const departingGlobe=fromGlobe && !reduced ? $("globe") : null;
+    // Keep the actual globe in place while the course data arrives. Its controls
+    // are retired with the old scene, so a second tap cannot launch it twice.
+    if(departingGlobe)out.inert=true;
+    else out.replaceChildren(loading);
     mark();
     for (const el of [$("race").parentElement, $("bookmark")])
       el.hidden = ["globe", "map"].includes(view);
@@ -381,6 +388,11 @@
       if (direct) {
         read("data/calendar_2027.json").catch(()=>{});
         read("assets/circuit-teams.json").catch(()=>{});
+        const index=Number(query.get("venue"));
+        if(window.circuitEntry?.i===index){
+          read(rideURL(index)).catch(()=>{});
+          unpack("scenery-"+Math.floor(index/4)).catch(()=>{});
+        }
       }
       const [records, timing] = await Promise.all([
         venueView ? {} : read("assets/notices.json"),
@@ -446,7 +458,7 @@
         globe,
         detective,
         passport: book,
-      }[view](gen, direct);
+      }[view](gen, direct, departingGlobe);
       if (gen !== generation) return;
       if (approaching || (direct && !$("three"))) {
         const stage = $("stage");
@@ -482,6 +494,9 @@
     } catch (e) {
       if (gen === generation) {
         flight?.skip();
+        releaseEntry();
+        discardFlight();
+        out.inert=false;
         context.hidden=true;
         stop();
         $("status").textContent = views[view] + " could not load.";
@@ -1894,12 +1909,14 @@
       window.raceBoard(board,i,null,true);
       setReplayTargets(r.id ? "session="+r.id : "");
       launch.hidden=!(+$("seasonTour").value === 2027 && i >= 0 && i < 24);
-      if(!launch.hidden)prepareFlight(i,gen);else discardFlight();
+      if(!launch.hidden && !auto)prepareFlight(i,gen);else discardFlight();
       launch.textContent="Fly to "+name(i)+" in 3D";
       $("descend").onclick = (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         pause();
+        if(!pendingFlight && !launch.hidden && $("descend")===e.currentTarget)prepareFlight(i,gen,true);
+        if(pendingFlight?.i===i)pendingFlight.requested=true;
         history.pushState(null, "", e.currentTarget.href);
         restoreView(true);
       };
@@ -2054,6 +2071,7 @@
     action("forth", () => visit((n + 1) % stops.length));
     action("tourPlay", () => {
       if (auto) return pause();
+      discardFlight();
       $("tourPlay").textContent = "Pause tour";
       auto = setInterval(() => {
         if (!document.hidden) $("forth").click();
@@ -2462,6 +2480,14 @@
   // Only the selected venue gets a warmed renderer. Cancel on a venue change.
   const sampledPaths=new WeakMap();
   let pendingFlight, prepTimer;
+  // A direct link can allocate its canvas before Studio finishes loading.
+  // If the visitor leaves first, no renderer exists to dispose of it.
+  function releaseEntry() {
+    const entry=window.circuitEntry;
+    if(!entry)return;
+    delete window.circuitEntry;
+    entry.context.getExtension("WEBGL_lose_context")?.loseContext();
+  }
   function discardFlight() {
     clearTimeout(prepTimer);
     const job=pendingFlight;
@@ -2485,14 +2511,20 @@
   // Fetch the core and venue modules while the scene data is in flight.
   // The 2D guide never imports WebGL or the 3D scenery.
   const rideURL = i => "assets/ride-" + i + ".json";
-  const venueKit=i=>i>=0 && i<CircuitList.names.length ? import("./geometry/kit.js") : null;
-  function prepareFlight(i,gen) {
+  const venueKit=i=>i>=0 && i<CircuitList.names.length ? import("./geometry/kit.js").then(kit=>{
+    Promise.resolve(kit.prepareWidths(i)).catch(()=>{});
+    return kit;
+  }) : null;
+  function prepareFlight(i,gen,requested=false) {
     discardFlight();
-    if(reduced || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType))return;
-    prepTimer=setTimeout(async()=>{
+    if(!requested && (reduced || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType)))return;
+    const start=async()=>{
       if(gen!==generation || document.hidden)return;
       let done;
-      const job=pendingFlight={i,finished:new Promise(resolve=>{done=resolve;})};
+      const canvas=document.createElement("canvas");
+      const context=canvas.getContext("webgl2",{alpha:true,antialias:false});
+      if(!context)return;
+      const job=pendingFlight={i,requested,context,finished:new Promise(resolve=>{done=resolve;})};
       const current=()=>!job.cancelled;
       try {
         const [T,ride,area,kit]=await Promise.all([
@@ -2504,9 +2536,6 @@
         const scene=job.scene=new T.Scene();
         const built=await circuitBase(T,scene,i,layouts[i],ride,area,null,"mini","fly",true,current,kit);
         if(!current() || !built)return;
-        const canvas=document.createElement("canvas");
-        const context=canvas.getContext("webgl2",{alpha:true,antialias:false});
-        if(!context)return;
         const renderer=job.renderer=new T.WebGLRenderer({canvas,context});
         renderer.setSize(96,72,false);
         built.lamps.forEach(lamp=>lamp.visible=false);
@@ -2514,16 +2543,24 @@
         lens.position.set(0,1300,20);
         lens.lookAt(0,0,0);
         scene.fog=new T.Fog(0xbde2f8,500,2400);
-        await renderer.compileAsync(scene,lens);
-        if(!current())return;
-        renderer.render(scene,lens);
-        job.ready={canvas,context,renderer,scene,built};
+        // If the user already tapped, let the actual camera do the first
+        // draw. Do not upload an overhead view just to throw it away.
+        const compiled=!job.requested;
+        if(compiled){
+          await renderer.compileAsync(scene,lens);
+          if(!current())return;
+          if(!job.requested)renderer.render(scene,lens);
+        }
+        job.ready={canvas,context,renderer,scene,built,compiled};
       } catch {
         if(current())discardFlight();
       } finally {
+        if(!job.renderer)context.getExtension("WEBGL_lose_context")?.loseContext();
         done();
       }
-    },140);
+    };
+    if(requested)start();
+    else prepTimer=setTimeout(start,180);
   }
   async function circuitBase(T,scene,i,l,ride,area,custom,mode,cameraMode,compactTerrain,current,kit) {
         const overview=["stationary","orbit"].includes(cameraMode);
@@ -2930,7 +2967,7 @@
         }
         const sight=terrain.sight;
         if(kit){
-          const seating=kit.stands(T,add,curve,line,road,scale,i,terrain,compactTerrain,pit);
+          const seating=kit.stands(T,add,curve,line,road,scale,i,terrain,compactTerrain,pit,pitRoute?.bays);
           const clear=terrain.plantable;
           terrain.plantable=(x,z)=>clear(x,z) && !seating.occupied(x,z) && !pitRoute?.near(x,z)
             && (!sight || Math.hypot(x-sight.focus.x,z-sight.focus.z)>31*scale)
@@ -3089,12 +3126,13 @@
         }
         return {surfaceMode:mode,cull,fitCar,pitRoute,setSurface,sight,exitView,road,meta,trace,splits,duration,low,high,scale,publishedRange,relief,line,curve,terrain,badges,start,tan,side,lamps,marker,halo,target};
   }
-  async function map(gen, direct = false) {
+  async function map(gen, direct = false, departingGlobe = null) {
     // Team colours are optional. Start the lookup with the calendar and let
     // both the numbered guide and WebGL start even on a stalled connection.
     const recordedTeams=read("assets/circuit-teams.json").catch(()=>null);
     const cal = (await read("data/calendar_2027.json")).races;
     if (gen !== generation) return;
+    out.inert=false;
     out.innerHTML =
       "<div class=box><div class=controls>" +
       select(
@@ -3298,7 +3336,7 @@
       // A substitute or a mid-season transfer only changes the affected races.
       const team=event ? teamTable?.lineups?.[teamTable.sessions[event.id]]?.[m.driver]
         : m.driver==="VER" && m.year===2021?"Red Bull":null;
-      return {number,team};
+      return {number,team,event};
     }
     const locations=["Bahrain","Saudi Arabia","Australia","Japan","China","United States","Canada","Monaco","Portugal","Great Britain","Austria","Belgium","Hungary","Italy","Spain","Azerbaijan","Türkiye","Singapore","United States","Mexico","Brazil","United States","Qatar","United Arab Emirates"];
     function updateTour(){
@@ -3503,6 +3541,8 @@
       const follow=["fly","chase","on"].includes(viewMode);
       const sceneKey=[ $("venue").value, follow?"follow":viewMode, $("quality3").value ].join("/");
       if(viewMode==="2d"){
+        releaseEntry();
+        discardFlight();
         if(pitSession)$("travel").value=Math.round(pitSession.progress*1000);
         resetPit();
         display.leave();
@@ -3539,7 +3579,14 @@
         loading.append(outline,"Preparing "+$("tourName").textContent+" in 3D…");
         if (direct) {
           loading.classList.add("direct-entry");
-          outline.remove();
+          if(departingGlobe){
+            departingGlobe.removeAttribute("style");
+            departingGlobe.removeAttribute("id");
+            departingGlobe.removeAttribute("tabindex");
+            departingGlobe.setAttribute("aria-hidden","true");
+            outline.replaceWith(departingGlobe);
+            departingGlobe=null;
+          } else outline.remove();
         }
         stage.replaceChildren(loading);
         if (direct) {
@@ -3579,18 +3626,23 @@
       try {
         // Use the renderer's own canvas for detection. A failed context should
         // cost no Three.js, archived lap or scenery requests.
-        const autoFlight = (flight?.waiting || pendingFlight?.i===i) && $("quality3").value === "auto";
+        const autoFlight = !reuse && !custom && $("camera").value==="fly" && $("layer").value==="mini" &&
+          pendingFlight?.i===i && $("quality3").value==="auto";
         // A tap during preparation should adopt the same scene, not build a second one.
-        if(autoFlight && pendingFlight?.i===i && !pendingFlight.ready){
+        if(autoFlight && !pendingFlight.ready){
           await pendingFlight.finished;
           if(gen!==generation || token!==serial)return;
         }
-        const warm=reuse || (autoFlight && !custom && $("camera").value==="fly" && $("layer").value==="mini"
-          && pendingFlight?.i===i && !pendingFlight.ready?.context.isContextLost() ? pendingFlight.ready : null);
+        const warm=reuse || (autoFlight && pendingFlight?.ready && !pendingFlight.ready.context.isContextLost()
+          ? pendingFlight.ready : null);
         if(warm)pendingFlight=null;
         else discardFlight();
-        const canvas=warm?.canvas || document.createElement("canvas");
-        const context = warm?.context || canvas.getContext("webgl2", { antialias:false, alpha:true, powerPreference:"high-performance" });
+        const entry=window.circuitEntry;
+        const earlyContext=entry?.i===i && !warm && !entry.context.isContextLost()?entry:null;
+        if(earlyContext)delete window.circuitEntry;
+        else releaseEntry();
+        const canvas=warm?.canvas || earlyContext?.canvas || document.createElement("canvas");
+        const context = warm?.context || earlyContext?.context || canvas.getContext("webgl2", { antialias:false, alpha:true, powerPreference:"high-performance" });
         if (!context) throw new Error("WebGL 2 unavailable");
         cleanup = () => context.getExtension("WEBGL_lose_context")?.loseContext();
         // The venue reference can be from a different year than the archive selector.
@@ -3652,7 +3704,14 @@
         const duration=splits.reduce((a,b)=>a+b,0);
 
         built.fitCar(viewMode);
-        const paintCar=()=>marker.userData.setLivery?.(meta.driver,colors[profileFor(meta).team]);
+        const paintCar=()=>{
+          const {team}=profileFor(meta);
+          const color=colors[team] || "#8c9ca9";
+          marker.userData.setLivery?.(meta.driver,color);
+          pitRoute?.setTeam(meta.driver,color);
+          const label=display.pitNotes.querySelector(".pit-driver");
+          if(label)label.textContent=[team,meta.driver].filter(Boolean).join(" · ");
+        };
         paintCar();
         if(!teamTable)recordedTeams.then(()=>{
           if(!teamTable || gen!==generation || token!==serial || !canvas.isConnected)return;
@@ -3819,37 +3878,59 @@
         display.pit.hidden=!pitRoute;
 
         display.pit.disabled=!pitRoute;
+        display.pit.removeAttribute("aria-busy");
+        // Load the stop index only for people using the pit lane. The selected
+        // visit stays fixed across camera and quality changes.
+        const pitTimes=()=>read("assets/pit-times.json").catch(()=>null);
+        display.pit.onpointerenter=display.pit.onfocus=pitRoute?pitTimes:null;
         display.pit.onclick=()=>togglePit(!pitSession);
-        if(pitRoute){
-          display.pitNotes.innerHTML='<b>Pit lane simulation</b><span>Follow the car in, stop at the box and rejoin the circuit. The route, speeds and stop time are illustrative.</span>';
-          const refLine=document.createElement("span");
-          refLine.textContent="Route reference · "+l.year+" · laps "+l.stop+"–"+(l.stop+1)+". The 2.5-second stop is an example.";
-          const plan=document.createElement("button");
-          plan.type="button";
-          plan.textContent="See pit entry and exit on the 2D map";
-          plan.onclick=()=>{$("camera").value="2d";build();stage.scrollIntoView({block:"center"});};
-          display.pitNotes.append(plan);
-          display.pitNotes.insertBefore(refLine,plan);
+        function applyVisit(){
+          const {visits,visit}=pitSession;
+          pitRoute.setStop(visit?.[1]);
+          dock.dataset.pitLap=visit?String(visit[0]):"";
+          const {team}=profileFor(meta);
+          TourDisplay.showVisit(display.pitNotes,meta,team,visits,visit,pitRoute,record=>{
+            if(!pitSession || gen!==generation || token!==serial)return;
+            pitSession.visit=record;
+            syncTrip();
+            syncLink();
+            jumpPit("box");
+          },()=>{$("camera").value="2d";build();stage.scrollIntoView({block:"center"});});
         }
         function syncTrip(){
-          if(pitSession)dock.dataset.lapOrigin=String(Math.round(pitSession.progress*1000));
+          if(pitSession){
+            dock.dataset.lapOrigin=String(Math.round(pitSession.progress*1000));
+            applyVisit();
+          }
           display.setPit(!!pitSession);
           display.pit.title=pitSession?"Return to the saved point on the lap":"Follow the illustrated pit lane";
           for(const opt of $("camera").options)
             opt.disabled=!!pitSession && ["trackside","pitwall","grandstand"].includes(opt.value);
           $("travel").setAttribute("aria-label",pitSession?"Pit lane position":"Lap position");
-          $("totalTime").textContent=fmt(pitSession?pitRoute.duration:duration).split(".")[0];
+          $("totalTime").textContent=pitSession?TourDisplay.clock(pitRoute.duration):fmt(duration).split(".")[0];
         }
         syncTrip();
-        function togglePit(enter){
+        async function togglePit(enter){
+          if(!pitRoute || enter===!!pitSession)return;
+          let selection;
+          if(enter){
+            display.pit.disabled=true;
+            display.pit.setAttribute("aria-busy","true");
+            const data=await pitTimes();
+            if(gen!==generation || token!==serial)return;
+            display.pit.disabled=false;
+            display.pit.removeAttribute("aria-busy");
+            const {event}=profileFor(meta);
+            const requested=initial?Number(query.get("pitLap")):0;
+            selection=TourDisplay.selectVisit(data,i,event?.id,meta,custom?meta.lap:l.stop,requested);
+          }
           room?.reset();
           resumeMotion();
           leaveStop();
-          if(!pitRoute || enter===!!pitSession)return;
           if(landingTime){landingTime=0;envelope?.cancel();}
           if(enter){
             if(worker)cancel();
-            pitSession={progress:p,playing,camera:$("camera").value};
+            pitSession={...selection,progress:p,playing,camera:$("camera").value};
             p=0;
             playing=!reduced;
             selector.open=false;
@@ -3911,7 +3992,7 @@
           requestDraw();
         };
         // Wait for shader compilation before starting the camera clock.
-        let warming = Boolean(!warm && renderer.compileAsync);
+        let warming = Boolean((!warm || warm.compiled===false) && renderer.compileAsync);
         // While paused, schedule one frame only when a control or size changes.
         function requestDraw() {
           if (!warming && raf == null && gen === generation && token === serial)
@@ -4327,13 +4408,16 @@
           }
           if((playing || landingTime) && sharp)resumeMotion();
           if((landingTime || playing) && !flight?.waiting && busy()){requestDraw();return}
-          const raw = prev===null ? 0 : Math.max(0,Math.min(.2,(now-prev)/1000));
+          // The pit stopwatch follows foreground playback time, including a slow frame.
+          // resumeClock discards time spent in a background tab.
+          const delta=prev===null ? 0 : Math.max(0,(now-prev)/1000);
+          const raw = Math.min(.2,delta);
           prev = now;
           pace(raw);
           const dt=landingTime ? Math.min(.075,raw) : playing ? motionStep(raw) : 0;
           if (!flight?.waiting && playing && !document.hidden) {
             const ramp = landingTime ? Math.min(1,descentMs/2000) : 1;
-            const step = dt * ramp * +$("rate").value;
+            const step = (pitSession?delta:dt) * ramp * +$("rate").value;
             if(pitSession){
               p=Math.min(1,p+step/pitRoute.duration);
               if(p>=1)pause();
@@ -4472,7 +4556,7 @@
             }
             // The seventh reference field is elevation. Only custom laps carry the raw sample.
             const channels=simulation?null:LapChannels.at(samples,t,row===b?hi:lo,meta.year,loads);
-            drive(channels,sector,t,simulation);
+            drive(channels,sector,t,simulation,pitSession?.visit);
             if(!simulation)room?.tick(t,q,Math.max(0,Math.min(relief,v.y/scale)),channels);
             if(!simulation && (panelInView || !playing)){
               updateDash(channels.sample, sector, undefined,channels.g);
@@ -4484,7 +4568,7 @@
             }
             locator.setAttribute("cx",ux(v.x));
             locator.setAttribute("cy",uz(v.z));
-            setText(elapsed,t>0?fmt(t).split(".")[0]:"0:00");
+            setText(elapsed,simulation?TourDisplay.clock(t):t>0?fmt(t).split(".")[0]:"0:00");
             travel.value=Math.round(p*1000);
             travel.style.setProperty("--lap",p*100+"%");
             const progressText=(simulation?simulation.phase:"Sector "+(sector+1))+" at "+elapsed.textContent;
@@ -4569,7 +4653,7 @@
             loading=null;
             if (cover.classList.contains("direct-entry") && !reduced && cover.animate) {
               const fade=cover.animate([{opacity:1},{opacity:0}], {
-                duration:220, easing:"cubic-bezier(.22,.61,.36,1)",fill:"forwards"
+                duration:140, easing:"cubic-bezier(.22,.61,.36,1)",fill:"forwards"
               });
               fade.onfinish=fade.oncancel=()=>cover.remove();
             } else cover.remove();
@@ -4625,7 +4709,8 @@
           positionAt,read,icon,state,elapsed:()=>p*duration,loads});
         syncLink();
         if(initial && !flight?.waiting && query.get("pit")==="1" && pitRoute && !pitSession){
-          togglePit(true);
+          await togglePit(true);
+          if(gen!==generation || token!==serial || !pitSession)return;
           // A shared pit timestamp is separate from the saved lap position.
           const at=Number.parseFloat(query.get("pitTime"));
           // Copied links round to milliseconds, including the last frame.

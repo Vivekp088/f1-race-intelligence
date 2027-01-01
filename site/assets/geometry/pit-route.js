@@ -1,6 +1,6 @@
 // Pit traces show service roads, often just the straight outside the garages.
-// Blend them into the main course in plan view. The approaches, box, stop
-// duration and speed profile illustrate the manoeuvre and are not telemetry.
+// The through lane and garage positions are a model. A measured stationary
+// time can replace the example stop without stretching the driving path.
 import {pitTunnel} from "./tunnel.js";
 
 const clamp=x=>Math.min(1,Math.max(0,x));
@@ -187,7 +187,7 @@ export function makePitRoute(T,add,curve,line,road,scale,terrain,points,id){
     if(a.inPaint || b.inPaint)band(r=>r.inner,start,white);
     band(end,r=>r.outer,white);
     if((a.apron||b.apron) && j%2)
-      band(()=>direction*boxSide*2.41,()=>direction*boxSide*2.57,yellow,.035);
+      band(()=>direction*boxSide*1.37,()=>direction*boxSide*1.53,yellow,.035);
     for(const edge of ["inner","outer"]){
       if(edge==="inner" && (!a.inPaint || !b.inPaint))continue;
       const foot=r=>point(r,r===a?b:a,r[edge],-Math.max(.5,(r.p.y-terrain.height(r.p.x,r.p.z))/unit+1));
@@ -221,9 +221,15 @@ export function makePitRoute(T,add,curve,line,road,scale,terrain,points,id){
   }
   // Draw each stripe on the curved apron rather than projecting a flat
   // decal through the ground. The highlighted box is shared with playback.
-  for(let n=-Math.floor((stalls-5)/13);n<=Math.floor((stalls-5)/13);n++){
-    const paint=n?0xd0dae3:yellow;
-    const boxPoint=(x,z)=>local(boxIndex,boxSide*(3.56+x),.06,z+n*13);
+  // Every visible garage and its painted box share a station and side.
+  // Only the selected driver gets a team assignment. The other bays are neutral.
+  const bays=[],pitch=16,eachSide=Math.floor((stalls-6)/pitch);
+  for(let n=-eachSide;n<=eachSide;n++){
+    const z=n*pitch;
+    const f=local(boxIndex,0,0,z+1).sub(local(boxIndex,0,0,z-1)).setY(0).normalize();
+    bays.push({p:local(boxIndex,0,0,z),f,side:boxSide,half:pitch/2-.12,active:n===0});
+    const paint=n?0xa2acbb:yellow;
+    const boxPoint=(x,d)=>local(boxIndex,boxSide*(3.56+x),.06,z+d);
     const stripe=(x0,z0,x1,z1)=>mesh.quad(boxPoint(x0,z0),boxPoint(x1,z0),boxPoint(x1,z1),boxPoint(x0,z1),paint);
     for(const s of [-1,1]){
       stripe(-1.75,s*3.78,1.75,s*3.55);
@@ -231,7 +237,38 @@ export function makePitRoute(T,add,curve,line,road,scale,terrain,points,id){
     }
     if(!n)stripe(-1.54,.9,1.54,1.18);
   }
-  mesh.finish();
+  // The nameplate and apron stripe are in the same vertex buffer as the
+  // pit paint. A livery change only writes the reserved colour range.
+  const start=mesh.mark();
+  const panel=(x,h,z)=>local(boxIndex,boxSide*x,h,z);
+  for(const sign of [-1,1]){
+    const z=4.1*sign;
+    mesh.quad(panel(1.76,.075,z),panel(5.36,.075,z),panel(5.36,.075,z+.62*sign),panel(1.76,.075,z+.62*sign),ink);
+  }
+  mesh.quad(panel(5.87,3.3,-5),panel(5.87,3.3,5),panel(5.87,4.25,5),panel(5.87,4.25,-5),ink);
+  const end=mesh.mark();
+  // Small overhead pit board beside the box, facing the arriving car.
+  const placard=(x,h)=>local(boxIndex,boxSide*4.45+x,h,3.8);
+  const boardPanel=(x,h,w,k,c)=>mesh.quad(placard(x,h),placard(x+w,h),placard(x+w,h+k),placard(x,h+k),c);
+  boardPanel(-1.34,2.2,2.68,1.35,ink);
+  boardPanel(-1.75,3.55,3.5,.1,0x516074);
+  const pixels=mesh.mark();
+  for(let n=0;n<3;n++)for(let y=0;y<5;y++)for(let x=0;x<3;x++){
+    const u=-1.09+(4*n+x)*.2,v=3.27-y*.2;
+    const at=(dx,dy)=>local(boxIndex,boxSide*4.45+u+dx,v+dy,3.76);
+    mesh.quad(at(0,0),at(.20,0),at(.20,-.20),at(0,-.20),ink);
+  }
+  const tint=mesh.finish();
+  const setTeam=(code,color)=>{
+    tint(start,end,color);
+    for(let k=0;k<3;k++){
+      const bits=glyphs[code?.[k]]||0;
+      for(let b=0;b<15;b++){
+        const left=pixels+6*(15*k+b);
+        tint(left,left+6,bits&(1<<(14-b))?white:ink);
+      }
+    }
+  };
 
   // Occupancy includes the full lane, with a separate mask to keep
   // barriers and poles out of the entry and merge tapers.
@@ -257,8 +294,10 @@ export function makePitRoute(T,add,curve,line,road,scale,terrain,points,id){
       return lateral>.25*unit && (lateral-edge)**2+along*along<clearance**2;
     });
   }
+  // A 32 m sweep used to send the nose through the previous team's stall.
+  // Stay in the fast lane until the adjacent bay clears the front wing.
   const drive=rows.map(r=>({
-    p:r.place(boxSide*3.56*ease((32-Math.abs(r.d-box))/24)),q:r.q
+    p:r.place(boxSide*3.56*ease((12-Math.abs(r.d-box))/10.75)),q:r.q
   }));
   let portalIn=-1,portalOut=-1;
   let exitIndex=outIndex;
@@ -276,9 +315,22 @@ export function makePitRoute(T,add,curve,line,road,scale,terrain,points,id){
       drive.push({p,q});
     }
   }
-  const ride=pitMotion(drive,unit,boxIndex,inIndex,exitIndex,portalIn,portalOut);
-  return {lane,exitView,near,opening,entry,exit,...ride};
+  const route={lane,exitView,near,opening,entry,exit,bays,setTeam};
+  route.setStop=(stationary)=>{
+    const dwell=Number.isFinite(stationary)&&stationary>0 ? stationary : 2.5;
+    if(route.dwell!==dwell)Object.assign(route,pitMotion(drive,unit,boxIndex,inIndex,exitIndex,portalIn,portalOut,dwell));
+  };
+  route.setStop(null);
+  return route;
 }
+
+// Three columns by five rows. Repaint in place when a driver changes.
+const glyphs={
+  A:0o25755,B:0o65656,C:0o34443,D:0o65556,E:0o74647,F:0o74644,G:0o34553,
+  H:0o55755,I:0o72227,J:0o11152,K:0o55655,L:0o44447,M:0o57755,N:0o57555,
+  O:0o25552,P:0o65644,Q:0o25573,R:0o65655,S:0o34216,T:0o72222,U:0o55557,
+  V:0o55552,W:0o55775,X:0o55255,Y:0o55222,Z:0o71247
+};
 
 // Use one vertex-colour batch so labels need neither a texture nor new fonts.
 function pitPaint(T,add){
@@ -326,13 +378,19 @@ function pitPaint(T,add){
     const m=add(new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
     m.name="Pit entry, boxes and exit";
     m.renderOrder=-1;
+    const colors=geo.attributes.color;
+    return (start,end,color)=>{
+      inkColor.set(color);
+      for(let i=start;i<end;i++)colors.setXYZ(i,inkColor.r,inkColor.g,inkColor.b);
+      colors.needsUpdate=true;
+    };
   }
-  return {quad,sign,finish};
+  return {quad,sign,finish,mark:()=>rgb.length/3};
 }
 
 // Integrate speed over each segment with constant acceleration. The last
 // metres before the box approach zero velocity without snapping to a halt.
-function pitMotion(drive,unit,boxIndex,inIndex,outIndex,portalIn,portalOut){
+function pitMotion(drive,unit,boxIndex,inIndex,outIndex,portalIn,portalOut,dwell){
   const path=drive.map(r=>r.p);
   let length=0;
   drive.forEach((r,j)=>{
@@ -341,7 +399,6 @@ function pitMotion(drive,unit,boxIndex,inIndex,outIndex,portalIn,portalOut){
   });
   const box=drive[boxIndex].d,inlet=drive[inIndex].d,outlet=drive[outIndex].d;
   const tunnelStart=drive[portalIn]?.d??Infinity,tunnelEnd=drive[portalOut]?.d??Infinity;
-  const dwell=2.5;
   let seconds=0;
   drive.forEach((r,j)=>{
     const d=r.d,extra=Math.max(0,inlet-d,d-outlet);
@@ -358,9 +415,9 @@ function pitMotion(drive,unit,boxIndex,inIndex,outIndex,portalIn,portalOut){
   const duration=seconds;
   const stop=drive[boxIndex].time;
   const stops={
-    entry:Math.max(0,(drive[inIndex].time-1.03)/duration),
-    box:(stop+dwell*.5)/duration,
-    exit:(drive[outIndex].time-1.03)/duration
+    entry:drive[inIndex].time/duration,
+    box:stop/duration,
+    exit:drive[outIndex].time/duration
   };
 
   // Unit-speed Hermite interpolation removes changes of direction at the
@@ -375,7 +432,9 @@ function pitMotion(drive,unit,boxIndex,inIndex,outIndex,portalIn,portalOut){
     return a.p.clone().lerp(b.p,ease(t)).addScaledVector(a.heading,k*(1-t)).addScaledVector(b.heading,-k*t);
   }
   function at(progress){
-    const t=clamp(progress)*duration;
+    // Shared links carry milliseconds. Restore the arrival frame precisely.
+    const raw=clamp(progress)*duration;
+    const t=Math.abs(raw-stop)<.000501?stop:raw;
     const j=interpolate(drive,t,"time"),a=drive[j],b=drive[j+1];
     const pause=j===boxIndex?dwell:0;
     const dt=Math.max(0,t-a.time-pause),span=b.time-a.time-pause;
@@ -383,10 +442,11 @@ function pitMotion(drive,unit,boxIndex,inIndex,outIndex,portalIn,portalOut){
     const distance=a.d+dt*(a.speed+speed)/2;
     const position=location(distance);
     const tangent=location(distance+3.9).sub(location(distance-3.9)).normalize();
+    const stopped=Math.min(dwell,Math.max(0,t-stop));
     const phase=t>=stop && t<stop+dwell?"Pit stop":distance<=inlet+10?"Pit entry":
       distance>=Math.min(outlet-34,tunnelStart-24)?"Pit exit":"Pit lane";
     const underground=distance>=tunnelStart && distance<=tunnelEnd;
-    return {position,tangent,speed:speed*3.6,phase,underground,distance,length,q:a.q};
+    return {position,tangent,speed:speed*3.6,phase,underground,distance,length,stopped,dwell,q:a.q};
   }
   function camera(cam,progress,mode){
     const {position,distance:d}=at(progress);
@@ -403,5 +463,5 @@ function pitMotion(drive,unit,boxIndex,inIndex,outIndex,portalIn,portalOut){
     target.y+=(mode==="on"?1.07:.55)*unit;
     cam.lookAt(target);
   }
-  return {duration,stops,at,camera,path};
+  return {duration,stops,at,camera,path,dwell};
 }

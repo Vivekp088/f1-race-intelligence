@@ -24,6 +24,24 @@
   const instrument=RaceInstrument(canvas,globe);
   // Keep the current globe in view until the browser commits the real player.
   // Never hold navigation for an animation or intercept modified link clicks.
+  // One small, low-priority document hint, only after explicit intent.
+  // Dragging the globe or playing the calendar never loads a 3D scene.
+  const launch = $("orbitLink");
+  let hint;
+  function primeDestination() {
+    const connection = navigator.connection;
+    if (!launch || connection?.saveData || /2g/.test(connection?.effectiveType) ||
+        document.hidden || !launch.hash || hint?.href === launch.href) return;
+    hint?.remove();
+    hint = document.createElement("link");
+    hint.rel = "prefetch";
+    hint.as = "document";
+    hint.fetchPriority = "low";
+    hint.href = launch.href;
+    document.head.append(hint);
+  }
+  for (const type of ["pointerenter", "focus", "pointerdown"])
+    launch?.addEventListener(type, primeDestination);
   let departure;
   window.addEventListener("pageshow", () => departure?.cancel());
   $("orbitLink")?.addEventListener("click", event => {
@@ -76,7 +94,8 @@
         2,
       );
     visible = [];
-    places.forEach((point, i) => {
+    // Draw the active stop last so a nearby white marker cannot cover it.
+    function pin(point, i) {
       if (geoDistance(center, point) > Math.PI / 2) return;
       const [x, y] = globe(point);
       visible.push({ x, y, i });
@@ -92,7 +111,9 @@
         ctx.arc(x, y, 14, 0, Math.PI * 2);
         ctx.stroke();
       }
-    });
+    }
+    places.forEach((point,i)=>{if(i!==index)pin(point,i)});
+    if(index>=0)pin(places[index],index);
     instrument.render(center);
     if(index>=0) instrument.journey(center,places[index],races[index].venue,flight,progress);
   }
@@ -241,7 +262,10 @@
     $("atlasMap").dataset.trackName = r.venue;
     if (!window.lapLayouts?.[index]) $("atlasMap").querySelector("img").src =
       "assets/tracks/" + encodeURIComponent(r.track_id) + ".svg";
-    if ($("orbitLink")) $("orbitLink").href = "studio.html?view=map&camera=fly&venue=" + index + "#tour";
+    if(launch){
+      launch.href="studio.html?view=map&camera=fly&venue="+index+"#tour";
+      launch.setAttribute("aria-label","Fly the circuit · "+r.venue+" in 3D");
+    }
     if ($("profileLink")) $("profileLink").href = "labs/?lab=SIM-04&round=" + Number(r.round);
     $("passportLink").href = "circuits/?round=" + Number(r.round);
     cancelAnimationFrame(frame);
@@ -317,6 +341,15 @@
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
+    if(!startDrag && e.pointerType==="mouse"){
+      const hit=markerAt(e,14);
+      const label=hit ? "Round "+races[hit.i].round+" · "+races[hit.i].venue : "";
+      if(canvas.title!==label){
+        canvas.title=label;
+        canvas.style.cursor=hit?"pointer":"";
+      }
+      return;
+    }
     if (!startDrag || e.pointerId !== startDrag[4]) return;
     const [x, y, lon, lat] = startDrag,
       dx = e.clientX - x,
@@ -337,21 +370,24 @@
   canvas.onlostpointercapture = () => {
     startDrag = null;
   };
-  canvas.onclick = (e) => {
-    if (dragged) return;
-    const scale = 540 / canvas.clientWidth;
-    const hit = visible
-      .map((p) => [
-        Math.hypot(p.x - e.offsetX * scale, p.y - e.offsetY * scale),
-        p.i,
-      ])
-      .sort((a, b) => a[0] - b[0])[0];
-    if (hit && hit[0] < 15) {
-      const alreadySelected = hit[1] === index;
-      manual(hit[1]);
-      if (alreadySelected && hit[0] < 8 && geoDistance(center, places[index]) < 0.001)
-        $("atlasMap").click();
+  // Hit-test in CSS pixels so phone users get the same usable targets.
+  // The closest dot wins when target areas overlap. No redraw on hover.
+  function markerAt(e,radius){
+    const factor=canvas.clientWidth/540;
+    let closest;
+    for(const pin of visible){
+      const d=Math.hypot(pin.x*factor-e.offsetX,pin.y*factor-e.offsetY);
+      if(d<radius){closest={i:pin.i,d};radius=d;}
     }
+    return closest;
+  }
+  canvas.onclick = e => {
+    if(dragged)return;
+    const hit=markerAt(e,e.pointerType==="touch" || matchMedia("(pointer: coarse)").matches?22:15);
+    if(!hit)return;
+    const selected=hit.i===index;
+    manual(hit.i);
+    if(selected && hit.d<8 && geoDistance(center,places[index])<.001)$("atlasMap").click();
   };
   $("atlasMap").addEventListener("click", () => manual(index));
   const ends = new Map();

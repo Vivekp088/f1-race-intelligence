@@ -3,4 +3,4 @@ export {icons} from "./icons.js";
 export {raceCar} from "./racer.js";
 export {makePitRoute} from "./pit-route.js";
 export {landmarks} from "./landmarks.js";
-export {profile} from "./profile.js";
+export {profile,prepareWidths} from "./profile.js";

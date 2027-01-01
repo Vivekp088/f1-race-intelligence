@@ -7,12 +7,17 @@ function sample(xs,x,col=1) {
   return xs[a][col]+t*(xs[b][col]-xs[a][col]);
 }
 let tables;
-async function widthsFor(i, distance){
+const hasWidths=i=>[0,3,4,6,9,10,11,12,13,18,19,20].includes(i);
+export function prepareWidths(i){
+  if(!hasWidths(i))return;
   tables ??= fetch(new URL("./widths.json",import.meta.url)).then(r=>{
     if(!r.ok)throw Error("Width samples unavailable");
     return r.json();
   }).catch(e=>{tables=null;throw e});
-  const [name,,cm]=(await tables)[i];
+  return tables;
+}
+async function widthsFor(i, distance){
+  const [name,,cm]=(await prepareWidths(i))[i];
   if(cm.length!==500 || cm.some(n=>!(n>500&&n<3000)))throw Error("Invalid track width");
   const data=cm.concat(cm[0]).map((v,k)=>[distance*k/500,v/100]);
   return {name,width:d=>sample(data,d)};
@@ -23,7 +28,7 @@ export async function profile(i,pts,scale,distance){
   const metres=q=>{const j=Math.min(2,Math.floor(q*3));return s[j]+(s[j+1]-s[j])*(3*q-j)};
   const at=d=>sample(s.map((m,j)=>[m,j/3]),d);
   let width,bank=()=>0,elevation,relief,description,jumps;
-  const surveyed=[0,3,4,6,9,10,11,12,13,18,19,20].includes(i);
+  const surveyed=hasWidths(i);
   const section=surveyed ? await widthsFor(i,distance).catch(()=>null) : null;
   width=section?.width || (()=>12);
   const source=section ? 'Width estimates follow <a href="https://github.com/TUMFTM/racetrack-database/blob/master/tracks/'+section.name+'.csv">TUM’s '+section.name+' centreline</a>. We aligned corner sequences, combined both sides and smoothed 500 samples. <a href="assets/geometry/widths.json">Adapted data</a> · <a href="assets/geometry/LICENSE.txt">LGPL 3.0</a>.' : 'Road width is an illustrative 12 m. No verified width profile is loaded.';
