@@ -340,6 +340,7 @@
       !reduced && !navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType);
     const gen = ++generation;
     out.inert=false;
+    if(!direct)releaseEntry();
     if (!fromGlobe || pendingFlight?.i !== Number(query.get("venue"))) discardFlight();
     if (approaching) {
       try {
@@ -493,6 +494,8 @@
     } catch (e) {
       if (gen === generation) {
         flight?.skip();
+        releaseEntry();
+        discardFlight();
         out.inert=false;
         context.hidden=true;
         stop();
@@ -2068,6 +2071,7 @@
     action("forth", () => visit((n + 1) % stops.length));
     action("tourPlay", () => {
       if (auto) return pause();
+      discardFlight();
       $("tourPlay").textContent = "Pause tour";
       auto = setInterval(() => {
         if (!document.hidden) $("forth").click();
@@ -2476,6 +2480,14 @@
   // Only the selected venue gets a warmed renderer. Cancel on a venue change.
   const sampledPaths=new WeakMap();
   let pendingFlight, prepTimer;
+  // A direct link can allocate its canvas before Studio finishes loading.
+  // If the visitor leaves first, no renderer exists to dispose of it.
+  function releaseEntry() {
+    const entry=window.circuitEntry;
+    if(!entry)return;
+    delete window.circuitEntry;
+    entry.context.getExtension("WEBGL_lose_context")?.loseContext();
+  }
   function discardFlight() {
     clearTimeout(prepTimer);
     const job=pendingFlight;
@@ -3529,6 +3541,8 @@
       const follow=["fly","chase","on"].includes(viewMode);
       const sceneKey=[ $("venue").value, follow?"follow":viewMode, $("quality3").value ].join("/");
       if(viewMode==="2d"){
+        releaseEntry();
+        discardFlight();
         if(pitSession)$("travel").value=Math.round(pitSession.progress*1000);
         resetPit();
         display.leave();
@@ -3624,9 +3638,9 @@
         if(warm)pendingFlight=null;
         else discardFlight();
         const entry=window.circuitEntry;
-        delete window.circuitEntry;
         const earlyContext=entry?.i===i && !warm && !entry.context.isContextLost()?entry:null;
-        if(entry && !earlyContext)entry.context.getExtension("WEBGL_lose_context")?.loseContext();
+        if(earlyContext)delete window.circuitEntry;
+        else releaseEntry();
         const canvas=warm?.canvas || earlyContext?.canvas || document.createElement("canvas");
         const context = warm?.context || earlyContext?.context || canvas.getContext("webgl2", { antialias:false, alpha:true, powerPreference:"high-performance" });
         if (!context) throw new Error("WebGL 2 unavailable");
