@@ -140,6 +140,18 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       await p.click('.pit-search a[href="play/"]');
       await p.waitForURL("**/learn/play/");
       assert(await p.locator(".race-games").isVisible());
+      await p.goto(base + "learn/glossary/");
+      const cards = p.locator(".catalogue a[data-find]:visible");
+      const total = await cards.count();
+      for (const query of ["Active aero", "  ACTIVE   AERODYNAMICS  "]) {
+        await p.fill("#find", query);
+        assert.equal(await p.innerText("#matches"), "1 match");
+        assert.equal(await cards.count(), 1);
+        assert.equal(await cards.locator("b").innerText(), "Active aerodynamics");
+        assert.equal(await cards.getAttribute("href"), "../engineering/active-aero/");
+      }
+      await p.fill("#find", "");
+      assert.equal(await cards.count(), total);
       await p.goto(base);
       await menu();
       await fit();
@@ -149,6 +161,8 @@ const base = "https://vivekp088.github.io/f1-race-intelligence/";
       await p.keyboard.press("Escape");
       await p.click("#ri-open");
       assert.equal(await p.locator("#ri-results a").count(), 7);
+      await p.fill("#ri-search", "active aerodynamics");
+      assert.equal(await p.locator('#ri-results a[href$="/learn/engineering/active-aero/"]').count(), 1);
       await p.fill("#ri-search", "g-force");
       assert((await p.locator("#ri-results a").first().getAttribute("href")).endsWith("replay.html"));
       await p.fill("#ri-search", "tyres");

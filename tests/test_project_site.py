@@ -193,11 +193,18 @@ class ProjectSiteTests(unittest.TestCase):
         terms = json.loads((ROOT / "site/learn/articles.json").read_text(encoding="utf-8"))["terms"]
         titles = [unescape(raw) for raw in re.findall(r'<a href="[^"]+" data-find="[^"]+"><b><svg class="term-icon[^"]*"[^>]*aria-hidden="true"[^>]*>.*?</svg>([^<]+)</b>', glossary)]
         self.assertEqual(titles, sorted(terms, key=str.casefold))
-        self.assertGreaterEqual(len(titles), 98)
+        # The short and long names share one card and still cover both search terms.
+        self.assertGreaterEqual(len(titles), 97)
+        self.assertIn("Active aerodynamics", titles)
+        self.assertNotIn("Active aero", titles)
         for term in ("Clipping", "Safety Car", "Wheel tether", "Brake balance", "Understeer"):
             self.assertIn(term, titles)
         markup = Markup()
         markup.feed(glossary)
+        for query in ("active aero", "active aerodynamics"):
+            hits = [link["href"] for link in markup.links if "data-find" in link
+                    and all(word in link["data-find"] for word in query.split())]
+            self.assertEqual(hits, ["../engineering/active-aero/"], query)
         for link in markup.links:
             if "data-find" not in link:
                 continue
