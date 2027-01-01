@@ -316,16 +316,49 @@ def asset_version(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
 
 
+def bundle_circuit_kit(geometry: Path) -> None:
+    """Flatten this fixed set of function exports into a single lazy ES module."""
+    import re
+
+    # The closure keeps each file's helper names private. Only the pit lane
+    # imports a second module, so any new dependencies need an explicit review.
+    def component(filename: str, names: str) -> str:
+        code = (geometry / filename).read_text(encoding="utf-8")
+        if filename == "pit-route.js":
+            tunnel = 'import {pitTunnel} from "./tunnel.js";'
+            if code.count(tunnel) != 1:
+                raise ValueError("Expected a single pit tunnel dependency")
+            code = code.replace(tunnel, 'const {pitTunnel} = ' + component("tunnel.js", "pitTunnel") + ';')
+        functions = re.findall(r"^export (?:async )?function (\w+)\(", code, re.MULTILINE)
+        if sorted(functions) != sorted(names.split(",")):
+            raise ValueError(f"Unexpected circuit exports in {filename}")
+        code = re.sub(r"^export (?=(?:async )?function )", "", code, flags=re.MULTILINE)
+        if re.search(r"^\s*(?:import|export)\b", code, re.MULTILINE):
+            raise ValueError(f"Unexpected module dependency in {filename}")
+        return f"(() => {{\n// {filename}\n{code}\nreturn {{{names}}};\n}})()"
+
+    kit = geometry / "kit.js"
+    parts = []
+    for line in kit.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.strip().startswith("//"):
+            continue
+        entry = re.fullmatch(r'export \{(\w+(?:,\w+)*)\} from "\./([a-z-]+\.js)";', line.strip())
+        if not entry:
+            raise ValueError(f"Unexpected circuit module declaration: {line}")
+        names, filename = entry.groups()
+        parts.append(f"export const {{{names}}} = {component(filename, names)};")
+    kit.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
 def fingerprint_studio(assets: Path) -> None:
     """Version the copied modules from the leaves up, before hashing the HTML entry points."""
+    bundle_circuit_kit(assets / "geometry")
     dependencies = {
         "geometry/profile.js": ("./widths.json",),
         "geometry/pit-route.js": ("./tunnel.js",),
-        "geometry/kit.js": (
-            "./stands.js", "./icons.js", "./racer.js", "./pit-route.js", "./landmarks.js", "./profile.js",
-        ),
+        "geometry/kit.js": ("./widths.json",),
         "lap-room.js": ("assets/ghost-rivals.json",),
-        "circuit-entry.js": ("./geometry/kit.js", "./layouts.js", "./reference.js"),
+        "circuit-entry.js": ("./geometry/kit.js", "./layouts.js", "./reference.js", "assets/circuit-teams.json"),
         "studio.js": (
             "./geometry/kit.js", "./approach.js", "assets/circuit-teams.json", "assets/pit-times.json",
             "./openings.js", "./layouts.js", "./reference.js", "./earth.js",
@@ -341,14 +374,45 @@ def fingerprint_studio(assets: Path) -> None:
             if literal not in code:
                 raise ValueError(f"Missing dependency {url} in {name}")
             code = code.replace(literal, f'"{url}?v={asset_version(base / url)}"')
-        if name == "studio.js":
+        if name in {"studio.js", "circuit-entry.js"}:
             # Preloading and normal playback must request the same per-circuit URL.
             ride = '"assets/ride-" + i + ".json"'
             if code.count(ride) != 1:
-                raise ValueError("Expected one shared ride URL in studio.js")
+                raise ValueError(f"Expected one ride URL in {name}")
             versions = [asset_version(assets / f"ride-{i}.json") for i in range(28)]
             code = code.replace(ride, f'{ride} + "?v=" + {json.dumps(versions)}[i]')
         path.write_text(code, encoding="utf-8")
+
+
+def prepare_studio_page(pages: Path) -> None:
+    """Start direct flights before the deferred player and limit script fan-out."""
+    assets = pages / "assets"
+    page = pages / "studio.html"
+    html = page.read_text(encoding="utf-8")
+    entry = (assets / "circuit-entry.js").read_text(encoding="utf-8")
+    # In the generated page, relative module imports start at the document.
+    entry = entry.replace('import("./', 'import("./assets/')
+    script = '<script defer src="assets/circuit-entry.js"></script>'
+    if html.count(script) != 1 or "</script" in entry.lower():
+        raise ValueError("Unexpected Studio entry point")
+    html = html.replace(script, "").replace(
+        '<link rel="stylesheet"', f'<script>\n{entry}</script>\n    <link rel="stylesheet"', 1
+    )
+    # Keep the globe's shared scripts individually cacheable. Concatenate
+    # consecutive classic scripts only, in their original execution order.
+    for target, modules in (
+        ("studio-data.js", ("instruments", "catalogue", "archive", "snapshots")),
+        ("studio-controls.js", ("tools", "replay-clock", "lap-channels", "tour-display",
+                                "circuit-list", "corner-analysis", "loads", "lap-room")),
+    ):
+        group = '\n    '.join(f'<script defer src="assets/{name}.js"></script>' for name in modules)
+        if html.count(group) != 1:
+            raise ValueError(f"Check the load order for {target}")
+        bundle = assets / target
+        code = [(assets / f"{name}.js").read_text(encoding="utf-8") for name in modules]
+        bundle.write_text("\n;\n".join(code), encoding="utf-8")
+        html = html.replace(group, f'<script defer src="assets/{target}?v={asset_version(bundle)}"></script>')
+    page.write_text(html, encoding="utf-8")
 
 
 def build(history_csv: Path | None = None, *, private=False, context_layouts=None) -> Path:
@@ -569,6 +633,7 @@ def build(history_csv: Path | None = None, *, private=False, context_layouts=Non
     ), encoding="utf-8")
     build_atlas(OUTPUT)
     fingerprint_studio(OUTPUT / "assets")
+    prepare_studio_page(OUTPUT)
     page_assets = (
         "instruments.js", "instruments.css", "bearing.js", "circuit-entry.js", "resume.js", "studio.js", "replay-clock.js", "studio.css",
         "tools.js", "tour.css", "lap-room.css", "lap-channels.js", "tour-display.js", "circuit-list.js",
